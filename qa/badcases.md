@@ -138,3 +138,10 @@
 - 23 个总榜详情页和 `#watch/BV1Fs421M7ja` 补充课复用专题图纸。另逐一比对 25 个专题预览的 33 种工况与默认状态，SVG 与完整专题一致。`#watch/1`、`#watch/41` 的三档工况、`#watch/43` 电车 02 与制动 06 双向切换、减少动态时冻结动画及 `#watch/50` 原六步图解均通过。
 - `python scripts/build.py` 与 `python qa/verify.py` 均退出 0。331 条路由在 320、360、390、768、980、981、1024、1440px 无横向溢出。390px 视频首卡顶部 638px，风洞 90 帧间隔采样 60.0 fps。四主题文字对比度均通过 4.5∶1 门槛，浏览器无外部 HTTP(S) 请求或控制台错误。
 - 导航 6 项，WebP 34 张，离线 HTML 3,856,330 字节。备份目录与三份受保护数据 SHA-256 未变，静态 ZIP 与 `site/` 逐文件一致。已目检 `work/v15_preview/` 下的 `series_coupling_map.png`、`mobile_coupling_map.png`、`watch_mini_aero.png`、`watch_mini_ev.png` 和 `mobile_watch_mini.png`。
+
+## v16 · 机加工艺与赛车零件制造（2026-12-27）
+
+- B 站搜索接口返回 HTTP 412，改用公开搜索发现候选，再请求 `x/web-interface/view?bvid=…`。从 17 条候选中选入 12 条，逐一核对 HTTP 200、code 0、BV、标题、UP 主、秒数与格式化时长。依据标题、分集内容、收藏与赛车制造任务的相关度筛选，未逐帧听写。DFM 课程入口定位至 P25，计时采用 API 全集值。
+- 六阶段往返 15 篇指南，m-02、m-05 均可返回两个关联阶段。第 05 阶段另链 `#watch/7` 与 `#series/chassis/4`。三档 Ø25 mm 配合的孔减轴极值依次为 +7 至 +41、−15 至 +19、−35 至 −1 μm。核验图形平移、结论、六项自查、导入分类与 Ctrl+K 三组查询。
+- 390px 下轴带文字曾相交，调整行距后通过 SVG 边界检查。定位点避开进刀标签，三档工况补齐说明，并检查每次切换后均无 undefined。目检 `work/v16_preview/` 中的 `series_mach_stage2_dfm.png`、`series_mach_stage3_fit.png` 与 `mobile_mach_series.png`。另检查六阶段在正常模式下有动画，减少动态时冻结。
+- 构建与全站验收通过。338 条路由在 320、360、390、768、980、981、1024、1440px 均无横向溢出。390px 视频首卡顶部 660px，风洞采样 60.0 fps。四主题对比度抽检均达到 4.5∶1，离线浏览无外部 HTTP(S) 请求及控制台错误。导航 6 项，WebP 34 张，离线 HTML 3,872,058 字节。保护文件与备份 SHA-256 校验通过，静态 ZIP 与 site 逐文件一致。

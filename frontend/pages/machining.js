@@ -37,6 +37,7 @@ function renderMachining(route) {
   return `<div class="wrap page-wrap mach">
     ${moduleBanner('mach-l1','WORKSHOP　/　FSAE','机加工艺',`4 层　/　${machiningGuides.length} 篇指南　/　3 张速查表　/　<span style="white-space:nowrap">${Object.keys(machiningSources).length} 个核验来源</span>`,
       '<button class="btn-pill solid" data-jump="mach-tables">工程速查表 ↓</button>')}
+    <div class="mach-options"><a href="#series/machining">制造全流程 · 6 阶段动画与视频 →</a></div>
     <div class="mach-layers">${layerKeys.map(k=>`<button data-layer="${k}" aria-pressed="${k===layer}">
       <span class="mach-cover" style="background-image:var(--img-${layerCover(k)})"><b>${k}　/　${machiningGuides.filter(g=>g.layer===k).length} 篇</b></span>
       <strong>${machLayers[k]}</strong></button>`).join('')}</div>
@@ -67,6 +68,8 @@ function machiningDetail(g) {
   return `<div class="wrap page-wrap mach">
     ${moduleBanner(layerCover(g.layer),g.layer+'　/　'+g.layerTitle,g.title,g.subtitle,
       `<div class="mach-actions">${starBtn('machining/'+g.id)} ${g.difficulty} · 约 ${g.readMin} 分钟</div>`,'machining')}
+    <div class="mach-options">${seriesWorkflows.machining.stages.filter(s=>s.machiningRefs.includes(g.id))
+      .map(s=>`<a href="#series/machining/${s.id}">制造动画 · ${s.code} ${s.shortTitle} →</a>`).join('')}</div>
     <article class="mach-detail"><strong>${g.summary}</strong>
       <h2>工程规则</h2><div class="mach-rules">${machTable(['检查对象','判定依据','加工与验证'],g.rules.map(r=>[r.metric,r.value,r.note]))}</div>
       <h2>常见误区</h2><div class="mach-pitfalls">${g.pitfalls.map(p=>`<div><b>别这么做</b>${p.bad}</div><div><b>应该这么做</b>${p.good}</div>`).join('')}</div>

@@ -1,6 +1,6 @@
 'use strict';
 const mediaCredits = [{"filename": "vol-01.webp", "slot": "vol-01", "sourceType": "scraped_real", "credit": "图源：Oxford Brookes Racing / Formula Student", "sourceUrl": "https://fluidjobs.com/blog/how-formula-student-innovates-beyond-f1", "dimensions": [760, 428], "bytes": 48856, "pos": "center 45%"}, {"filename": "vol-02.webp", "slot": "vol-02", "sourceType": "scraped_real", "credit": "图源：Bradley University Formula SAE", "sourceUrl": "http://cegt401.bradley.edu/projects/2011-2012/FSAE/2012FSAE/mainpage.html", "dimensions": [760, 428], "bytes": 39576, "pos": "center 55%"}, {"filename": "vol-03.webp", "slot": "vol-03", "sourceType": "scraped_real", "credit": "图源：LiU Formula Student", "sourceUrl": "https://liuformulastudent.se/about", "dimensions": [760, 428], "bytes": 25644, "pos": "center 48%"}, {"filename": "vol-04.webp", "slot": "vol-04", "sourceType": "generated_nano_banana", "credit": "AI 生成示意图（Nano Banana）", "sourceUrl": "", "dimensions": [760, 428], "bytes": 31434, "pos": "center 50%"}, {"filename": "vol-05.webp", "slot": "vol-05", "sourceType": "scraped_real", "credit": "图源：Pexels 34277926", "sourceUrl": "https://www.pexels.com/photo/34277926/", "dimensions": [760, 428], "bytes": 22106, "pos": "center 50%"}, {"filename": "vol-06.webp", "slot": "vol-06", "sourceType": "generated_nano_banana", "credit": "AI 生成示意图（Nano Banana）", "sourceUrl": "", "dimensions": [760, 428], "bytes": 57888, "pos": "center 42%"}, {"filename": "vol-07.webp", "slot": "vol-07", "sourceType": "scraped_real", "credit": "图源：FSAE Hybrid Drivetrain Archive", "sourceUrl": "https://cargocollective.com/jingyisu/SAE-Hybrid-Formula-Team-Drive-train-design", "dimensions": [760, 428], "bytes": 36450, "pos": "center 50%"}, {"filename": "vol-08.webp", "slot": "vol-08", "sourceType": "scraped_real", "credit": "图源：ETH Zürich AMZ Racing / MotorBiscuit", "sourceUrl": "https://www.motorbiscuit.com/first-team-to-set-0-60-mph-record-under-1-second-is-not-who-youd-expect/", "dimensions": [760, 428], "bytes": 15922, "pos": "45% 48%"}, {"filename": "vol-09.webp", "slot": "vol-09", "sourceType": "scraped_real", "credit": "图源：Formlabs Formula Student", "sourceUrl": "https://formlabs.com/blog/tu-berlin-formula-student/", "dimensions": [760, 428], "bytes": 58150, "pos": "center 52%"}, {"filename": "vol-10.webp", "slot": "vol-10", "sourceType": "scraped_real", "credit": "图源：Škoda Motorsport Formula Student", "sourceUrl": "https://www.skoda-motorsport.com/cs/formule-student-kdyz-se-studenti-uci-stavbou-zavodnich-vozu/", "dimensions": [760, 428], "bytes": 36766, "pos": "center 52%"}, {"filename": "mach-l1.webp", "slot": "mach-l1", "sourceType": "scraped_real", "credit": "图源：CNC Rush", "sourceUrl": "https://cncrush.com/the-benefits-of-5-axis-cnc-machining-for-complex-parts/", "dimensions": [800, 450], "bytes": 29058, "pos": "center 46%"}, {"filename": "mach-l2.webp", "slot": "mach-l2", "sourceType": "scraped_real", "credit": "图源：Uneed Precision Manufacturing", "sourceUrl": "https://www.uneedpm.com/cnc-machine-tool-calibration-how-to-avoid-scrap-ensure-machining-precision/", "dimensions": [800, 450], "bytes": 20266, "pos": "center 44%"}, {"filename": "mach-l3.webp", "slot": "mach-l3", "sourceType": "scraped_real", "credit": "图源：CNC Rush", "sourceUrl": "https://cncrush.com/aluminum-anodizing-a-step-by-step-guide/", "dimensions": [800, 450], "bytes": 26512, "pos": "center 50%"}, {"filename": "mach-l4.webp", "slot": "mach-l4", "sourceType": "generated_nano_banana", "credit": "AI 生成示意图（Nano Banana）", "sourceUrl": "", "dimensions": [800, 450], "bytes": 23006, "pos": "center 50%"}, {"filename": "cover-articles.webp", "slot": "cover-articles", "sourceType": "scraped_real", "credit": "图源：CAD Engineering Workstation", "sourceUrl": "https://www.primaverse.com/post/the-role-of-cad-drafting-in-modern-engineering", "dimensions": [960, 540], "bytes": 50110, "pos": "center 45%"}, {"filename": "cover-tools.webp", "slot": "cover-tools", "sourceType": "scraped_real", "credit": "图源：Motorsport Telemetry Wall / koala.sh", "sourceUrl": "https://enginestories.com/sport/how-telemetry-is-used-in-race-strategy/", "dimensions": [960, 540], "bytes": 63550, "pos": "center 42%"}, {"filename": "cover-videos.webp", "slot": "cover-videos", "sourceType": "scraped_real", "credit": "图源：University of Southampton Formula Student", "sourceUrl": "https://www.southampton.ac.uk/engineering/news/2019/07/30-international-formula-student-comp.page", "dimensions": [960, 540], "bytes": 86088, "pos": "center 58%"}, {"filename": "route-1.webp", "slot": "route-1", "sourceType": "scraped_real", "credit": "图源：Elon University Formula Electric", "sourceUrl": "https://www.elon.edu/u/news/2023/11/17/students-build-electric-formula-1-racecar-in-new-elon-engineering-program/", "dimensions": [720, 405], "bytes": 38514, "pos": "center 36%"}, {"filename": "route-2.webp", "slot": "route-2", "sourceType": "scraped_real", "credit": "图源：ULL Formula Student / Diario de Avisos", "sourceUrl": "https://diariodeavisos.elespanol.com/2022/08/ull-formula-student/", "dimensions": [720, 405], "bytes": 64900, "pos": "center 50%"}, {"filename": "route-3.webp", "slot": "route-3", "sourceType": "scraped_real", "credit": "图源：Formula Student Netherlands", "sourceUrl": "https://www.formula-student.nl/job-category/judging-engineering-design/", "dimensions": [720, 405], "bytes": 23024, "pos": "center 35%"}, {"filename": "cover-resources.webp", "slot": "cover-resources", "sourceType": "scraped_real", "credit": "图源：ETH Zürich AMZ Racing", "sourceUrl": "https://mavt.ethz.ch/news-and-events/d-mavt-news/2026/01/amz-reaches-number-1-in-formula-student-world-rankings.html", "dimensions": [960, 540], "bytes": 78624, "pos": "center 42%"}, {"filename": "insp-tilt.webp", "slot": "insp-tilt", "sourceType": "scraped_real", "credit": "图源：ETH Zürich AMZ Racing", "sourceUrl": "https://mavt.ethz.ch/news-and-events/events/focus-rollout/focus-rollout-2024/formula-student-electric.html", "dimensions": [760, 428], "bytes": 38462, "pos": "center 52%"}, {"filename": "insp-brake.webp", "slot": "insp-brake", "sourceType": "scraped_real", "credit": "图源：Ü Motorsport URJC Madrid", "sourceUrl": "https://u-motorsport.urjc.es/?page_id=365", "dimensions": [760, 428], "bytes": 58398, "pos": "45% 56%"}, {"filename": "insp-egress.webp", "slot": "insp-egress", "sourceType": "scraped_real", "credit": "图源：HERE / Formula Student", "sourceUrl": "https://www.here.com/learn/blog/formula-student-beats-pro-racing", "dimensions": [760, 428], "bytes": 56076, "pos": "center 48%"}, {"filename": "insp-scrut.webp", "slot": "insp-scrut", "sourceType": "scraped_real", "credit": "图源：IMechE Formula Student UK", "sourceUrl": "https://www.imeche.org/news/news-article/formula-student-2025-scrutineering-queue", "dimensions": [760, 428], "bytes": 56428, "pos": "center 48%"}];
-const importRules = {"catalogAids": {"BV19BuC6BEHE": 117080271685607, "BV1VH4y1P72u": 1053753220, "BV1VqKw67ERR": 116939426892520, "BV1n7411A7Z6": 90232308, "BV1Mm411Q7HU": 1900754714, "BV1mV4y1o72n": 867868253, "BV157411a7Dc": 87287840, "BV1t7411e7Jr": 84570529, "BV1XTC8zwEfr": 117751226112325, "BV1ua4y1U73i": 663581270, "BV144411D7SX": 63677400, "BV1nod3BuENe": 116539122522896, "BV1atz4B4E8q": 115955762074057, "BV1GG4y1a7u8": 814523924, "BV1NS4y1o7fM": 723267397, "BV1fJ411y7dN": 78816246, "BV19W411578p": 22497603, "BV1EjSszGE7A": 117839591637918, "BV18A4m1L7h7": 1100086114, "BV1EjSszGEjG": 117839591637967, "BV1wrFuzjE9P": 116001781848687, "BV1Tq4y1h7JJ": 593602166, "BV13V41197Xi": 411501558, "BV1jFAeeXEj6": 114025409157124, "BV1YK4y1m7Pq": 930006695, "BV1dJ411k7o8": 78946072, "BV1gQ4y1M79o": 710041084, "BV1JWmhYyEkq": 113470787818073, "BV1rz17YuEhb": 113385375012907, "BV14g3g6iEeu": 116980615026456, "BV1Cj411f7wk": 91064758}, "token": "(?<![A-Za-z0-9_.])(?:(?:https?://)?(?:[\\w-]+\\.)*bilibili\\.com/video/)?(?:(BV[A-Za-z0-9]{10})|av([1-9][0-9]{0,14}))(?![A-Za-z0-9])|(?<![A-Za-z0-9_.])(?:https?://)?b23\\.tv/([A-Za-z0-9_-]+)", "episode": "第[0-9]{1,3}期|(?<![0-9])[0-9]{2,3}(?![0-9])", "stageChapters": {"braking": [5, 5, 5, 7, 7, 5], "ev": [8, 8, 8, 8, 8, 8], "chassis": [2, 2, 2, 2, 2, 2, 2, 2], "aero": [9, 9, 9, 9, 9, 9], "suspension": [3, 4, 4, 4, 4, 10]}, "groups": [["Fury电气组|Bobb1y灬", "Fury 电气组 2024 全体培训"], ["FSG Academy.*电气车检|EESC-USP.*遥测", "国际车检与遥测实操"], ["开赛车的工程师|飙狂男", "开赛车的工程师"], ["差速器|LSD|轮毂|轮边|轴承|预载", "轮边总成、轮毂与差速器"], ["制动|平衡杆|双回路|主缸|卡钳|四轮抱死", "制动系统设计与安全校核"], ["OptimumG|葉湘倫的秘密", "OptimumG 悬架与轮胎研讨会"], ["赛博算命|战术二狗子", "FSAE 空动【赛博算命】第一季"], ["莞翎", "莞翎车队【01–08】"], ["车架速成|sleepy-beluga", "FSAE 车架速成"], ["从零开始画赛车09|天印泠风", "车队入门与建模"], ["从零开始画赛车", "从零开始画赛车"]], "stages": [["ev", 2, "安全回路|SDC|IMD|急停|互锁|电气车检|BOTS|E-Stop"], ["ev", 3, "预充电?|(?<![a-z])AIR(?![a-z])"], ["ev", 4, "电池箱|电池介绍|BMS"], ["ev", 5, "APPS|BSPD|VCU"], ["ev", 6, "DBC|(?<![a-z])CAN(?![a-z])|V *字?[型形] *开发|遥测|淋雨测试"], ["ev", 1, "TSAL|HVD|高低压隔离|高压隔离|电车三电|Fury电气组"], ["braking", 6, "四轮抱死|制动车检|急刹测试"], ["braking", 5, "差速器|LSD|预载|传动"], ["braking", 4, "轮边|轮毂|轴承"], ["braking", 3, "卡钳|制动盘|热容|制动底板|踏板盒"], ["braking", 2, "平衡杆|双回路|主缸|制动计算"], ["braking", 1, "制动科普|制动分配|制动力分配|制动系统|制动载荷"], ["aero", 5, "压力中心|气动平衡|CoP|尾翼|后翼|推头|过转"], ["aero", 4, "扩散器|侧箱|底板|喉道|文丘里|散热通道|diffuser"], ["aero", 3, "端板|外洗|前轮尾流|前翼|front wing"], ["aero", 2, "缝隙流|多段翼|翼型|襟翼|slot gap|airfoil|空套01|空套建模|从零开始画赛车09"], ["aero", 6, "CFD|毛线|滑行|风洞|赛道标定|y\\+"], ["aero", 1, "空套|空动|空气动力|赛博算命|规则盒|下压力|风阻|aero"], ["suspension", 6, "ADAMS|最大发挥赛车性能|调校|驾驶|性能工程|胎温"], ["suspension", 4, "阿克曼|主销|悬架转向"], ["braking", 4, "立柱"], ["suspension", 5, "摇臂|杠杆比|阻尼|偏频|推杆|拉杆"], ["suspension", 2, "载荷转移|侧倾中心"], ["suspension", 3, "双叉臂|双横臂|运动学|瞬心|外倾"], ["suspension", 1, "轮胎|摩擦圆|载荷敏感性|车辆动态"], ["suspension", 3, "悬架|悬挂"], ["chassis", 8, "拓扑|车架轻量化|车检闭环"], ["chassis", 7, "极限工况|急转弯|紧急制动|弯曲工况|强度校核"], ["chassis", 6, "扭转刚度|弯曲刚度|刚度标定|抗扭"], ["chassis", 5, "模态|有限元|梁单元|振型|FEA"], ["chassis", 4, "夹具|焊接|焊装|坡口|剖口|车架加工|鱼嘴|车架速成03"], ["chassis", 2, "RAMSIS|座椅|头枕|人机|人体优化|坐姿|从零开始画赛车1[012]"], ["chassis", 3, "线框|硬点|基座标|基坐标|车架建模|CATIA|从零开始画赛车|车架速成0[12]"], ["braking", 6, "车检"], ["chassis", 1, "车架|防滚|保护笼|座舱|桁架|主环|chassis|SES"]], "chapters": [[4, "悬架|悬挂|转向|减振|双横臂"], [5, "制动|刹车|卡钳"], [6, "发动机|进气|排气|燃油"], [7, "传动|差速器|变速|半轴"], [8, "电控|电子|线束|数采|单片机|电池|电机|CAN总线"], [3, "车辆动力学|赛车动力学|轮胎|载荷转移|抓地"], [10, "驾驶|车手|测试|试车|赛道"], [1, "整车|总体|总布置|FSAE|FSCC"]], "seasonStages": [1, 3, 3, 4, 4, 5, 5, 6, 6]};
+const importRules = {"catalogAids": {"BV19BuC6BEHE": 117080271685607, "BV1VH4y1P72u": 1053753220, "BV1VqKw67ERR": 116939426892520, "BV1n7411A7Z6": 90232308, "BV1Mm411Q7HU": 1900754714, "BV1mV4y1o72n": 867868253, "BV157411a7Dc": 87287840, "BV1t7411e7Jr": 84570529, "BV1XTC8zwEfr": 117751226112325, "BV1ua4y1U73i": 663581270, "BV144411D7SX": 63677400, "BV1nod3BuENe": 116539122522896, "BV1atz4B4E8q": 115955762074057, "BV1GG4y1a7u8": 814523924, "BV1NS4y1o7fM": 723267397, "BV1fJ411y7dN": 78816246, "BV19W411578p": 22497603, "BV1EjSszGE7A": 117839591637918, "BV18A4m1L7h7": 1100086114, "BV1EjSszGEjG": 117839591637967, "BV1wrFuzjE9P": 116001781848687, "BV1Tq4y1h7JJ": 593602166, "BV13V41197Xi": 411501558, "BV1jFAeeXEj6": 114025409157124, "BV1YK4y1m7Pq": 930006695, "BV1dJ411k7o8": 78946072, "BV1gQ4y1M79o": 710041084, "BV1JWmhYyEkq": 113470787818073, "BV1rz17YuEhb": 113385375012907, "BV14g3g6iEeu": 116980615026456, "BV1Cj411f7wk": 91064758}, "token": "(?<![A-Za-z0-9_.])(?:(?:https?://)?(?:[\\w-]+\\.)*bilibili\\.com/video/)?(?:(BV[A-Za-z0-9]{10})|av([1-9][0-9]{0,14}))(?![A-Za-z0-9])|(?<![A-Za-z0-9_.])(?:https?://)?b23\\.tv/([A-Za-z0-9_-]+)", "episode": "第[0-9]{1,3}期|(?<![0-9])[0-9]{2,3}(?![0-9])", "stageChapters": {"machining": [2, 2, 7, 2, 2, 2], "braking": [5, 5, 5, 7, 7, 5], "ev": [8, 8, 8, 8, 8, 8], "chassis": [2, 2, 2, 2, 2, 2, 2, 2], "aero": [9, 9, 9, 9, 9, 9], "suspension": [3, 4, 4, 4, 4, 10]}, "groups": [["Fury电气组|Bobb1y灬", "Fury 电气组 2024 全体培训"], ["FSG Academy.*电气车检|EESC-USP.*遥测", "国际车检与遥测实操"], ["开赛车的工程师|飙狂男", "开赛车的工程师"], ["差速器|LSD|轮毂|轮边|轴承|预载", "轮边总成、轮毂与差速器"], ["制动|平衡杆|双回路|主缸|卡钳|四轮抱死", "制动系统设计与安全校核"], ["OptimumG|葉湘倫的秘密", "OptimumG 悬架与轮胎研讨会"], ["赛博算命|战术二狗子", "FSAE 空动【赛博算命】第一季"], ["莞翎", "莞翎车队【01–08】"], ["车架速成|sleepy-beluga", "FSAE 车架速成"], ["从零开始画赛车09|天印泠风", "车队入门与建模"], ["从零开始画赛车", "从零开始画赛车"]], "stages": [["machining", 6, "三坐标|千分尺|游标卡尺|首件检验|外协报价"], ["machining", 3, "公差配合|公差与配合|形位公差|GD&T|位置度|H7/[gkp]6"], ["machining", 2, "DFM|可制造性|结构工艺性|刀柄干涉|内圆角"], ["machining", 4, "阳极氧化|6061|7075|4130|热处理"], ["machining", 5, "六点定位|对称退焊|氩弧焊|TIG焊|机床夹具"], ["machining", 1, "机加工|CNC|五轴加工|水刀切割"], ["ev", 2, "安全回路|SDC|IMD|急停|互锁|电气车检|BOTS|E-Stop"], ["ev", 3, "预充电?|(?<![a-z])AIR(?![a-z])"], ["ev", 4, "电池箱|电池介绍|BMS"], ["ev", 5, "APPS|BSPD|VCU"], ["ev", 6, "DBC|(?<![a-z])CAN(?![a-z])|V *字?[型形] *开发|遥测|淋雨测试"], ["ev", 1, "TSAL|HVD|高低压隔离|高压隔离|电车三电|Fury电气组"], ["braking", 6, "四轮抱死|制动车检|急刹测试"], ["braking", 5, "差速器|LSD|预载|传动"], ["braking", 4, "轮边|轮毂|轴承"], ["braking", 3, "卡钳|制动盘|热容|制动底板|踏板盒"], ["braking", 2, "平衡杆|双回路|主缸|制动计算"], ["braking", 1, "制动科普|制动分配|制动力分配|制动系统|制动载荷"], ["aero", 5, "压力中心|气动平衡|CoP|尾翼|后翼|推头|过转"], ["aero", 4, "扩散器|侧箱|底板|喉道|文丘里|散热通道|diffuser"], ["aero", 3, "端板|外洗|前轮尾流|前翼|front wing"], ["aero", 2, "缝隙流|多段翼|翼型|襟翼|slot gap|airfoil|空套01|空套建模|从零开始画赛车09"], ["aero", 6, "CFD|毛线|滑行|风洞|赛道标定|y\\+"], ["aero", 1, "空套|空动|空气动力|赛博算命|规则盒|下压力|风阻|aero"], ["suspension", 6, "ADAMS|最大发挥赛车性能|调校|驾驶|性能工程|胎温"], ["suspension", 4, "阿克曼|主销|悬架转向"], ["braking", 4, "立柱"], ["suspension", 5, "摇臂|杠杆比|阻尼|偏频|推杆|拉杆"], ["suspension", 2, "载荷转移|侧倾中心"], ["suspension", 3, "双叉臂|双横臂|运动学|瞬心|外倾"], ["suspension", 1, "轮胎|摩擦圆|载荷敏感性|车辆动态"], ["suspension", 3, "悬架|悬挂"], ["chassis", 8, "拓扑|车架轻量化|车检闭环"], ["chassis", 7, "极限工况|急转弯|紧急制动|弯曲工况|强度校核"], ["chassis", 6, "扭转刚度|弯曲刚度|刚度标定|抗扭"], ["chassis", 5, "模态|有限元|梁单元|振型|FEA"], ["chassis", 4, "夹具|焊接|焊装|坡口|剖口|车架加工|鱼嘴|车架速成03"], ["chassis", 2, "RAMSIS|座椅|头枕|人机|人体优化|坐姿|从零开始画赛车1[012]"], ["chassis", 3, "线框|硬点|基座标|基坐标|车架建模|CATIA|从零开始画赛车|车架速成0[12]"], ["braking", 6, "车检"], ["chassis", 1, "车架|防滚|保护笼|座舱|桁架|主环|chassis|SES"]], "chapters": [[4, "悬架|悬挂|转向|减振|双横臂"], [5, "制动|刹车|卡钳"], [6, "发动机|进气|排气|燃油"], [7, "传动|差速器|变速|半轴"], [8, "电控|电子|线束|数采|单片机|电池|电机|CAN总线"], [3, "车辆动力学|赛车动力学|轮胎|载荷转移|抓地"], [10, "驾驶|车手|测试|试车|赛道"], [1, "整车|总体|总布置|FSAE|FSCC"]], "seasonStages": [1, 3, 3, 4, 4, 5, 5, 6, 6]};
 const machiningSources = {"hub": {"title": "How to design parts for CNC machining  | Protolabs Network", "url": "https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/", "verifiedDate": "2026-12-26"}, "cnc": {"title": "CNC machining design guide | Protolabs Network (formerly Hubs)", "url": "https://www.hubs.com/guides/cnc-machining/", "verifiedDate": "2026-12-26"}, "mat": {"title": "How do you select the right materials for CNC machining? | Protolabs Network", "url": "https://www.hubs.com/knowledge-base/selecting-right-cnc-material/", "verifiedDate": "2026-12-26"}, "steel": {"title": "AISI 4130 Alloy Steel (UNS G41300)", "url": "https://www.azom.com/article.aspx?ArticleID=6742", "verifiedDate": "2026-12-26"}, "ti": {"title": "Titanium Alloys - Ti6Al4V Grade 5", "url": "https://www.azom.com/article.aspx?ArticleID=1547", "verifiedDate": "2026-12-26"}, "gb": {"title": "42CrMo Steel Equivalent, Chemical Composition, Mechanical Properties", "url": "https://www.theworldmaterial.com/42crmo-steel-equivalent-composition-properties/", "verifiedDate": "2026-12-26"}, "cr": {"title": "40Cr Steel Equivalent, Mechanical Properties & Chemical Composition", "url": "https://www.theworldmaterial.com/40cr-steel/", "verifiedDate": "2026-12-26"}, "bfit": {"title": "7—Fits and Internal Clearance | NSK Global", "url": "https://www.nsk.com/tools-resources/abc-bearings/fits-and-internal-clearance/", "verifiedDate": "2026-12-26"}, "qc": {"title": "CMM (Coordinate Measuring Machine) | KEYENCE America", "url": "https://www.keyence.com/products/3d-measure/cmm/", "verifiedDate": "2026-12-26"}, "shop": {"title": "Lathe - makerhub", "url": "https://maker-hub.georgefox.edu/wiki/Lathe", "verifiedDate": "2026-12-26"}, "iso": {"title": "ISO Preferred Fits Chart (Hole Basis) | NORAMARK", "url": "https://www.noramark.com/resources/charts/preferred-fits-chart/", "verifiedDate": "2026-12-26"}, "ss": {"title": "Stainless Steel - Grade 304 (UNS S30400)", "url": "https://www.azom.com/article.aspx?ArticleID=965", "verifiedDate": "2026-12-26"}};
 // 本文件由原书《大学生方程式赛车设计》（367页扫描版）目录提取，并与 10 大系统导读元数据合并。
 
@@ -2892,8 +2892,63 @@ const seriesWorkflows = {
       ['差速器预载可复现？','保留油温与起滑扭矩记录。','7.3.3'],
       ['急刹整改已复测？','归档四轮轮速、脚感和管路检查表。','5.1']
     ]
+  },
+  machining: {
+    slug:'machining', diagram:'machining', shortName:'机加工艺', highlight:'从毛坯到首件',
+    title:'机加工艺与赛车零件制造全流程',
+    subtitle:'跟着一件赛车立柱，从选毛坯、审图走到装夹和首件验收。',
+    notice:'按 B 站公开标题、分集目录与站内工艺指南编绘，未逐帧听写原声。示意用于评审，交付以批准图纸、材料证明和当季规则为准。',
+    videos:[
+      {"bv": "BV1eF41177RS", "aid": 299057061, "title": "如何制造一辆大学生方程式", "uploader": "吉林大学吉速电车队", "durationSec": 214, "durationText": "03:34", "stage": 1, "role": "FSAE 制造概览", "seriesGroup": "路线与设计"},
+      {"bv": "BV1sw411C7Zh", "aid": 319719685, "title": "CNC五轴加工技术解析第三期", "uploader": "CNC技术应用", "durationSec": 327, "durationText": "05:27", "stage": 1, "role": "五轴加工原理", "seriesGroup": "路线与设计"},
+      {"bv": "BV1ctqwBYEsb", "aid": 115847666407419, "title": "机械制造工艺学【全160讲】【含资料】【国家级精品课】", "uploader": "爱学习的小刚子", "durationSec": 41569, "durationText": "11:32:49", "stage": 2, "role": "选看 P25–33 · 孔槽与刀具可达性（时长为全集）", "seriesGroup": "路线与设计", "part": 25},
+      {"bv": "BV1494y1X7Zi", "aid": 343150536, "title": "七种高性能铣刀的操作和讲解！玉米，方肩，倒角，仿形，圆盘，锯片，陶瓷铣刀", "uploader": "富兰地技术应用", "durationSec": 382, "durationText": "06:22", "stage": 2, "role": "刀型与让位", "seriesGroup": "路线与设计"},
+      {"bv": "BV1w64y1c75L", "aid": 584127648, "title": "尺寸公差、形位公差、粗糙度、公差标注讲解", "uploader": "小丸子机械学院", "durationSec": 553, "durationText": "09:13", "stage": 3, "role": "图纸标注", "seriesGroup": "图纸与材料"},
+      {"bv": "BV1L5keBFEzu", "aid": 115920865331674, "title": "公差叠加分析基础及与几何尺寸与公差配合的原理Basics of Tolerance Stack-up Analysis and Fits with GD&T", "uploader": "一刀897", "durationSec": 2718, "durationText": "45:18", "stage": 3, "role": "配合与公差链", "seriesGroup": "图纸与材料"},
+      {"bv": "BV1KV4y1978f", "aid": 866623016, "title": "工业阳极氧化——全流程详细讲解", "uploader": "湿气太重", "durationSec": 840, "durationText": "14:00", "stage": 4, "role": "氧化流程", "seriesGroup": "图纸与材料"},
+      {"bv": "BV1WM411K7sV", "aid": 527425266, "title": "铝合金阳极氧化——挂具的挂点该如何设计", "uploader": "湿气太重", "durationSec": 114, "durationText": "01:54", "stage": 4, "role": "挂点与外观面", "seriesGroup": "图纸与材料"},
+      {"bv": "BV1bV41147wf", "aid": 418576294, "title": "《机械制造技术基础》--六点定位原理", "uploader": "龙猫龙猫大龙猫-", "durationSec": 1510, "durationText": "25:10", "stage": 5, "role": "定位原理", "seriesGroup": "制造与检验"},
+      {"bv": "BV1Lx411B7Zd", "aid": 12236161, "title": "如何选择和使用氩弧焊Welding Basics & How-To TIG Weld", "uploader": "softkitty87", "durationSec": 4395, "durationText": "01:13:15", "stage": 5, "role": "TIG 工艺", "seriesGroup": "制造与检验"},
+      {"bv": "BV1684y1w78U", "aid": 611267942, "title": "测量技术：外径千分尺 ～「使用方法+读数方法」～", "uploader": "万户生", "durationSec": 238, "durationText": "03:58", "stage": 6, "role": "外径测量", "seriesGroup": "制造与检验"},
+      {"bv": "BV1944y1S75n", "aid": 988496331, "title": "【手把手掌握三坐标测量】教学三坐标介绍（实操讲解）", "uploader": "顾群老师高端量具培训", "durationSec": 706, "durationText": "11:46", "stage": 6, "role": "三坐标实操", "seriesGroup": "制造与检验"}
+    ],
+    stages:[
+      {title:'工艺路线与毛坯选型', shortTitle:'选型与下料', phase:'工艺规划', machiningRefs:['m-01','m-02','m-03'],
+        deliverable:'带余量的毛坯图与工序卡', keywords:'CNC 车铣钻 三轴 五轴 水刀 激光 切管',
+        cards:{red:'立柱先圈出轴承孔和安装面，确认下料余量足够加工出共同基准。',blue:'三轴能从固定方向进刀。斜孔多时，比较多次翻面找正与五轴定位的总成本。',green:'沿每个孔看进去，画出刀具进入和退出的方向，再数需要几次装夹。'}},
+      {title:'DFM 可制造性设计审查', shortTitle:'DFM 设计', phase:'刀具可达', machiningRefs:['m-04','m-05'],
+        deliverable:'刀具包络与薄壁夹持图', keywords:'DFM 内圆角 深径比 薄壁 装夹',
+        cards:{red:'用完整刀柄扫过最深处，检查碰壁、排屑和夹爪干涉。薄壁背面留支撑。',blue:'初筛取内圆角 R ≥ 腔深/3、孔深 ≤ 4D（D 为孔径）。这些是询价经验值，需与车间确认。',green:'试把腔深从 18 mm 改到 12 mm，建议内圆角就从 6 mm 降到 4 mm。再查配对件是否需要倒角。'}},
+      {title:'公差配合与 GD&T 工程图', shortTitle:'公差图纸', phase:'尺寸链', machiningRefs:['m-06','m-07'],
+        deliverable:'极限间隙表与基准标注图', keywords:'公差配合 GD&T 位置度 H7 g6 k6 p6',
+        subModes:[
+          {label:'间隙配合 H7/g6',desc:'轴带低于孔带。',highlight:'最小孔与最大轴之间的余量'},
+          {label:'过渡配合 H7/k6',desc:'轴带与孔带重叠。',highlight:'孔减轴的结果如何跨过零点'},
+          {label:'过盈压装 H7/p6',desc:'轴带高于孔带。',highlight:'最小过盈与最大压装应力'}],
+        cards:{red:'孔径合格仍可能装不上。以安装面和定位孔建基准，另标孔组位置度。',blue:'按 ISO 286 的 Ø25 mm 示例，最小间隙取最小孔减最大轴，最大间隙取最大孔减最小轴。负值表示过盈。',green:'看轴带是否跨入孔带。两带重叠时，实际装配可能松也可能紧。压装前另算应力和温差。'}},
+      {title:'材料牌号、热处理与表面处理', shortTitle:'材料工艺', phase:'状态确认', machiningRefs:['m-08','m-09','m-10','m-11','m-12'],
+        deliverable:'材料状态单与遮蔽图', keywords:'6061 7075 4130 阳极氧化 喷砂 热处理',
+        cards:{red:'核对材质证明、方向和热处理批次。图中强度沿用站内速查表的分档与样本，不能直接作为许用值。',blue:'热处理可能改变形状，氧化膜会改变配合尺寸。把精加工和终检安排到合适的工序。',green:'用颜色标出轴承座孔、接地点和螺纹，和供应商逐处确认遮蔽与挂点。'}},
+      {title:'夹具装夹、切削与焊装实操', shortTitle:'车间制造', phase:'定位与焊接', machiningRefs:['m-02','m-05'],
+        deliverable:'装夹图与焊前焊后坐标表', keywords:'六点定位 3-2-1 TIG 退焊 焊装',
+        cards:{red:'停机确认工件夹紧、刀路避让和防护。焊接按已评定工艺执行，图中箭头只示意顺序。',blue:'底面三点、侧面两点、端面一点限制六个自由度。夹紧力朝向支承，避免把薄壁压弯。',green:'在焊前、点固和脱胎后量同一对角线，判断偏差来自定位还是焊缩。'}},
+      {title:'外协报价、量具质检与安全闭环', shortTitle:'质检闭环', phase:'首件放行', machiningRefs:['m-13','m-14','m-15'],
+        deliverable:'分项报价、首件报告与修订号', keywords:'三坐标 卡尺 千分尺 报价 首件 安全',
+        cards:{red:'报价分列材料、装夹、加工、表处和检测。开工前确认护目镜、集尘与设备防护，异常件隔离。',blue:'按公差和测量不确定度选量具。卡尺查外形，千分尺测轴径，三坐标按图纸基准评价孔位。',green:'让检验员按同一图号复测，再试装。把偏差、修改原因和新版本写回工序卡。'}}
+    ].map((s,i)=>({...s,id:i+1,code:'0'+(i+1),bookRefs:[],articleIds:[],
+      videoBvs:[]})),
+    checks:[
+      ['毛坯留量足够？','标出加工面、余量与翻面顺序。','2.2.3'],
+      ['刀柄能到达槽底？','附刀具包络与支撑图。','2.4'],
+      ['配合极限已复算？','记录基准和位置度检验方法。','7.5.2'],
+      ['材料状态可追溯？','附批次证明与遮蔽范围。','2.2.2'],
+      ['脱胎后已复测？','对照焊前焊后硬点。','2.4'],
+      ['首件批准放行？','核对报价、量具校准、安全记录和图纸版本。','2.4']
+    ]
   }
 };
+
+for (const v of seriesWorkflows.machining.videos) seriesWorkflows.machining.stages[v.stage-1].videoBvs.push(v.bv);
 
 // Keep the first workflow as the default for search, imports and watch links.
 const stagesByVideo = {};
@@ -2906,7 +2961,8 @@ const videoToSeriesStage = Object.fromEntries(Object.entries(stagesByVideo).map(
 
 const systemCouplings = {
   nodes: {
-    aero: {name:'空气动力学', x:114, y:170, notes:[
+    machining: {name:'机加工艺', x:114, y:276, notes:['接收立柱轴承孔配合与硬点基准。','向悬架组返回首件孔位实测值。','试装偏差回写装夹图与定位基准。']},
+    aero: {name:'空气动力学', x:114, y:64, notes:[
       '接收车架的翼架安装点和允许载荷。',
       '向悬架提供不同车速下的前后轴下压力。',
       '用悬架压缩后的离地间隙复核底板气流。']},
@@ -2929,6 +2985,7 @@ const systemCouplings = {
   },
   // Parallel links separate the enclosure limit from the mass and stiffness feedback.
   links: [
+    ['machining','suspension','立柱孔位与配合'],
     ['chassis','suspension','硬点与轮边刚度'],
     ['chassis','aero','翼架载荷传递'],
     ['chassis','ev','防护与防火墙',-21],
@@ -4111,11 +4168,11 @@ function toolRow(i) {
 
 // 构建全局搜索索引（覆盖 6 大内容池）
 const searchIndex = [
-  ['series','全流程专题合集','视频课堂','车架 · 空动 · 悬架 · 电车 · 制动与轮边','全部专题 系列动画 工作室'],
+  ['series','全流程专题合集','视频课堂','车架 · 空动 · 悬架 · 电车 · 制动与轮边 · 机加工艺','全部专题 系列动画 工作室'],
   ['import','快速导入与分析 B 站视频','视频课堂','离线解析 · 本地合集','导入分析 粘贴链接 b23.tv 分享文案 BV av'],
   ...Object.values(seriesWorkflows).flatMap(wf => [
     ['series/' + wf.slug, wf.title, '系列专题', `${wf.videos.length} 条视频 · ${wf.stages.length} 阶段交互动画`,
-      wf.slug === 'braking' ? wf.stages.map(s=>s.keywords).join(' ') :
+      ['braking','machining'].includes(wf.slug) ? wf.stages.map(s=>s.keywords).join(' ') :
       wf.slug === 'ev' ? '电车三电 安全回路 SDC TSAL 预充电 AIR BMS IMD BSPD APPS VCU DBC Fury 淋雨测试' :
       wf.slug === 'suspension' ? '悬架 轮胎 双叉臂 OptimumG 开赛车的工程师 Pat Clarke ADAMS' : wf.slug === 'aero' ? '空动全流程 赛博算命 战术二狗子' : '车架全流程 系列合集 莞翎'],
     ...wf.stages.map(s => ['series/' + wf.slug + '/' + s.id, s.title, '系列专题', s.code + ' · ' + s.phase,
@@ -4738,14 +4795,19 @@ function renderEvWorkflowSvg(index, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
-function renderBrakingDriveSvg(index, subMode = 0) {
-  const s = seriesWorkflows.braking.stages[index];
+function fabricationMarks() {
   const label = (x,y,t,c='ink') => `<text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--${c})">${t}</text>`;
   const path = (d,c='blue',w=3) => `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}"/>`;
   const flow = d => `<path d="${d}" class="flow"/>`;
   const box = (x,y,w,h,c='blue',r=8) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke="var(--${c})" stroke-width="3" fill="var(--${c})" fill-opacity=".1"/>`;
   const ring = (x,y,r,c='blue',w=3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--${c})" stroke-width="${w}"/>`;
   const strip = (t,c='green') => box(40,351,840,60,c)+label(460,389,t,c);
+  return {label,path,flow,box,ring,strip};
+}
+
+function renderBrakingDriveSvg(index, subMode = 0) {
+  const s = seriesWorkflows.braking.stages[index];
+  const {label,path,flow,box,ring,strip} = fabricationMarks();
   let art;
   if (index === 0) {
     art = label(222,49,'急刹 · 载荷向前轴转移','blue') +
@@ -4824,7 +4886,72 @@ function renderBrakingDriveSvg(index, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
+function renderMachiningWorkflowSvg(index, subMode = 0) {
+  const s = seriesWorkflows.machining.stages[index];
+  const {label,path,flow,box,ring,strip} = fabricationMarks();
+  let art;
+  if (index === 0) {
+    art = label(167,66,'立柱 · 摇臂 · 支架','blue') +
+      box(54,105,226,205) + path('M94 154L218 131L250 261L139 285Z') +
+      ring(165,207,43) + ring(119,172,10) + ring(220,245,10) +
+      label(167,362,'毛坯形状与余量') + flow('M286 210H350') + path('M353 41V395');
+    ['车削｜回转轴肩','铣钻｜立柱型腔与孔系','激光｜薄板轮廓','水刀｜厚板冷切割','线切割｜导电材料窄缝','折弯｜板件成角','切管｜桁架下料'].forEach((t,i)=>{
+      const y=41+i*59;
+      art += flow(`M355 ${y}H441`) + box(454,y-22,410,44,i<2?'blue':'green') + label(659,y+7,t);
+    });
+  } else if (index === 1) {
+    art = label(225,43,'× 尖内角 · 过深盲槽','red') + label(690,43,'✓ 圆角 · 倒角让位','green') +
+      path('M38 130H177V293H273V130H409V320H38Z','red',4) +
+      path('M504 130H584L600 146V190Q600 242 652 242H728Q780 242 780 190V146L796 130H878V320H504Z','green',4) +
+      box(150,76,150,100,'red') + box(205,176,40,93) + box(616,66,148,50) + box(661,116,58,123) +
+      ring(176,150,27,'red') + ring(274,150,27,'red') + flow('M112 182V267') + flow('M690 135V216') +
+      label(225,116,'刀柄干涉','red') + label(690,289,'合理悬伸 · R ≥ 腔深/3','green') +
+      strip('初筛建议 · 孔深 ≤ 4D，薄壁留支撑，复查刀柄扫掠范围');
+  } else if (index === 2) {
+    const [shaft,lo,hi,part] = [['g6',-20,-7,'踏板滑动导向轴'],['k6',2,15,'摇臂定位销'],['p6',22,35,'支架压入衬套']][subMode];
+    const signed = n => n>0 ? '+'+n : String(n);
+    const y = n => 230-5*n;
+    art = label(280,33,'ISO 286 · Ø25 mm · 偏差 / μm') +
+      path('M88 48V335M88 230H535','ink',2) +
+      [-20,0,20,35].map(n=>label(48,y(n)+7,signed(n))+path(`M80 ${y(n)}h16`,'ink')).join('') +
+      box(128,y(21),166,105,'blue',2) + label(211,168,'基准孔 H7','blue') + label(211,201,'0 … +21') +
+      `<g class="mach-shaft" style="--shift:${hi*5}px" transform="translate(0 ${y(hi)})">` +
+      box(336,0,176,65,'red',2) + label(424,22,'轴 '+shaft,'red') + label(424,55,signed(lo)+' … '+signed(hi)) + '</g>' +
+      box(566,74,318,213,'green') + label(725,118,s.subModes[subMode].label,'green') +
+      label(725,171,'孔 − 轴 / μm') + label(725,211,signed(-hi)+' … '+signed(21-lo),'green') +
+      label(725,259,'示例 · '+part) + strip(['始终有间隙 · 最小 7 μm','可能松也可能紧 · 逐件复核','始终过盈 · 压入前校核环向应力'][subMode]);
+  } else if (index === 3) {
+    art = label(120,48,'材料状态') + label(371,48,'屈服强度 / MPa') + label(648,48,'可焊性') + label(811,48,'零件');
+    [['6061-T6',200,400,'较好','支架'],['7075-T6',400,600,'慎用熔焊','立柱'],['4130 铬钼钢',460,460,'工艺评定','车架管']].forEach(([name,l,h,w,part],i)=>{
+      const y=123+i*87;
+      art += label(120,y+7,name,'blue') + path(`M216 ${y}h310`,'ink',1) +
+        box(216+l/2,y-13,Math.max(5,(h-l)/2),26,'blue',1) +
+        label(370,y-25,l===h?'460 样本':l+' – '+h) + label(648,y+7,w) + label(811,y+7,part,'green');
+    });
+    art += flow('M216 323H520') + strip('喷砂与阳极氧化前 · 标明配合孔、螺纹和接地面的遮蔽范围');
+  } else if (index === 4) {
+    art = label(224,46,'3–2–1 · 定位基准','blue') + label(690,46,'对称退焊 · 分段控热','blue') +
+      box(66,154,300,154) + path('M66 154L140 98H440L366 154M440 98V252L366 308') +
+      [[110,310],[296,262],[322,310],[172,96],[363,96],[402,227]].map(([x,y],i)=>ring(x,y,15,'green',4)+label(x,y+7,i+1)).join('') +
+      flow('M105 206H318') + label(179,256,'进刀方向') +
+      box(508,102,360,86) + box(508,204,360,86) + path('M508 196H868','red',4) +
+      flow('M670 162H542') + flow('M706 162H834') + label(606,136,'①') + label(770,136,'②') +
+      label(688,255,'交替施焊 · 脱胎复测') + strip('底面 3 点支承 · 侧面 2 点导向 · 端面 1 点止推');
+  } else {
+    art = label(460,43,'外协报价 · 材料、装夹、加工、表处和检测分列') +
+      box(28,83,260,204) + box(343,83,232,204) + box(630,83,260,204,'green') +
+      label(158,122,'首件检验','blue') + label(459,122,'试装复核','blue') + label(760,122,'安全防护','green') +
+      path('M77 154V211L96 192V169H240M177 154V210L158 192V169M115 154h125') +
+      ring(459,184,41) + ring(459,184,25,'green') + path('M694 158H826L813 201H778L760 180L742 201H707Z','green') +
+      label(158,260,'卡尺 / 千分尺 / 三坐标') + label(459,260,'孔位与间隙') + label(760,260,'护目镜与集尘') +
+      flow('M293 184H336') + flow('M581 184H624') + flow('M760 294Q760 382 669 382H557') +
+      box(64,349,479,65,'green') + label(303,390,'01 · 工艺路线与图纸更新','green');
+  }
+  return workflowSheet(s,subMode,art);
+}
+
 const workflowDiagramRenderers = {
+  machining:renderMachiningWorkflowSvg,
   braking:renderBrakingDriveSvg,
   ev:renderEvWorkflowSvg,
   frame:renderChassisWorkflowSvg, aero:renderAeroWorkflowSvg, suspension:renderSuspensionWorkflowSvg
@@ -5003,7 +5130,7 @@ function seriesVideo(item, directory = false) {
     ${directory ? `<button data-jump-stage="${item.stage}" aria-label="跳到阶段 ${pad(item.stage)}">${pad(item.stage)} ↗</button>` : ''}
     <div><strong>${escapeText(item.title)}</strong>${item.apiTitle ? `<small>B 站现题 · ${escapeText(item.apiTitle)}</small>` : ''}<small>${local ? '<b class="series-badge">本地导入</b>' : item.role} · UP ${escapeText(item.uploader || '待补')} · ${escapeText(item.durationText || '时长待补')}${item.userPick ? ' · 用户投稿' : ''}</small></div>
     <div>${id != null ? `<a href="#watch/${id}">站内详情</a>` : ''}
-    <a href="${item.canonicalUrl || biliUrl(item)}" target="_blank" rel="noopener noreferrer">B 站原帖 ↗</a>
+    <a href="${item.canonicalUrl || biliUrl(item) + (item.part ? '?p='+item.part : '')}" target="_blank" rel="noopener noreferrer">B 站原帖 ↗</a>
     ${local ? removeImportButton(item) : ''}</div>
   </div>`;
 }
@@ -5055,11 +5182,13 @@ function seriesStage(wf, index, mode = 0) {
     <section class="stage-videos"><h3>本阶段配套视频</h3>
       ${wf.videos.filter(v => v.stage === s.id).map(v => seriesVideo(v)).join('')}
       <div class="stage-refs">
+        ${(s.machiningRefs || []).map(id=>`<a href="#machining/${id}">指南 · ${machiningGuides.find(g=>g.id===id).title}</a>`).join('')}
+        ${wf.slug==='machining' && s.id===5 ? '<a href="#watch/7">车架焊接夹具搭建</a><a href="#series/chassis/4">钢管坡口展开与焊接视频</a>' : ''}
         ${s.bookRefs.map(([key,label]) => `<a href="#chapter/${key}">原书 ${key.split('/')[1]} · ${label}</a>`).join('')}
         ${s.articleIds.map(id => `<a href="#article/${id}">精读 · ${articles[id].title}</a>`).join('')}
         ${(s.calcIds || []).map(i=>i === 'tools' ? '<a href="#tools">工具 · 轮胎曲线</a>' :
           `<a href="#calc/${i}">计算 · ${tools[i][1]}</a>`).join('')}
-        ${s.id === wf.stages.length ? `<button data-jump-stage="1">回到 01 · ${wf.slug === 'braking' ? '制动分配与目标复核' : wf.slug === 'suspension' ? '轮胎目标与外倾复核' : '规则复核'} ↩</button>` : ''}
+        ${s.id === wf.stages.length ? `<button data-jump-stage="1">回到 01 · ${wf.slug === 'machining' ? '工艺路线与图纸更新' : wf.slug === 'braking' ? '制动分配与目标复核' : wf.slug === 'suspension' ? '轮胎目标与外倾复核' : '规则复核'} ↩</button>` : ''}
       </div>
     </section>`;
 }
@@ -5515,6 +5644,7 @@ function renderMachining(route) {
   return `<div class="wrap page-wrap mach">
     ${moduleBanner('mach-l1','WORKSHOP　/　FSAE','机加工艺',`4 层　/　${machiningGuides.length} 篇指南　/　3 张速查表　/　<span style="white-space:nowrap">${Object.keys(machiningSources).length} 个核验来源</span>`,
       '<button class="btn-pill solid" data-jump="mach-tables">工程速查表 ↓</button>')}
+    <div class="mach-options"><a href="#series/machining">制造全流程 · 6 阶段动画与视频 →</a></div>
     <div class="mach-layers">${layerKeys.map(k=>`<button data-layer="${k}" aria-pressed="${k===layer}">
       <span class="mach-cover" style="background-image:var(--img-${layerCover(k)})"><b>${k}　/　${machiningGuides.filter(g=>g.layer===k).length} 篇</b></span>
       <strong>${machLayers[k]}</strong></button>`).join('')}</div>
@@ -5545,6 +5675,8 @@ function machiningDetail(g) {
   return `<div class="wrap page-wrap mach">
     ${moduleBanner(layerCover(g.layer),g.layer+'　/　'+g.layerTitle,g.title,g.subtitle,
       `<div class="mach-actions">${starBtn('machining/'+g.id)} ${g.difficulty} · 约 ${g.readMin} 分钟</div>`,'machining')}
+    <div class="mach-options">${seriesWorkflows.machining.stages.filter(s=>s.machiningRefs.includes(g.id))
+      .map(s=>`<a href="#series/machining/${s.id}">制造动画 · ${s.code} ${s.shortTitle} →</a>`).join('')}</div>
     <article class="mach-detail"><strong>${g.summary}</strong>
       <h2>工程规则</h2><div class="mach-rules">${machTable(['检查对象','判定依据','加工与验证'],g.rules.map(r=>[r.metric,r.value,r.note]))}</div>
       <h2>常见误区</h2><div class="mach-pitfalls">${g.pitfalls.map(p=>`<div><b>别这么做</b>${p.bad}</div><div><b>应该这么做</b>${p.good}</div>`).join('')}</div>
@@ -5757,7 +5889,7 @@ function renderHome() {
           <a href="#article/2"><span>${pad(articles[2].order)}. 初二数学看懂轮胎与调校</span>${icon('arrow-right', 14)}</a>
           <a href="#article/3"><span>${pad(articles[3].order)}. 极简悬架运动学指南</span>${icon('arrow-right', 14)}</a>
           <a href="#series/suspension"><span>专题：轮胎与双叉臂悬架（14 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
-          <a href="#series"><span>5 大专题 · 查看学习进度</span>${icon('arrow-right', 14)}</a>
+          <a href="#series"><span>${Object.keys(seriesWorkflows).length} 大专题 · 查看学习进度</span>${icon('arrow-right', 14)}</a>
           <a href="#series/chassis"><span>专题：车架设计全流程（28 视频 · 8 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#calc/2"><span>工具：悬架偏频 + 经验标尺</span>${icon('arrow-right', 14)}</a>
         </div>
@@ -6528,7 +6660,7 @@ function renderVideos() {
       </div>
     </div>
     <div class="videos-hub-bar">
-      <span><a href="#series"><span>5 大专题 · </span>车架28 / 空动11 / 悬架14 / 电车15 / 制动9</a></span>
+      <span><a href="#series"><span>6 大专题 · </span>车架28 / 空动11 / 悬架14 / 电车15 / 制动9 / 加工12</a></span>
       <a href="#import">＋ 导入视频</a>
     </div>
     ${importStrip()}

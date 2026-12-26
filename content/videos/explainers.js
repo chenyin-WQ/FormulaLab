@@ -563,8 +563,63 @@ const seriesWorkflows = {
       ['差速器预载可复现？','保留油温与起滑扭矩记录。','7.3.3'],
       ['急刹整改已复测？','归档四轮轮速、脚感和管路检查表。','5.1']
     ]
+  },
+  machining: {
+    slug:'machining', diagram:'machining', shortName:'机加工艺', highlight:'从毛坯到首件',
+    title:'机加工艺与赛车零件制造全流程',
+    subtitle:'跟着一件赛车立柱，从选毛坯、审图走到装夹和首件验收。',
+    notice:'按 B 站公开标题、分集目录与站内工艺指南编绘，未逐帧听写原声。示意用于评审，交付以批准图纸、材料证明和当季规则为准。',
+    videos:[
+      {"bv": "BV1eF41177RS", "aid": 299057061, "title": "如何制造一辆大学生方程式", "uploader": "吉林大学吉速电车队", "durationSec": 214, "durationText": "03:34", "stage": 1, "role": "FSAE 制造概览", "seriesGroup": "路线与设计"},
+      {"bv": "BV1sw411C7Zh", "aid": 319719685, "title": "CNC五轴加工技术解析第三期", "uploader": "CNC技术应用", "durationSec": 327, "durationText": "05:27", "stage": 1, "role": "五轴加工原理", "seriesGroup": "路线与设计"},
+      {"bv": "BV1ctqwBYEsb", "aid": 115847666407419, "title": "机械制造工艺学【全160讲】【含资料】【国家级精品课】", "uploader": "爱学习的小刚子", "durationSec": 41569, "durationText": "11:32:49", "stage": 2, "role": "选看 P25–33 · 孔槽与刀具可达性（时长为全集）", "seriesGroup": "路线与设计", "part": 25},
+      {"bv": "BV1494y1X7Zi", "aid": 343150536, "title": "七种高性能铣刀的操作和讲解！玉米，方肩，倒角，仿形，圆盘，锯片，陶瓷铣刀", "uploader": "富兰地技术应用", "durationSec": 382, "durationText": "06:22", "stage": 2, "role": "刀型与让位", "seriesGroup": "路线与设计"},
+      {"bv": "BV1w64y1c75L", "aid": 584127648, "title": "尺寸公差、形位公差、粗糙度、公差标注讲解", "uploader": "小丸子机械学院", "durationSec": 553, "durationText": "09:13", "stage": 3, "role": "图纸标注", "seriesGroup": "图纸与材料"},
+      {"bv": "BV1L5keBFEzu", "aid": 115920865331674, "title": "公差叠加分析基础及与几何尺寸与公差配合的原理Basics of Tolerance Stack-up Analysis and Fits with GD&T", "uploader": "一刀897", "durationSec": 2718, "durationText": "45:18", "stage": 3, "role": "配合与公差链", "seriesGroup": "图纸与材料"},
+      {"bv": "BV1KV4y1978f", "aid": 866623016, "title": "工业阳极氧化——全流程详细讲解", "uploader": "湿气太重", "durationSec": 840, "durationText": "14:00", "stage": 4, "role": "氧化流程", "seriesGroup": "图纸与材料"},
+      {"bv": "BV1WM411K7sV", "aid": 527425266, "title": "铝合金阳极氧化——挂具的挂点该如何设计", "uploader": "湿气太重", "durationSec": 114, "durationText": "01:54", "stage": 4, "role": "挂点与外观面", "seriesGroup": "图纸与材料"},
+      {"bv": "BV1bV41147wf", "aid": 418576294, "title": "《机械制造技术基础》--六点定位原理", "uploader": "龙猫龙猫大龙猫-", "durationSec": 1510, "durationText": "25:10", "stage": 5, "role": "定位原理", "seriesGroup": "制造与检验"},
+      {"bv": "BV1Lx411B7Zd", "aid": 12236161, "title": "如何选择和使用氩弧焊Welding Basics & How-To TIG Weld", "uploader": "softkitty87", "durationSec": 4395, "durationText": "01:13:15", "stage": 5, "role": "TIG 工艺", "seriesGroup": "制造与检验"},
+      {"bv": "BV1684y1w78U", "aid": 611267942, "title": "测量技术：外径千分尺 ～「使用方法+读数方法」～", "uploader": "万户生", "durationSec": 238, "durationText": "03:58", "stage": 6, "role": "外径测量", "seriesGroup": "制造与检验"},
+      {"bv": "BV1944y1S75n", "aid": 988496331, "title": "【手把手掌握三坐标测量】教学三坐标介绍（实操讲解）", "uploader": "顾群老师高端量具培训", "durationSec": 706, "durationText": "11:46", "stage": 6, "role": "三坐标实操", "seriesGroup": "制造与检验"}
+    ],
+    stages:[
+      {title:'工艺路线与毛坯选型', shortTitle:'选型与下料', phase:'工艺规划', machiningRefs:['m-01','m-02','m-03'],
+        deliverable:'带余量的毛坯图与工序卡', keywords:'CNC 车铣钻 三轴 五轴 水刀 激光 切管',
+        cards:{red:'立柱先圈出轴承孔和安装面，确认下料余量足够加工出共同基准。',blue:'三轴能从固定方向进刀。斜孔多时，比较多次翻面找正与五轴定位的总成本。',green:'沿每个孔看进去，画出刀具进入和退出的方向，再数需要几次装夹。'}},
+      {title:'DFM 可制造性设计审查', shortTitle:'DFM 设计', phase:'刀具可达', machiningRefs:['m-04','m-05'],
+        deliverable:'刀具包络与薄壁夹持图', keywords:'DFM 内圆角 深径比 薄壁 装夹',
+        cards:{red:'用完整刀柄扫过最深处，检查碰壁、排屑和夹爪干涉。薄壁背面留支撑。',blue:'初筛取内圆角 R ≥ 腔深/3、孔深 ≤ 4D（D 为孔径）。这些是询价经验值，需与车间确认。',green:'试把腔深从 18 mm 改到 12 mm，建议内圆角就从 6 mm 降到 4 mm。再查配对件是否需要倒角。'}},
+      {title:'公差配合与 GD&T 工程图', shortTitle:'公差图纸', phase:'尺寸链', machiningRefs:['m-06','m-07'],
+        deliverable:'极限间隙表与基准标注图', keywords:'公差配合 GD&T 位置度 H7 g6 k6 p6',
+        subModes:[
+          {label:'间隙配合 H7/g6',desc:'轴带低于孔带。',highlight:'最小孔与最大轴之间的余量'},
+          {label:'过渡配合 H7/k6',desc:'轴带与孔带重叠。',highlight:'孔减轴的结果如何跨过零点'},
+          {label:'过盈压装 H7/p6',desc:'轴带高于孔带。',highlight:'最小过盈与最大压装应力'}],
+        cards:{red:'孔径合格仍可能装不上。以安装面和定位孔建基准，另标孔组位置度。',blue:'按 ISO 286 的 Ø25 mm 示例，最小间隙取最小孔减最大轴，最大间隙取最大孔减最小轴。负值表示过盈。',green:'看轴带是否跨入孔带。两带重叠时，实际装配可能松也可能紧。压装前另算应力和温差。'}},
+      {title:'材料牌号、热处理与表面处理', shortTitle:'材料工艺', phase:'状态确认', machiningRefs:['m-08','m-09','m-10','m-11','m-12'],
+        deliverable:'材料状态单与遮蔽图', keywords:'6061 7075 4130 阳极氧化 喷砂 热处理',
+        cards:{red:'核对材质证明、方向和热处理批次。图中强度沿用站内速查表的分档与样本，不能直接作为许用值。',blue:'热处理可能改变形状，氧化膜会改变配合尺寸。把精加工和终检安排到合适的工序。',green:'用颜色标出轴承座孔、接地点和螺纹，和供应商逐处确认遮蔽与挂点。'}},
+      {title:'夹具装夹、切削与焊装实操', shortTitle:'车间制造', phase:'定位与焊接', machiningRefs:['m-02','m-05'],
+        deliverable:'装夹图与焊前焊后坐标表', keywords:'六点定位 3-2-1 TIG 退焊 焊装',
+        cards:{red:'停机确认工件夹紧、刀路避让和防护。焊接按已评定工艺执行，图中箭头只示意顺序。',blue:'底面三点、侧面两点、端面一点限制六个自由度。夹紧力朝向支承，避免把薄壁压弯。',green:'在焊前、点固和脱胎后量同一对角线，判断偏差来自定位还是焊缩。'}},
+      {title:'外协报价、量具质检与安全闭环', shortTitle:'质检闭环', phase:'首件放行', machiningRefs:['m-13','m-14','m-15'],
+        deliverable:'分项报价、首件报告与修订号', keywords:'三坐标 卡尺 千分尺 报价 首件 安全',
+        cards:{red:'报价分列材料、装夹、加工、表处和检测。开工前确认护目镜、集尘与设备防护，异常件隔离。',blue:'按公差和测量不确定度选量具。卡尺查外形，千分尺测轴径，三坐标按图纸基准评价孔位。',green:'让检验员按同一图号复测，再试装。把偏差、修改原因和新版本写回工序卡。'}}
+    ].map((s,i)=>({...s,id:i+1,code:'0'+(i+1),bookRefs:[],articleIds:[],
+      videoBvs:[]})),
+    checks:[
+      ['毛坯留量足够？','标出加工面、余量与翻面顺序。','2.2.3'],
+      ['刀柄能到达槽底？','附刀具包络与支撑图。','2.4'],
+      ['配合极限已复算？','记录基准和位置度检验方法。','7.5.2'],
+      ['材料状态可追溯？','附批次证明与遮蔽范围。','2.2.2'],
+      ['脱胎后已复测？','对照焊前焊后硬点。','2.4'],
+      ['首件批准放行？','核对报价、量具校准、安全记录和图纸版本。','2.4']
+    ]
   }
 };
+
+for (const v of seriesWorkflows.machining.videos) seriesWorkflows.machining.stages[v.stage-1].videoBvs.push(v.bv);
 
 // Keep the first workflow as the default for search, imports and watch links.
 const stagesByVideo = {};
@@ -577,7 +632,8 @@ const videoToSeriesStage = Object.fromEntries(Object.entries(stagesByVideo).map(
 
 const systemCouplings = {
   nodes: {
-    aero: {name:'空气动力学', x:114, y:170, notes:[
+    machining: {name:'机加工艺', x:114, y:276, notes:['接收立柱轴承孔配合与硬点基准。','向悬架组返回首件孔位实测值。','试装偏差回写装夹图与定位基准。']},
+    aero: {name:'空气动力学', x:114, y:64, notes:[
       '接收车架的翼架安装点和允许载荷。',
       '向悬架提供不同车速下的前后轴下压力。',
       '用悬架压缩后的离地间隙复核底板气流。']},
@@ -600,6 +656,7 @@ const systemCouplings = {
   },
   // Parallel links separate the enclosure limit from the mass and stiffness feedback.
   links: [
+    ['machining','suspension','立柱孔位与配合'],
     ['chassis','suspension','硬点与轮边刚度'],
     ['chassis','aero','翼架载荷传递'],
     ['chassis','ev','防护与防火墙',-21],

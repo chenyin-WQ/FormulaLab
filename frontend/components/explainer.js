@@ -602,14 +602,19 @@ function renderEvWorkflowSvg(index, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
-function renderBrakingDriveSvg(index, subMode = 0) {
-  const s = seriesWorkflows.braking.stages[index];
+function fabricationMarks() {
   const label = (x,y,t,c='ink') => `<text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--${c})">${t}</text>`;
   const path = (d,c='blue',w=3) => `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}"/>`;
   const flow = d => `<path d="${d}" class="flow"/>`;
   const box = (x,y,w,h,c='blue',r=8) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke="var(--${c})" stroke-width="3" fill="var(--${c})" fill-opacity=".1"/>`;
   const ring = (x,y,r,c='blue',w=3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--${c})" stroke-width="${w}"/>`;
   const strip = (t,c='green') => box(40,351,840,60,c)+label(460,389,t,c);
+  return {label,path,flow,box,ring,strip};
+}
+
+function renderBrakingDriveSvg(index, subMode = 0) {
+  const s = seriesWorkflows.braking.stages[index];
+  const {label,path,flow,box,ring,strip} = fabricationMarks();
   let art;
   if (index === 0) {
     art = label(222,49,'急刹 · 载荷向前轴转移','blue') +
@@ -688,7 +693,72 @@ function renderBrakingDriveSvg(index, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
+function renderMachiningWorkflowSvg(index, subMode = 0) {
+  const s = seriesWorkflows.machining.stages[index];
+  const {label,path,flow,box,ring,strip} = fabricationMarks();
+  let art;
+  if (index === 0) {
+    art = label(167,66,'立柱 · 摇臂 · 支架','blue') +
+      box(54,105,226,205) + path('M94 154L218 131L250 261L139 285Z') +
+      ring(165,207,43) + ring(119,172,10) + ring(220,245,10) +
+      label(167,362,'毛坯形状与余量') + flow('M286 210H350') + path('M353 41V395');
+    ['车削｜回转轴肩','铣钻｜立柱型腔与孔系','激光｜薄板轮廓','水刀｜厚板冷切割','线切割｜导电材料窄缝','折弯｜板件成角','切管｜桁架下料'].forEach((t,i)=>{
+      const y=41+i*59;
+      art += flow(`M355 ${y}H441`) + box(454,y-22,410,44,i<2?'blue':'green') + label(659,y+7,t);
+    });
+  } else if (index === 1) {
+    art = label(225,43,'× 尖内角 · 过深盲槽','red') + label(690,43,'✓ 圆角 · 倒角让位','green') +
+      path('M38 130H177V293H273V130H409V320H38Z','red',4) +
+      path('M504 130H584L600 146V190Q600 242 652 242H728Q780 242 780 190V146L796 130H878V320H504Z','green',4) +
+      box(150,76,150,100,'red') + box(205,176,40,93) + box(616,66,148,50) + box(661,116,58,123) +
+      ring(176,150,27,'red') + ring(274,150,27,'red') + flow('M112 182V267') + flow('M690 135V216') +
+      label(225,116,'刀柄干涉','red') + label(690,289,'合理悬伸 · R ≥ 腔深/3','green') +
+      strip('初筛建议 · 孔深 ≤ 4D，薄壁留支撑，复查刀柄扫掠范围');
+  } else if (index === 2) {
+    const [shaft,lo,hi,part] = [['g6',-20,-7,'踏板滑动导向轴'],['k6',2,15,'摇臂定位销'],['p6',22,35,'支架压入衬套']][subMode];
+    const signed = n => n>0 ? '+'+n : String(n);
+    const y = n => 230-5*n;
+    art = label(280,33,'ISO 286 · Ø25 mm · 偏差 / μm') +
+      path('M88 48V335M88 230H535','ink',2) +
+      [-20,0,20,35].map(n=>label(48,y(n)+7,signed(n))+path(`M80 ${y(n)}h16`,'ink')).join('') +
+      box(128,y(21),166,105,'blue',2) + label(211,168,'基准孔 H7','blue') + label(211,201,'0 … +21') +
+      `<g class="mach-shaft" style="--shift:${hi*5}px" transform="translate(0 ${y(hi)})">` +
+      box(336,0,176,65,'red',2) + label(424,22,'轴 '+shaft,'red') + label(424,55,signed(lo)+' … '+signed(hi)) + '</g>' +
+      box(566,74,318,213,'green') + label(725,118,s.subModes[subMode].label,'green') +
+      label(725,171,'孔 − 轴 / μm') + label(725,211,signed(-hi)+' … '+signed(21-lo),'green') +
+      label(725,259,'示例 · '+part) + strip(['始终有间隙 · 最小 7 μm','可能松也可能紧 · 逐件复核','始终过盈 · 压入前校核环向应力'][subMode]);
+  } else if (index === 3) {
+    art = label(120,48,'材料状态') + label(371,48,'屈服强度 / MPa') + label(648,48,'可焊性') + label(811,48,'零件');
+    [['6061-T6',200,400,'较好','支架'],['7075-T6',400,600,'慎用熔焊','立柱'],['4130 铬钼钢',460,460,'工艺评定','车架管']].forEach(([name,l,h,w,part],i)=>{
+      const y=123+i*87;
+      art += label(120,y+7,name,'blue') + path(`M216 ${y}h310`,'ink',1) +
+        box(216+l/2,y-13,Math.max(5,(h-l)/2),26,'blue',1) +
+        label(370,y-25,l===h?'460 样本':l+' – '+h) + label(648,y+7,w) + label(811,y+7,part,'green');
+    });
+    art += flow('M216 323H520') + strip('喷砂与阳极氧化前 · 标明配合孔、螺纹和接地面的遮蔽范围');
+  } else if (index === 4) {
+    art = label(224,46,'3–2–1 · 定位基准','blue') + label(690,46,'对称退焊 · 分段控热','blue') +
+      box(66,154,300,154) + path('M66 154L140 98H440L366 154M440 98V252L366 308') +
+      [[110,310],[296,262],[322,310],[172,96],[363,96],[402,227]].map(([x,y],i)=>ring(x,y,15,'green',4)+label(x,y+7,i+1)).join('') +
+      flow('M105 206H318') + label(179,256,'进刀方向') +
+      box(508,102,360,86) + box(508,204,360,86) + path('M508 196H868','red',4) +
+      flow('M670 162H542') + flow('M706 162H834') + label(606,136,'①') + label(770,136,'②') +
+      label(688,255,'交替施焊 · 脱胎复测') + strip('底面 3 点支承 · 侧面 2 点导向 · 端面 1 点止推');
+  } else {
+    art = label(460,43,'外协报价 · 材料、装夹、加工、表处和检测分列') +
+      box(28,83,260,204) + box(343,83,232,204) + box(630,83,260,204,'green') +
+      label(158,122,'首件检验','blue') + label(459,122,'试装复核','blue') + label(760,122,'安全防护','green') +
+      path('M77 154V211L96 192V169H240M177 154V210L158 192V169M115 154h125') +
+      ring(459,184,41) + ring(459,184,25,'green') + path('M694 158H826L813 201H778L760 180L742 201H707Z','green') +
+      label(158,260,'卡尺 / 千分尺 / 三坐标') + label(459,260,'孔位与间隙') + label(760,260,'护目镜与集尘') +
+      flow('M293 184H336') + flow('M581 184H624') + flow('M760 294Q760 382 669 382H557') +
+      box(64,349,479,65,'green') + label(303,390,'01 · 工艺路线与图纸更新','green');
+  }
+  return workflowSheet(s,subMode,art);
+}
+
 const workflowDiagramRenderers = {
+  machining:renderMachiningWorkflowSvg,
   braking:renderBrakingDriveSvg,
   ev:renderEvWorkflowSvg,
   frame:renderChassisWorkflowSvg, aero:renderAeroWorkflowSvg, suspension:renderSuspensionWorkflowSvg

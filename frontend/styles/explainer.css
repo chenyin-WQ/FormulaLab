@@ -655,3 +655,6 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
 .spring-link { transform-origin:534px 120px; --travel:scaleX(.91) rotate(-1.9deg); }
 .rocker-link { transform-origin:330px 200px; --travel:rotate(12deg); }
 .push-link { --travel:translate(7.7px,-13px); }
+
+.workflow-svg .mach-shaft { animation:mach-fit .45s ease-out; }
+@keyframes mach-fit { from { translate:0 var(--shift); } to { translate:0 0; } }

@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v15_preview"
+OUT = ROOT / "work/v16_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -114,6 +114,10 @@ def check_palette(page,go):
         ...$$('.stage-submodes [aria-pressed=true]').map(e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor])
     ]""")
     assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
+    go("series/machining/3")
+    fit = page.evaluate("""$$('.workflow-svg text').map(e=>
+        [getComputedStyle(e).fill,getComputedStyle($('.workflow-svg')).backgroundColor])""")
+    assert min(contrast(*pair) for pair in fit)>=4.5,(theme,fit)
     go("series/aero/5")
     aero = page.evaluate("""$$('.workflow-svg text').map(e=>
         [getComputedStyle(e).fill,getComputedStyle($('.workflow-svg')).backgroundColor])""")
@@ -547,6 +551,7 @@ def check_v10_series(page, go, snap):
         page.wait_for_selector(f'[data-workflow-stage="{n}"]')
         assert page.url.endswith(f"#series/chassis/{n}")
     for term,n in [("坡口展开",4),("拓扑优化",8)]:
+        page.wait_for_selector("#finder",state="hidden")
         page.keyboard.press("Control+k")
         page.fill("#finder input",term)
         assert page.locator(f'.matches a[href="#series/chassis/{n}"]').count()==1
@@ -643,6 +648,7 @@ def check_v11_aero_and_importer(page, go, snap):
     assert page.locator(".series-jump-banner a").get_attribute("href")=="#series/aero/1"
     for term,route in [("赛博算命","series/aero"),("压力中心","series/aero/5"),
                        ("RAMSIS","series/chassis/2"),("夹具设计","series/chassis/4"),("导入分析","import")]:
+        page.wait_for_selector("#finder",state="hidden")
         page.keyboard.press("Control+k")
         page.fill("#finder input",term)
         assert page.locator(f'.matches a[href="#{route}"]').count()==1,term
@@ -723,28 +729,93 @@ def check_v11_aero_and_importer(page, go, snap):
     print("v11 aero and importer passed: 11 videos, 6 stages, 3 CoP modes, offline save/export/remove")
 
 
+def check_sheet(page, selector):
+    assert page.locator(selector).evaluate("""svg=>{
+      const sheet=svg.getBoundingClientRect();
+      const boxes=[...svg.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+      return boxes.length && boxes.every((a,i)=>a.width>0 && a.left>=sheet.left && a.top>=sheet.top &&
+        a.right<=sheet.right && a.bottom<=sheet.bottom && boxes.slice(0,i).every(b=>
+          a.left>=b.right || b.left>=a.right || a.top>=b.bottom || b.top>=a.bottom));
+    }"""),(page.url,page.viewport_size)
+    assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
+
+def check_v16_machining_series(page, go, snap):
+    go("series/machining/1")
+    assert page.evaluate(r"""() => {
+      const {videos, stages} = seriesWorkflows.machining;
+      return stages.length===6 && videos.length>=10 && videos.length<=14 &&
+        new Set(videos.map(v=>v.bv)).size===videos.length &&
+        videos.every(v=>/^BV[a-zA-Z0-9]{10}$/.test(v.bv) && v.title && v.uploader &&
+          Number.isInteger(v.durationSec) && v.durationSec>0 &&
+          v.durationText.split(':').reduce((n,t)=>60*n+Number(t),0)===v.durationSec);
+    }""")
+    for n,term in enumerate(['CNC','DFM','公差配合','阳极氧化','六点定位','三坐标'],1):
+        v = page.evaluate("term=>classifyVideo(term)",term)
+        assert (v["targetSeries"],v["stage"])==("machining",n)
+    refs = page.evaluate("seriesWorkflows.machining.stages.map(s=>s.machiningRefs)")
+    assert {g for row in refs for g in row} == {f'm-{i:02}' for i in range(1,16)}
+    for n,row in enumerate(refs,1):
+        go(f"series/machining/{n}")
+        check_sheet(page,'.workflow-svg')
+        assert page.locator('.stage-videos .series-video').count()==2
+        assert page.locator('.workflow-svg').evaluate("svg=>!svg.getAnimations({subtree:true}).length")
+        for key in row:
+            assert page.locator(f'.stage-refs a[href="#machining/{key}"]').count()==1
+        if n==2:
+            page.locator('.series-stage').evaluate("e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-85)")
+            snap('series_mach_stage2_dfm',False)
+        if n==3:
+            for i,(fit,gap) in enumerate([('H7/g6','+7 … +41'),('H7/k6','-15 … +19'),('H7/p6','-35 … -1')]):
+                page.click(f'[data-loadcase="{i}"]')
+                svg=page.locator('.workflow-svg')
+                assert 'undefined' not in page.inner_text('.series-stage')
+                assert fit in svg.text_content() and gap in svg.text_content()
+                assert svg.locator('.mach-shaft').get_attribute('transform')==f'translate(0 {[265,155,55][i]})'
+                check_sheet(page,'.workflow-svg')
+                if i==1:
+                    page.locator('.series-stage').evaluate("e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-85)")
+                    snap('series_mach_stage3_fit',False)
+            page.click('.stage-refs a[href="#machining/m-06"]')
+            page.click('.mach-options a[href="#series/machining/3"]')
+            page.wait_for_selector('[data-workflow-stage="3"]')
+    for box in page.locator('.series-check input').all():
+        box.check()
+    assert 'PRE-CHECK PASS ✓' in page.inner_text('.series-check output')
+    for key in sorted(set(sum(refs,[]))):
+        go('machining/'+key)
+        for n,row in enumerate(refs,1):
+            if key in row:
+                assert page.locator(f'.mach-options a[href="#series/machining/{n}"]').count()==1
+    for term,n in [('公差配合',3),('DFM',2),('三坐标',6)]:
+        page.keyboard.press('Control+k')
+        page.fill('#finder input',term)
+        assert page.locator(f'.matches a[href="#series/machining/{n}"]').count(),term
+        page.keyboard.press('Escape')
+    page.set_viewport_size(dict(width=390,height=844))
+    for n in range(1,7):
+        go(f'series/machining/{n}')
+        check_sheet(page,'.workflow-svg')
+        if n==3:
+            page.click('.series-stage .sheet-toggle')
+            page.locator('.series-stage').evaluate("e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-85)")
+            snap('mobile_mach_series',False)
+    page.set_viewport_size(dict(width=1440,height=900))
+    go('home')
+    print('v16 machining diagrams, 12 videos, 15 guides and search passed')
+
+
 def check_v15_coupling_and_mini(page, go, snap):
     def capture(selector, name):
         page.locator(selector).evaluate("e=>scrollTo({top:e.getBoundingClientRect().top+scrollY-84,behavior:'instant'})")
         snap(name,False)
 
-    def check_sheet(selector):
-        assert page.locator(selector).evaluate("""svg=>{
-          const sheet=svg.getBoundingClientRect();
-          const boxes=[...svg.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
-          return boxes.length && boxes.every((a,i)=>a.width>0 && a.left>=sheet.left && a.top>=sheet.top &&
-            a.right<=sheet.right && a.bottom<=sheet.bottom && boxes.slice(0,i).every(b=>
-              a.left>=b.right || b.left>=a.right || a.top>=b.bottom || b.top>=a.bottom));
-        }"""),(page.url,page.viewport_size)
-        assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
-
     go("series")
-    assert page.locator('.coupling-map [role=button][tabindex="0"][data-couple-node]').count()==5
-    assert page.locator('[data-couple-link]').count()==7
+    assert page.locator('.coupling-map [role=button][tabindex="0"][data-couple-node]').count()==6
+    assert page.locator('[data-couple-link]').count()==8
     assert page.get_attribute('.coupling-svg','viewBox')=='0 0 920 340'
     for slug,neighbors,edges in [('chassis',['aero','ev','suspension'],4),('aero',['chassis','suspension'],2),
                                   ('ev',['chassis','braking'],3),('braking',['ev','suspension'],2),
-                                  ('suspension',['chassis','braking','aero'],3)]:
+                                  ('machining',['suspension'],1),('suspension',['chassis','braking','aero','machining'],4)]:
         node=page.locator(f'[data-couple-node="{slug}"]')
         if slug in ('aero','ev'):
             node.click()
@@ -805,24 +876,24 @@ def check_v15_coupling_and_mini(page, go, snap):
     for w in (320,360,390,768,980,981,1024,1440):
         page.set_viewport_size({"width":w,"height":844})
         go('series')
-        check_sheet('.coupling-svg')
+        check_sheet(page, '.coupling-svg')
         if w==390:
             assert page.locator('.sheet-scroll.overview').count()==1
             page.click('[data-couple-node="aero"]')
             capture('.coupling-map','mobile_coupling_map')
             page.click('.sheet-toggle')
-            check_sheet('.coupling-svg')
+            check_sheet(page, '.coupling-svg')
             assert page.locator('[data-couple-node="aero"]').evaluate("""el=>{
               const r=el.getBoundingClientRect(), area=el.closest('.sheet-scroll').getBoundingClientRect();
               return r.left>=area.left && r.right<=area.right;
             }""")
         go('watch/41')
-        check_sheet('.workflow-svg')
+        check_sheet(page, '.workflow-svg')
         if w==390:
             page.click('.sheet-toggle')
             page.click('[data-mini-mode="1"]')
             assert page.locator('.sheet-scroll.overview').count()==1
-            check_sheet('.workflow-svg')
+            check_sheet(page, '.workflow-svg')
             capture('.watch-mini-diagram','mobile_watch_mini')
             page.click('.sheet-toggle')
             assert page.locator('.sheet-scroll').evaluate("el=>el.scrollWidth>el.clientWidth")
@@ -868,7 +939,7 @@ def check_v14_braking_and_progress(page, go, snap):
     go("series/braking")
     assert page.get_attribute(".workflow-svg","data-workflow-stage")=="4"
     go("series")
-    assert "77 条视频条目（去重后 76 条）" in page.inner_text(".series-summary")
+    assert "89 条视频条目（去重后 88 条）" in page.inner_text(".series-summary")
     card=page.locator('.series-card[data-slug="braking"]')
     assert card.locator("progress").evaluate_all("els=>els.map(e=>e.value)")==[3,2]
     assert "继续第 04 阶段" in card.inner_text()
@@ -895,6 +966,7 @@ def check_v14_braking_and_progress(page, go, snap):
     assert page.evaluate("!localStorage.fl_series_progress && $$('.series-card progress').every(p=>!p.value)")
     assert "开始学习" in card.inner_text()
     for term in ["平衡杆","轮边总成","差速器"]:
+        page.wait_for_selector("#finder",state="hidden")
         page.keyboard.press("Control+k")
         page.fill("#finder input",term)
         assert page.locator('.matches a[href^="#series/braking"]').count(),term
@@ -969,6 +1041,7 @@ def check_v13_ev(page, go, snap):
         box.uncheck()
     assert page.inner_text(".series-check output") == "0 / 6"
     for term in ["安全回路","预充电","BSPD"]:
+        page.wait_for_selector("#finder",state="hidden")
         page.keyboard.press("Control+k")
         page.fill("#finder input",term)
         assert page.locator('.matches a[href^="#series/ev"]').count(),term
@@ -1002,8 +1075,8 @@ def check_v13_ev(page, go, snap):
 def check_v12_suspension(page, go, snap):
     go("series")
     cards = page.locator(".series-card")
-    assert cards.count() == 5 and "undefined" not in page.inner_text("main")
-    for card, count in zip(cards.all(), [28, 11, 14, 15, 9]):
+    assert cards.count() == 6 and "undefined" not in page.inner_text("main")
+    for card, count in zip(cards.all(), [28, 11, 14, 15, 9, 12]):
         assert f"{count} 条视频" in card.inner_text() and card.locator("div a").count() == 4
     snap("series_hub")
     go("series/suspension")
@@ -1043,6 +1116,7 @@ def check_v12_suspension(page, go, snap):
         box.uncheck()
     assert page.inner_text(".series-check output") == "0 / 6"
     for term in ["双叉臂","杠杆比","OptimumG"]:
+        page.wait_for_selector("#finder",state="hidden")
         page.keyboard.press("Control+k")
         page.fill("#finder input",term)
         assert page.locator('.matches a[href^="#series/suspension"]').count(),term
@@ -1108,6 +1182,7 @@ def check_machining(page,go,snap):
     assert page.locator('main a[href="#machining/m-06"]').count()==1
     page.click('main [data-save="machining/m-06"]')
     for term in ["7075","H7","阳极氧化","线切割","千分尺"]:
+        page.wait_for_selector("#finder",state="hidden")
         page.keyboard.press("Control+k")
         page.fill("#finder input",term)
         assert page.locator('.matches a[href^="#machining/m-"]').count(),term
@@ -1184,6 +1259,7 @@ def main():
         check_v13_ev(page,go,snap)
         check_v14_braking_and_progress(page,go,snap)
         check_v15_coupling_and_mini(page,go,snap)
+        check_v16_machining_series(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -1406,7 +1482,7 @@ def main():
         snap("watch_dark")
         theme()
         bad = page.evaluate("""() => {
-            window.qaRoutes = ['series','series/braking', ...Array.from({length:6},(_,i)=>'series/braking/'+(i+1)),
+            window.qaRoutes = ['series','series/machining', ...Array.from({length:6},(_,i)=>'series/machining/'+(i+1)),'series/braking', ...Array.from({length:6},(_,i)=>'series/braking/'+(i+1)),
                 'series/ev', ...Array.from({length:6},(_,i)=>'series/ev/'+(i+1)),
                 'series/suspension', ...Array.from({length:6},(_,i)=>'series/suspension/'+(i+1)),
                 'import','series/aero', ...Array.from({length:6},(_,i)=>'series/aero/'+(i+1)),
@@ -1440,7 +1516,7 @@ def main():
             });
         }""")
         assert not bad,bad
-        assert page.evaluate("new Set(qaRoutes).size>=323")
+        assert page.evaluate("new Set(qaRoutes).size>=338")
         print("Routes checked",page.evaluate("qaRoutes.length"))
         go("home")
         for w in [320,360,980,981,390,768,1024,1440]:
