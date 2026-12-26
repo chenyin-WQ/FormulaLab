@@ -125,9 +125,13 @@ function toolRow(i) {
 
 // 构建全局搜索索引（覆盖 6 大内容池）
 const searchIndex = [
-  ['series/chassis', seriesWorkflows.chassis.title, '系列专题', '11 条视频 · 8 阶段交互动画', '车架全流程 系列合集 莞翎'],
-  ...seriesWorkflows.chassis.stages.map(s => ['series/chassis/' + s.id, s.title, '系列专题', s.code + ' · ' + s.phase,
-    [s.keywords, ...chassisVideos.filter(v => v.stage === s.id).map(v => v.uploader + ' ' + v.title)].join(' ')]),
+  ['import','快速导入与分析 B 站视频','视频课堂','离线解析 · 本地合集','导入分析 粘贴链接 b23.tv 分享文案 BV av'],
+  ...Object.values(seriesWorkflows).flatMap(wf => [
+    ['series/' + wf.slug, wf.title, '系列专题', `${wf.videos.length} 条视频 · ${wf.stages.length} 阶段交互动画`,
+      wf.slug === 'aero' ? '空动全流程 赛博算命 战术二狗子' : '车架全流程 系列合集 莞翎'],
+    ...wf.stages.map(s => ['series/' + wf.slug + '/' + s.id, s.title, '系列专题', s.code + ' · ' + s.phase,
+      [s.keywords, ...wf.videos.filter(v => v.stage === s.id).map(v => [v.bv,v.uploader,v.title,v.role].join(' '))].join(' ')])
+  ]),
   ...machiningGuides.map(g => ['machining/' + g.id, g.title, '机加工艺', g.layer + ' · ' + g.layerTitle,
     [g.subtitle, g.summary, ...g.fsaeParts, ...g.rules.flatMap(Object.values)].join(' ')]),
   ...machTables.map((t,i) => ['machining/table' + i, t.title, '工程速查', '机加工艺', t.rows.flat().join(' ')]),

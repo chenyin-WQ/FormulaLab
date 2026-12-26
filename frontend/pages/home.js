@@ -83,6 +83,7 @@ function renderHome() {
         <div class="route-links">
           <a href="#article/0"><span>${pad(articles[0].order)}. 整车设计的 10 大优先级</span>${icon('arrow-right', 14)}</a>
           <a href="#article/1"><span>${pad(articles[1].order)}. 新队伍怎么活过第一年？</span>${icon('arrow-right', 14)}</a>
+          <a href="#import"><span>＋ 快速导入分析视频</span>${icon('arrow-right', 14)}</a>
           <a href="#chapter/1"><span>原书卷壹 · 整车总布置与人机</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
@@ -94,7 +95,7 @@ function renderHome() {
         <div class="route-links">
           <a href="#article/2"><span>${pad(articles[2].order)}. 初二数学看懂轮胎与调校</span>${icon('arrow-right', 14)}</a>
           <a href="#article/3"><span>${pad(articles[3].order)}. 极简悬架运动学指南</span>${icon('arrow-right', 14)}</a>
-          <a href="#series/chassis"><span>专题：车架设计全流程（11 视频 · 8 阶段动画）</span>${icon('arrow-right', 14)}</a>
+          <a href="#series/chassis"><span>专题：车架设计全流程（28 视频 · 8 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#calc/2"><span>工具：悬架偏频 + 经验标尺</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
@@ -104,6 +105,7 @@ function renderHome() {
         <h3>套件验证 / 测试数采 / 静态答辩</h3>
         <p>算清楚尾翼何时回本，学会用秒表和低成本温度计拿数据说话，并掌握裁判的提问逻辑。</p>
         <div class="route-links">
+          <a href="#series/aero"><span>专题：空动套件全流程（11 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#article/7"><span>${pad(articles[7].order)}. 新手到底该不该装尾翼？</span>${icon('arrow-right', 14)}</a>
           <a href="#article/8"><span>${pad(articles[8].order)}. 从秒表到“厨房温度计”数采</span>${icon('arrow-right', 14)}</a>
           <a href="#article/9"><span>${pad(articles[9].order)}. 设计答辩与北理工车队实景</span>${icon('arrow-right', 14)}</a>

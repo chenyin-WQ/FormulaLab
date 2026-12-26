@@ -53,8 +53,11 @@ function render() {
   } else if (key === 'videos') {
     main.innerHTML = renderVideos();
     tab = 'videos';
-  } else if (key === 'series' && Object.hasOwn(seriesWorkflows, num)) {
-    main.innerHTML = renderSeriesPage(num, Number(id) || 1);
+  } else if (key === 'import') {
+    main.innerHTML = renderImporter();
+    tab = 'videos';
+  } else if (key === 'series' && (!num || Object.hasOwn(seriesWorkflows, num))) {
+    main.innerHTML = renderSeriesPage(num || 'chassis', Number(id) || 1);
     tab = 'videos';
   } else if (key === 'watch' && valid && videoById.has(i)) {
     main.innerHTML = renderWatch(i);

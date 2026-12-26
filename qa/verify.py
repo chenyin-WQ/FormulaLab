@@ -3,12 +3,14 @@ import base64
 import hashlib
 import json
 import re
+import subprocess
+import sys
 import zipfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v10_preview"
+OUT = ROOT / "work/v11_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -112,6 +114,13 @@ def check_palette(page,go):
         ...$$('.stage-submodes [aria-pressed=true]').map(e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor])
     ]""")
     assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
+    go("series/aero/5")
+    aero = page.evaluate("""$$('.workflow-svg text').map(e=>
+        [getComputedStyle(e).fill,getComputedStyle($('.workflow-svg')).backgroundColor])""")
+    assert min(contrast(*pair) for pair in aero)>=4.5,(theme,aero)
+    go("import")
+    button = page.locator("[data-analyze]").evaluate("e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]")
+    assert contrast(*button)>=4.5,(theme,button)
     go("videos")
     print(*theme,f"white on accent {min(ratios):.2f}, accent text {lowest:.2f}")
 
@@ -416,7 +425,7 @@ def check_v9_explainer(page, go, snap):
     assert {b for b, _, _ in picks} == set(must) and all(a for _, a, _ in picks), picks
     pilot_id = next(i for b, _, i in picks if b == "BV1hwzZByEHf")
     go("videos")
-    assert page.locator(".pilot-link").get_attribute("href") == "#series/chassis"
+    assert page.locator(".videos-hub-bar a").first.get_attribute("href") == "#series/chassis"
     assert page.locator(".diagram-badge").count() == 1
     for term, expected_bv in [
         ("av41331573", "BV1Pt411h7zv"),
@@ -471,12 +480,19 @@ def check_v10_series(page, go, snap):
     go("series/chassis")
     steps = page.locator(".series-stepper [data-step]")
     assert steps.count() == 8
-    assert page.locator(".series-playlist .series-video").count() == 11
-    assert page.locator(".series-playlist [data-jump-stage]").count() == 11
+    assert page.locator(".series-playlist .series-video").count() == 28
+    assert page.locator(".series-playlist [data-jump-stage]").count() == 28
+    page.click('.playlist-switch [data-playlist-view="group"]')
+    assert page.evaluate("document.activeElement.dataset.playlistView==='group'")
+    assert sorted(page.locator('.playlist-group').evaluate_all("els=>els.map(el=>el.querySelectorAll('.series-video').length)"))==[5,5,7,11]
+    page.locator(".series-playlist").evaluate("el=>scrollTo(0,el.getBoundingClientRect().top+scrollY-85)")
+    snap("series_chassis_grouped",False)
+    page.click('.playlist-switch [data-playlist-view="stage"]')
+    assert page.evaluate("$$('.playlist-rows button').every((b,i,a)=>!i || +b.dataset.jumpStage>=+a[i-1].dataset.jumpStage)")
     assert page.locator(".series-studio [data-play]").is_disabled()
-    assert page.evaluate("""new Set(chassisVideos.map(v=>v.bv)).size===11 &&
-        chassisVideos.filter(v=>v.userPick).length===5 &&
-        chassisVideos.reduce((n,v)=>n+v.durationSec,0)===29934 &&
+    assert page.evaluate("""new Set(chassisVideos.map(v=>v.bv)).size===28 &&
+        chassisVideos.filter(v=>v.userPick).length===9 &&
+        chassisVideos.reduce((n,v)=>n+v.durationSec,0)===68486 &&
         seriesWorkflows.chassis.stages.every(s=>s.articleIds.every(i=>articles[i]) &&
           s.bookRefs.every(([key])=>refSection(key.split('/')[1]))) &&
         $$('.series-playlist a[target]').every(a=>a.rel==='noopener noreferrer' &&
@@ -550,7 +566,144 @@ def check_v10_series(page, go, snap):
     assert page.inner_text(".series-studio [data-play]")=="自动演示"
     page.emulate_media(reduced_motion="reduce")
     go("home")
-    print("v10 series passed: 11 videos, 8 stages, 3 load cases, 6 checks")
+    print("v10 series passed: 28 videos, 8 stages, 3 load cases, 6 checks")
+
+
+def check_v11_aero_and_importer(page, go, snap):
+    cli = [sys.executable, "-X", "utf8", str(ROOT/"scripts/import_video.py")]
+    subprocess.run([*cli, "--help"], check=True, capture_output=True)
+    assert subprocess.run([*cli, "--dry-run", "av0"], capture_output=True).returncode != 0
+    raw = ("【车架夹具设计03-哔哩哔哩】 https://b23.tv/fixtureQA\n"
+           "【赛博算命第007期】 https://www.bilibili.com/video/BV1di1QzBEJQ/?p=1\n"
+           "【悬架转向】 av12345\n【底板扩散器】 b23.tv/qaDiffuser")
+    parsed = json.loads(subprocess.check_output([*cli, "--dry-run", "--json", raw]))
+    assert [(v["chapter"],v["stage"]) for v in parsed]==[(2,4),(9,5),(4,0),(9,4)]
+    for v in parsed:
+        assert page.evaluate("v=>classifyVideo(v.title)",v)=={
+            k:v[k] for k in ("chapter","targetSeries","stage","tags","episode","seriesGroup")}
+    go("series/aero")
+    assert page.locator(".series-stepper button").count() == 6
+    assert page.locator(".series-playlist .series-video").count() == 11
+    assert page.evaluate("""new Set(aeroVideos.map(v=>v.bv)).size===11 &&
+        aeroVideos.reduce((n,v)=>n+v.durationSec,0)===32635 &&
+        Object.values(seriesWorkflows).every(wf=>wf.videos.every(v=>
+          videoToSeriesStage[v.bv].slug===wf.slug && videoToSeriesStage[v.bv].id===v.stage &&
+          wf.stages[v.stage-1].videoBvs.includes(v.bv) && v.seriesGroup &&
+          v.durationText.split(':').reduce((n,s)=>n*60+Number(s),0)===v.durationSec) &&
+          wf.checks.every(c=>refSection(c[2])) &&
+          wf.stages.every(s=>s.articleIds.every(id=>articles[id]) &&
+            s.bookRefs.every(([key])=>refSection(key.split('/')[1]))))""")
+    page.click('[data-playlist-view="group"]')
+    assert sorted(page.locator('.playlist-group').evaluate_all("els=>els.map(el=>el.querySelectorAll('.series-video').length)"))==[2,9]
+    assert page.evaluate("""$$('.playlist-group')[1].querySelectorAll('.series-video').length===9 &&
+        [...$$('.playlist-group')[1].querySelectorAll('.series-video')].every((el,i)=>
+            el.innerText.includes('赛博算命 '+String(i+1).padStart(3,'0')))""")
+    for n in range(1,7):
+        page.click(f'[data-step="{n-1}"]')
+        assert page.url.endswith(f"#series/aero/{n}")
+        assert page.locator(".stage-videos .series-video").count()==[2,1,2,2,2,2][n-1]
+        assert page.locator(".series-studio [data-play]").is_disabled()
+        assert page.evaluate("$$('.workflow-svg *').every(el=>getComputedStyle(el).animationName==='none')")
+        if n==5:
+            xs=[]
+            for i,title in enumerate(["平衡基线","前翼过强","尾翼过强"]):
+                page.click(f'[data-loadcase="{i}"]')
+                assert page.locator(".workflow-svg").get_attribute("data-submode")==str(i)
+                assert title in page.inner_text(".series-stage h2")
+                xs.append(int(page.locator(".cop-marker").get_attribute("data-x")))
+            assert xs[1] < xs[0] == 460 < xs[2]
+        page.locator(".series-stage").evaluate("el=>scrollTo(0,el.getBoundingClientRect().top+scrollY-85)")
+        snap("series_aero_stage"+str(n)+["","_rules","_slot","_outwash","_diffuser","_cop","_test"][n],False)
+    checks=page.locator(".series-check input")
+    assert checks.count()==6
+    for box in checks.all():
+        box.check()
+    assert "6 / 6 · PRE-CHECK PASS" in page.inner_text(".series-check output")
+    for slug in ["chassis","aero"]:
+        page.click(f'.series-switch a[href="#series/{slug}"]')
+        page.wait_for_selector(f'.series-studio[data-slug="{slug}"]')
+    go("watch/11")
+    assert page.locator(".series-jump-banner a").get_attribute("href")=="#series/aero/1"
+    for term,route in [("赛博算命","series/aero"),("压力中心","series/aero/5"),
+                       ("RAMSIS","series/chassis/2"),("夹具设计","series/chassis/4"),("导入分析","import")]:
+        page.keyboard.press("Control+k")
+        page.fill("#finder input",term)
+        assert page.locator(f'.matches a[href="#{route}"]').count()==1,term
+        page.keyboard.press("Escape")
+    go("import")
+    assert page.evaluate("analyzeVideoInput('bad BV123 av0 https://example.com').length===0")
+    assert page.evaluate("""analyzeVideoInput('av654049242 BV1xY4y1Q7kA').length===1 &&
+        importCatalog.every(v=>v.aid && analyzeVideoInput('av'+v.aid)[0].existing)""")
+    sample = "【FSAE车架夹具设计03-哔哩哔哩】 https://b23.tv/fixtureQA\nBV1aByXzAEPe\n【前翼端板外洗】 b23.tv/outwashQA"
+    page.fill("#importInput",sample)
+    page.click("[data-analyze]")
+    cards=page.locator(".import-preview")
+    assert cards.count()==3
+    assert cards.evaluate_all("els=>els.map(e=>[e.elements.targetSeries.value,e.elements.stage.value])")==[
+        ["chassis","4"],["aero","1"],["aero","3"]]
+    assert cards.nth(1).locator("[type=submit]").is_disabled()
+    assert cards.first.locator('.related-imports a[href^="#watch/"]').count()==3
+    first=cards.first
+    first.locator('[name=uploader]').fill('测试 "<em>UP</em>"')
+    first.locator('[name=durationText]').fill("01:76")
+    first.locator('[type=submit]').click()
+    assert page.evaluate("!getImportedVideos().length")
+    first.locator('[name=durationText]').fill("12:34")
+    first.locator('[name=uploader]').fill("校队 · 制造组")
+    first.locator('[name=uploader]').blur()
+    snap("importer_desktop")
+    first.locator('[name=uploader]').fill('测试 "<em>UP</em>"')
+    with page.expect_download() as download:
+        first.locator("[data-export-one]").click()
+    assert json.loads(download.value.path().read_text("utf8"))[0]["durationSec"]==754
+    first.locator("[data-cli]").click()
+    assert page.evaluate("navigator.clipboard.readText()")=='python scripts/import_video.py "https://b23.tv/fixtureQA"'
+    first.locator('[type=submit]').click()
+    cards.last.locator('[type=submit]').click()
+    assert page.evaluate("getImportedVideos().length===2 && analyzeVideoInput('b23.tv/fixtureQA')[0].existing")
+    with page.expect_download() as download:
+        page.click("[data-export-all]")
+    assert len(json.loads(download.value.path().read_text("utf8")))==2
+    go("videos")
+    assert page.locator(".import-strip a").count()==3
+    go("series/chassis/4")
+    assert page.locator(".series-playlist .series-video").count()==29
+    assert "本地导入" in page.inner_text(".stage-videos")
+    assert page.locator(".series-video em").count()==0
+    page.click('[data-playlist-view="group"]')
+    page.click(".series-playlist [data-remove-import]")
+    assert page.locator(".series-playlist .series-video").count()==28
+    assert page.locator(".stage-videos [data-remove-import]").count()==0
+    page.set_viewport_size({"width":390,"height":844})
+    for n in range(1,7):
+        go(f"series/aero/{n}")
+        assert page.evaluate("""() => {
+            const boxes=$$('.workflow-svg text').map(e=>e.getBBox());
+            return boxes.every((r,i)=>r.x>=0 && r.y>=0 && r.x+r.width<=920 && r.y+r.height<=440 &&
+                boxes.slice(0,i).every(q=>r.x>=q.x+q.width || q.x>=r.x+r.width ||
+                r.y>=q.y+q.height || q.y>=r.y+r.height));
+        }"""),n
+    for route in ["series/aero/3","import","videos"]:
+        go(route)
+        if route=="import":
+            page.fill("#importInput",sample)
+            page.click("[data-analyze]")
+            snap("mobile_importer")
+        elif route=="videos":
+            assert page.locator(".podium-card").first.bounding_box()["y"] < 780
+        else:
+            assert "本地导入" in page.inner_text(".series-playlist")
+            page.click(".sheet-toggle")
+            page.locator(".series-stepper").evaluate("e=>e.scrollIntoView({behavior:'instant'})")
+            snap("mobile_aero",False)
+        assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
+    go("import")
+    page.once("dialog",lambda d:d.accept())
+    page.click("[data-clear-imports]")
+    assert page.evaluate("localStorage.getItem('fl_imported_videos')===null")
+    page.set_viewport_size({"width":1440,"height":900})
+    go("home")
+    print("v11 aero and importer passed: 11 videos, 6 stages, 3 CoP modes, offline save/export/remove")
 
 
 def check_machining(page,go,snap):
@@ -654,6 +807,7 @@ def main():
         check_resources_v7(page,go,snap)
         check_v9_explainer(page,go,snap)
         check_v10_series(page,go,snap)
+        check_v11_aero_and_importer(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -876,7 +1030,8 @@ def main():
         snap("watch_dark")
         theme()
         bad = page.evaluate("""() => {
-            window.qaRoutes = ['series/chassis', ...Array.from({length:8},(_,i)=>'series/chassis/'+(i+1)),
+            window.qaRoutes = ['import','series/aero', ...Array.from({length:6},(_,i)=>'series/aero/'+(i+1)),
+                'series/chassis', ...Array.from({length:8},(_,i)=>'series/chassis/'+(i+1)),
                 'machining', ...machiningGuides.map(g=>'machining/'+g.id),
                 ...layerKeys.map(k=>'machining/'+k), ...machTables.map((_,i)=>'machining/table'+i),'home','articles','library','tools','videos','resources','saved',
                 ...articles.map((_,i)=>'article/'+i), ...guides.map((_,i)=>'chapter/'+(i+1)),
@@ -901,7 +1056,7 @@ def main():
             });
         }""")
         assert not bad,bad
-        assert page.evaluate("new Set(qaRoutes).size>=286")
+        assert page.evaluate("new Set(qaRoutes).size>=308")
         print("Routes checked",page.evaluate("qaRoutes.length"))
         go("home")
         for w in [320,360,980,981,390,768,1024,1440]:

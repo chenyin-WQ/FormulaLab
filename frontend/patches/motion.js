@@ -30,6 +30,7 @@ const motion = (() => {
     const {signal} = controller;
     if ($(".explainer")) mountExplainer(signal, reduced());
     if ($('.series-studio')) mountSeriesStudio(signal, reduced());
+    if ($('#importInput')) mountImporter(signal);
     const hero = $('.studio-hero');
     if (hero) {
       attachBulletins(signal);

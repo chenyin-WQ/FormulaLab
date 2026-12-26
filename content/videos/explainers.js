@@ -67,25 +67,56 @@ const videoExplainers = {
 };
 
 const chassisVideos = [
-  {"bv": "BV1Pt411h7zv", "title": "车架培训1-认识车架", "uploader": "梧桐明明桑", "durationText": "15:55", "durationSec": 955, "stage": 1, "role": "车架启蒙", "userPick": true, "aid": 41331573},
-  {"bv": "BV1hwzZByEHf", "title": "【01】FSCC莞翎车队关于桁架式钢管车架与座舱安全的规则讲解", "uploader": "Hundred_rivers", "durationText": "51:56", "durationSec": 3116, "stage": 1, "role": "规则与保护笼", "userPick": true, "aid": 115976817344976},
-  {"bv": "BV1om6bB5Ea9", "title": "【02】FSCC莞翎车队关于车架设计的前置人机工程设计", "uploader": "Hundred_rivers", "durationText": "01:11:04", "durationSec": 4264, "stage": 2, "role": "前置人机工程", "userPick": false},
-  {"bv": "BV1NuyTzxEXe", "title": "大学生方程式头枕支架设计分享", "uploader": "yang哥梦想笑了", "durationText": "03:36", "durationSec": 216, "stage": 2, "role": "头枕支架设计", "userPick": true, "aid": 117774881921312},
-  {"bv": "BV1144y1W7i7", "title": "从零开始画赛车01", "uploader": "南昌大学梅老板", "durationText": "53:57", "durationSec": 3237, "stage": 3, "role": "从零画线框", "userPick": true, "aid": 978351644},
-  {"bv": "BV12V411H7eL", "title": "基于CATIA的FSC车架设计", "uploader": "stovesam", "durationText": "57:02", "durationSec": 3422, "stage": 3, "role": "CATIA 建模", "userPick": true, "aid": 419230254},
-  {"bv": "BV1uqFLzVEH5", "title": "【03】FSCC莞翎车队关于桁架式钢管车架的设计以及钢管坡口的平面图导出", "uploader": "Hundred_rivers", "durationText": "01:18:16", "durationSec": 4696, "stage": 4, "role": "坡口展开图", "userPick": false},
-  {"bv": "BV1uxFazdEbW", "title": "【05】FSCC莞翎车队关于车架模态的前处理以及仿真", "uploader": "Hundred_rivers", "durationText": "01:11:40", "durationSec": 4300, "stage": 5, "role": "模态前处理与仿真", "userPick": false},
-  {"bv": "BV1tbcKzDECN", "title": "【06】FSCC莞翎车队关于车架扭转刚度和弯曲刚度的仿真与计算", "uploader": "Hundred_rivers", "durationText": "28:42", "durationSec": 1722, "stage": 6, "role": "扭转与弯曲刚度", "userPick": false},
-  {"bv": "BV1TecKzEEFs", "title": "【07】FSCC莞翎车队关于车架的弯曲工况、急转弯工况、紧急制动工况的仿真", "uploader": "Hundred_rivers", "durationText": "24:29", "durationSec": 1469, "stage": 7, "role": "三大极限工况", "userPick": false},
-  {"bv": "BV1pMfnByEUf", "title": "【08】FSCC莞翎车队关于桁架式钢管车架结构的拓扑优化设计", "uploader": "Hundred_rivers", "durationText": "42:17", "durationSec": 2537, "stage": 8, "role": "结构拓扑优化", "userPick": false}
+  {"bv": "BV1Pt411h7zv", "title": "车架培训1-认识车架", "uploader": "梧桐明明桑", "durationText": "15:55", "durationSec": 955, "stage": 1, "role": "车架启蒙", "userPick": true, "aid": 41331573, "seriesGroup": "单期专题"},
+  {"bv": "BV1hwzZByEHf", "title": "【01】FSCC莞翎车队关于桁架式钢管车架与座舱安全的规则讲解", "uploader": "Hundred_rivers", "durationText": "51:56", "durationSec": 3116, "stage": 1, "role": "规则与保护笼", "userPick": true, "aid": 115976817344976, "seriesGroup": "莞翎车队【01–08】"},
+  {"bv": "BV1MuUPzYEHx", "title": "车架的设计顺序是如何的，如有问题 欢迎各位大佬指教", "aid": 117787783596304, "uploader": "在风中慢慢走", "durationText": "01:29", "durationSec": 89, "stage": 1, "role": "设计顺序总览", "seriesGroup": "单期专题", "userPick": true},
+  {"bv": "BV1om6bB5Ea9", "title": "【02】FSCC莞翎车队关于车架设计的前置人机工程设计", "uploader": "Hundred_rivers", "durationText": "01:11:04", "durationSec": 4264, "stage": 2, "role": "前置人机工程", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 115995356234781},
+  {"bv": "BV1NuyTzxEXe", "title": "大学生方程式头枕支架设计分享", "uploader": "yang哥梦想笑了", "durationText": "03:36", "durationSec": 216, "stage": 2, "role": "头枕支架设计", "userPick": true, "aid": 117774881921312, "seriesGroup": "单期专题"},
+  {"bv": "BV1xY4y1Q7kA", "title": "FSAE-人体优化-RAMSIS", "aid": 654049242, "uploader": "paul_wei", "durationText": "15:23", "durationSec": 923, "stage": 2, "role": "RAMSIS 人体优化", "seriesGroup": "单期专题", "userPick": true},
+  {"bv": "BV1RP4y1P7rm", "title": "从零开始画赛车10（福利案例参数化座椅建模01）", "uploader": "南昌大学梅老板", "durationText": "01:14:43", "durationSec": 4483, "stage": 2, "role": "参数化座椅 01", "seriesGroup": "从零开始画赛车", "userPick": false, "aid": 893455657},
+  {"bv": "BV1H34y1q7aF", "title": "从零开始画赛车11（福利案例参数化座椅建模02）", "uploader": "南昌大学梅老板", "durationText": "59:32", "durationSec": 3572, "stage": 2, "role": "参数化座椅 02", "seriesGroup": "从零开始画赛车", "userPick": false, "aid": 808441713},
+  {"bv": "BV1Fb4y1E7zo", "title": "从零开始画赛车12（福利案例参数化座椅建模03）", "uploader": "南昌大学梅老板", "durationText": "01:18:50", "durationSec": 4730, "stage": 2, "role": "参数化座椅 03", "seriesGroup": "从零开始画赛车", "userPick": false, "aid": 635976728},
+  {"bv": "BV1144y1W7i7", "title": "从零开始画赛车01", "uploader": "南昌大学梅老板", "durationText": "53:57", "durationSec": 3237, "stage": 3, "role": "从零画线框", "userPick": true, "aid": 978351644, "seriesGroup": "从零开始画赛车"},
+  {"bv": "BV12V411H7eL", "title": "基于CATIA的FSC车架设计", "uploader": "stovesam", "durationText": "57:02", "durationSec": 3422, "stage": 3, "role": "CATIA 建模", "userPick": true, "aid": 419230254, "seriesGroup": "单期专题"},
+  {"bv": "BV1TctVzMEQY", "title": "fsae车架速成01:基座标", "uploader": "sleepy-beluga", "durationText": "14:50", "durationSec": 890, "stage": 3, "role": "速成 01 · 基座标", "seriesGroup": "FSAE 车架速成", "userPick": false, "aid": 114971811841147},
+  {"bv": "BV1EKS1BSEv7", "title": "fsae车架速成02：车架建模", "uploader": "sleepy-beluga", "durationText": "19:13", "durationSec": 1153, "stage": 3, "role": "速成 02 · 车架建模", "seriesGroup": "FSAE 车架速成", "userPick": false, "aid": 115644762687734},
+  {"bv": "BV1pS4y1o7bD", "title": "从零开始画赛车02", "uploader": "南昌大学梅老板", "durationText": "46:47", "durationSec": 2807, "stage": 3, "role": "从零画赛车 02", "seriesGroup": "从零开始画赛车", "userPick": false, "aid": 723349570},
+  {"bv": "BV1pP4y177i8", "title": "从零开始画赛车03", "uploader": "南昌大学梅老板", "durationText": "38:07", "durationSec": 2287, "stage": 3, "role": "从零画赛车 03", "seriesGroup": "从零开始画赛车", "userPick": false, "aid": 893260208},
+  {"bv": "BV1v34y1i7Gd", "title": "从零开始画赛车04", "aid": 808256741, "uploader": "南昌大学梅老板", "durationText": "41:46", "durationSec": 2506, "stage": 3, "role": "从零画赛车 04", "seriesGroup": "从零开始画赛车", "userPick": true},
+  {"bv": "BV1y34y1i75F", "title": "从零开始画赛车05", "uploader": "南昌大学梅老板", "durationText": "01:02:17", "durationSec": 3737, "stage": 3, "role": "从零画赛车 05", "seriesGroup": "从零开始画赛车", "userPick": false, "aid": 808317467},
+  {"bv": "BV1Ca41127Tv", "title": "从零开始画赛车06", "uploader": "南昌大学梅老板", "durationText": "01:07:19", "durationSec": 4039, "stage": 3, "role": "从零画赛车 06", "seriesGroup": "从零开始画赛车", "userPick": false, "aid": 210795587},
+  {"bv": "BV1mT4y1C7z2", "title": "从零开始画赛车07", "uploader": "南昌大学梅老板", "durationText": "59:51", "durationSec": 3591, "stage": 3, "role": "从零画赛车 07", "seriesGroup": "从零开始画赛车", "userPick": false, "aid": 935871098},
+  {"bv": "BV1wL411F7Cp", "title": "从零开始画赛车08", "uploader": "南昌大学梅老板", "durationText": "38:07", "durationSec": 2287, "stage": 3, "role": "从零画赛车 08", "seriesGroup": "从零开始画赛车", "userPick": false, "aid": 465906697},
+  {"bv": "BV1uqFLzVEH5", "title": "【03】FSCC莞翎车队关于桁架式钢管车架的设计以及钢管坡口的平面图导出", "uploader": "Hundred_rivers", "durationText": "01:18:16", "durationSec": 4696, "stage": 4, "role": "坡口展开图", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 116006747899495},
+  {"bv": "BV1a7b1zzEHX", "title": "如何利用catia制作钢管剖口", "uploader": "sleepy-beluga", "durationText": "10:06", "durationSec": 606, "stage": 4, "role": "CATIA 钢管剖口", "seriesGroup": "FSAE 车架速成", "userPick": false, "aid": 114909115322122},
+  {"bv": "BV1Tx9iBSERA", "title": "fsae车架速成03：车架夹具设计", "aid": 116494612564650, "uploader": "sleepy-beluga", "durationText": "13:31", "durationSec": 811, "stage": 4, "role": "速成 03 · 车架夹具", "seriesGroup": "FSAE 车架速成", "userPick": true},
+  {"bv": "BV19HGczgEMX", "title": "合工大越影车队三人40小时从0到1速通车架加工（摄于25年04月25日）", "uploader": "sleepy-beluga", "durationText": "00:41", "durationSec": 41, "stage": 4, "role": "40h 加工实录", "seriesGroup": "FSAE 车架速成", "userPick": false, "aid": 114822494554632},
+  {"bv": "BV1uxFazdEbW", "title": "【05】FSCC莞翎车队关于车架模态的前处理以及仿真", "uploader": "Hundred_rivers", "durationText": "01:11:40", "durationSec": 4300, "stage": 5, "role": "模态前处理与仿真", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 116017636445128},
+  {"bv": "BV1tbcKzDECN", "title": "【06】FSCC莞翎车队关于车架扭转刚度和弯曲刚度的仿真与计算", "uploader": "Hundred_rivers", "durationText": "28:42", "durationSec": 1722, "stage": 6, "role": "扭转与弯曲刚度", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 116038825936998},
+  {"bv": "BV1TecKzEEFs", "title": "【07】FSCC莞翎车队关于车架的弯曲工况、急转弯工况、紧急制动工况的仿真", "uploader": "Hundred_rivers", "durationText": "24:29", "durationSec": 1469, "stage": 7, "role": "三大极限工况", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 116038842844719},
+  {"bv": "BV1pMfnByEUf", "title": "【08】FSCC莞翎车队关于桁架式钢管车架结构的拓扑优化设计", "uploader": "Hundred_rivers", "durationText": "42:17", "durationSec": 2537, "stage": 8, "role": "结构拓扑优化", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 116108417894580}
+];
+
+const aeroVideos = [
+  {"bv": "BV1tf4y1F7RL", "title": "车身空套组-空气动力学套件入门教程", "uploader": "天印泠风车队", "durationText": "48:18", "durationSec": 2898, "stage": 1, "role": "空套入门总览", "seriesGroup": "车队入门与建模", "userPick": false, "id": 11, "aid": 380868118},
+  {"bv": "BV1aByXzAEPe", "title": "大型连续剧-FSAE赛车空气动力学【赛博算命】第001期", "aid": 117666232666646, "uploader": "战术二狗子", "durationText": "41:19", "durationSec": 2479, "stage": 1, "role": "赛博算命 001", "seriesGroup": "FSAE 空动【赛博算命】第一季", "userPick": true},
+  {"bv": "BV1Kb4y1n7Yt", "title": "从零开始画赛车09（空套01）", "uploader": "南昌大学梅老板", "durationText": "01:06:30", "durationSec": 3990, "stage": 2, "role": "空套 01 建模", "seriesGroup": "车队入门与建模", "userPick": false, "aid": 635895464},
+  {"bv": "BV1XKyfzEEWe", "title": "大型连续剧-FSAE赛车空气动力学【赛博算命】+【赛博要饭】第002期", "uploader": "战术二狗子", "durationText": "24:00", "durationSec": 1440, "stage": 3, "role": "赛博算命 002", "seriesGroup": "FSAE 空动【赛博算命】第一季", "userPick": false, "aid": 117670896733128},
+  {"bv": "BV1gFyrz8EME", "title": "大型连续剧-FSAE空气动力学【赛博算命】-003期-2026北理电车+油车+UIUC概念车", "uploader": "战术二狗子", "durationText": "55:21", "durationSec": 3321, "stage": 3, "role": "赛博算命 003 · 北理/UIUC", "seriesGroup": "FSAE 空动【赛博算命】第一季", "userPick": false, "aid": 117675678238281},
+  {"bv": "BV1KpySz2E7a", "title": "大型连续剧-FSAE空气动力学【赛博算命】-004期-疑似北京大区集合", "uploader": "战术二狗子", "durationText": "51:25", "durationSec": 3085, "stage": 4, "role": "赛博算命 004 · 北京大区", "seriesGroup": "FSAE 空动【赛博算命】第一季", "userPick": false, "aid": 117681181166114},
+  {"bv": "BV1X91WzpEsK", "title": "大型连续剧-FSAE赛车空气动力学【赛博算命】005期-同济油车&上交油电", "uploader": "战术二狗子", "durationText": "49:19", "durationSec": 2959, "stage": 4, "role": "赛博算命 005 · 同济/上交", "seriesGroup": "FSAE 空动【赛博算命】第一季", "userPick": false, "aid": 117687170630505},
+  {"bv": "BV1Pk1uzvE1Q", "title": "大型连续剧-FSAE赛车空气动力学【赛博算命】-006期 南京理工/利物浦/北航/广东工业/安工程/不知名投稿", "uploader": "战术二狗子", "durationText": "01:02:52", "durationSec": 3772, "stage": 5, "role": "赛博算命 006 · 多校合评", "seriesGroup": "FSAE 空动【赛博算命】第一季", "userPick": false, "aid": 117693999024865},
+  {"bv": "BV1di1QzBEJQ", "title": "大型连续剧-FSAE赛车空气动力学【赛博算命】-007期 帝国理工新规车/", "uploader": "战术二狗子", "durationText": "46:52", "durationSec": 2812, "stage": 5, "role": "赛博算命 007 · 帝国理工新规", "seriesGroup": "FSAE 空动【赛博算命】第一季", "userPick": false, "aid": 117703662634123},
+  {"bv": "BV1891Yz5EfG", "title": "大型连续剧-FSAE赛车空气动力学【赛博算命】008期-福建与台湾海峡大区合集", "uploader": "战术二狗子", "durationText": "50:50", "durationSec": 3050, "stage": 6, "role": "赛博算命 008 · 闽台大区", "seriesGroup": "FSAE 空动【赛博算命】第一季", "userPick": false, "aid": 117709182340001},
+  {"bv": "BV1TKk6zSESU", "title": "大型连续剧-FSAE赛车空气动力学【赛博算命】009-第一季完结", "uploader": "战术二狗子", "durationText": "47:09", "durationSec": 2829, "stage": 6, "role": "赛博算命 009 · 第一季完结", "seriesGroup": "FSAE 空动【赛博算命】第一季", "userPick": false, "aid": 117720255366480}
 ];
 
 const seriesWorkflows = {
   chassis: {
-    slug: 'chassis',
+    slug: 'chassis', diagram: 'frame',
     title: '桁架式钢管车架设计全流程',
-    subtitle: '整合 11 条已核验车架教学视频（含 5 条用户投稿 + 莞翎车队【01】–【08】系列），以 8 阶段交互动画串联“规则保护笼 → 人机样架 → 线框建模 → 坡口焊接 → 模态仿真 → 刚度标定 → 极限工况 → 拓扑优化闭环”',
-    notice: '本图解依据 11 条已核验视频的主题、FSCC / FS Rules 通行条款及原书第 1–2 章提炼，未逐帧听写原视频音频。图中载荷为教学示例，具体尺寸与管材规格以当季官方规则书为准。',
+    subtitle: '整合 28 条已核验车架教学视频，涵盖莞翎车队、从零开始画赛车、FSAE 车架速成与单期专题，以 8 阶段交互动画串联“规则保护笼 → 人机样架 → 线框建模 → 坡口焊接 → 模态仿真 → 刚度标定 → 极限工况 → 拓扑优化闭环”',
+    notice: '本图解依据 28 条视频的公开标题、合集结构、FSCC / FS Rules 通行条款及原书第 1–2 章提炼，未逐帧听写原视频音频。图中载荷为教学示例，具体尺寸与管材规格以当季官方规则书为准。',
     videos: chassisVideos,
     stages: [
       {
@@ -100,7 +131,7 @@ const seriesWorkflows = {
       },
       {
         title: '前置人机样架与头枕支架', shortTitle: '人机样架', phase: '人机封装',
-        deliverable: '坐姿记录与头枕安装图', keywords: '人机样架 头枕支架 视线 肩带',
+        deliverable: '坐姿记录与头枕安装图', keywords: '人机样架 头枕支架 视线 肩带 RAMSIS 参数化座椅',
         bookRefs: [['1/1.5.1','驾驶坐姿'],['1/1.5.3','车手安全装置']], articleIds: [0],
         cards: {
           red: '让不同身材的车手穿齐装备试坐。检查踏板全行程、方向盘快拆、肩带走向与头枕支撑，实测离车时间。',
@@ -110,7 +141,7 @@ const seriesWorkflows = {
       },
       {
         title: '空间线框建模与硬点冻结', shortTitle: '空间线框', phase: '几何建模',
-        deliverable: '硬点坐标表与中心线模型', keywords: 'CATIA 硬点 节点偏心',
+        deliverable: '硬点坐标表与中心线模型', keywords: 'CATIA 硬点 节点偏心 基座标 从零开始画赛车',
         bookRefs: [['2/2.2.2','车架建模初步'],['1/1.1','总体布置']], articleIds: [3,4],
         cards: {
           red: '统一坐标原点与轴向，锁定悬架拾取点和动力安装点。加上真实管径后复查装配干涉和焊枪空间。',
@@ -120,7 +151,7 @@ const seriesWorkflows = {
       },
       {
         title: '钢管坡口展开与夹具焊接', shortTitle: '坡口焊接', phase: '下料制造',
-        deliverable: '展开样板与三次测量表', keywords: '坡口展开 鱼嘴口 马鞍口 夹具',
+        deliverable: '展开样板与三次测量表', keywords: '坡口展开 鱼嘴口 马鞍口 夹具设计 钢管剖口',
         bookRefs: [['2/2.2.3','坡口处理'],['2/2.4','焊接定位']], articleIds: [4],
         cards: {
           red: '从实际管径和夹角导出样板，核对打印比例与周长。试拼检查间隙，焊前、点固后、脱胎后用同一基准复测。',
@@ -185,7 +216,93 @@ const seriesWorkflows = {
       ['已排除 6 阶刚体模态且刚度达标？','复查弹性频率、扭转和弯曲试验边界。','2.3.3'],
       ['三大工况强度通过并回到 01 复核包络？','用最终制造版本更新车检资料。','2.2.4']
     ]
+  },
+  aero: {
+    slug: 'aero', diagram: 'aero',
+    title: 'FSAE 空气动力学套件设计与评审全流程',
+    subtitle: '整合《赛博算命》第一季 001–009 全集、从零画赛车空套建模及天印泠风车队入门教程共 11 条视频，以 6 阶段交互动画串联“规则盒权衡 → 多段翼缝隙流 → 前翼外洗 → 侧箱与扩散器 → 压力中心 CoP 平衡 → CFD 与赛道标定闭环”',
+    notice: '图解依据公开标题、合集结构、FSCC / FS Rules 与原书第 9 章提炼，未逐帧听写原视频音频。阶段归类与流线仅供教学认知和概念评审参考，规则盒尺寸以当季官方规则为准。',
+    videos: aeroVideos,
+    stages: [
+      {
+        title:'目标权衡与规则盒约束', shortTitle:'目标与规则盒', phase:'立项与合规',
+        deliverable:'三视图包络与性能预算', keywords:'空套 空动全流程 下压力 阻力 CL CD',
+        bookRefs:[['9/9.2.1','下压力的产生'],['9/9.2.2','阻力的产生']], articleIds:[7,11],
+        cards:{
+          red:'在前、侧、俯三视图叠加当季限界。检查转向和悬架全行程的间隙，再沿支架追踪载荷如何传到车架。',
+          blue:'在相同车速和参考面积下比较下压力系数绝对值与阻力系数。把支架增重、弯中收益和直道损失一起放进圈速预算。',
+          green:'过弯时想让一只手把车按稳，直道上又怕它拽着车。先看赛道上哪段最费时间，再选这只手有多大。'
+        }
+      },
+      {
+        title:'翼型筛选与多段翼缝隙流', shortTitle:'翼型与缝隙', phase:'气动元件',
+        deliverable:'翼型极曲线与缝隙扫描表', keywords:'倒置翼型 襟翼 Slot Gap 缝隙流 失速',
+        bookRefs:[['9/9.2.1','下压力的产生'],['9/9.3.1','前翼']], articleIds:[10,11],
+        cards:{
+          red:'固定雷诺数和离地高度，逐次改变襟翼角、缝宽与重叠量。检查装配公差和挠曲后最小间隙，保留失速裕量。',
+          blue:'缝隙将较高能量的气流引到下一段翼的吸力面。观察下表面的壁面剪切方向与压力恢复，回流区扩大时要减小偏转或调整缝隙。',
+          green:'让气流连续拐三个小弯。每个弯口有一股新气流跟上，最后一段转得太急，气流仍会离开翼面。'
+        }
+      },
+      {
+        title:'前翼端板与前轮尾流管理', shortTitle:'前翼外洗', phase:'前部流场',
+        deliverable:'转向与侧偏下的尾流切片', keywords:'端板 前翼 外洗 涡流 前轮尾流',
+        bookRefs:[['9/9.3.1','前翼'],['9/9.4','CFD 仿真']], articleIds:[7,11],
+        cards:{
+          red:'确认端板边缘与轮胎动态间隙。仿真加入旋转车轮和移动地面，在直行、转向与侧风下分别检查。',
+          blue:'在轮后和底板入口各取一个截面，对比总压损失区的位置。外洗把一部分来流引到轮外，也可能增加阻力，需核对整车收益。',
+          green:'前轮像水中的桥墩，后方会拖出乱流。沿蓝色通道往后看，底板入口能否避开这片乱流？'
+        }
+      },
+      {
+        title:'侧箱散热通道与底板扩散器', shortTitle:'侧箱与底板', phase:'中部与底板',
+        deliverable:'散热流量与车高扫描表', keywords:'侧箱 散热 水箱 文丘里 喉道 底板 扩散器',
+        bookRefs:[['9/9.3.3','扩散器'],['9/9.4','CFD 仿真']], articleIds:[11,12],
+        cards:{
+          red:'同时记录进出口有效面积、散热器压降与冷却液温度。用俯仰和侧倾极限复核喉道余量及底板刚度。',
+          blue:'上路靠进出口压差克服芯体阻力。下路在喉道加速降压，再沿扩散段减速回压。扩张过急可能引发分离，先扫车高再定坡度。',
+          green:'上层让空气穿过密密的散热片，下层让它先挤过窄门再慢慢散开。窄门贴地太近，能通过的空气反而会变少。'
+        }
+      },
+      {
+        title:'尾翼载荷平衡与压力中心 CoP', shortTitle:'压力中心', phase:'整车平衡',
+        deliverable:'前后气动平衡随姿态变化图', keywords:'尾翼 后翼 CoG CoP 压力中心 过转 推头',
+        bookRefs:[['9/9.3.2','后翼'],['9/9.3.1','前翼']], articleIds:[7,10],
+        subModes:[
+          {label:'平衡基线 · CoP ≈ CoG',desc:'前后示例载荷相等，合力经过质心附近。',highlight:'两标记的纵向位置'},
+          {label:'前翼过强 · 偏前过转',desc:'前翼分担的下压力增加，合力前移。',highlight:'后轴相对抓地裕量'},
+          {label:'尾翼过强 · 偏后推头',desc:'后翼分担的下压力增加，合力后移。',highlight:'前轴转向裕量'}
+        ],
+        cards:{
+          red:'以同一基准记录质心、压力中心与前轴下压力占比。逐项扫描车速、俯仰和离地高度，不能仅凭两点重合判断操稳。',
+          blue:'图中只取两翼，合力位置等于各下压力与作用点坐标乘积之和除以总下压力。实车还需计入底板、车身、轮胎特性与机械平衡。',
+          green:'用两根手指按住尺子两端。哪边按得更重，一根手指替代两根时就要往哪边挪。切换工况，看红色标记如何移动。'
+        }
+      },
+      {
+        title:'CFD 复盘、赛博算命与赛道标定', shortTitle:'验证闭环', phase:'验证闭环',
+        deliverable:'仿真与实测偏差复盘单', keywords:'赛博算命 战术二狗子 CFD 网格 毛线 滑行 标定',
+        bookRefs:[['9/9.4','CFD 仿真'],['9/9.2.2','阻力的产生']], articleIds:[11,12],
+        cards:{
+          red:'保留网格、壁面处理、车高与边界条件。看图评审只能提出假设，比较不同车队方案前先统一工况和参考面积。',
+          blue:'检查 y+ 与壁面模型的适配、网格敏感性和力系数收敛。毛线看局部流向，双向滑行结合风速、坡度和滚阻估算阻力，再回到阶段 01 修订目标。',
+          green:'先预测哪一排毛线会乱摆，再去赛道看。若实车与预测不合，记下车速和姿态，带着差异回到第一张图。'
+        }
+      }
+    ].map((stage,i) => ({
+      ...stage, id:i+1, code:'0'+(i+1), videoBvs:aeroVideos.filter(v=>v.stage===i+1).map(v=>v.bv)
+    })),
+    checks:[
+      ['规则盒包络和安装强度已核查？','复查三视图、动态间隙及支架载荷路径。','9.3'],
+      ['多段翼缝隙在目标工况下无明显失速？','对比缝宽、襟翼角与表面回流区。','9.2.1'],
+      ['前轮尾流已有效外洗？','核对转向时底板入口的总压分布。','9.3.1'],
+      ['散热进出风面积与扩散器喉道已验证？','对照温度记录和车高扫描结果。','9.3.3'],
+      ['已核查 CoP 相对 CoG 的位置？','检查俯仰时前后轴下压力分配。','9.3.2'],
+      ['毛线与滑行测试已反馈至阶段 01？','标注偏差，更新性能预算并复核规则盒。','9.4']
+    ]
   }
 };
-const videoToSeriesStage = Object.fromEntries(chassisVideos.map(v =>
-  [v.bv, seriesWorkflows.chassis.stages[v.stage - 1]]));
+
+const videoToSeriesStage = Object.fromEntries(Object.values(seriesWorkflows).flatMap(wf =>
+  wf.videos.map(v => [v.bv, {...wf.stages[v.stage - 1], slug:wf.slug}])
+));

@@ -168,8 +168,7 @@
   .score-bars > div { gap:6px; }
 }
 
-.pilot-link,.video-search { display:flex; align-items:center; gap:12px; margin:14px 0; font-size:14px; }
-.pilot-link { background:var(--accent-soft); color:var(--accent-text); padding:12px 16px; border-left:3px solid; font-weight:700; justify-content:space-between; }
+.video-search { display:flex; align-items:center; gap:12px; margin:14px 0; font-size:14px; }
 .video-search input { flex:1; min-width:0; padding:12px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:6px; }
 .video-search input::placeholder { color:var(--muted); opacity:1; }
 .video-search button,.match-reason { color:var(--accent-text); font-weight:700; }

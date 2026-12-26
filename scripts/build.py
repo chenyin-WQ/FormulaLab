@@ -1,4 +1,4 @@
-"""Build modular FormulaLab v10 into:
+"""Build modular FormulaLab v11 into:
 1. Deployable static directory: site/
 2. Portable archive: 方程式工坊-静态网站.zip
 3. Single-file offline bundle: 方程式工坊.html (with desktop PDF auto-linked if present)
@@ -41,6 +41,7 @@ JS_FILES = [
     "frontend/components/ui.js",
     "frontend/components/explainer.js",
     "frontend/pages/series.js",
+    "frontend/pages/importer.js",
     "frontend/pages/machining.js",
     "frontend/components/bulletins.js",
     "frontend/pages/home.js",
@@ -86,7 +87,9 @@ def build_static_site():
     bundle_js = "\n\n".join((ROOT / f).read_text("utf-8-sig") for f in JS_FILES)
     refs = {r["id"]: dict(title=r["title"], url=r["url"], verifiedDate=r["fetchedDate"])
             for r in AUDIT if r["http"] == 200}
+    rules = json.loads((ROOT / "content/videos/import-rules.json").read_text("utf8"))
     bundle_js = ("'use strict';\nconst mediaCredits = " + json.dumps(MEDIA, ensure_ascii=False)
+                 + ";\nconst importRules = " + json.dumps(rules, ensure_ascii=False)
                  + ";\nconst machiningSources = " + json.dumps(refs, ensure_ascii=False) + ";\n" + bundle_js)
     for name in IMAGE_ASSETS:
         bundle_js = bundle_js.replace(f"url({name})", f"var(--img-{Path(name).stem})")

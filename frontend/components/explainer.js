@@ -252,6 +252,10 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
         ${label(612,155,'虚线 · 待验证冗余杆')}
         ${flow('M810 319C888 418 365 428 206 357')}${label(44,396,'01 · 规则 / SES 复核','green')}`;
   }
+  return workflowSheet(s,subMode,art);
+}
+
+function workflowSheet(s,subMode,art) {
   return `<svg class="frame-sheet workflow-svg" viewBox="0 0 920 440" data-workflow-stage="${s.id}" data-submode="${subMode}"
     role="img" aria-label="${s.title} · ${s.subModes?.[subMode]?.label || s.deliverable}">
     <defs><pattern id="wf-grid" width="23" height="23" patternUnits="userSpaceOnUse">
@@ -260,3 +264,124 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
     <rect width="920" height="440" fill="url(#wf-grid)"/>
     <g stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
 }
+
+function renderAeroWorkflowSvg(stageIndex, subMode = 0) {
+  const s = seriesWorkflows.aero.stages[stageIndex];
+  const label = (x,y,t,c='ink') => `<text x="${x}" y="${y}" style="fill:var(--${c})">${t}</text>`;
+  const line = (d,c='blue',w=3) => `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}"/>`;
+  const flow = d => `<path d="${d}" class="flow"/>`;
+  const panel = (d,c='blue') => `<path d="${d}" fill="var(--${c})" fill-opacity=".12" stroke="var(--${c})" stroke-width="3"/>`;
+  const band = (x,y,w,h,c='blue') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" stroke="var(--${c})" stroke-width="2" fill="var(--${c})" fill-opacity=".08"/>`;
+  const wheel = x => `<g transform="translate(${x} 289) scale(${s.id === 5 ? .85 : 1} 1)" stroke="var(--ink)" fill="var(--bg)">
+    <circle r="58" stroke-width="9"/><circle r="40" stroke-width="2"/><circle r="12" stroke-width="5"/>
+    ${[0,60,120].map(a=>`<path transform="rotate(${a})" d="M0 -39V-13M0 13V39" stroke-width="5"/>`).join('')}</g>`;
+  const car = `${line('M34 353H886','muted',2)}
+    ${panel('M91 297L150 265L345 209L394 210L438 246L504 246L552 165L595 178L676 222L769 245L774 311L628 330H310L245 308Z')}
+    ${line('M320 332H638L737 298M517 239L555 133H570L625 213M760 261L810 130M753 263L797 197','ink',5)}
+    ${panel('M361 270L438 247H622L675 296L565 320H340Z','green')}
+    ${panel('M70 310L139 291L153 322H65ZM757 121L850 99L865 153L764 166Z')}
+    ${line('M72 319L148 304M765 137L854 117M772 150L856 132','blue')}
+    ${wheel(233)}${wheel(687)}`;
+  let art;
+  switch (s.id) {
+    case 1:
+      art = `<g transform="translate(0 63) scale(.7)">${car}</g>
+        ${[[28,239,85,77],[211,191,218,125],[517,103,104,114]].map(([x,y,w,h])=>
+          `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="9 6"/>`).join('')}
+        ${label(35,52,'01 / 侧视限界 · 示意比例','blue')}
+        ${label(31,221,'前翼区','red')}${label(241,175,'侧箱区','red')}${label(527,87,'尾翼区','red')}
+        ${flow('M46 145H174')}${label(46,122,'来流')}
+        ${line('M160 329V344H480V329','green')}${label(219,383,'复核安装点与强度','green')}
+        ${band(648,40,244,360)}
+        ${label(672,80,'|CL| / CD · 权衡')}
+        ${[['下压力','blue',166],['阻力','red',112],['增重','green',72]].map(([name,c,w],i)=>
+          label(674,132+76*i,name,c)+line(`M679 ${155+i*76}h182`,'line',10)+line(`M679 ${155+i*76}h${w}`,c,10)).join('')}
+        ${label(673,369,'相对示意 · 非实测')}`;
+      break;
+    case 2:
+      art = `${label(44,54,'三段倒置翼 / 来流 →','blue')}
+        ${panel('M91 252C95 210 228 274 398 218C298 295 86 322 91 252Z')}
+        ${panel('M421 247C412 209 534 226 603 141C591 210 440 287 421 247Z')}
+        ${panel('M629 173C604 149 732 123 793 49C771 116 649 200 629 173Z')}
+        ${flow('M43 206Q220 246 349 216Q396 202 412 249C435 292 557 232 606 180')}
+        ${flow('M309 166Q470 229 578 150Q607 122 621 173Q655 207 774 106')}
+        ${flow('M47 295C243 365 487 294 597 223Q732 197 832 66')}
+        ${line('M391 112V174L408 225M588 82V119L614 154','green',2)}
+        ${label(316,98,'Slot Gap · 缝隙','green')}${label(527,66,'二级襟翼','blue')}
+        ${label(144,278,'主翼','blue')}${label(458,238,'一级襟翼','blue')}
+        ${line('M709 175Q776 202 828 138M747 186C812 235 885 161 853 141Q828 127 831 163','red',2)}
+        <circle class="pulse" cx="747" cy="186" r="10"/>
+        ${line('M753 205L784 250','red',2)}${label(650,281,'偏转过大 · 分离风险','red')}
+        ${line('M504 283L464 350H161','green',2)}
+        ${label(161,387,'气流穿过缝隙，补充下表面近壁流动的动量','green')}`;
+      break;
+    case 3:
+      art = `${label(31,44,'俯视 / 前翼外洗','blue')}
+        ${panel('M150 191L362 179L631 140L868 150V290L631 300L362 261L150 249Z')}
+        ${panel('M568 164L865 180V260L568 276L645 220Z','green')}
+        ${line('M331 103L497 184L409 112M331 337L497 256L409 328','ink',5)}
+        ${[61,303].map(y=>`<g transform="translate(306 ${y})">${band(0,0,145,76,'ink')}
+          ${[14,38,62].map(t=>line(`M10 ${t}H135`,'muted',4)).join('')}</g>`).join('')}
+        ${[0,1,2].map(i=>panel(`M${88+36*i} 91l26 -9v276l-26 -9Q${110+36*i} 220 ${88+36*i} 91Z`)).join('')}
+        ${line('M74 96L208 60M74 344L208 380','green',9)}
+        ${[0,1].map(i=>`<g transform="${i?'translate(0 440) scale(1 -1)':''}">
+          ${flow('M33 158Q158 171 230 83C275 21 368 25 479 35S654 85 785 51')}
+          ${flow('M33 188Q172 193 254 147Q275 139 285 151T271 164Q239 163 283 111Q295 65 320 48')}
+          ${line('M464 86C559 28 579 149 666 83S819 114 877 67M464 110Q525 78 573 109T692 101T878 104','muted',2)}
+          ${line('M212 205Q401 146 534 176L819 200','blue',3)}</g>`).join('')}
+        ${label(325,106,'前轮')}${label(325,348,'前轮')}
+        ${label(614,142,'轮后低总压区')}${label(590,227,'底板入口 · 洁净区','green')}
+        ${label(33,408,'外倾端板','green')}${label(610,408,'外洗 · 绕开前轮','red')}`;
+      break;
+    case 4:
+      art = `${label(36,46,'上路 / 侧箱散热','blue')}
+        ${panel('M80 119L290 75L547 91L796 49V95L562 181H292L80 167Z')}
+        ${panel('M353 80L407 83L456 181H402Z','green')}
+        ${Array.from({length:7},(_,i)=>line(`M${358+i*7} 85l45 91`,'green',2)).join('')}
+        ${[116,144].map((y,i)=>flow(`M33 ${y+14}L273 ${y}H534Q609 ${y} 833 ${60+i*24}`)).join('')}
+        ${label(355,56,'散热器芯体','green')}${label(89,202,'进风口')}${label(730,144,'热风出口')}
+        <defs><linearGradient id="pressure"><stop stop-color="var(--blue)" stop-opacity=".26"/><stop offset="1" stop-color="var(--green)" stop-opacity=".04"/></linearGradient></defs>
+        <path fill="url(#pressure)" d="M75 265Q199 325 331 325H480Q643 318 852 234V365H75Z"/>
+        ${line('M75 265Q199 325 331 325H480Q643 318 852 234','ink',6)}
+        ${line('M40 365H880','muted',4)}
+        ${[0,1,2].map(i=>flow(`M36 ${293+27*i}Q200 ${334+10*i} 331 ${334+10*i}H480Q635 ${334+10*i} 868 ${261+43*i}`)).join('')}
+        ${label(35,247,'下路 / 底板','blue')}${label(288,260,'喉道 · 低压','blue')}
+        ${[335,391,447].map(x=>flow(`M${x} 275v39`)).join('')}
+        ${label(597,232,'扩散段 · 压力恢复','green')}
+        ${label(201,408,'收缩加速 →')}${label(520,408,'扩压减速 →','green')}`;
+      break;
+    case 5: {
+      const front = [50,65,35][subMode];
+      const x = 810 - 700*front/100;
+      const vector = (cx,base,load) => `${line(`M${cx} ${base-load*2}V${base-14}`,'blue',9)}
+        <path fill="var(--blue)" d="M${cx-16} ${base-24}h32l-16 26Z"/>`;
+      art = `<g transform="translate(0 60) scale(1 .85)">${car}</g>
+        ${vector(110,303,front)}${vector(810,141,100-front)}
+        ${label(39,153,`前翼 ${front}%`,'blue')}${label(628,47,`尾翼 ${100-front}%`,'blue')}
+        ${line('M460 154V362','green',3)}<circle cx="460" cy="286" r="15" fill="var(--bg)" stroke="var(--green)" stroke-width="4"/>
+        ${line('M442 286H478M460 268V304','green')}
+        ${label(481,305,'CoG · 质心','green')}
+        <g class="cop-marker" data-x="${x}">${flow(`M${x} 107V255`)}
+          <circle cx="${x}" cy="266" r="8" fill="var(--red)"/>
+          ${label(x-60,91,'CoP · 合力','red')}</g>
+        ${label(38,48,'两翼载荷占比 / 示意')}
+        ${label(382,406,['中性平衡','偏前易过转','偏后易推头'][subMode],subMode?'red':'green')}`;
+      break;
+    }
+    case 6:
+      art = `${label(36,51,'06 / 以赛道数据检验设计假设','blue')}
+        ${[35,350,665].map((x,i)=>band(x,86,220,204,['blue','blue','green'][i])).join('')}
+        ${Array.from({length:7},(_,i)=>line(`M99 ${115+i*14}h93M${99+i*15.5} 115v84`,'blue',1.5)).join('')}
+        ${panel('M74 172Q72 125 220 149Q167 155 85 182Z','green')}
+        ${[0,1,2].map(i=>panel(`M387 ${133+i*31}q15 -24 ${133+i*7} -12l-123 23Z`)).join('')}
+        ${line('M702 128Q745 103 848 126M702 159Q745 134 848 157M702 190Q745 165 848 188','green',4)}
+        ${[128,159,190].map(y=>`<circle cx="702" cy="${y}" r="6" fill="var(--green)"/>`).join('')}
+        ${flow('M268 185H336')}${flow('M583 185H651')}
+        ${label(68,252,'网格 / y+ 复核')}${label(367,252,'多队方案对照评审')}${label(674,252,'毛线贴片 / 滑行标定')}
+        ${flow('M774 304C770 409 559 373 328 373')}
+        ${label(54,380,'01 · 规则盒与目标复核','green')}`;
+  }
+  return workflowSheet(s,subMode,art);
+}
+
+const workflowDiagramRenderers = {frame:renderChassisWorkflowSvg, aero:renderAeroWorkflowSvg};
