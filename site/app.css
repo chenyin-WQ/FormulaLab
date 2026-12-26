@@ -2441,7 +2441,8 @@ html[data-motion="reduced"] .frame-sheet .draw {
   .article-visual .switches { display:grid; grid-template-columns:repeat(3,1fr); }
   .article-visual .switches:has(:nth-child(4)) { grid-template-columns:repeat(2,1fr); }
   .article-visual .switches button { padding:8px 3px; }
-  .av-links { display:grid; }
+  .av-links { display:grid; grid-template-columns:repeat(2,1fr); }
+  .av-links a:nth-child(-n+2) { grid-column:1/-1; }
   .av-links a { justify-content:center; }
   .av-result { font-size:14px; }
 }

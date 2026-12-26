@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v24_preview"
+OUT = ROOT / "work/v25_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -35,7 +35,7 @@ def check_package():
     assert len(list((ROOT / "assets").rglob("*.webp"))) == 34
     payload = HTML.read_text("utf8")
     assert BOOK.is_file() and BOOK.as_uri() in payload
-    assert HTML.stat().st_size < 4_300_000 and payload.count("data:image/webp;base64,") == 34
+    assert HTML.stat().st_size < 4_250_000 and payload.count("data:image/webp;base64,") == 34
     assert len(list((ROOT/"site").glob("*.webp"))) == 34
     assert not re.search(r"\bfetch\s*\(|^\s*(?:import|export)\s",payload,re.M)
     with zipfile.ZipFile(ROOT / "方程式工坊-静态网站.zip") as archive:
@@ -97,7 +97,7 @@ def check_palette(page,go):
     pairs = page.locator(".prep-dashboard :is(h2,strong,b,small)").evaluate_all(
         "els=>els.map(t=>[getComputedStyle(t).color,getComputedStyle(document.body).backgroundColor])")
     assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
-    for i in (0,2,3,7,8):
+    for i in range(13):
         go(f"article/{i}")
         check_sheet(page, ".av-sheet")
         pairs = page.locator(".av-sheet text").evaluate_all("""els=>els.map(t=>{
@@ -861,31 +861,42 @@ def check_v18_calc_visuals(page, go, snap):
     print("v18 calculator visuals passed, 8 diagrams, input focus, limits, reset and stage links")
 
 
-def check_v21_article_visuals(page, go, snap):
+def check_v25_all_articles(page, go, snap):
     card = page.locator(".article-visual")
     svg = card.locator(".av-sheet")
     modes = card.locator("[data-av-mode]")
     result = card.locator(".av-result")
     series = card.locator('a[href^="#series/"]')
     layers = ["chassis", "braking", "testing", "suspension", "machining", "aero"]
-    cases = {0: ("chassis", 6), 2: ("suspension", 0), 3: ("suspension", 3),
-             7: ("aero", 0), 8: ("testing", 4)}
+    cases = [
+        ("chassis", 6), ("chassis", 3), ("suspension", 0), ("suspension", 3),
+        ("chassis", 3), ("chassis", 0), ("braking", 3), ("aero", 0),
+        ("testing", 4), ("testing", 3), ("aero", 0), ("aero", 0), ("testing", 0)
+    ]
+    sliders = {
+        2: ([0, 5, 45, 90, 60], "%"), 5: ([20, 40, 30], " mm"),
+        7: ([20, 32, 33, 120, 60], " km/h"), 10: ([18, 36, 90, 72], " km/h"),
+        11: ([0.9, 1.125, 1.5, 1.2], " m²"), 12: ([0, 15, 240, 60], " Pa")
+    }
 
     def check_drawing():
         check_sheet(page, ".article-visual .av-sheet")
         assert card.evaluate("""c=>document.documentElement.dataset.motion==='reduced' &&
-            !c.getAnimations({subtree:true}).length && c.scrollWidth<=c.clientWidth""")
+            !c.getAnimations({subtree:true}).length && c.scrollWidth<=c.clientWidth &&
+            !/undefined|NaN|Infinity/.test(c.innerHTML)"""), page.url
 
     for width, height in [(1440, 940), (390, 844)]:
         page.set_viewport_size(dict(width=width, height=height))
-        for i, (slug, count) in cases.items():
+        for i, (slug, count) in enumerate(cases):
             go(f"article/{i}")
             assert page.locator(".reading-guide + .article-visual").count() == 1
             assert svg.get_attribute("viewBox") == "0 0 840 340"
             assert series.get_attribute("href") == "#series/" + slug
             calc = page.evaluate("i=>articles[i].linkedTool", i)
-            assert card.locator('a[href^="#calc/"]').get_attribute("href") == f"#calc/{calc}"
+            assert card.locator(".av-links a").evaluate_all("els=>els.map(a=>a.hash)") == [
+                "#series/" + slug, f"#calc/{calc}", "#quiz", "#onboarding"]
             assert modes.count() == count
+            assert card.locator('input[type="range"]').count() == (count == 0)
             check_drawing()
             states, drawings = set(), set()
             for j in range(count):
@@ -896,39 +907,64 @@ def check_v21_article_visuals(page, go, snap):
                 if i == 0:
                     assert series.get_attribute("href") == "#series/" + layers[j]
                     assert modes.nth(j).get_attribute("aria-label") in result.inner_text()
-                elif i == 3:
+                elif i == 1:
+                    assert ["分工表", "预算表", "试制件"][j] in svg.text_content()
+                    drawings.add(svg.text_content())
+                elif i in (3, 4, 6):
                     assert svg.locator(".workflow-svg").get_attribute("data-submode") == str(j)
-                    assert "瞬心 IC" in svg.text_content()
-                    drawings.add(svg.locator(".pulse").get_attribute("cx"))
-                else:
+                    if i == 3:
+                        assert "瞬心 IC" in svg.text_content()
+                        drawings.add(svg.locator(".pulse").get_attribute("cx"))
+                    else:
+                        assert (["弯曲", "侧载", "前俯"] if i == 4 else ["70%", "60%", "50%"])[j] in svg.text_content()
+                        drawings.add(svg.locator("path").evaluate_all("els=>els.map(p=>p.getAttribute('d')).join()"))
+                elif i == 9:
+                    stage = svg.locator(".workflow-svg").get_attribute("data-workflow-stage")
+                    assert stage == ["3", "5", "6"][j]
+                    drawings.add(stage)
+                elif i == 8:
                     assert ["保留", "降压", "升压", "减小负外倾"][j] in result.inner_text()
                     assert svg.text_content().count("°C") == 4
                     drawings.add(tuple(svg.locator("rect[rx]").evaluate_all("els=>els.map(e=>e.getAttribute('fill'))")))
                 check_drawing()
             assert len(states) == count
-            if i in (3, 8):
+            if i != 0:
                 assert len(drawings) == count
             if i == 0:
                 modes.first.press("Enter")
                 assert series.get_attribute("href") == "#series/chassis"
-            if i in (2, 7):
+            if not count:
                 slider = card.locator('input[type="range"]')
                 slider.focus()
-                for v in ([0, 5, 45, 90, 60] if i == 2 else [20, 32, 33, 120, 60]):
+                values, unit = sliders[i]
+                for v in values:
                     before = svg.inner_html()
                     slider.fill(str(v))
                     assert slider.evaluate("s=>s===document.activeElement") and svg.inner_html() != before
-                    assert card.locator("output").inner_text() == str(v) + ("%" if i == 2 else " km/h")
+                    assert card.locator("output").inner_text() == str(v) + unit
                     labels = svg.locator("text").all_text_contents()
                     if i == 2:
                         f = 300 * 9.81 / 4
                         loss = 2 * .00028 * (f * v / 100)**2
                         assert f"{2*f*(1.85-.00028*f)-loss:.1f} N" in labels
                         assert ("<" in result.inner_text()) == (v > 0)
-                    else:
+                    elif i == 5:
+                        assert f"抗弯刚度 × {2*(v/20)**2-1:.2f}" == labels[-1]
+                        assert svg.evaluate("""s=>[...s.querySelectorAll('circle')].every(c=>{
+                            const r=c.r.baseVal.value, w=+c.getAttribute('stroke-width');
+                            return Math.abs(2*r*w-2500)<.01 && r+w/2<=100;
+                        })""")
+                    elif i == 7:
                         force = .5 * 1.225 * (v/3.6)**2 * 2.4
                         assert f"{force:.1f} N" in labels and "32.2 km/h" in labels
                         assert ("小" if v <= 32 else "大") in result.inner_text()
+                    elif i == 10:
+                        assert labels[-1] == f"{30*(v/36)**2:g} N" and labels[2] == "30 N"
+                    elif i == 11:
+                        assert labels[2] == f"{160*v:g} N" and labels[-1] == "180 N"
+                        assert ("相等" in result.inner_text()) == (v == 1.125)
+                    elif i == 12:
+                        assert f"{(2*v/1.2)**.5:.2f} m/s" in labels
                     check_drawing()
             if width == 390:
                 zoom = card.locator(".sheet-toggle")
@@ -937,16 +973,16 @@ def check_v21_article_visuals(page, go, snap):
                 check_drawing()
                 zoom.click()
                 assert card.locator(".sheet-scroll").evaluate("s=>s.scrollWidth===s.clientWidth")
-            if (width == 1440 and i in (7, 8)) or (width == 390 and i == 8):
+            shots = {1:"article_visual_all_sample1", 7:"article_visual_aero",
+                     8:"article_visual_tiretemp", 11:"article_visual_all_sample2"} if width == 1440 else {
+                     8:"mobile_article_visual", 12:"mobile_article_v25"}
+            if i in shots:
                 card.evaluate("c=>scrollTo(0,scrollY+c.getBoundingClientRect().top-145)")
-                snap("mobile_article_visual" if width == 390 else
-                     "article_visual_aero" if i == 7 else "article_visual_tiretemp", False)
+                snap(shots[i], False)
 
     page.set_viewport_size(dict(width=1440, height=900))
-    go("article/1")
-    assert not card.count()
     go("home")
-    print("v21 article visuals passed, 6 priorities, load and speed limits, 3 IC poses, 4 tire profiles")
+    print("v25 article visuals passed, 13/13 interactive sheets at 1440 and 390px")
 
 
 def check_v20_scrutineering(page, go, snap):
@@ -1867,7 +1903,7 @@ def main():
         check_v18_calc_visuals(page,go,snap)
         check_v19_powertrain(page,go,snap)
         check_v20_scrutineering(page,go,snap)
-        check_v21_article_visuals(page,go,snap)
+        check_v25_all_articles(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
