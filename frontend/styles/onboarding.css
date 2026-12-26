@@ -1,0 +1,46 @@
+.rookie { max-width: 1080px; }
+.rookie-summary, .rookie-links, .rookie-day label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.rookie .page-header { margin-bottom: 0; }
+.rookie h1 { text-wrap: balance; }
+.rookie h1 span { white-space: nowrap; }
+.rookie-summary { padding: 10px 0; border-bottom: 2px solid var(--rule); }
+.rookie-summary button[hidden] { display: none; }
+.rookie-summary output, .rookie-day strong { font: bold 16px var(--mono); color: var(--accent-text); }
+.rookie progress { flex: 1; min-width: 60px; height: 10px; accent-color: var(--accent-solid); }
+.rookie-summary button, .rookie summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.rookie-summary button:disabled { cursor: default; color: var(--muted); }
+.rookie-day {
+  display: grid;
+  grid-template-columns: 100px 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rookie-day small { display: block; margin-top: 6px; color: var(--muted); }
+.rookie-day h2 { font: bold 21px/1.4 var(--serif); margin: 0; }
+.rookie-day p { font-size: 15px; line-height: 1.65; color: var(--muted); margin: 5px 0 0; }
+.rookie-day b { color: var(--ok); margin-right: 5px; }
+.rookie-day label { cursor: pointer; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; }
+.rookie-day input { accent-color: var(--ok); width: 18px; height: 18px; margin: 0; }
+.rookie-day:has(:checked) :is(strong,label) { color: var(--ok); }
+.rookie-day:has(:checked) label { background: var(--ok-soft); }
+.rookie-links { margin: 8px 0; }
+.rookie-links a, .rookie details a { color: var(--accent-text); font-size: 15px; font-weight: 600; padding: 7px 0; }
+.rookie a:hover { text-decoration: underline; }
+.rookie details { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rookie details a { display: block; }
+@media (max-width: 720px) {
+  .rookie-day { grid-template-columns: 1fr auto; padding: 16px 0; align-items: center; gap: 6px; }
+  .rookie-day > div:nth-child(2) { grid-area: 2 / 1 / 3 / -1; }
+  .rookie-day small { display: inline; margin-left: 12px; }
+  .rookie-day h2 { font-size: 19px; }
+  .rookie-links { gap: 0 14px; }
+  .rookie progress { flex-basis: 100%; order: 1; }
+  .rookie-summary { justify-content: space-between; }
+}

@@ -80,6 +80,7 @@ function renderSeriesHub() {
     ${pageHeader('系列·专题','DESIGN WORKFLOWS','全流程专题合集','按设计阶段看图解，按原合集追课，完成交付自查。','videos','视频课堂')}
     <div class="series-switch series-summary">
       <strong>${workflows.length} 大专题 · ${entries.length} 条视频条目（去重后 ${new Set(entries.map(v=>v.bv)).size} 条）</strong>
+      <a href="#onboarding">新队员 7 天入队路线图 →</a>
       <a href="#import">＋ 快速导入分析视频</a>
       <button data-reset-series aria-expanded="false">重置学习进度</button>
       <button data-confirm-series hidden>确认清空全部专题进度</button>

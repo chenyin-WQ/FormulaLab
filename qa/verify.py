@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v21_preview"
+OUT = ROOT / "work/v22_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -109,6 +109,10 @@ def check_palette(page,go):
     })""")
     lowest=min(contrast(*pair) for pair in text)
     assert lowest>=4.5,(theme,text)
+    go("onboarding")
+    pairs = page.locator(".rookie-day :is(strong, small, p, b, a, label), .rookie output").evaluate_all(
+        "els=>els.map(el=>[getComputedStyle(el).color,getComputedStyle(document.body).backgroundColor])")
+    assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
     for i in range(8):
         go(f"calc/{i}")
         pairs = page.locator("[data-calc-visual] text").evaluate_all("""els=>els.map(t=>
@@ -1577,6 +1581,62 @@ def check_machining(page,go,snap):
 
 
 
+def check_v22_onboarding(page, go, snap):
+    assert page.locator('.route-card').first.locator('a[href="#onboarding"]').count()==1
+    go("series")
+    page.click('.series-summary a[href="#onboarding"]')
+    page.wait_for_selector(".rookie-day")
+    routes = [
+        "article/0 article/1 chapter/1", "series/chassis/1 watch/50 calc/1",
+        "article/2 series/suspension/1 calc/0", "series/suspension/3 series/suspension/5 calc/2",
+        "series/braking/2 calc/3 series/machining/3", "article/7 series/aero/5 series/ev/2",
+        "series/powertrain/3 library series/testing/5"
+    ]
+    assert page.locator(".rookie-day").evaluate_all("""days=>days.map(day=>
+        [...day.querySelectorAll('a')].map(a=>a.hash.slice(1)).join(' '))""")==routes
+    for kind,n in [("calc",8),("article",13)]:
+        assert page.locator(f'.rookie details a[href^="#{kind}/"]').count()==n
+    boxes = page.locator(".rookie-day input")
+    assert boxes.count()==7
+    page.evaluate("localStorage.fl_onboarding='broken'")
+    go("onboarding")
+    assert not page.locator(".rookie-day :checked").count()
+    for i in range(7):
+        boxes.nth(i).check()
+        assert page.evaluate("JSON.parse(localStorage.fl_onboarding)")==[j<=i for j in range(7)]
+        if i==1:
+            snap("onboarding_desktop")
+            page.set_viewport_size({"width":390,"height":844})
+            assert page.evaluate("document.documentElement.scrollWidth<=390")
+            snap("mobile_onboarding")
+            page.set_viewport_size({"width":1440,"height":900})
+    page.reload()
+    assert page.locator(".rookie-day :checked").count()==7
+    assert page.inner_text(".rookie output")=="7 / 7 ROOKIE READY ✓"
+    boxes.nth(3).uncheck()
+    page.reload()
+    assert not boxes.nth(3).is_checked() and page.locator(".rookie-day :checked").count()==6
+    assert page.locator("[data-clear-rookie]").is_hidden()
+    page.click("[data-reset-rookie]")
+    assert page.locator("[data-clear-rookie]").is_visible()
+    page.click("[data-reset-rookie]")
+    assert page.locator("[data-clear-rookie]").is_hidden()
+    page.click("[data-reset-rookie]")
+    assert page.locator(".rookie-day :checked").count()==6
+    page.click("[data-clear-rookie]")
+    page.reload()
+    assert page.locator(".rookie-day :checked").count()==0
+    assert page.evaluate("localStorage.getItem('fl_onboarding')===null")
+    for term in ["入队","7天"]:
+        go("home")
+        page.keyboard.press("Control+k")
+        page.fill("#finder input",term)
+        page.click('.matches a[href="#onboarding"]')
+        page.wait_for_selector(".rookie-day")
+    go("home")
+    print("v22 onboarding passed")
+
+
 def main():
     OUT.mkdir(exist_ok=True,parents=True)
     check_package()
@@ -1608,6 +1668,7 @@ def main():
         def theme():
             page.click('[data-act="theme"]')
 
+        check_v22_onboarding(page,go,snap)
         check_motion(page,go)
         check_ink_wash(page,go)
         check_resonance(page,go,snap)
@@ -1849,7 +1910,7 @@ def main():
         snap("watch_dark")
         theme()
         bad = page.evaluate("""() => {
-            window.qaRoutes = ['series','series/powertrain', ...Array.from({length:6},(_,i)=>'series/powertrain/'+(i+1)),
+            window.qaRoutes = ['onboarding','series','series/powertrain', ...Array.from({length:6},(_,i)=>'series/powertrain/'+(i+1)),
                 'series/testing', ...Array.from({length:6},(_,i)=>'series/testing/'+(i+1)),
                 'series/machining', ...Array.from({length:6},(_,i)=>'series/machining/'+(i+1)),'series/braking', ...Array.from({length:6},(_,i)=>'series/braking/'+(i+1)),
                 'series/ev', ...Array.from({length:6},(_,i)=>'series/ev/'+(i+1)),

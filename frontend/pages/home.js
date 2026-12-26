@@ -81,6 +81,7 @@ function renderHome() {
         <h3>还没分专业组 / 刚入队第 1 周</h3>
         <p>先搞懂比赛怎么赢、车队怎么运转、为什么读规则比画图更重要，建立整车大局观。</p>
         <div class="route-links">
+          <a href="#onboarding"><span>新队员 7 天零基础入队路线图</span>${icon('arrow-right', 14)}</a>
           <a href="#article/0"><span>${pad(articles[0].order)}. 整车设计的 10 大优先级</span>${icon('arrow-right', 14)}</a>
           <a href="#article/1"><span>${pad(articles[1].order)}. 新队伍怎么活过第一年？</span>${icon('arrow-right', 14)}</a>
           <a href="#import"><span>＋ 快速导入分析视频</span>${icon('arrow-right', 14)}</a>

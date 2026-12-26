@@ -58,6 +58,9 @@ function render() {
   } else if (key === 'import') {
     main.innerHTML = renderImporter();
     tab = 'videos';
+  } else if (key === 'onboarding') {
+    main.innerHTML = renderOnboarding();
+    mountOnboarding();
   } else if (key === 'series' && (!num || Object.hasOwn(seriesWorkflows, num))) {
     main.innerHTML = num ? renderSeriesPage(num, id == null ? undefined : Number(id)) : renderSeriesHub();
     if (!num) mountSeriesHub();

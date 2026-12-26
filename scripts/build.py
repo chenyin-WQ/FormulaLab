@@ -23,6 +23,7 @@ CSS_FILES = [
     "frontend/styles/machining.css",
     "frontend/styles/ink-wash.css",
     "frontend/styles/explainer.css",
+    "frontend/styles/onboarding.css",
     "frontend/styles/scrutineering.css",
 ]
 
@@ -43,6 +44,7 @@ JS_FILES = [
     "frontend/components/calc-visuals.js",
     "frontend/components/explainer.js",
     "frontend/components/article-visuals.js",
+    "frontend/pages/onboarding.js",
     "frontend/pages/series.js",
     "frontend/pages/importer.js",
     "frontend/pages/machining.js",
