@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v23_preview"
+OUT = ROOT / "work/v24_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -93,6 +93,18 @@ def contrast(fg,bg):
 
 def check_palette(page,go):
     theme = page.evaluate("[document.documentElement.dataset.theme,document.documentElement.dataset.accent]")
+    go("home")
+    pairs = page.locator(".prep-dashboard :is(h2,strong,b,small)").evaluate_all(
+        "els=>els.map(t=>[getComputedStyle(t).color,getComputedStyle(document.body).backgroundColor])")
+    assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
+    for i in (0,2,3,7,8):
+        go(f"article/{i}")
+        check_sheet(page, ".av-sheet")
+        pairs = page.locator(".av-sheet text").evaluate_all("""els=>els.map(t=>{
+            const path=t.closest('[data-av-mode]')?.querySelector('path');
+            return [getComputedStyle(t).fill,path ? getComputedStyle(path).fill : getComputedStyle($('.av-sheet')).backgroundColor];
+        })""")
+        assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,i,pairs)
     ratios=[]
     for route,selector in [("home",".mini-badge:not(.soft),.bulletin-meta strong"),("chapter/2",".btn-pill.solid"),
                            ("article/2",".primary"),("videos",".bpill.accent")]:
@@ -124,6 +136,7 @@ def check_palette(page,go):
     assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
     for i in range(8):
         go(f"calc/{i}")
+        check_sheet(page, "svg[data-calc-visual]")
         pairs = page.locator("[data-calc-visual] text").evaluate_all("""els=>els.map(t=>
             [getComputedStyle(t).fill,getComputedStyle(t.ownerSVGElement).backgroundColor])""")
         assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,i,pairs)
@@ -159,6 +172,12 @@ def check_palette(page,go):
         }""")
         assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,route,pairs)
     go("library")
+    for gate in range(1,7):
+        page.click(f'[data-scrut-gate="{gate}"]')
+        check_sheet(page, ".scrut-svg")
+        labels = page.locator(".scrut-svg text").evaluate_all("""els=>els.map(t=>
+            [getComputedStyle(t).fill,getComputedStyle($('.scrut-figure')).backgroundColor])""")
+        assert labels and min(contrast(*pair) for pair in labels)>=4.5,(theme,gate,labels)
     page.click('[data-scrut-gate="2"]')
     pairs = page.evaluate("""() => {
       const paper=getComputedStyle($('.scrut-sim')).backgroundColor;
@@ -1731,6 +1750,71 @@ def check_v22_onboarding(page, go, snap):
     print("v22 onboarding passed")
 
 
+def check_v24_dashboard(page, go, snap):
+    go("home")
+    bar = page.locator(".prep-dashboard")
+    links = bar.locator("a")
+    assert links.count() == 4 and bar.locator("h2").inner_text() == "我的 FSAE 备赛控制台"
+    def counts(values):
+        page.wait_for_function("""values => $$('.prep-dashboard progress').every((p,i)=>
+            p.value===values[i] && p.max===[8,6,7,20][i])""", arg=values)
+        assert links.locator("b").all_text_contents() == [f"{n}/{m}" for n,m in zip(values,[8,6,7,20])]
+    counts([0]*4)
+    writer = page.context.new_page()
+    writer.goto(HTML.as_uri())
+    writer.evaluate("""() => {
+        localStorage.fl_series_progress = JSON.stringify({
+          chassis:{visited:[1,2,3,4,5,6,7,8],checks:[0,1,2,3,4,5]},
+          aero:{visited:[1,3,99],lastStage:3}
+        });
+        localStorage.fl_scrut_sim = '[1,1,3,0,9]';
+        localStorage.fl_onboarding = '[true,true,false,true,1]';
+        localStorage.fl_judge_quiz = JSON.stringify({[judgeQuestions[0].id]:0,[judgeQuestions[1].id]:99});
+    }""")
+    counts([1,2,3,1])
+    for mode,accent in [('light','cinnabar'),('dark','indigo')]:
+        page.evaluate("([m,a])=>{setTheme(m);setAccent(a)}", [mode,accent])
+        for w in (320,360,390,768,980,981,1024,1440):
+            page.set_viewport_size(dict(width=w,height=844))
+            assert bar.evaluate("""el=>document.documentElement.scrollWidth<=innerWidth &&
+                [...el.querySelectorAll('*')].every(t=>t.scrollWidth<=t.clientWidth+1)"""),(mode,w)
+            if w==1440 or (w==390 and mode=='dark'):
+                bar.evaluate("el=>el.scrollIntoView({block:'center'})")
+                snap("mobile_home_dashboard" if w==390 else "home_dashboard_"+("light" if mode=="light" else "dark_indigo"),False)
+    go("series")
+    snap("series_dark_indigo")
+    for i,selector in enumerate(('.series-stepper [aria-pressed=true]', '[data-scrut-gate="2"][aria-pressed=true]',
+                                 '.rookie-day:nth-of-type(3).highlight', '.quiz-sheet h2')):
+        go("home")
+        links.nth(i).click()
+        page.wait_for_selector(selector)
+        if i==0:
+            assert page.url.endswith("#series/aero/3")
+        elif i==3:
+            assert page.evaluate("$('.quiz-sheet').textContent.includes(judgeQuestions[1].ask)")
+        else:
+            assert page.locator(selector).evaluate("el=>el.getBoundingClientRect().top<innerHeight")
+    go("series/chassis/2")
+    go("home")
+    assert links.first.get_attribute("href") == "#series/chassis/2"
+    writer.evaluate("""() => {
+        localStorage.fl_series_progress=JSON.stringify(Object.fromEntries(Object.entries(seriesWorkflows)
+          .map(([slug,w])=>[slug,{visited:w.stages.map((_,i)=>i+1),checks:w.checks.map((_,i)=>i)}])));
+        localStorage.fl_scrut_sim='[1,2,3,4,5,6]';
+        localStorage.fl_onboarding=JSON.stringify(Array(7).fill(true));
+        localStorage.fl_judge_quiz=JSON.stringify(Object.fromEntries(judgeQuestions.map(q=>[q.id,0])));
+    }""")
+    counts([8,6,7,20])
+    writer.evaluate("() => {for(const k of [seriesProgressKey,scrutineeringKey,onboardingKey,quizKey]) localStorage[k]='{'}")
+    counts([0]*4)
+    writer.evaluate("() => {for(const k of [seriesProgressKey,scrutineeringKey,onboardingKey,quizKey]) localStorage.removeItem(k)}")
+    writer.close()
+    page.evaluate("() => {setTheme('light');setAccent('cinnabar')}")
+    page.set_viewport_size(dict(width=1440,height=900))
+    go("home")
+    print("v24 dashboard passed, live updates, resume links, completion and corrupt storage")
+
+
 def main():
     OUT.mkdir(exist_ok=True,parents=True)
     check_package()
@@ -1762,6 +1846,7 @@ def main():
         def theme():
             page.click('[data-act="theme"]')
 
+        check_v24_dashboard(page,go,snap)
         check_v23_quiz(page,go,snap)
         check_v22_onboarding(page,go,snap)
         check_motion(page,go)

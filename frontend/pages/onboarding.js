@@ -50,14 +50,18 @@ function renderOnboarding() {
   </div>`;
 }
 
+const onboardingKey = 'fl_onboarding';
+function readOnboardingProgress() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(onboardingKey)); } catch { saved = null; }
+  return onboardingDays.map((_, i) => Array.isArray(saved) && saved[i] === true);
+}
+
 function mountOnboarding() {
-  const key = 'fl_onboarding';
   const boxes = $$('.rookie-day input');
   const reset = $('[data-reset-rookie]');
   const clear = $('[data-clear-rookie]');
-  let saved;
-  try { saved = JSON.parse(localStorage.getItem(key)); } catch { saved = null; }
-
+  const saved = readOnboardingProgress();
   function update() {
     const count = boxes.filter(box => box.checked).length;
     $('.rookie progress').value = count;
@@ -67,10 +71,10 @@ function mountOnboarding() {
     reset.disabled = !count;
   }
   boxes.forEach((box, i) => {
-    box.checked = Array.isArray(saved) && saved[i] === true;
+    box.checked = saved[i];
     box.onchange = () => {
       update();
-      try { localStorage.setItem(key, JSON.stringify(boxes.map(b => b.checked))); }
+      try { localStorage.setItem(onboardingKey, JSON.stringify(boxes.map(b => b.checked))); }
       catch { toast('本机存储不可用，本次打卡仅在当前页面有效'); }
     };
   });
@@ -79,7 +83,7 @@ function mountOnboarding() {
     reset.setAttribute('aria-expanded', String(!clear.hidden));
   };
   clear.onclick = () => {
-    try { localStorage.removeItem(key); }
+    try { localStorage.removeItem(onboardingKey); }
     catch { toast('无法清空本机打卡记录'); return; }
     boxes.forEach(box => box.checked = false);
     update();

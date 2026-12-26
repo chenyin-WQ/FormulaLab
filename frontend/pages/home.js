@@ -70,6 +70,11 @@ function renderHome() {
     </div>
   </section>
 
+  <section class="wrap prep-dashboard" aria-label="我的 FSAE 备赛控制台">
+    <h2>我的 FSAE 备赛控制台</h2>
+    <div aria-live="polite">${prepLinks()}</div>
+  </section>
+
   ${renderBulletins()}
 
   <section class="wrap sec">
@@ -226,3 +231,36 @@ function renderHome() {
         <blockquote>「${quote}」</blockquote><p>${note}</p></a>`).join('')}
   </section>`;
 }
+
+function prepLinks() {
+  const records = readSeriesProgress();
+  const workflows = Object.values(seriesWorkflows);
+  const complete = workflows.filter(wf => seriesComplete(wf, progressFor(wf, records))).length;
+  const slug = Object.keys(records).reverse().find(k =>
+    Object.hasOwn(seriesWorkflows, k) && progressFor(seriesWorkflows[k], records).visited.length);
+  const stage = slug && progressFor(seriesWorkflows[slug], records).lastStage;
+  const gates = readScrutineeringProgress();
+  const nextGate = scrutGates.findIndex((_, i) => !gates.has(i+1)) + 1;
+  const days = readOnboardingProgress();
+  const nextDay = days.indexOf(false) + 1;
+  const answered = Object.keys(readQuizProgress()).length;
+  const link = (route, label, count, total, action) =>
+    `<a href="#${route}"><strong>${label}</strong><b>${count}/${total}</b>
+      <progress aria-label="${label}" value="${count}" max="${total}"></progress>
+      <small>${action} →</small></a>`;
+  return [
+    link(slug ? `series/${slug}/${stage}` : 'series', '全流程专题', complete, workflows.length,
+      slug ? `${seriesWorkflows[slug].shortName} · 阶段 ${pad(stage)}` : '选择专题'),
+    link('library/scrut', '车检模拟', gates.size, scrutGates.length, nextGate ? `第 ${nextGate} 关` : '复查六关'),
+    link(nextDay ? 'onboarding/'+nextDay : 'onboarding', '入队打卡', days.filter(Boolean).length, days.length,
+      nextDay ? `第 ${nextDay} 天` : '回顾路线'),
+    link('quiz', '裁判快问快答', answered, judgeQuestions.length, answered === judgeQuestions.length ? '回顾答题' : answered ? '继续答题' : '开始答题')
+  ].join('');
+}
+
+window.addEventListener('storage', event => {
+  const panel = $('.prep-dashboard > div');
+  if (panel && [null, seriesProgressKey, scrutineeringKey, onboardingKey, quizKey].includes(event.key)) {
+    panel.innerHTML = prepLinks();
+  }
+});

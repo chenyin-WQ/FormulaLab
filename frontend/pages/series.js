@@ -14,13 +14,17 @@ function readSeriesProgress() {
   return raw;
 }
 
-function progressFor(wf) {
-  const row = readSeriesProgress()[wf.slug] || {};
+function progressFor(wf, records = readSeriesProgress()) {
+  const row = records[wf.slug] || {};
   const valid = (items,min,n) => Array.isArray(items)
     ? [...new Set(items.filter(i=>Number.isInteger(i) && i>=min && i<min+n))] : [];
   const visited = valid(row.visited,1,wf.stages.length);
   return {lastStage:visited.includes(row.lastStage) ? row.lastStage : visited.at(-1) || 1,
     visited, checks:valid(row.checks,0,wf.checks.length)};
+}
+
+function seriesComplete(wf, {visited, checks}) {
+  return visited.length === wf.stages.length && checks.length === wf.checks.length;
 }
 
 function mountSeriesHub() {
@@ -89,7 +93,7 @@ function renderSeriesHub() {
     <div class="series-hub">${Object.keys(seriesWorkflows).map(slug => {
       const wf = workflowWithImports(slug);
       const {lastStage,visited,checks} = progressFor(wf);
-      const done = visited.length === wf.stages.length && checks.length === wf.checks.length;
+      const done = seriesComplete(wf, {visited,checks});
       return `<article class="series-card" data-slug="${slug}">
         <strong>${slug.toUpperCase()} · ${wf.highlight}</strong>
         <h2>${wf.title}</h2>
@@ -261,6 +265,8 @@ function mountSeriesStudio(signal, reduced) {
   const progress = progressFor(wf);
   function persist() {
     const all = readSeriesProgress();
+    // 最近保存的专题排在末尾，旧记录仍可直接读取。
+    delete all[wf.slug];
     all[wf.slug] = progress;
     try { localStorage.setItem(seriesProgressKey, JSON.stringify(all)); }
     catch { root.querySelector('.ex-note strong').textContent = '进度无法保存 · 编绘说明　'; }

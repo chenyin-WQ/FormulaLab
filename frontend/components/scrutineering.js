@@ -59,17 +59,21 @@ const scrutGates = [
   }
 ];
 
-function mountScrutineering() {
-  const root = $('.scrut-sim');
-  const key = 'fl_scrut_sim';
+const scrutineeringKey = 'fl_scrut_sim';
+function readScrutineeringProgress() {
   const done = new Set();
   try {
-    const ids = JSON.parse(localStorage.getItem(key));
+    const ids = JSON.parse(localStorage.getItem(scrutineeringKey));
     if (Array.isArray(ids)) ids.forEach(id => {
       if (Number.isInteger(id) && id >= 1 && id <= scrutGates.length) done.add(id);
     });
   } catch { /* 存储不可用或记录损坏时仍可在当前页面自查。 */ }
+  return done;
+}
 
+function mountScrutineering() {
+  const root = $('.scrut-sim');
+  const done = readScrutineeringProgress();
   const total = scrutGates.length;
   let current = scrutGates.findIndex((_, i) => !done.has(i + 1));
   if (current < 0) current = total - 1;
@@ -135,8 +139,8 @@ function mountScrutineering() {
   }
   function save() {
     try {
-      if (done.size) localStorage.setItem(key, JSON.stringify([...done]));
-      else localStorage.removeItem(key);
+      if (done.size) localStorage.setItem(scrutineeringKey, JSON.stringify([...done]));
+      else localStorage.removeItem(scrutineeringKey);
     } catch { toast('本地存储不可用，本次修改仅在当前页面生效'); }
   }
   tabs.forEach((tab, i) => tab.onclick = () => show(i));

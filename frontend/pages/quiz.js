@@ -178,21 +178,27 @@ function renderQuiz() {
   </div>`;
 }
 
+const quizKey = 'fl_judge_quiz';
+function readQuizProgress() {
+  const answers = {};
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(quizKey)); } catch { saved = null; }
+  for (const q of judgeQuestions) {
+    const value = saved?.[q.id];
+    if (Number.isInteger(value) && value >= 0 && value < q.options.length) answers[q.id] = value;
+  }
+  return answers;
+}
+
 function mountQuiz() {
-  const key = 'fl_judge_quiz';
   const root = $('.quiz');
   const sheet = $('.quiz-sheet');
   const filter = $('.quiz select');
   const retry = $('.quiz [data-retry]');
   const reset = $('[data-reset-quiz]');
   const clear = $('[data-clear-quiz]');
-  const answers = {};
-  let saved, round, index;
-  try { saved = JSON.parse(localStorage.getItem(key)); } catch { saved = null; }
-  for (const q of judgeQuestions) {
-    const value = saved?.[q.id];
-    if (Number.isInteger(value) && value >= 0 && value < q.options.length) answers[q.id] = value;
-  }
+  const answers = readQuizProgress();
+  let round, index;
   const unanswered = q => answers[q.id] === undefined;
   const wrong = q => !unanswered(q) && answers[q.id] !== q.answer;
 
@@ -253,7 +259,7 @@ function mountQuiz() {
   function answer(choice) {
     const q = round[index];
     answers[q.id] = choice;
-    try { localStorage.setItem(key, JSON.stringify(answers)); }
+    try { localStorage.setItem(quizKey, JSON.stringify(answers)); }
     catch { toast('本机存储不可用，答题记录仅在当前页面有效'); }
     stats();
     $$('.quiz-options button').forEach((b,i) => {
@@ -279,7 +285,7 @@ function mountQuiz() {
   retry.onclick = () => start('wrong');
   reset.onclick = () => confirmReset(clear.hidden);
   clear.onclick = () => {
-    try { localStorage.removeItem(key); }
+    try { localStorage.removeItem(quizKey); }
     catch { toast('无法清空本机答题记录'); return; }
     for (const id of Object.keys(answers)) delete answers[id];
     start('all');

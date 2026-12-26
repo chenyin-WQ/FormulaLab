@@ -380,7 +380,7 @@ html[data-motion="reduced"] .frame-sheet .draw {
   font-variant-numeric:tabular-nums;
 }
 .article-visual h2 { font:700 22px/1.4 var(--serif); margin-bottom:12px; }
-.article-visual .switches { gap:6px; margin-bottom:10px; }
+.article-visual .switches { gap:8px; margin-bottom:14px; }
 .article-visual .switches button { border-color:var(--line); border-radius:var(--r-sm); }
 .av-range { display:grid; grid-template-columns:1fr auto; font-weight:600; align-items:center; }
 .av-range output { font:700 19px/1 var(--mono); color:var(--accent-text); }
@@ -429,8 +429,8 @@ html[data-motion="reduced"] .frame-sheet .draw {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 9px;
+  gap: 8px 6px;
+  margin-top: 13px;
   font-size: 13px;
   color: var(--muted);
 }
@@ -663,7 +663,7 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
   gap:14px 24px; align-items:center;
 }
 .coupling-map h2, .mini-stage h2 { font:700 22px/1.4 var(--serif); }
-.coupling-map h2 { margin-bottom:10px; }
+.coupling-map h2 { margin-bottom:14px; }
 .coupling-map small, .mini-stage small { font:600 14px/1.5 var(--sans); color:var(--muted); }
 .coupling-svg { aspect-ratio:920/340; }
 .coupling-svg text { font-size:19px; }
@@ -731,3 +731,21 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
 
 .workflow-svg .mach-shaft { animation:mach-fit .45s ease-out; }
 @keyframes mach-fit { from { translate:0 var(--shift); } to { translate:0 0; } }
+
+/* 让图纸网格退到标注和细线之后。 */
+[data-theme=dark] :is(.coupling-map,.article-visual,.calc-visual,.scrut-sim) {
+  --muted:#b6bbc6;
+  --blue:#a2caff;
+}
+[data-accent=indigo] :is(.coupling-map,.article-visual,.calc-visual,.scrut-sim) {
+  --blue:#185882;
+}
+[data-theme=dark][data-accent=indigo] :is(.coupling-map,.article-visual,.calc-visual,.scrut-sim) {
+  --blue:#80d8f5;
+}
+:is([data-theme=dark],[data-accent=indigo]) :is(.coupling-map,.article-visual,.calc-visual,.scrut-sim) {
+  --line:color-mix(in srgb,var(--ink) 20%,transparent);
+}
+:is([data-theme=dark],[data-accent=indigo]) .scrut-figure {
+  --line:color-mix(in srgb,var(--blue) 8%,transparent);
+}

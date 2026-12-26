@@ -1311,6 +1311,36 @@ footer {
   .plate-key svg { width: 48px; }
 }
 
+.prep-dashboard, .prep-dashboard > div {
+  display:grid;
+  align-items:center;
+  grid-template-columns:auto 1fr;
+  gap:clamp(12px,2vw,32px);
+}
+.prep-dashboard { padding:20px 0; border-bottom:1px solid var(--line); }
+.prep-dashboard h2 { font:700 18px/1.4 var(--serif); }
+.prep-dashboard > div { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.prep-dashboard a {
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:6px 4px;
+  align-items:center;
+  font-size:14px;
+}
+.prep-dashboard b { font:700 14px var(--mono); color:var(--accent-text); }
+.prep-dashboard progress { grid-column:1/-1; width:100%; height:4px; border:0; appearance:none; }
+.prep-dashboard progress::-webkit-progress-bar { background:var(--line); }
+.prep-dashboard progress::-webkit-progress-value { background:var(--accent-text); }
+.prep-dashboard small { grid-column:1/-1; font-size:12px; color:var(--muted); }
+.prep-dashboard a:hover :is(strong,small) { color:var(--accent-text); }
+@media (max-width:960px) {
+  .prep-dashboard { grid-template-columns:1fr; }
+}
+@media (max-width:680px) {
+  .prep-dashboard > div { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .prep-dashboard a, .prep-dashboard b { font-size:13px; }
+}
+
 
 /* 精读与视频共用的目录控件 */
 .catalog-bar, .switches, .video-meta, .rank-group h2 {
@@ -2388,7 +2418,7 @@ html[data-motion="reduced"] .frame-sheet .draw {
   font-variant-numeric:tabular-nums;
 }
 .article-visual h2 { font:700 22px/1.4 var(--serif); margin-bottom:12px; }
-.article-visual .switches { gap:6px; margin-bottom:10px; }
+.article-visual .switches { gap:8px; margin-bottom:14px; }
 .article-visual .switches button { border-color:var(--line); border-radius:var(--r-sm); }
 .av-range { display:grid; grid-template-columns:1fr auto; font-weight:600; align-items:center; }
 .av-range output { font:700 19px/1 var(--mono); color:var(--accent-text); }
@@ -2437,8 +2467,8 @@ html[data-motion="reduced"] .frame-sheet .draw {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 9px;
+  gap: 8px 6px;
+  margin-top: 13px;
   font-size: 13px;
   color: var(--muted);
 }
@@ -2671,7 +2701,7 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
   gap:14px 24px; align-items:center;
 }
 .coupling-map h2, .mini-stage h2 { font:700 22px/1.4 var(--serif); }
-.coupling-map h2 { margin-bottom:10px; }
+.coupling-map h2 { margin-bottom:14px; }
 .coupling-map small, .mini-stage small { font:600 14px/1.5 var(--sans); color:var(--muted); }
 .coupling-svg { aspect-ratio:920/340; }
 .coupling-svg text { font-size:19px; }
@@ -2739,6 +2769,24 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
 
 .workflow-svg .mach-shaft { animation:mach-fit .45s ease-out; }
 @keyframes mach-fit { from { translate:0 var(--shift); } to { translate:0 0; } }
+
+/* 让图纸网格退到标注和细线之后。 */
+[data-theme=dark] :is(.coupling-map,.article-visual,.calc-visual,.scrut-sim) {
+  --muted:#b6bbc6;
+  --blue:#a2caff;
+}
+[data-accent=indigo] :is(.coupling-map,.article-visual,.calc-visual,.scrut-sim) {
+  --blue:#185882;
+}
+[data-theme=dark][data-accent=indigo] :is(.coupling-map,.article-visual,.calc-visual,.scrut-sim) {
+  --blue:#80d8f5;
+}
+:is([data-theme=dark],[data-accent=indigo]) :is(.coupling-map,.article-visual,.calc-visual,.scrut-sim) {
+  --line:color-mix(in srgb,var(--ink) 20%,transparent);
+}
+:is([data-theme=dark],[data-accent=indigo]) .scrut-figure {
+  --line:color-mix(in srgb,var(--blue) 8%,transparent);
+}
 
 
 .rookie { max-width: 1080px; }
@@ -2921,14 +2969,14 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
 
 
 .scrut-sim {
-  --scrut-blue: #215993;
+  --scrut-blue: var(--blue, #215993);
   --scrut-red: #b9231e;
   background: var(--surface);
   border-block: 1px solid var(--line);
   margin-bottom: 24px;
   padding: 18px 20px 14px;
 }
-[data-theme=dark] .scrut-sim { --scrut-blue: #85b8ff; --scrut-red: #ff857d; }
+[data-theme=dark] .scrut-sim { --scrut-red: #ff998d; }
 .scrut-head, .scrut-head > div, .scrut-tools, .scrut-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2969,7 +3017,7 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
 .scrut-gates .passed i { background: var(--ok); border-color: var(--ok); color: var(--surface); }
 .scrut-gates button[aria-pressed=true] { border-color: currentColor; color: var(--accent-text); box-shadow: inset 0 -3px currentColor; }
 .scrut-gates button:hover, .scrut-modes button:hover { border-color: currentColor; }
-.scrut-tools { min-height: 42px; margin-bottom: 10px; }
+.scrut-tools { min-height: 42px; margin-bottom: 14px; }
 .scrut-tools h3 { font: 700 18px/1.45 var(--sans); }
 .scrut-modes { display: flex; flex-wrap: wrap; gap: 5px; }
 .scrut-modes:empty { display: none; }

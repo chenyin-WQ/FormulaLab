@@ -5655,14 +5655,18 @@ function renderOnboarding() {
   </div>`;
 }
 
+const onboardingKey = 'fl_onboarding';
+function readOnboardingProgress() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(onboardingKey)); } catch { saved = null; }
+  return onboardingDays.map((_, i) => Array.isArray(saved) && saved[i] === true);
+}
+
 function mountOnboarding() {
-  const key = 'fl_onboarding';
   const boxes = $$('.rookie-day input');
   const reset = $('[data-reset-rookie]');
   const clear = $('[data-clear-rookie]');
-  let saved;
-  try { saved = JSON.parse(localStorage.getItem(key)); } catch { saved = null; }
-
+  const saved = readOnboardingProgress();
   function update() {
     const count = boxes.filter(box => box.checked).length;
     $('.rookie progress').value = count;
@@ -5672,10 +5676,10 @@ function mountOnboarding() {
     reset.disabled = !count;
   }
   boxes.forEach((box, i) => {
-    box.checked = Array.isArray(saved) && saved[i] === true;
+    box.checked = saved[i];
     box.onchange = () => {
       update();
-      try { localStorage.setItem(key, JSON.stringify(boxes.map(b => b.checked))); }
+      try { localStorage.setItem(onboardingKey, JSON.stringify(boxes.map(b => b.checked))); }
       catch { toast('本机存储不可用，本次打卡仅在当前页面有效'); }
     };
   });
@@ -5684,7 +5688,7 @@ function mountOnboarding() {
     reset.setAttribute('aria-expanded', String(!clear.hidden));
   };
   clear.onclick = () => {
-    try { localStorage.removeItem(key); }
+    try { localStorage.removeItem(onboardingKey); }
     catch { toast('无法清空本机打卡记录'); return; }
     boxes.forEach(box => box.checked = false);
     update();
@@ -5874,21 +5878,27 @@ function renderQuiz() {
   </div>`;
 }
 
+const quizKey = 'fl_judge_quiz';
+function readQuizProgress() {
+  const answers = {};
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(quizKey)); } catch { saved = null; }
+  for (const q of judgeQuestions) {
+    const value = saved?.[q.id];
+    if (Number.isInteger(value) && value >= 0 && value < q.options.length) answers[q.id] = value;
+  }
+  return answers;
+}
+
 function mountQuiz() {
-  const key = 'fl_judge_quiz';
   const root = $('.quiz');
   const sheet = $('.quiz-sheet');
   const filter = $('.quiz select');
   const retry = $('.quiz [data-retry]');
   const reset = $('[data-reset-quiz]');
   const clear = $('[data-clear-quiz]');
-  const answers = {};
-  let saved, round, index;
-  try { saved = JSON.parse(localStorage.getItem(key)); } catch { saved = null; }
-  for (const q of judgeQuestions) {
-    const value = saved?.[q.id];
-    if (Number.isInteger(value) && value >= 0 && value < q.options.length) answers[q.id] = value;
-  }
+  const answers = readQuizProgress();
+  let round, index;
   const unanswered = q => answers[q.id] === undefined;
   const wrong = q => !unanswered(q) && answers[q.id] !== q.answer;
 
@@ -5949,7 +5959,7 @@ function mountQuiz() {
   function answer(choice) {
     const q = round[index];
     answers[q.id] = choice;
-    try { localStorage.setItem(key, JSON.stringify(answers)); }
+    try { localStorage.setItem(quizKey, JSON.stringify(answers)); }
     catch { toast('本机存储不可用，答题记录仅在当前页面有效'); }
     stats();
     $$('.quiz-options button').forEach((b,i) => {
@@ -5975,7 +5985,7 @@ function mountQuiz() {
   retry.onclick = () => start('wrong');
   reset.onclick = () => confirmReset(clear.hidden);
   clear.onclick = () => {
-    try { localStorage.removeItem(key); }
+    try { localStorage.removeItem(quizKey); }
     catch { toast('无法清空本机答题记录'); return; }
     for (const id of Object.keys(answers)) delete answers[id];
     start('all');
@@ -6008,13 +6018,17 @@ function readSeriesProgress() {
   return raw;
 }
 
-function progressFor(wf) {
-  const row = readSeriesProgress()[wf.slug] || {};
+function progressFor(wf, records = readSeriesProgress()) {
+  const row = records[wf.slug] || {};
   const valid = (items,min,n) => Array.isArray(items)
     ? [...new Set(items.filter(i=>Number.isInteger(i) && i>=min && i<min+n))] : [];
   const visited = valid(row.visited,1,wf.stages.length);
   return {lastStage:visited.includes(row.lastStage) ? row.lastStage : visited.at(-1) || 1,
     visited, checks:valid(row.checks,0,wf.checks.length)};
+}
+
+function seriesComplete(wf, {visited, checks}) {
+  return visited.length === wf.stages.length && checks.length === wf.checks.length;
 }
 
 function mountSeriesHub() {
@@ -6083,7 +6097,7 @@ function renderSeriesHub() {
     <div class="series-hub">${Object.keys(seriesWorkflows).map(slug => {
       const wf = workflowWithImports(slug);
       const {lastStage,visited,checks} = progressFor(wf);
-      const done = visited.length === wf.stages.length && checks.length === wf.checks.length;
+      const done = seriesComplete(wf, {visited,checks});
       return `<article class="series-card" data-slug="${slug}">
         <strong>${slug.toUpperCase()} · ${wf.highlight}</strong>
         <h2>${wf.title}</h2>
@@ -6255,6 +6269,8 @@ function mountSeriesStudio(signal, reduced) {
   const progress = progressFor(wf);
   function persist() {
     const all = readSeriesProgress();
+    // 最近保存的专题排在末尾，旧记录仍可直接读取。
+    delete all[wf.slug];
     all[wf.slug] = progress;
     try { localStorage.setItem(seriesProgressKey, JSON.stringify(all)); }
     catch { root.querySelector('.ex-note strong').textContent = '进度无法保存 · 编绘说明　'; }
@@ -6876,6 +6892,11 @@ function renderHome() {
     </div>
   </section>
 
+  <section class="wrap prep-dashboard" aria-label="我的 FSAE 备赛控制台">
+    <h2>我的 FSAE 备赛控制台</h2>
+    <div aria-live="polite">${prepLinks()}</div>
+  </section>
+
   ${renderBulletins()}
 
   <section class="wrap sec">
@@ -7032,6 +7053,39 @@ function renderHome() {
         <blockquote>「${quote}」</blockquote><p>${note}</p></a>`).join('')}
   </section>`;
 }
+
+function prepLinks() {
+  const records = readSeriesProgress();
+  const workflows = Object.values(seriesWorkflows);
+  const complete = workflows.filter(wf => seriesComplete(wf, progressFor(wf, records))).length;
+  const slug = Object.keys(records).reverse().find(k =>
+    Object.hasOwn(seriesWorkflows, k) && progressFor(seriesWorkflows[k], records).visited.length);
+  const stage = slug && progressFor(seriesWorkflows[slug], records).lastStage;
+  const gates = readScrutineeringProgress();
+  const nextGate = scrutGates.findIndex((_, i) => !gates.has(i+1)) + 1;
+  const days = readOnboardingProgress();
+  const nextDay = days.indexOf(false) + 1;
+  const answered = Object.keys(readQuizProgress()).length;
+  const link = (route, label, count, total, action) =>
+    `<a href="#${route}"><strong>${label}</strong><b>${count}/${total}</b>
+      <progress aria-label="${label}" value="${count}" max="${total}"></progress>
+      <small>${action} →</small></a>`;
+  return [
+    link(slug ? `series/${slug}/${stage}` : 'series', '全流程专题', complete, workflows.length,
+      slug ? `${seriesWorkflows[slug].shortName} · 阶段 ${pad(stage)}` : '选择专题'),
+    link('library/scrut', '车检模拟', gates.size, scrutGates.length, nextGate ? `第 ${nextGate} 关` : '复查六关'),
+    link(nextDay ? 'onboarding/'+nextDay : 'onboarding', '入队打卡', days.filter(Boolean).length, days.length,
+      nextDay ? `第 ${nextDay} 天` : '回顾路线'),
+    link('quiz', '裁判快问快答', answered, judgeQuestions.length, answered === judgeQuestions.length ? '回顾答题' : answered ? '继续答题' : '开始答题')
+  ].join('');
+}
+
+window.addEventListener('storage', event => {
+  const panel = $('.prep-dashboard > div');
+  if (panel && [null, seriesProgressKey, scrutineeringKey, onboardingKey, quizKey].includes(event.key)) {
+    panel.innerHTML = prepLinks();
+  }
+});
 
 
 // 精读文章库列表与详情阅读页（天工开物 /docs 级体验）
@@ -7263,17 +7317,21 @@ const scrutGates = [
   }
 ];
 
-function mountScrutineering() {
-  const root = $('.scrut-sim');
-  const key = 'fl_scrut_sim';
+const scrutineeringKey = 'fl_scrut_sim';
+function readScrutineeringProgress() {
   const done = new Set();
   try {
-    const ids = JSON.parse(localStorage.getItem(key));
+    const ids = JSON.parse(localStorage.getItem(scrutineeringKey));
     if (Array.isArray(ids)) ids.forEach(id => {
       if (Number.isInteger(id) && id >= 1 && id <= scrutGates.length) done.add(id);
     });
   } catch { /* 存储不可用或记录损坏时仍可在当前页面自查。 */ }
+  return done;
+}
 
+function mountScrutineering() {
+  const root = $('.scrut-sim');
+  const done = readScrutineeringProgress();
   const total = scrutGates.length;
   let current = scrutGates.findIndex((_, i) => !done.has(i + 1));
   if (current < 0) current = total - 1;
@@ -7339,8 +7397,8 @@ function mountScrutineering() {
   }
   function save() {
     try {
-      if (done.size) localStorage.setItem(key, JSON.stringify([...done]));
-      else localStorage.removeItem(key);
+      if (done.size) localStorage.setItem(scrutineeringKey, JSON.stringify([...done]));
+      else localStorage.removeItem(scrutineeringKey);
     } catch { toast('本地存储不可用，本次修改仅在当前页面生效'); }
   }
   tabs.forEach((tab, i) => tab.onclick = () => show(i));
@@ -8632,6 +8690,7 @@ function render() {
   } else if (key === 'library') {
     main.innerHTML = renderLibrary();
     mountScrutineering();
+    if (num === 'scrut') focusSel = '.scrut-gates';
     tab = 'library';
   } else if (key === 'chapter' && valid && guides[i - 1]) {
     const sel = id && parseInt(id) === i && refSection(id) ? id : '';
@@ -8656,6 +8715,7 @@ function render() {
   } else if (key === 'onboarding') {
     main.innerHTML = renderOnboarding();
     mountOnboarding();
+    if (valid && onboardingDays[i-1]) focusSel = '.rookie-day:nth-of-type(' + i + ')';
   } else if (key === 'quiz') {
     main.innerHTML = renderQuiz();
     mountQuiz();

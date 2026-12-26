@@ -37,6 +37,7 @@ function render() {
   } else if (key === 'library') {
     main.innerHTML = renderLibrary();
     mountScrutineering();
+    if (num === 'scrut') focusSel = '.scrut-gates';
     tab = 'library';
   } else if (key === 'chapter' && valid && guides[i - 1]) {
     const sel = id && parseInt(id) === i && refSection(id) ? id : '';
@@ -61,6 +62,7 @@ function render() {
   } else if (key === 'onboarding') {
     main.innerHTML = renderOnboarding();
     mountOnboarding();
+    if (valid && onboardingDays[i-1]) focusSel = '.rookie-day:nth-of-type(' + i + ')';
   } else if (key === 'quiz') {
     main.innerHTML = renderQuiz();
     mountQuiz();
