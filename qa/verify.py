@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v17_preview"
+OUT = ROOT / "work/v18_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -30,6 +30,8 @@ def check_package():
             tree.update(path.relative_to(backup).as_posix().encode() + bytes(1))
             tree.update(hashlib.sha256(path.read_bytes()).digest())
     assert tree.hexdigest() == "cf0cb7681452b9ad9d5363e483af91a1911b9b124dbf69f540dd882041fd08fe"
+    assert hashlib.sha256((ROOT/"calculators/core/tools.js").read_bytes()).hexdigest() == (
+        "f82862501b341ba3c93ac8cfa76442e404e14a15e037f1794ca5bc284182be4b")
     assert len(list((ROOT / "assets").rglob("*.webp"))) == 34
     payload = HTML.read_text("utf8")
     assert BOOK.is_file() and BOOK.as_uri() in payload
@@ -107,6 +109,11 @@ def check_palette(page,go):
     })""")
     lowest=min(contrast(*pair) for pair in text)
     assert lowest>=4.5,(theme,text)
+    for i in range(8):
+        go(f"calc/{i}")
+        pairs = page.locator("[data-calc-visual] text").evaluate_all("""els=>els.map(t=>
+            [getComputedStyle(t).fill,getComputedStyle(t.ownerSVGElement).backgroundColor])""")
+        assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,i,pairs)
     go("series/chassis/7")
     pairs = page.evaluate("""() => [
         ...$$('.ex-cards b').map(e=>[getComputedStyle(e).color,getComputedStyle(e.parentElement).backgroundColor]),
@@ -742,6 +749,74 @@ def check_sheet(page, selector):
     }"""),(page.url,page.viewport_size)
     assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
 
+
+def check_v18_calc_visuals(page, go, snap):
+    stages = ["suspension/2", "chassis/6", "suspension/5", "braking/1",
+              "braking/5", "ev/6", "aero/1", "suspension/6"]
+    for width, height in [(1440, 1000), (390, 844)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        for i, stage in enumerate(stages):
+            go(f"calc/{i}")
+            selector = f'svg[data-calc-visual="{i}"]'
+            svg = page.locator(selector)
+            assert svg.get_attribute("viewBox") == "0 0 640 240"
+            assert svg.evaluate("""s=>document.documentElement.dataset.motion==='reduced' &&
+                !s.getAnimations({subtree:true}).length && s.querySelector('path,rect')!==null""")
+            check_sheet(page, selector)
+            if width == 1440 and i in (0, 2, 6):
+                snap(f"calc{i}_visual")
+            if width == 390 and i == 2:
+                snap("calc_mobile")
+            # Retain handles so replacing a focused input or the entire SVG fails this test.
+            drawing = svg.element_handle()
+            original = svg.inner_html()
+            geometry = "s=>[...s.querySelectorAll('path,rect,circle')].map(e=>e.outerHTML)"
+            for slider in page.locator("#calcInputs input[type=range]").element_handles():
+                before = drawing.evaluate(geometry)
+                slider.press("ArrowRight")
+                assert slider.evaluate("e=>e===document.activeElement"), (i, width)
+                assert drawing.evaluate("e=>e.isConnected") and drawing.evaluate(geometry) != before, (i, width)
+                check_sheet(page, selector)
+                slider.press("ArrowLeft")
+            field = page.locator("#ci-0").element_handle()
+            before = drawing.inner_html()
+            field.fill(field.get_attribute("max"))
+            assert field.evaluate("e=>e===document.activeElement") and drawing.inner_html() != before
+            check_sheet(page, selector)
+            field.fill("")
+            assert "检查输入" in svg.text_content() and page.is_disabled('[data-act="download"]')
+            if i == 0:
+                field.fill("300")
+                page.fill("#ci-2", "0.0001")
+                assert "<0.1%" in svg.text_content()
+                check_sheet(page, selector)
+            if i == 3:
+                field.fill("300")
+                page.fill("#ci-3", "5")
+                assert "后轮离地" in svg.text_content() and "失效" in page.inner_text("#results")
+                assert page.is_disabled('[data-act="download"]')
+                check_sheet(page, selector)
+            if i == 5:
+                field.fill("2.5")
+                assert "整数" in page.inner_text("#results") and "检查输入" in svg.text_content()
+            if i == 6:
+                field.fill("0")
+                assert "阻力为零" in svg.text_content() and "NaN" not in svg.inner_html()
+            page.click("#calcInputs button[type=reset]")
+            page.wait_for_function("html=>$('[data-calc-visual]').innerHTML===html", arg=original)
+            link = page.get_by_role("link", name="配套全流程动画专题 →")
+            assert link.get_attribute("href") == "#series/" + stage
+            if width == 1440:
+                link.click()
+                slug, n = stage.split("/")
+                page.wait_for_selector(f'.series-studio[data-slug="{slug}"] [data-workflow-stage="{n}"]')
+    page.set_viewport_size(dict(width=1440, height=900))
+    go("calc/8")
+    assert not page.locator("[data-calc-visual]").count()
+    go("home")
+    print("v18 calculator visuals passed, 8 diagrams, input focus, limits, reset and stage links")
+
+
 def check_v17_testing_series(page, go, snap):
     go("series/testing/1")
     assert page.evaluate("""() => {
@@ -1332,6 +1407,7 @@ def main():
         check_v15_coupling_and_mini(page,go,snap)
         check_v16_machining_series(page,go,snap)
         check_v17_testing_series(page,go,snap)
+        check_v18_calc_visuals(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three

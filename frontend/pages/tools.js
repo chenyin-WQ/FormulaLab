@@ -35,6 +35,7 @@ function renderCalculator(i) {
             </div>
             <input type="range" data-range="${j}" min="${smin}" max="${smax}" step="${step}" value="${Math.min(smax, Math.max(smin, val))}" aria-label="${label}滑块">
           </div>`).join('')}
+        ${calcVisuals.card(i)}
       </form>
 
       <div class="calc-panel">
@@ -64,12 +65,13 @@ function runCalc() {
   const bad = inputs.findIndex(el => !el.validity.valid || !Number.isFinite(el.valueAsNumber));
   inputs.forEach((el, j) => el.setAttribute('aria-invalid', bad === j));
   latestCsv = null;
+  let rows;
   try {
     if (bad >= 0) {
       const [nm, u, , min, max] = fields[bad];
       throw Error(`请填写${nm}，允许范围 ${min} 至 ${max} ${u}。`);
     }
-    const rows = run(...values);
+    rows = run(...values);
     const fmt = x => x !== 0 && Math.abs(x) < 0.01 ? x.toPrecision(3) : Number(x.toFixed(3)).toLocaleString('zh-CN');
     $('#results').innerHTML = rows.map(([nm, x, u]) => `<div class="res-row"><span>${nm}</span><b>${fmt(x)} <small>${u}</small></b></div>`).join('');
     if (bench) {
@@ -90,6 +92,7 @@ function runCalc() {
     $('#results').innerHTML = `<p class="error">${e.message}</p>`;
     if ($('#benchmarkBox')) $('#benchmarkBox').innerHTML = '';
   }
+  calcVisuals.update(currentCalc, values, rows, bad < 0);
   const dl = $('[data-act="download"]');
   if (dl) dl.disabled = !latestCsv;
 }
