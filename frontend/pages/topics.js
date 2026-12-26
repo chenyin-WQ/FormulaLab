@@ -24,7 +24,7 @@ function renderLibrary() {
       `DESIGN MONOGRAPH · 10 VOLUMES · ${toc.length} SECTIONS`,
       '原书与 10 大设计专题',
       '对应桌面《大学生方程式赛车设计》（367 页扫描版）完整结构。由于扫描版无法全文检索，每卷额外补充了「必懂 3 个问题 + 白话名词词典 + 自检任务」。',
-      'home', '首页'
+      'home', '首页', '<a class="ghost-btn" href="#quiz">裁判快问快答 →</a>'
     )}
     ${pitWall()}
     <section class="scrut-sim" aria-label="车检六关通关动画模拟"></section>

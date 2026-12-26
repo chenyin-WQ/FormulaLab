@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v22_preview"
+OUT = ROOT / "work/v23_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -109,6 +109,15 @@ def check_palette(page,go):
     })""")
     lowest=min(contrast(*pair) for pair in text)
     assert lowest>=4.5,(theme,text)
+    go("quiz")
+    page.click('[data-choice="0"]')
+    pairs = page.locator(".quiz :is(h1,h2,h3,p,small,button,b,select,a,.quiz-meta,.quiz-legend,.quiz-key)").evaluate_all("""els=>els.map(el=>{
+        let bg=el;
+        while (getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)') bg=bg.parentElement;
+        return [getComputedStyle(el).color,getComputedStyle(bg).backgroundColor];
+    })""")
+    assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
+    page.evaluate("localStorage.removeItem('fl_judge_quiz')")
     go("onboarding")
     pairs = page.locator(".rookie-day :is(strong, small, p, b, a, label), .rookie output").evaluate_all(
         "els=>els.map(el=>[getComputedStyle(el).color,getComputedStyle(document.body).backgroundColor])")
@@ -1581,6 +1590,91 @@ def check_machining(page,go,snap):
 
 
 
+def check_v23_quiz(page, go, snap):
+    for route in ("series/testing", "library", "onboarding"):
+        go(route)
+        page.click('main a[href="#quiz"]')
+        page.wait_for_selector(".quiz-options")
+    for term in ("裁判", "答辩自测", "quiz"):
+        go("home")
+        page.keyboard.press("Control+k")
+        page.fill("#finder input",term)
+        page.click('.matches a[href="#quiz"]')
+        page.wait_for_selector(".quiz-options")
+
+    assert page.evaluate("""judgeQuestions.length===20 && new Set(judgeQuestions.map(q=>q.id)).size===20 &&
+        new Set(judgeQuestions.map(q=>q.ask)).size===20 && Object.keys(quizSystems).length===8 &&
+        Object.keys(quizSystems).every(s=>judgeQuestions.filter(q=>q.system===s).length>=2) &&
+        judgeQuestions.every(q=>quizSystems[q.system] && q.options.length===3 && new Set(q.options).size===3 &&
+            q.options[q.answer] && q.point && q.model && (q.stage ? seriesWorkflows[q.system].stages[q.stage-1] : tools[q.calc]))""")
+    for value in ('broken','{"twist":-1,"bore":8,"lock":"0","unknown":0}'):
+        page.evaluate("v=>localStorage.fl_judge_quiz=v",value)
+        go("quiz")
+        assert page.is_disabled("[data-retry]") and page.inner_text(".quiz-totals b")=="0"
+    page.select_option(".quiz select","suspension")
+    assert page.inner_text(".quiz-meta strong")=="悬架"
+    page.click('[data-choice="0"]')
+    assert page.locator(".quiz-options :disabled").count()==3
+    assert page.inner_text(".quiz-feedback h3")=="答错了 · 正确答案 C"
+    assert page.get_attribute(".quiz-feedback a","href")=="#calc/2"
+    page.click('[data-system="chassis"]')
+    page.click('[data-choice="0"]')
+    assert page.inner_text("[data-system=chassis] b")=="1 / 3"
+    assert page.evaluate("JSON.parse(localStorage.fl_judge_quiz)")=={"rocker":0,"twist":0}
+    snap("quiz_desktop")
+    page.set_viewport_size({"width":390,"height":844})
+    page.locator(".quiz-sheet").evaluate("el=>el.scrollIntoView({block:'start',behavior:'instant'})")
+    assert page.evaluate("document.documentElement.scrollWidth===390 && !$('.quiz').getAnimations({subtree:true}).length")
+    snap("mobile_quiz",False)
+    page.reload()
+    assert page.locator(".quiz-bars i.miss").count()==2
+    assert page.inner_text("[data-system=suspension] b")=="1 / 3"
+    page.click("[data-retry]")
+    page.click('[data-choice="0"]')
+    assert page.locator(".quiz-bars i.miss").count()==2
+    page.click("[data-retry]")
+    page.click('[data-choice="1"]')
+    assert page.inner_text(".quiz-feedback h3")=="回答正确 · 正确答案 B"
+    assert page.locator(".quiz-bars i.miss").count()==1
+    page.click("[data-next]")
+    assert page.inner_text(".quiz-meta strong")=="悬架"
+    page.click('[data-choice="2"]')
+    page.click("[data-next]")
+    assert "2 / 2" in page.inner_text(".quiz-sheet h2")
+    page.click("[data-again]")
+    page.reload()
+    assert page.is_disabled("[data-retry]") and page.locator(".quiz-bars i.hit").count()==2
+    assert page.is_hidden("[data-clear-quiz]")
+    page.click("[data-reset-quiz]")
+    assert page.is_visible("[data-clear-quiz]") and page.evaluate("document.documentElement.scrollWidth===390")
+    page.click("[data-reset-quiz]")
+    assert page.is_hidden("[data-clear-quiz]") and page.inner_text(".quiz-totals b")=="2"
+    page.click("[data-reset-quiz]")
+    page.click("[data-clear-quiz]")
+    page.reload()
+    assert page.evaluate("localStorage.getItem('fl_judge_quiz')===null && localStorage.fl_series_progress!=null")
+
+    # Walk the entire round, including each explanation and local study link.
+    assert page.evaluate("""() => {
+        for (const q of judgeQuestions) {
+            if ($('.quiz-sheet h2').textContent!==q.ask || $('.quiz-feedback').textContent) return false;
+            $$('.quiz-options button')[q.answer].click();
+            const link=$('.quiz-feedback a');
+            if (!$('.quiz-feedback .hit') || !link ||
+                link.hash!==(q.stage?'#series/'+q.system+'/'+q.stage:'#calc/'+q.calc) ||
+                !$('.quiz-feedback').textContent.includes(q.model) ||
+                document.documentElement.scrollWidth>innerWidth) return false;
+            $('[data-next]').click();
+        }
+        return $('.quiz-sheet h2').textContent.includes('20 / 20') && $('[data-retry]').disabled;
+    }""")
+    page.click("[data-reset-quiz]")
+    page.click("[data-clear-quiz]")
+    page.set_viewport_size({"width":1440,"height":900})
+    go("home")
+    print("v23 quiz passed, 8 systems, 20 explanations, retry, reload and reset")
+
+
 def check_v22_onboarding(page, go, snap):
     assert page.locator('.route-card').first.locator('a[href="#onboarding"]').count()==1
     go("series")
@@ -1668,6 +1762,7 @@ def main():
         def theme():
             page.click('[data-act="theme"]')
 
+        check_v23_quiz(page,go,snap)
         check_v22_onboarding(page,go,snap)
         check_motion(page,go)
         check_ink_wash(page,go)
@@ -1910,7 +2005,7 @@ def main():
         snap("watch_dark")
         theme()
         bad = page.evaluate("""() => {
-            window.qaRoutes = ['onboarding','series','series/powertrain', ...Array.from({length:6},(_,i)=>'series/powertrain/'+(i+1)),
+            window.qaRoutes = ['quiz','onboarding','series','series/powertrain', ...Array.from({length:6},(_,i)=>'series/powertrain/'+(i+1)),
                 'series/testing', ...Array.from({length:6},(_,i)=>'series/testing/'+(i+1)),
                 'series/machining', ...Array.from({length:6},(_,i)=>'series/machining/'+(i+1)),'series/braking', ...Array.from({length:6},(_,i)=>'series/braking/'+(i+1)),
                 'series/ev', ...Array.from({length:6},(_,i)=>'series/ev/'+(i+1)),
@@ -1951,7 +2046,7 @@ def main():
             });
         }""")
         assert not bad,bad
-        assert page.evaluate("new Set(qaRoutes).size>=338")
+        assert page.evaluate("new Set(qaRoutes).size>=357")
         print("Routes checked",page.evaluate("qaRoutes.length"))
         go("home")
         for w in [320,360,980,981,390,768,1024,1440]:

@@ -356,7 +356,7 @@ html[data-motion="reduced"] .frame-sheet .draw {
 }
 
 /* 专题工作室与站内图解共用图纸色板 */
-.series-studio, .coupling-map, .watch-mini-diagram, .calc-visual, .article-visual {
+.series-studio, .coupling-map, .watch-mini-diagram, .calc-visual, .article-visual, .quiz {
   --red: #a83224;
   --blue: #1e4e8c;
   --green: #17623f;
@@ -368,7 +368,7 @@ html[data-motion="reduced"] .frame-sheet .draw {
   border-top: 3px solid var(--accent-solid);
   border-radius: var(--r-sm);
 }
-[data-theme="dark"] :is(.series-studio,.coupling-map,.watch-mini-diagram,.calc-visual,.article-visual) { --red:#ff9684; --blue:#91baff; --green:#63dba7; }
+[data-theme="dark"] :is(.series-studio,.coupling-map,.watch-mini-diagram,.calc-visual,.article-visual,.quiz) { --red:#ff9684; --blue:#91baff; --green:#63dba7; }
 .calc-visual { margin: 20px 0 0; }
 .article-page .reader-layout > article { min-width:0; }
 .article-visual {

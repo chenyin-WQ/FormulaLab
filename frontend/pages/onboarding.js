@@ -40,6 +40,7 @@ function renderOnboarding() {
         </div>
         <label><input type="checkbox" aria-label="第 ${i+1} 天打卡">打卡</label>
       </section>`).join('')}
+    <div class="rookie-links"><a href="#quiz">静态设计答辩 · 裁判快问快答（20 题）→</a></div>
     <details><summary>拓展练习 · 8 个实时计算器</summary>
       ${tools.slice(0,8).map(([,name],i)=>`<a href="#calc/${i}">${name}</a>`).join('')}
     </details>

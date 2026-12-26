@@ -219,7 +219,8 @@ function renderSeriesPage(slug, initialStage = progressFor(seriesWorkflows[slug]
       'videos', '视频课堂', starBtn('series/' + slug))}
     ${seriesSwitch(slug)}
     <div class="series-meta"><span>${wf.videos.length} 条视频</span><span>${seriesDuration(wf.videos)}</span>
-      <span>${wf.stages.length} 个交互阶段</span><span>${wf.checks.length} 项交付自查</span></div>
+      <span>${wf.stages.length} 个交互阶段</span><span>${wf.checks.length} 项交付自查</span>
+      ${slug === 'testing' ? '<a href="#quiz">裁判快问快答 →</a>' : ''}</div>
     <section class="series-studio" data-slug="${slug}">
       <p class="ex-note"><strong>编绘说明　</strong>${wf.notice}</p>
       <div class="series-stepper" style="--steps:${wf.stages.length}" role="group" aria-label="设计阶段">${wf.stages.map((s,i) =>
