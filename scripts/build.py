@@ -23,6 +23,7 @@ CSS_FILES = [
     "frontend/styles/machining.css",
     "frontend/styles/ink-wash.css",
     "frontend/styles/explainer.css",
+    "frontend/styles/scrutineering.css",
 ]
 
 JS_FILES = [
@@ -47,6 +48,7 @@ JS_FILES = [
     "frontend/components/bulletins.js",
     "frontend/pages/home.js",
     "frontend/pages/articles.js",
+    "frontend/components/scrutineering.js",
     "frontend/pages/topics.js",
     "frontend/pages/tools.js",
     "frontend/pages/videos.js",

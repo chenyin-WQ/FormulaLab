@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v19_preview"
+OUT = ROOT / "work/v20_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -145,6 +145,18 @@ def check_palette(page,go):
             el.matches('a,button') ? getComputedStyle(el).backgroundColor : paper]);
         }""")
         assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,route,pairs)
+    go("library")
+    page.click('[data-scrut-gate="2"]')
+    pairs = page.evaluate("""() => {
+      const paper=getComputedStyle($('.scrut-sim')).backgroundColor;
+      const grid=getComputedStyle($('.scrut-figure')).backgroundColor;
+      return [
+        ...$$('.scrut-svg text').map(t=>[getComputedStyle(t).fill,grid]),
+        ...$$('.scrut-notes b,.scrut-ref,.scrut-head strong,.scrut-gates button').map(t=>[getComputedStyle(t).color,paper]),
+        ...$$('.scrut-modes [aria-pressed=true],.scrut-actions button').map(t=>[getComputedStyle(t).color,getComputedStyle(t).backgroundColor])
+      ];
+    }""")
+    assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
     go("import")
     button = page.locator("[data-analyze]").evaluate("e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]")
     assert contrast(*button)>=4.5,(theme,button)
@@ -817,6 +829,74 @@ def check_v18_calc_visuals(page, go, snap):
     print("v18 calculator visuals passed, 8 diagrams, input focus, limits, reset and stage links")
 
 
+def check_v20_scrutineering(page, go, snap):
+    go("library")
+    assert page.locator(".pit-wall + .scrut-sim").count() == 1
+    assert page.locator(".pit-wall .pit-led").count() == 10
+    pit = page.inner_html(".pit-wall")
+    tabs = page.locator("[data-scrut-gate]")
+    box = page.locator(".scrut-sim input")
+    svg = page.locator(".scrut-svg")
+    progress = page.locator(".scrut-head progress")
+    assert tabs.count() == 6
+    assert progress.evaluate("p=>p.max===6 && p.value===0")
+    # Reject corrupt JSON, duplicate IDs and values that could falsely light all six lamps.
+    page.evaluate("localStorage.fl_scrut_sim='{'")
+    go("library")
+    assert not box.is_checked()
+    page.evaluate("localStorage.fl_scrut_sim='[0,1,1,7,2.5,true,\"3\"]'")
+    go("library")
+    assert progress.evaluate("p=>p.value") == 1
+    assert tabs.nth(1).get_attribute("aria-pressed") == "true"
+    page.click("[data-scrut-reset]")
+    for width, height in [(1440,900),(390,844)]:
+        page.set_viewport_size(dict(width=width,height=height))
+        for i, title in enumerate(["5 秒逃生","称重与倾斜","淋雨测试","TSAL","四轮抱死","放行贴纸"]):
+            tabs.nth(i).click()
+            assert tabs.nth(i).get_attribute("aria-pressed") == "true"
+            assert title in page.inner_text(".scrut-tools h3")
+            assert svg.get_attribute("viewBox") == "0 0 920 380"
+            assert page.locator(".scrut-notes b").count() == 3
+            modes = page.locator("[data-scrut-mode]")
+            expected = {1:["45°","60°"], 3:["dB(C)","车侧","红闪"], 4:["前轮先锁","前轮同步"]}.get(i,[])
+            assert modes.count() == len(expected)
+            for j in range(max(1,len(expected))):
+                if expected:
+                    modes.nth(j).click()
+                    assert modes.nth(j).get_attribute("aria-pressed") == "true"
+                    assert expected[j] in svg.text_content()
+                check_sheet(page,".scrut-svg")
+                assert svg.evaluate("""s=>document.documentElement.dataset.motion==='reduced' &&
+                    !s.getAnimations({subtree:true}).length""")
+                if i == 1:
+                    assert svg.evaluate("""(s,angle)=>{
+                      const m=s.querySelector('.s-platform').getCTM(), g=s.querySelector('.s-gravity').getCTM();
+                      return Math.abs(Math.atan2(m.b,m.a)*180/Math.PI+angle)<.01 && Math.abs(g.c)<.001 && g.d>0;
+                    }""",[45,60][j])
+                    if j == 1:
+                        page.locator(".scrut-sim").evaluate("s=>scrollTo(0,s.getBoundingClientRect().top+scrollY-76)")
+                        snap("mobile_scrutineering_sim" if width==390 else "library_scrutineering_sim",False)
+            assert "SCRUTINEERING PASSED" not in svg.text_content()
+            box.check()
+            assert progress.evaluate("p=>p.value") == i+1
+            assert page.locator(".scrut-gates .passed").count() == i+1
+        assert "SCRUTINEERING PASSED ✓" in svg.text_content()
+        assert page.evaluate("JSON.parse(localStorage.fl_scrut_sim)") == list(range(1,7))
+        page.reload()
+        assert box.is_checked() and page.locator(".scrut-gates .passed").count() == 6
+        assert "SCRUTINEERING PASSED ✓" in svg.text_content()
+        check_sheet(page,".scrut-svg")
+        box.uncheck()
+        assert "SCRUTINEERING PASSED" not in svg.text_content()
+        page.click("[data-scrut-reset]")
+        assert page.evaluate("localStorage.getItem('fl_scrut_sim')===null")
+        assert progress.evaluate("p=>p.value") == 0 and not box.is_checked()
+        assert page.inner_html(".pit-wall") == pit
+    page.set_viewport_size(dict(width=1440,height=900))
+    go("home")
+    print("v20 scrutineering passed, 6 gates, 45°/60°, CV/EV, braking, reload and reset")
+
+
 def check_v19_powertrain(page,go,snap):
     go("series/powertrain")
     assert page.evaluate("""seriesWorkflows.powertrain.videos.every(v=>
@@ -1457,6 +1537,7 @@ def main():
         check_v17_testing_series(page,go,snap)
         check_v18_calc_visuals(page,go,snap)
         check_v19_powertrain(page,go,snap)
+        check_v20_scrutineering(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -1799,6 +1880,7 @@ def main():
         assert page.evaluate("$$('.bulletin-image').every(el=>getComputedStyle(el).backgroundImage.includes('.webp'))")
         go("library")
         assert page.locator(".pit-wall .pit-led").count()==10
+        assert page.locator(".scrut-gates button").count()==6
         go("chapter/2")
         page.wait_for_selector("[data-page]")
         page.set_input_files("#pdfFile", {"name":"bad.pdf","mimeType":"application/pdf","buffer":b"notpdf"})

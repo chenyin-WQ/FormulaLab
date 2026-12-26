@@ -27,6 +27,7 @@ function renderLibrary() {
       'home', '首页'
     )}
     ${pitWall()}
+    <section class="scrut-sim" aria-label="车检六关通关动画模拟"></section>
     <div class="grid-2">
       ${guides.map(([name, en, d], i) => {
         const meta = chapterMeta[i];

@@ -35,6 +35,7 @@ function render() {
     tab = 'articles';
   } else if (key === 'library') {
     main.innerHTML = renderLibrary();
+    mountScrutineering();
     tab = 'library';
   } else if (key === 'chapter' && valid && guides[i - 1]) {
     const sel = id && parseInt(id) === i && refSection(id) ? id : '';
