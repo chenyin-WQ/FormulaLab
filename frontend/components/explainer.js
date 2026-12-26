@@ -384,4 +384,112 @@ function renderAeroWorkflowSvg(stageIndex, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
-const workflowDiagramRenderers = {frame:renderChassisWorkflowSvg, aero:renderAeroWorkflowSvg};
+function renderSuspensionWorkflowSvg(index, subMode = 0) {
+  const s = seriesWorkflows.suspension.stages[index];
+  const label = (x,y,t,c='ink') => `<text x="${x}" y="${y}" style="fill:var(--${c})">${t}</text>`;
+  const line = (d,c='blue',w=3,attrs='') =>
+    `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}" ${attrs}/>`;
+  const dash = d => line(d,'red',2,'stroke-dasharray="8 7"');
+  const arrow = d => line(d,'red',4,'marker-end="url(#tip)"');
+  const flow = d => `<path class="flow" d="${d}"/>`;
+  const dot = (x,y,c='green',r=7) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--${c})"/>`;
+  const box = (x,y,w,h,c='blue') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9"
+    fill="var(--${c})" fill-opacity=".09" stroke="var(--${c})" stroke-width="3"/>`;
+  let art;
+  if (index === 0) {
+    art = `${label(56,44,'联合滑移 · 摩擦圆','blue')}${label(508,44,'同一胎压与温度 · 峰值 μ','blue')}
+      ${line('M55 219H395M225 68V370','muted',2)}
+      <circle cx="225" cy="219" r="134" stroke="var(--red)" stroke-width="3" stroke-dasharray="9 7" fill="none"/>
+      <g class="tire-force">${arrow('M225 219L310 134')}</g>${dot(225,219)}
+      ${label(374,249,'Fy')}${label(238,83,'Fx')}${label(60,406,'纵向用力越多，侧向余量越小','red')}
+      ${line('M510 85V337H872','muted',2)}${line('M532 117Q668 139 841 232','blue',5)}
+      ${[0,.5,1].map(t=>dot(532+272*t+37*t*t,117+44*t+71*t*t)).join('')}
+      ${label(528,94,'μ')}${label(751,369,'垂向载荷 Fz')}
+      ${label(505,406,'载荷越不均，双胎总抓地力越低','green')}`;
+  } else if (index === 1) {
+    art = `${label(46,45,'前视 · 左侧为内轮','blue')}${label(608,45,'横向惯性力 →','red')}
+      ${box(305,85,310,134)}${box(182,155,70,130,'ink')}${box(668,155,70,130,'ink')}
+      ${line('M252 185L305 153M252 236L305 210M615 153L668 185M615 210L668 236','blue',6)}
+      ${dash('M460 75V285M355 137H460M355 246H460')}${line('M365 137V246M356 137H374M356 246H374','green')}
+      <g class="lateral-force">${arrow('M460 137H800')}</g>
+      ${dot(460,137,'red')}${dot(460,246)}${label(425,118,'CoG')}${label(482,256,'RC','green')}
+      ${label(380,195,'h_CG − h_RC')}${line('M90 286H830M90 391H830','muted',2)}
+      <g class="inner-load">${box(163,351,108,40,'green')}</g>
+      <g class="outer-load">${box(649,301,108,90,'red')}</g>
+      ${dash('M125 326H795')}${label(335,319,'静载基准')}${label(288,378,'内轮 −ΔFz','green')}${label(514,378,'外轮 +ΔFz','red')}`;
+  } else if (index === 2) {
+    // Fixed link lengths. Intersect circles about the upper pivot and lower ball joint.
+    const jump = [0,40,50][subMode], roll = [0,0,4][subMode];
+    const lx = 460 + Math.sqrt(264**2-jump**2), ly = 285-jump;
+    const dx = lx-520, dy = ly-205, d = Math.hypot(dx,dy);
+    const a = (200**2+55**2-135**2-4**2+d*d)/(2*d);
+    const b = Math.sqrt(200**2+55**2-a*a);
+    const ux = 520+(a*dx+b*dy)/d, uy = 205+(a*dy-b*dx)/d;
+    const top = (uy-205)/(ux-520), bottom = (ly-285)/(lx-460);
+    const ix = (80+520*top-460*bottom)/(top-bottom), iy = 285+bottom*(ix-460);
+    const camber = Math.atan2(ux-lx,ly-uy)*180/Math.PI;
+    const rad = roll*Math.PI/180;
+    const x = 460+(ix-460)*Math.cos(rad)-(iy-285)*Math.sin(rad);
+    const y = 285+(ix-460)*Math.sin(rad)+(iy-285)*Math.cos(rad);
+    art = `${label(40,44,s.subModes[subMode].label,'blue')}
+      ${label(330,44,'路面外倾 γ = '+(camber+roll).toFixed(1)+'°','red')}
+      ${label(597,44,'车身侧倾 '+roll+'°')}
+      <g transform="rotate(${roll} 460 285)">
+        ${line('M460 285L520 205V109M434 285H460','muted',9)}
+        ${dash(`M520 205L${ix} ${iy}L460 285`)}
+        ${line(`M520 205L${ux} ${uy}M460 285L${lx} ${ly}`,'blue',9)}
+        <g transform="translate(${lx} ${ly}) rotate(${camber})">
+          ${box(34,-194,76,252,'ink')}${line('M0 -135V0M0 -68H73','green',10)}
+          ${line('M72 -180V44','blue',3)}
+        </g>
+        ${dot(520,205)}${dot(460,285)}${dot(ux,uy)}${dot(lx,ly)}
+      </g>
+      <circle class="pulse" cx="${x}" cy="${y}" r="12"/>${dot(x,y,'red')}
+      ${label(44,398,`瞬心 IC  (${x.toFixed(1)}, ${y.toFixed(1)})`,'red')}
+      ${label(555,101,'上 A 臂','blue')}${label(549,323,'下 A 臂','blue')}
+      ${label(655,202,'立柱','green')}${label(485,398,'虚线为摆臂延长线 · 图纸坐标')}`;
+  } else if (index === 3) {
+    art = `${label(38,45,'俯视 · 低速纯滚动','blue')}${label(518,45,'侧视 · 车头朝右 →','blue')}
+      ${line('M245 146H409V333H245ZM245 146L275 208H379L409 146','blue',4)}
+      ${dash('M409 146L55 333H456M245 146L55 333')}
+      ${[[245,146,-44.54],[409,146,-27.84],[245,333,0],[409,333,0]].map(([x,y,r])=>
+        `<g transform="translate(${x} ${y}) rotate(${r})">${box(-14,-39,28,78,'ink')}</g>`).join('')}
+      ${dot(55,333)}${label(34,236,'转弯中心','green')}${label(143,101,'内轮')}${label(363,91,'外轮')}
+      ${label(100,403,'内轮转角 ＞ 外轮转角','red')}
+      <circle cx="686" cy="226" r="107" fill="none" stroke="var(--ink)" stroke-width="9"/>
+      ${line('M520 338H882M686 226V338','muted',2)}${dash('M686 79V226')}
+      ${line('M624 78L733 338','blue',5)}${dot(686,226)}${dot(733,338,'red')}
+      ${line('M663 171Q675 166 686 166','green')}${label(705,110,'主销后倾角','green')}
+      ${flow('M614 246Q664 305 749 257')}${label(494,284,'回正力矩','red')}
+      ${line('M686 345V371M733 345V371M686 361H733','green')}
+      ${label(632,403,'机械拖距','green')}`;
+  } else if (index === 4) {
+    art = `${label(40,46,'轮跳输入 → 摇臂 → 弹簧压缩','blue')}
+      <g class="push-link">${box(58,251,73,131,'ink')}${line('M96 330L264 170','blue',9)}${dot(96,330)}</g>
+      ${flow('M37 343V239')}${label(143,328,'推杆')}${label(149,367,'轮跳 Δz','red')}
+      <g class="rocker-link">${line('M264 170L350 120L330 200Z','blue',8)}${dot(264,170)}${dot(350,120)}</g>
+      ${dot(330,200,'green',11)}${label(283,248,'摇臂支点','green')}
+      <g class="spring-link">${line('M350 120H534','muted',8)}
+      ${line('M362 120L372 93L387 147L402 93L417 147L432 93L447 147L462 93L477 147L492 93L506 120','red',4)}</g>
+      ${line('M534 84V156','ink',7)}${arrow('M391 178H480')}${label(380,211,'压缩 Δs','red')}
+      ${box(570,64,310,162)}${label(608,110,'MR = Δs / Δz')}
+      ${label(608,166,'K_w = K_s × MR²','blue')}${label(608,202,'局部线性近似')}
+      ${label(420,290,'目标偏频 · 相同簧上质量','green')}
+      ${['blue','green','red'].map((c,i)=>box(420+155*i,315,142,21,c)+label(465+155*i,374,['偏软','常用','偏硬'][i],c)).join('')}`;
+  } else {
+    art = `${box(34,52,239,219)}${box(337,52,246,219,'green')}${box(647,52,239,219)}
+      ${label(54,91,'K&amp;C 运动学复核','blue')}${line('M67 123V229H245','muted',2)}
+      ${line('M79 141Q144 151 229 215','blue',4)}${dash('M79 151L229 199')}
+      ${label(90,253,'轮跳 / 外倾')}${flow('M283 158H325')}${flow('M593 158H635')}
+      ${label(365,91,'胎面温度 · 示意','green')}
+      ${['内','中','外'].map((t,i)=>box(368+69*i,124+i*15,45,85-i*15,['red','green','blue'][i])+label(380+69*i,248,t)).join('')}
+      ${label(677,91,'单变量微调','blue')}
+      ${['阻尼','胎压'].map((t,i)=>`<g transform="translate(0 ${i*60})">${label(669,152,t)}${line('M737 145H860')}${dot(774+i*51,145,'red',10)}</g>`).join('')}
+      ${flow('M767 284C767 393 154 393 154 286')}${label(298,407,'01 · 轮胎目标与外倾复核','red')}`;
+  }
+  return workflowSheet(s,subMode,art);
+}
+
+const workflowDiagramRenderers = {
+  frame:renderChassisWorkflowSvg, aero:renderAeroWorkflowSvg, suspension:renderSuspensionWorkflowSvg
+};

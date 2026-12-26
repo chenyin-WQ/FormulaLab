@@ -51,7 +51,7 @@ function classifyVideo(title, uploader = '') {
     if (found.length && !tags.size) {
       targetSeries = slug;
       stage = n;
-      chapter = slug === 'aero' ? 9 : 2;
+      chapter = importRules.stageChapters[slug][n-1];
     }
     found.forEach(tag=>tags.add(tag));
   }
@@ -101,7 +101,7 @@ function analyzeVideoInput(raw) {
       const wfStage = videoToSeriesStage[bv];
       const targetSeries = wfStage?.slug || known?.targetSeries || info.targetSeries;
       results.set(canonicalUrl, {...info,bv,aid,shortUrl,canonicalUrl,title,uploader,targetSeries,
-        chapter:known?.chapter || (wfStage ? (targetSeries==='aero'?9:2) : info.chapter),
+        chapter:known?.chapter || (wfStage ? importRules.stageChapters[targetSeries][wfStage.id-1] : info.chapter),
         stage:wfStage?.id ?? known?.stage ?? info.stage, seriesGroup:known?.seriesGroup || info.seriesGroup,
         durationText:known?.durationText || '', durationSec:known?.durationSec || null, notes:known?.notes || '',
         existing:!!known});
@@ -134,7 +134,7 @@ function importCard(v,i) {
     <div class="import-fields">
       ${field('title','视频标题','填写标题以自动推荐专题',true)}
       ${field('uploader','UP 主','待补') }${field('durationText','时长','分:秒 或 时:分:秒')}
-      <label>目标专题<select name="targetSeries">${[['chassis','车架设计'],['aero','空动套件'],['standalone','独立视频']].map(([val,label])=>
+      <label>目标专题<select name="targetSeries">${[...Object.values(seriesWorkflows).map(w=>[w.slug,w.shortName]),['standalone','独立视频']].map(([val,label])=>
         `<option value="${val}" ${val===v.targetSeries?'selected':''}>${label}</option>`).join('')}</select></label>
       <label>对应阶段<select name="stage">${importStages(v.targetSeries,v.stage)}</select></label>
       ${field('seriesGroup','合集名称')}${field('notes','备注','例如，复查模型边界条件')}
@@ -162,7 +162,7 @@ function importLibrary() {
     `<div class="import-actions"><button data-export-all>导出全部 JSON</button><button data-clear-imports>清空本地导入</button></div>
     ${items.map(v=>`<div class="series-video"><div><strong>${escapeText(v.title)}</strong>
       <small>${escapeText([v.seriesGroup,v.uploader,v.durationText,v.notes].filter(Boolean).join(' · '))}</small></div>
-      <div>${v.stage ? `<a href="${importDestination(v)}">${v.targetSeries==='aero'?'空动':'车架'} · 阶段 ${pad(v.stage)} ↗</a>` : ''}
+      <div>${v.stage ? `<a href="${importDestination(v)}">${seriesWorkflows[v.targetSeries].shortName} · 阶段 ${pad(v.stage)} ↗</a>` : ''}
       <a href="${v.canonicalUrl}" target="_blank" rel="noopener noreferrer">B 站原帖 ↗</a>${removeImportButton(v)}</div></div>`).join('')}` :
     '<p>还没有本地视频。保存后可从这里跳转到对应专题，也可以导出备份。</p>'}`;
 }
@@ -201,7 +201,7 @@ function readImportCard(form) {
   }
   const durationSec = durationText ? durationText.split(':').reduce((n,s)=>60*n+Number(s),0) : null;
   const info = classifyVideo(title,uploader);
-  const chapter = targetSeries==='standalone' ? (title===v.title ? v.chapter : info.chapter) : targetSeries==='aero'?9:2;
+  const chapter = targetSeries==='standalone' ? (title===v.title ? v.chapter : info.chapter) : importRules.stageChapters[targetSeries][Number(fields.stage)-1];
   return {...v,...fields,title:title || v.bv || v.shortUrl || 'av'+v.aid,seriesGroup:fields.seriesGroup || '本地导入',
     stage:Number(fields.stage),chapter,durationSec,episode:info.episode,tags:info.tags};
 }

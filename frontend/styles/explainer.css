@@ -548,3 +548,29 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
 @media(max-width:360px) {
   .videos-hub-bar { font-size:12px; padding-inline:3px; }
 }
+
+.series-hub { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr)); gap:18px; }
+.series-card {
+  display:flex; flex-direction:column; gap:16px; padding:clamp(18px,2vw,30px);
+  border:1px solid var(--line); border-top:4px solid var(--accent-solid);
+  background:var(--surface); border-radius:var(--r-sm);
+}
+.series-card strong, .series-card > a { color:var(--accent-text); font-weight:700; }
+.series-card h2 { font:700 24px/1.4 var(--serif); }
+.series-card p { margin-top:auto; font-size:14px; }
+.series-card div { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.series-card div a { padding:6px 8px; border-radius:16px; background:var(--accent-soft); font-size:13px; text-align:center; }
+.series-card a:hover { text-decoration:underline; }
+.series-card > a { border-top:1px solid var(--line); padding-top:16px; }
+.tire-force { transform-origin:225px 219px; animation:tire-sweep 3s ease-in-out infinite alternate; }
+@keyframes tire-sweep { from { transform:rotate(-33deg); } to { transform:rotate(33deg); } }
+.lateral-force, .inner-load, .outer-load, .spring-link, .rocker-link, .push-link {
+  animation:suspension-travel 2.6s ease-in-out infinite;
+}
+@keyframes suspension-travel { 50% { transform:var(--travel); } }
+.lateral-force { transform-origin:460px 137px; --travel:scaleX(.32); }
+.inner-load { transform-origin:0 391px; --travel:scaleY(1.5); }
+.outer-load { transform-origin:0 391px; --travel:scaleY(.777778); }
+.spring-link { transform-origin:534px 120px; --travel:scaleX(.91) rotate(-1.9deg); }
+.rocker-link { transform-origin:330px 200px; --travel:rotate(12deg); }
+.push-link { --travel:translate(7.7px,-13px); }

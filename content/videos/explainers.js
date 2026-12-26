@@ -111,9 +111,26 @@ const aeroVideos = [
   {"bv": "BV1TKk6zSESU", "title": "大型连续剧-FSAE赛车空气动力学【赛博算命】009-第一季完结", "uploader": "战术二狗子", "durationText": "47:09", "durationSec": 2829, "stage": 6, "role": "赛博算命 009 · 第一季完结", "seriesGroup": "FSAE 空动【赛博算命】第一季", "userPick": false, "aid": 117720255366480}
 ];
 
+const suspensionVideos = [
+  {"bv": "BV132AgzkEkj", "title": "【干货】轮胎工作原理无死角教学【开赛车的工程师】第一集", "uploader": "飙狂男", "durationSec": 1928, "durationText": "32:08", "stage": 1, "role": "轮胎工作原理", "aid": 116271324597957, "seriesGroup": "开赛车的工程师"},
+  {"bv": "BV1J6XDBkEcQ", "title": "【干货】车辆动态与动力学原理【开赛车的工程师】第二集", "uploader": "飙狂男", "durationSec": 2299, "durationText": "38:19", "stage": 1, "role": "车辆动态原理", "aid": 116312881761291, "seriesGroup": "开赛车的工程师"},
+  {"bv": "BV1VqKw67ERR", "title": "【干货】载荷转移（刚性）【开赛车的工程师】第三集", "uploader": "飙狂男", "durationSec": 2028, "durationText": "33:48", "stage": 2, "role": "刚性载荷转移", "aid": 116939426892520, "seriesGroup": "开赛车的工程师"},
+  {"bv": "BV1rftm6LEQu", "title": "【干货】用工程学剖析高性能驾驶【开赛车的工程师】第四集", "uploader": "飙狂男", "durationSec": 2264, "durationText": "37:44", "stage": 6, "role": "高性能驾驶剖析", "aid": 117202124540990, "seriesGroup": "开赛车的工程师", "apiTitle": "【干货】最大发挥赛车性能【开赛车的工程师】第四集"},
+  {"bv": "BV1yd4y1Z7xD", "title": "让轮胎保持快乐!（大学生方程式秋季校园2020线上会议）帕特 克拉克", "uploader": "葉湘倫的秘密", "durationSec": 7310, "durationText": "02:01:50", "stage": 1, "role": "Pat Clarke 轮胎", "aid": 401413308, "seriesGroup": "OptimumG 悬架与轮胎研讨会"},
+  {"bv": "BV1mV4y1o72n", "title": "几何运动学设计方法-悬架设计系列OptimumG 第一集", "uploader": "葉湘倫的秘密", "durationSec": 1227, "durationText": "20:27", "stage": 3, "role": "几何运动学第1集", "aid": 867868253, "seriesGroup": "OptimumG 悬架与轮胎研讨会"},
+  {"bv": "BV1TM4y1a74N", "title": "和我一起设计!立柱主销点_悬架设计系列 第二集", "uploader": "葉湘倫的秘密", "durationSec": 1559, "durationText": "25:59", "stage": 4, "role": "立柱主销点第2集", "aid": 910275654, "seriesGroup": "OptimumG 悬架与轮胎研讨会"},
+  {"bv": "BV12k4y1p7ag", "title": "减振阻尼器研讨会 日本大学生方程式课程频道", "uploader": "葉湘倫的秘密", "durationSec": 7272, "durationText": "02:01:12", "stage": 5, "role": "减振阻尼器研讨会", "aid": 742079519, "seriesGroup": "OptimumG 悬架与轮胎研讨会"},
+  {"bv": "BV1BP411m7a7", "title": "应用于大学生方程式的性能工程 |性能工程系列 - 第五集", "uploader": "葉湘倫的秘密", "durationSec": 2019, "durationText": "33:39", "stage": 6, "role": "性能工程第5集", "aid": 312795488, "seriesGroup": "OptimumG 悬架与轮胎研讨会", "apiTitle": "应用于大学生方程式的性能工程 |性能工程系列OptimumG - 第五集"},
+  {"bv": "BV1dM4y1n7dC", "title": "FSAE车辆测试和调校-Claude Rouelle克劳德·鲁埃尔OptimumG- 俄罗斯大学生方程式网络研讨会", "uploader": "葉湘倫的秘密", "durationSec": 5533, "durationText": "01:32:13", "stage": 6, "role": "测试与调校", "aid": 912516133, "seriesGroup": "OptimumG 悬架与轮胎研讨会", "apiTitle": "FSAE车辆测试和调校-Claude Rouelle克劳德·鲁埃尔OptimumG- 俄罗斯大学生方程式网络研讨会 双语字幕"},
+  {"bv": "BV1Xg4y1K7x5", "title": "驾驶员和底盘汇报 - Claude Rouelle克劳德·鲁埃尔OptimumG-俄罗斯大学生方程式网络研讨会 双语字幕", "uploader": "葉湘倫的秘密", "durationSec": 5058, "durationText": "01:24:18", "stage": 6, "role": "车手与底盘汇报", "aid": 827550223, "seriesGroup": "OptimumG 悬架与轮胎研讨会", "apiTitle": "FSAE驾驶员和底盘汇报-Claude Rouelle克劳德·鲁埃尔OptimumG-俄罗斯大学生方程式网络研讨会 双语字幕"},
+  {"bv": "BV1n7411A7Z6", "title": "VI-grade_FSAE_轮胎数据分析和轮胎模型拟合", "uploader": "VI-grade中国", "durationSec": 9215, "durationText": "02:33:35", "stage": 1, "role": "轮胎模型拟合", "aid": 90232308, "seriesGroup": "车队实操与仿真建模"},
+  {"bv": "BV1t7411e7Jr", "title": "FSAE悬架设计培训（1）", "uploader": "张杨北路落日废车", "durationSec": 2347, "durationText": "39:07", "stage": 3, "role": "FSAE 悬架培训", "aid": 84570529, "seriesGroup": "车队实操与仿真建模"},
+  {"bv": "BV1GG4y1a7u8", "title": "ADAMS Car快速入门教程（第三讲下：悬架模型建模实例）", "uploader": "小可爱的橙子_", "durationSec": 4394, "durationText": "01:13:14", "stage": 6, "role": "ADAMS Car 建模", "aid": 814523924, "seriesGroup": "车队实操与仿真建模"}
+];
+
 const seriesWorkflows = {
   chassis: {
-    slug: 'chassis', diagram: 'frame',
+    slug: 'chassis', diagram: 'frame', shortName:'车架设计', highlight:'3 极限工况',
     title: '桁架式钢管车架设计全流程',
     subtitle: '整合 28 条已核验车架教学视频，涵盖莞翎车队、从零开始画赛车、FSAE 车架速成与单期专题，以 8 阶段交互动画串联“规则保护笼 → 人机样架 → 线框建模 → 坡口焊接 → 模态仿真 → 刚度标定 → 极限工况 → 拓扑优化闭环”',
     notice: '本图解依据 28 条视频的公开标题、合集结构、FSCC / FS Rules 通行条款及原书第 1–2 章提炼，未逐帧听写原视频音频。图中载荷为教学示例，具体尺寸与管材规格以当季官方规则书为准。',
@@ -170,7 +187,7 @@ const seriesWorkflows = {
         }
       },
       {
-        title: '扭转刚度与弯曲刚度仿真', shortTitle: '刚度标定', phase: '刚度标定',
+        title: '扭转刚度与弯曲刚度仿真', shortTitle: '刚度标定', calcIds:[1], phase: '刚度标定',
         deliverable: '扭矩–转角曲线与挠度表', keywords: '扭转刚度 弯曲刚度 比刚度',
         bookRefs: [['2/2.3.3','车架刚度仿真分析']], articleIds: [4,5],
         cards: {
@@ -218,7 +235,7 @@ const seriesWorkflows = {
     ]
   },
   aero: {
-    slug: 'aero', diagram: 'aero',
+    slug: 'aero', diagram: 'aero', shortName:'空动套件', highlight:'3 CoP 平衡',
     title: 'FSAE 空气动力学套件设计与评审全流程',
     subtitle: '整合《赛博算命》第一季 001–009 全集、从零画赛车空套建模及天印泠风车队入门教程共 11 条视频，以 6 阶段交互动画串联“规则盒权衡 → 多段翼缝隙流 → 前翼外洗 → 侧箱与扩散器 → 压力中心 CoP 平衡 → CFD 与赛道标定闭环”',
     notice: '图解依据公开标题、合集结构、FSCC / FS Rules 与原书第 9 章提炼，未逐帧听写原视频音频。阶段归类与流线仅供教学认知和概念评审参考，规则盒尺寸以当季官方规则为准。',
@@ -265,7 +282,7 @@ const seriesWorkflows = {
         }
       },
       {
-        title:'尾翼载荷平衡与压力中心 CoP', shortTitle:'压力中心', phase:'整车平衡',
+        title:'尾翼载荷平衡与压力中心 CoP', shortTitle:'压力中心', calcIds:[6], phase:'整车平衡',
         deliverable:'前后气动平衡随姿态变化图', keywords:'尾翼 后翼 CoG CoP 压力中心 过转 推头',
         bookRefs:[['9/9.3.2','后翼'],['9/9.3.1','前翼']], articleIds:[7,10],
         subModes:[
@@ -299,6 +316,90 @@ const seriesWorkflows = {
       ['散热进出风面积与扩散器喉道已验证？','对照温度记录和车高扫描结果。','9.3.3'],
       ['已核查 CoP 相对 CoG 的位置？','检查俯仰时前后轴下压力分配。','9.3.2'],
       ['毛线与滑行测试已反馈至阶段 01？','标注偏差，更新性能预算并复核规则盒。','9.4']
+    ]
+  },
+  suspension: {
+    slug:'suspension', diagram:'suspension', shortName:'轮胎与悬架', highlight:'3 瞬心姿态',
+    title:'轮胎与双叉臂悬架设计全流程',
+    subtitle:'从轮胎试验曲线出发，确定硬点和轮心刚度，再用仿真与赛道数据复核。',
+    notice:'已通过 B 站 API 核对 14 条视频的 BV、标题、UP 主和时长。4 条标题与收录清单不同，另列接口现题。图解依据公开主题与原书编绘，未逐帧听写原视频音频，仅供教学与概念评审参考。',
+    videos:suspensionVideos,
+    stages:[
+      {
+        title:'轮胎摩擦圆与载荷敏感性', shortTitle:'轮胎摩擦圆', phase:'轮胎基础',
+        deliverable:'分载荷轮胎曲线', keywords:'摩擦系数 侧偏角 滑移率 Pat Clarke',
+        bookRefs:[['3/3.2.1','轮胎性能']], articleIds:[2], calcIds:['tools'],
+        cards:{
+          red:'比较轮胎前固定胎压、温度和外倾角，标明试验覆盖的垂向载荷范围。',
+          blue:'摩擦圆近似表示纵横向力的共同上限。若峰值侧向力随载荷呈凹曲线，同轴外轮增加的抓地力少于内轮损失的部分。',
+          green:'想象两条轮胎分担同一箱行李。重量越偏向一侧，两条胎合起来能用的抓地力就越少。'
+        }
+      },
+      {
+        title:'质心、侧倾中心与载荷转移', shortTitle:'载荷转移', phase:'整车动态',
+        deliverable:'内外轮载荷预算', keywords:'CoG RC 侧倾力臂 定圆',
+        bookRefs:[['4/4.3.2','侧倾中心'],['4/4.4.3','悬架角刚度']], articleIds:[2], calcIds:[7,3,0],
+        cards:{
+          red:'统一车手、油量和轮距，记录各轮静载。制动计算器只用于纵向对照，不能代替横向计算。',
+          blue:'简化前视模型中，簧上质量的横向惯性力乘以质心到侧倾轴的高度差，得到侧倾力矩。改变侧倾中心也会改变几何传力，不能只看车身倾角。',
+          green:'端着托盘转弯，杯子放得越高，手腕越费力。看两根载荷条，一边增加多少，另一边就减少多少。'
+        }
+      },
+      {
+        title:'双叉臂瞬心 IC 与外倾增益', shortTitle:'瞬心与外倾', phase:'几何运动学',
+        deliverable:'轮跳与外倾曲线', keywords:'双叉臂 A臂 等效臂 硬点 OptimumG',
+        bookRefs:[['4/4.3.1','等效臂'],['4/4.2.1','车轮外倾角']], articleIds:[3],
+        subModes:[
+          {label:'静平衡基准',desc:'以路面法线为零外倾，固定车身内铰点。',highlight:'两条臂轴延长线的交点'},
+          {label:'外轮压缩上跳',desc:'下球头上移，短上臂把轮顶向内拉。',highlight:'负外倾增量与瞬心迁移'},
+          {label:'过弯车身侧倾',desc:'外侧车身下沉，侧倾抵消部分负外倾。',highlight:'轮面与路面法线的夹角'}
+        ],
+        cards:{
+          red:'在全行程复核球铰摆角、轮辋和车架间隙。图中坐标采用示意图单位，不能直接作为加工硬点。',
+          blue:'前视投影内，上下臂延长线相交于瞬心。比较相邻姿态的外倾角变化与轮跳量之比，得到局部外倾增益。',
+          green:'把两把直尺分别沿摆臂放长。交点像一根看不见的转轴，轮子跳动时，这根轴也会移动。'
+        }
+      },
+      {
+        title:'阿克曼转向与主销定位参数', shortTitle:'阿克曼转向', phase:'转向立柱',
+        deliverable:'转角差与拖距图', keywords:'立柱 主销后倾 机械拖距 回正力矩',
+        bookRefs:[['4/4.6.5','阿克曼转向'],['4/4.2.2','主销后倾角与拖距']], articleIds:[3],
+        cards:{
+          red:'检查满舵叠加轮跳时的拉杆干涉和球头余量，并记录方向盘力矩。',
+          blue:'低速纯滚动时内轮转角较大，两前轮轴线交于后轴延长线。正机械拖距使接地点位于主销落地点后方，侧向力可产生回正力矩。',
+          green:'看田径场的弯道，内道半径更小。内轮需要比外轮多转一点，才能绕同一个圆心走。'
+        }
+      },
+      {
+        title:'推杆/拉杆摇臂与杠杆比', shortTitle:'摇臂杠杆比', phase:'弹性阻尼',
+        deliverable:'运动比与偏频表', keywords:'推杆 拉杆 Bellcrank MR 弹簧 阻尼',
+        bookRefs:[['4/4.5.2','推杆与拉杆'],['4/4.4.2','偏频'],['4/4.4.4','阻尼比']], articleIds:[3], calcIds:[2],
+        cards:{
+          red:'注明 MR 的定义，扫描全行程，检查减振器触底、弹簧并圈与摇臂死点。',
+          blue:'取 MR 为弹簧压缩量与轮跳量之比。忽略预载几何效应且局部运动比近似恒定时，轮心刚度等于弹簧刚度乘 MR²。偏频还取决于簧上质量。',
+          green:'像用扳手换握点，摇臂同时改变力和位移。轮子上跳一样多，弹簧压得越多，轮边感觉越硬。'
+        }
+      },
+      {
+        title:'ADAMS 仿真与赛道胎温调校闭环', shortTitle:'胎温调校', phase:'验证闭环',
+        deliverable:'仿真与实测偏差表', keywords:'K&C 测试 驾驶 胎压 性能工程',
+        bookRefs:[['10/10.2.2','八字环绕'],['4/4.2.1','车轮外倾角']], articleIds:[2,3], calcIds:[7],
+        cards:{
+          red:'同一车手、同一路段、同一测温顺序，记录进站延迟和热胎压。每轮只改一项，保留可恢复的基线。',
+          blue:'用 K&C 复核轮跳下的外倾与前束，再对照内中外胎温、圈速和车手反馈。温差受载荷、胎压和滑移共同影响，单次读数无法唯一定位原因。',
+          green:'像做对照实验，把调整前后的记录并排放。若变化没有重复出现，回到第一步复查轮胎目标。'
+        }
+      }
+    ].map((stage,i)=>({
+      ...stage, id:i+1, code:'0'+(i+1), videoBvs:suspensionVideos.filter(v=>v.stage===i+1).map(v=>v.bv)
+    })),
+    checks:[
+      ['轮胎数据覆盖设计载荷？','核对胎压、温度和外倾范围。','3.2.1'],
+      ['载荷转移预算守恒？','对照内外轮载荷之和与轴荷。','4.3.2'],
+      ['全行程外倾增益已复核？','叠加侧倾，检查外轮姿态。','4.2.1'],
+      ['内外转角差已实测？','记录满舵与轮跳工况。','4.6.5'],
+      ['运动比和偏频相符？','用实测减振器行程复算。','4.4.2'],
+      ['赛道对照试验已完成？','将胎温和车手反馈写回目标表。','10.2.2']
     ]
   }
 };

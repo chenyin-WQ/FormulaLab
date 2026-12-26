@@ -4,12 +4,28 @@ function workflowWithImports(slug) {
   return {...wf, videos:[...wf.videos, ...local].sort((a,b) => a.stage - b.stage)};
 }
 
+function renderSeriesHub() {
+  return `<div class="wrap page-wrap">
+    ${pageHeader('系列·专题','DESIGN WORKFLOWS','全流程专题合集','按设计阶段看图解，按原合集追课，完成交付自查。','videos','视频课堂')}
+    <div class="series-switch"><a href="#import">＋ 快速导入分析视频</a></div>
+    <div class="series-hub">${Object.keys(seriesWorkflows).map(slug => {
+      const wf = workflowWithImports(slug);
+      return `<article class="series-card">
+        <strong>${slug.toUpperCase()} · ${wf.highlight}</strong>
+        <h2>${wf.title}</h2>
+        <p>${wf.videos.length} 条视频 · ${seriesDuration(wf.videos)} · ${wf.stages.length} 阶段</p>
+        <div>${wf.stages.slice(0,4).map(s=>`<a href="#series/${slug}/${s.id}">${s.code} ${s.shortTitle}</a>`).join('')}</div>
+        <a href="#series/${slug}">进入${wf.shortName}工作室 →</a>
+      </article>`;
+    }).join('')}</div></div>`;
+}
+
 function seriesSwitch(slug) {
   const local = getImportedVideos();
-  return `<div class="series-switch">${Object.values(seriesWorkflows).map(wf =>
-    `<a href="#series/${wf.slug}" ${slug === wf.slug ? 'aria-current="page"' : ''}>${wf.slug === 'aero' ? '空动套件' : '车架设计'}全流程
+  return `<div class="series-switch"><a href="#series">全部专题</a>${Object.values(seriesWorkflows).map(wf =>
+    `<a href="#series/${wf.slug}" ${slug === wf.slug ? 'aria-current="page"' : ''}>${wf.shortName || wf.title}全流程
     （${wf.videos.length + local.filter(v=>v.targetSeries===wf.slug).length}）</a>`).join('')}
-    <a href="#import">＋ 快速导入分析视频</a></div>`;
+    <a href="#import">＋ 导入视频</a></div>`;
 }
 
 function seriesDuration(items) {
@@ -26,7 +42,10 @@ function playlistRows(wf, view) {
     groups.get(v.seriesGroup).push(v);
   }
   const episodePattern = new RegExp(importRules.episode);
-  const episode = v => Number(v.title.match(episodePattern)?.[0].match(/\d+/)[0] || 999);
+  // The suspension syllabus mixes numbered lessons, seminars and years in titles.
+  const episode = v => wf.slug === 'suspension'
+    ? (suspensionVideos.indexOf(v) + 1 || 999)
+    : Number(v.title.match(episodePattern)?.[0].match(/\d+/)[0] || 999);
   return [...groups].map(([name,items]) =>
     `<section class="playlist-group"><h3>${escapeText(name)}<small>${items.length} 条 · ${seriesDuration(items)}</small></h3>
     ${items.sort((a,b)=>episode(a)-episode(b)).map(v => seriesVideo(v,true)).join('')}</section>`).join('');
@@ -37,7 +56,7 @@ function seriesVideo(item, directory = false) {
   const local = !!item.canonicalUrl;
   return `<div class="series-video" data-bv="${item.bv}">
     ${directory ? `<button data-jump-stage="${item.stage}" aria-label="跳到阶段 ${pad(item.stage)}">${pad(item.stage)} ↗</button>` : ''}
-    <div><strong>${escapeText(item.title)}</strong><small>${local ? '<b class="series-badge">本地导入</b>' : item.role} · UP ${escapeText(item.uploader || '待补')} · ${escapeText(item.durationText || '时长待补')}${item.userPick ? ' · 用户投稿' : ''}</small></div>
+    <div><strong>${escapeText(item.title)}</strong>${item.apiTitle ? `<small>B 站现题 · ${escapeText(item.apiTitle)}</small>` : ''}<small>${local ? '<b class="series-badge">本地导入</b>' : item.role} · UP ${escapeText(item.uploader || '待补')} · ${escapeText(item.durationText || '时长待补')}${item.userPick ? ' · 用户投稿' : ''}</small></div>
     <div>${id != null ? `<a href="#watch/${id}">站内详情</a>` : ''}
     <a href="${item.canonicalUrl || biliUrl(item)}" target="_blank" rel="noopener noreferrer">B 站原帖 ↗</a>
     ${local ? removeImportButton(item) : ''}</div>
@@ -62,7 +81,9 @@ function seriesStage(wf, index, mode = 0) {
       <div class="stage-refs">
         ${s.bookRefs.map(([key,label]) => `<a href="#chapter/${key}">原书 ${key.split('/')[1]} · ${label}</a>`).join('')}
         ${s.articleIds.map(id => `<a href="#article/${id}">精读 · ${articles[id].title}</a>`).join('')}
-        ${s.id === wf.stages.length ? '<button data-jump-stage="1">回到 01 · 规则复核 ↩</button>' : ''}
+        ${(s.calcIds || []).map(i=>i === 'tools' ? '<a href="#tools">工具 · 轮胎曲线</a>' :
+          `<a href="#calc/${i}">计算 · ${tools[i][1]}</a>`).join('')}
+        ${s.id === wf.stages.length ? `<button data-jump-stage="1">回到 01 · ${wf.slug === 'suspension' ? '轮胎目标与外倾复核' : '规则复核'} ↩</button>` : ''}
       </div>
     </section>`;
 }

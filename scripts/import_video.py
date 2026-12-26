@@ -23,7 +23,7 @@ def classify(title, uploader=""):
     for slug, n, pattern in RULES["stages"]:
         found = re.findall(pattern, title, re.I)
         if found and not tags:
-            target, stage, chapter = slug, n, 9 if slug == "aero" else 2
+            target, stage, chapter = slug, n, RULES["stageChapters"][slug][n - 1]
         tags.extend(found)
     if not tags:
         for n, pattern in RULES["chapters"]:

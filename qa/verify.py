@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v11_preview"
+OUT = ROOT / "work/v12_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -425,7 +425,7 @@ def check_v9_explainer(page, go, snap):
     assert {b for b, _, _ in picks} == set(must) and all(a for _, a, _ in picks), picks
     pilot_id = next(i for b, _, i in picks if b == "BV1hwzZByEHf")
     go("videos")
-    assert page.locator(".videos-hub-bar a").first.get_attribute("href") == "#series/chassis"
+    assert page.locator(".videos-hub-bar a").first.get_attribute("href") == "#series"
     assert page.locator(".diagram-badge").count() == 1
     for term, expected_bv in [
         ("av41331573", "BV1Pt411h7zv"),
@@ -577,7 +577,7 @@ def check_v11_aero_and_importer(page, go, snap):
            "【赛博算命第007期】 https://www.bilibili.com/video/BV1di1QzBEJQ/?p=1\n"
            "【悬架转向】 av12345\n【底板扩散器】 b23.tv/qaDiffuser")
     parsed = json.loads(subprocess.check_output([*cli, "--dry-run", "--json", raw]))
-    assert [(v["chapter"],v["stage"]) for v in parsed]==[(2,4),(9,5),(4,0),(9,4)]
+    assert [(v["chapter"],v["stage"]) for v in parsed]==[(2,4),(9,5),(4,4),(9,4)]
     for v in parsed:
         assert page.evaluate("v=>classifyVideo(v.title)",v)=={
             k:v[k] for k in ("chapter","targetSeries","stage","tags","episode","seriesGroup")}
@@ -706,6 +706,85 @@ def check_v11_aero_and_importer(page, go, snap):
     print("v11 aero and importer passed: 11 videos, 6 stages, 3 CoP modes, offline save/export/remove")
 
 
+def check_v12_suspension(page, go, snap):
+    go("series")
+    cards = page.locator(".series-card")
+    assert cards.count() == 3 and "undefined" not in page.inner_text("main")
+    for card, count in zip(cards.all(), [28, 11, 14]):
+        assert f"{count} 条视频" in card.inner_text() and card.locator("div a").count() == 4
+    snap("series_hub")
+    go("series/suspension")
+    assert page.locator(".series-stepper button").count() == 6
+    assert page.locator(".series-playlist .series-video").count() == 14
+    assert page.evaluate("""new Set(suspensionVideos.map(v=>v.bv)).size===14 &&
+        suspensionVideos.reduce((n,v)=>n+v.durationSec,0)===54453 &&
+        Object.values(seriesWorkflows).every(w=>w.stages.every(s=>
+          (s.calcIds||[]).every(i=>i==='tools'||tools[i])))""")
+    page.click('[data-playlist-view="group"]')
+    assert [g.locator(".series-video").count() for g in page.locator(".playlist-group").all()] == [4,7,3]
+    poses = set()
+    for n in range(1,7):
+        page.click(f'[data-step="{n-1}"]')
+        assert page.locator(".stage-videos .series-video").count() == [4,1,2,1,1,5][n-1]
+        if n == 3:
+            for i, title in enumerate(["静平衡基准","外轮压缩上跳","过弯车身侧倾"]):
+                page.click(f'[data-loadcase="{i}"]')
+                assert page.get_attribute(".workflow-svg","data-submode") == str(i)
+                assert title in page.inner_text(".series-stage h2")
+                poses.add(page.get_attribute(".workflow-svg .pulse","cx"))
+                if i < 2:
+                    page.locator(".workflow-svg").screenshot(path=OUT/f"susp_pose_{i}.png")
+            assert len(poses) == 3
+        if n == 5:
+            assert page.locator('.stage-refs a[href="#calc/2"]').count() == 1
+        assert page.locator(".series-studio [data-play]").is_disabled()
+        assert page.evaluate("$('.workflow-svg').getAnimations({subtree:true}).length===0")
+        page.locator(".series-stage").evaluate("el=>scrollTo(0,el.getBoundingClientRect().top+scrollY-85)")
+        snap("series_susp_stage"+str(n)+{3:"_ic",5:"_mr"}.get(n,""),False)
+    boxes = page.locator(".series-check input")
+    assert boxes.count() == 6
+    for box in boxes.all():
+        box.check()
+    assert "6 / 6 · PRE-CHECK PASS" in page.inner_text(".series-check output")
+    for box in boxes.all():
+        box.uncheck()
+    assert page.inner_text(".series-check output") == "0 / 6"
+    for term in ["双叉臂","杠杆比","OptimumG"]:
+        page.keyboard.press("Control+k")
+        page.fill("#finder input",term)
+        assert page.locator('.matches a[href^="#series/suspension"]').count(),term
+        page.keyboard.press("Escape")
+    samples = ["轮胎摩擦圆","侧倾中心与载荷转移","悬架双叉臂瞬心","阿克曼立柱主销","摇臂杠杆比与阻尼","ADAMS 悬架调校"]
+    raw = "\n".join(f"【{t}】 av{91000+i}" for i,t in enumerate(samples))
+    parsed = json.loads(subprocess.check_output([sys.executable,"-X","utf8",str(ROOT/"scripts/import_video.py"),"--dry-run","--json",raw]))
+    assert len(parsed) == 6
+    for i,v in enumerate(parsed,1):
+        assert v["targetSeries"] == "suspension" and v["stage"] == i
+        assert page.evaluate("v=>classifyVideo(v.title)",v) == {
+            k:v[k] for k in ("chapter","targetSeries","stage","tags","episode","seriesGroup")}
+    page.set_viewport_size({"width":390,"height":844})
+    for route in ["series","series/suspension","videos"]:
+        go(route)
+        assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
+        if route == "videos":
+            assert page.locator(".podium-card").first.bounding_box()["y"] < 780
+        if route == "series/suspension":
+            page.click(".sheet-toggle")
+            page.locator(".series-stepper").evaluate("e=>e.scrollIntoView({behavior:'instant'})")
+            snap("mobile_susp",False)
+    for n in range(1,7):
+        go(f"series/suspension/{n}")
+        assert page.evaluate("""() => {
+            const boxes=$$('.workflow-svg text').map(e=>e.getBoundingClientRect());
+            const svg=$('.workflow-svg').getBoundingClientRect();
+            return boxes.every((r,i)=>r.left>=svg.left && r.top>=svg.top && r.right<=svg.right && r.bottom<=svg.bottom &&
+                boxes.slice(0,i).every(q=>r.left>=q.right || q.left>=r.right || r.top>=q.bottom || q.top>=r.bottom));
+        }"""),n
+    page.set_viewport_size({"width":1440,"height":900})
+    go("home")
+    print("v12 suspension passed: hub, 14 videos, 6 stages, 3 IC poses, calculators, search and import")
+
+
 def check_machining(page,go,snap):
     audit=json.loads((ROOT/"scripts/machining-curator/sources_audit.json").read_text("utf8"))
     urls={r["url"] for r in audit if r["http"]==200 and 80<=len(r["excerpt"])<=250}
@@ -808,6 +887,7 @@ def main():
         check_v9_explainer(page,go,snap)
         check_v10_series(page,go,snap)
         check_v11_aero_and_importer(page,go,snap)
+        check_v12_suspension(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -1030,7 +1110,8 @@ def main():
         snap("watch_dark")
         theme()
         bad = page.evaluate("""() => {
-            window.qaRoutes = ['import','series/aero', ...Array.from({length:6},(_,i)=>'series/aero/'+(i+1)),
+            window.qaRoutes = ['series','series/suspension', ...Array.from({length:6},(_,i)=>'series/suspension/'+(i+1)),
+                'import','series/aero', ...Array.from({length:6},(_,i)=>'series/aero/'+(i+1)),
                 'series/chassis', ...Array.from({length:8},(_,i)=>'series/chassis/'+(i+1)),
                 'machining', ...machiningGuides.map(g=>'machining/'+g.id),
                 ...layerKeys.map(k=>'machining/'+k), ...machTables.map((_,i)=>'machining/table'+i),'home','articles','library','tools','videos','resources','saved',
@@ -1056,7 +1137,7 @@ def main():
             });
         }""")
         assert not bad,bad
-        assert page.evaluate("new Set(qaRoutes).size>=308")
+        assert page.evaluate("new Set(qaRoutes).size>=316")
         print("Routes checked",page.evaluate("qaRoutes.length"))
         go("home")
         for w in [320,360,980,981,390,768,1024,1440]:

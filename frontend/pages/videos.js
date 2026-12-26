@@ -127,8 +127,8 @@ function renderVideos() {
       </div>
     </div>
     <div class="videos-hub-bar">
-      <span><a href="#series/chassis">🎬 <span>系列全流程专题 · </span>车架(28)</a> / <a href="#series/aero">空动(11)</a></span>
-      <a href="#import">＋ 快速导入分析视频</a>
+      <span><a href="#series"><span>专题合集 · </span>车架(28) / 空动(11) / 悬架(14)</a></span>
+      <a href="#import">＋ 导入视频</a>
     </div>
     ${importStrip()}
     <div class="video-search"><input type="search" id="videoQuery" aria-label="搜索视频" placeholder="搜标题、BV号、av号、UP主、车队或标签（如 莞翎 / CATIA / av41331573）"><button data-act="clear-query">清空</button></div>
