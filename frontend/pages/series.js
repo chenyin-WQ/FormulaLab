@@ -22,6 +22,41 @@ function progressFor(wf) {
 }
 
 function mountSeriesHub() {
+  const map = $('.coupling-map');
+  function selectSystem(node) {
+    const slug = node.dataset.coupleNode;
+    const neighbors = new Set();
+    for (const edge of map.querySelectorAll('[data-couple-link]')) {
+      const ends = edge.dataset.coupleLink.split(' ');
+      const active = ends.includes(slug);
+      edge.classList.toggle('connected', active);
+      if (active) ends.forEach(end=>neighbors.add(end));
+    }
+    for (const other of map.querySelectorAll('[data-couple-node]')) {
+      other.setAttribute('aria-pressed', other === node);
+      other.classList.toggle('connected', neighbors.has(other.dataset.coupleNode));
+    }
+    map.querySelector('.coupling-panel').innerHTML = couplingPanel(slug);
+  }
+  selectSystem(map.querySelector('[aria-pressed=true]'));
+  map.onclick = e => {
+    const node = e.target.closest('[data-couple-node]');
+    if (node) selectSystem(node);
+    if (e.target.matches('.sheet-toggle')) {
+      toggleSheet(e.target);
+      const active = map.querySelector('[data-couple-node][aria-pressed=true]');
+      const {left,width} = active.getBoundingClientRect();
+      sheet.scrollLeft += left + width/2 - sheet.getBoundingClientRect().left - sheet.clientWidth/2;
+    }
+  };
+  map.onkeydown = e => {
+    if (e.target.matches('[data-couple-node]') && ['Enter',' '].includes(e.key)) {
+      e.preventDefault();
+      selectSystem(e.target);
+    }
+  };
+  const sheet = map.querySelector('.sheet-scroll');
+  if (sheet.scrollWidth > sheet.clientWidth) toggleSheet(map.querySelector('.sheet-toggle'));
   const reset = $('[data-reset-series]');
   const confirm = $('[data-confirm-series]');
   reset.onclick = () => {
@@ -47,6 +82,7 @@ function renderSeriesHub() {
       <button data-reset-series aria-expanded="false">重置学习进度</button>
       <button data-confirm-series hidden>确认清空全部专题进度</button>
     </div>
+    ${renderSystemsCouplingMap()}
     <div class="series-hub">${Object.keys(seriesWorkflows).map(slug => {
       const wf = workflowWithImports(slug);
       const {lastStage,visited,checks} = progressFor(wf);
@@ -110,17 +146,48 @@ function seriesVideo(item, directory = false) {
   </div>`;
 }
 
+const sheetToggleLabel = '查看全图 · 当前可左右滑动 ↔';
+function scrollableSheet(svg) {
+  return `<button class="sheet-toggle" aria-pressed="false">${sheetToggleLabel}</button>
+    <div class="sheet-scroll" tabindex="0" aria-label="工程图，窄屏可横向滚动">${svg}</div>`;
+}
+
+function toggleSheet(button) {
+  const fit = button.nextElementSibling.classList.toggle('overview');
+  button.setAttribute('aria-pressed', fit);
+  button.textContent = fit ? '放大图纸 ↗' : sheetToggleLabel;
+}
+
+function stageDiagram(wf, index, mode, control) {
+  const s = wf.stages[index];
+  const load = s.subModes?.[mode];
+  return `${load ? `<div class="stage-submodes">${s.subModes.map((m,i) =>
+    `<button data-${control}="${i}" aria-pressed="${i === mode}">${m.label}</button>`).join('')}</div>
+    <p aria-live="polite">${load.desc}重点看${load.highlight}。</p>` : ''}
+    ${scrollableSheet(workflowDiagramRenderers[wf.diagram](index, mode))}`;
+}
+
+function replaceDiagram(container, html, sameStage, reduced) {
+  const sheet = container.querySelector('.sheet-scroll');
+  const left = sameStage ? sheet.scrollLeft : 0;
+  const fit = sheet.classList.contains('overview');
+  const previous = sheet.querySelector('.cop-marker')?.dataset.x;
+  container.innerHTML = html;
+  if (fit) toggleSheet(container.querySelector('.sheet-toggle'));
+  container.querySelector('.sheet-scroll').scrollLeft = left;
+  const marker = container.querySelector('.cop-marker');
+  if (sameStage && marker && previous && !reduced) {
+    marker.animate([{transform:`translateX(${previous - marker.dataset.x}px)`},{transform:'none'}], {duration:420,easing:'ease-out'});
+  }
+}
+
 function seriesStage(wf, index, mode = 0) {
   const s = wf.stages[index];
   const load = s.subModes?.[mode];
   return `<div class="series-heading">
     <h2 aria-live="polite">${s.code} · ${s.title}${load ? ' / ' + load.label : ''}</h2>
     <span>交付物 · ${s.deliverable}</span></div>
-    ${load ? `<div class="stage-submodes">${s.subModes.map((m,i) =>
-      `<button data-loadcase="${i}" aria-pressed="${i === mode}">${m.label}</button>`).join('')}</div>
-      <p>${load.desc}重点看${load.highlight}。</p>` : ''}
-    <button class="sheet-toggle" aria-pressed="false">查看全图 · 当前可左右滑动 ↔</button>
-    <div class="sheet-scroll" tabindex="0" aria-label="工程图，窄屏可横向滚动">${workflowDiagramRenderers[wf.diagram](index, mode)}</div>
+    ${stageDiagram(wf,index,mode,'loadcase')}
     <div class="ex-cards">${[['red','规则与交付红线'],['blue','工程师底层逻辑'],['green','小白大白话类比']].map(([key,title]) =>
       `<div><b>${title}</b><p>${s.cards[key]}</p></div>`).join('')}</div>
     <section class="stage-videos"><h3>本阶段配套视频</h3>
@@ -200,22 +267,8 @@ function mountSeriesStudio(signal, reduced) {
   }
   function show(next, mode = 0) {
     index = (next + steps.length) % steps.length;
-    const sheet = stage.querySelector('.sheet-scroll');
     const same = Number($('.workflow-svg').dataset.workflowStage) === index + 1;
-    const left = same ? sheet.scrollLeft : 0;
-    const fit = sheet.classList.contains('overview');
-    const previous = stage.querySelector('.cop-marker')?.dataset.x;
-    stage.innerHTML = seriesStage(wf, index, mode);
-    if (fit) {
-      $('.sheet-scroll').classList.add('overview');
-      $('.sheet-toggle').setAttribute('aria-pressed', true);
-      $('.sheet-toggle').textContent = '放大图纸 ↗';
-    }
-    $('.sheet-scroll').scrollLeft = left;
-    const marker = stage.querySelector('.cop-marker');
-    if (same && marker && previous && !reduced) {
-      marker.animate([{transform:`translateX(${previous - marker.dataset.x}px)`},{transform:'none'}], {duration:420,easing:'ease-out'});
-    }
+    replaceDiagram(stage, seriesStage(wf,index,mode), same, reduced);
     mark();
     history.replaceState(null, '', '#series/' + wf.slug + '/' + (index + 1));
   }
@@ -234,12 +287,7 @@ function mountSeriesStudio(signal, reduced) {
       return;
     }
     stop();
-    if (b.matches('.sheet-toggle')) {
-      const fit = stage.querySelector('.sheet-scroll').classList.toggle('overview');
-      b.setAttribute('aria-pressed', fit);
-      b.textContent = fit ? '放大图纸 ↗' : '查看全图 · 当前可左右滑动 ↔';
-      return;
-    }
+    if (b.matches('.sheet-toggle')) return toggleSheet(b);
     const d = b.dataset;
     if (d.playlistView) {
       view = d.playlistView;

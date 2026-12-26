@@ -566,7 +566,46 @@ const seriesWorkflows = {
   }
 };
 
-// Shared lessons keep their earliest workflow as the watch-page destination.
-const videoToSeriesStage = Object.fromEntries(Object.values(seriesWorkflows).reverse().flatMap(wf =>
-  wf.videos.map(v => [v.bv, {...wf.stages[v.stage - 1], slug:wf.slug}])
-));
+// Keep the first workflow as the default for search, imports and watch links.
+const stagesByVideo = {};
+for (const wf of Object.values(seriesWorkflows)) {
+  for (const v of wf.videos) {
+    (stagesByVideo[v.bv] ??= []).push({...wf.stages[v.stage - 1], slug:wf.slug});
+  }
+}
+const videoToSeriesStage = Object.fromEntries(Object.entries(stagesByVideo).map(([bv,stages]) => [bv, stages[0]]));
+
+const systemCouplings = {
+  nodes: {
+    aero: {name:'空气动力学', x:114, y:170, notes:[
+      '接收车架的翼架安装点和允许载荷。',
+      '向悬架提供不同车速下的前后轴下压力。',
+      '用悬架压缩后的离地间隙复核底板气流。']},
+    chassis: {name:'车架结构', x:454, y:64, notes:[
+      '接收悬架硬点坐标和电池箱防护包络。',
+      '向空动组提供前翼、尾翼支架安装节点。',
+      '按电池箱质心布局复核扭转刚度和轮边变形。']},
+    suspension: {name:'悬架与轮胎', x:454, y:276, notes:[
+      '接收车架安装点刚度和空动垂向载荷。',
+      '按下压力选弹簧刚度，反馈动态离地间隙。',
+      '结合制动分配校核前轴抗点头和后轴反抬升几何。']},
+    ev: {name:'电车三电', x:806, y:64, notes:[
+      '接收车架防护空间与高低压防火墙包络。',
+      '向车架组提供电池箱质量、质心和固定点。',
+      '核对 BSPD 制动压力输入与能量回收安全互锁。']},
+    braking: {name:'制动与轮边', x:806, y:276, notes:[
+      '接收悬架组的动态轴荷与轮边安装边界。',
+      '按制动载荷前移量分配前后制动力，反馈轮端力矩。',
+      '向 BSPD 提供制动压力，另核对踏板行程与回收互锁。']}
+  },
+  // Parallel links separate the enclosure limit from the mass and stiffness feedback.
+  links: [
+    ['chassis','suspension','硬点与轮边刚度'],
+    ['chassis','aero','翼架载荷传递'],
+    ['chassis','ev','防护与防火墙',-21],
+    ['aero','suspension','下压力与车高'],
+    ['suspension','braking','抗点头与轴荷'],
+    ['braking','ev','BSPD 与回收互锁'],
+    ['ev','chassis','质心与扭转刚度',21]
+  ]
+};

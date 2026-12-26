@@ -255,13 +255,17 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
+function blueprintGrid(id, height) {
+  return `<defs><pattern id="${id}" width="23" height="23" patternUnits="userSpaceOnUse">
+    <path d="M23 0H0V23" fill="none" stroke="currentColor" opacity=".19"/></pattern></defs>
+    <rect width="920" height="${height}" fill="url(#${id})"/>`;
+}
+
 function workflowSheet(s,subMode,art) {
   return `<svg class="frame-sheet workflow-svg" viewBox="0 0 920 440" data-workflow-stage="${s.id}" data-submode="${subMode}"
     role="img" aria-label="${s.title} · ${s.subModes?.[subMode]?.label || s.deliverable}">
-    <defs><pattern id="wf-grid" width="23" height="23" patternUnits="userSpaceOnUse">
-      <path d="M23 0H0V23" fill="none" stroke="currentColor" opacity=".19"/></pattern>
-      <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--red)"/></marker></defs>
-    <rect width="920" height="440" fill="url(#wf-grid)"/>
+    ${blueprintGrid('wf-grid',440)}
+    <defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--red)"/></marker></defs>
     <g stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
 }
 
@@ -689,3 +693,32 @@ const workflowDiagramRenderers = {
   ev:renderEvWorkflowSvg,
   frame:renderChassisWorkflowSvg, aero:renderAeroWorkflowSvg, suspension:renderSuspensionWorkflowSvg
 };
+
+function couplingPanel(slug) {
+  const {name,notes} = systemCouplings.nodes[slug];
+  return `<h3>${name} · 接口约束</h3>
+    ${notes.map(note=>`<p>${note}</p>`).join('')}
+    <a href="#series/${slug}">进入${name}动画工作室 →</a>`;
+}
+
+function renderSystemsCouplingMap(activeSlug = 'chassis') {
+  const {nodes,links} = systemCouplings;
+  const svg = `<svg class="frame-sheet coupling-svg" viewBox="0 0 920 340" role="group"
+    aria-label="整车系统耦合，选择节点查看接口约束" text-anchor="middle">
+    ${blueprintGrid('coupling-grid',340)}
+    ${links.map(([from,to,label,dy=0])=>{
+      const a = nodes[from], b = nodes[to];
+      return `<g data-couple-link="${from} ${to}">
+        <path d="M${a.x} ${a.y+dy}L${b.x} ${b.y+dy}"/>
+        <text x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2+dy+6}">${label}</text></g>`;
+    }).join('')}
+    ${Object.entries(nodes).map(([slug,{x,y,name}])=>`<g transform="translate(${x} ${y})"
+      role="button" tabindex="0" data-couple-node="${slug}" aria-pressed="${slug===activeSlug}">
+      <rect x="-90" y="-43" width="180" height="86" rx="9"/>
+      <text y="-6">${name}</text><text y="28">${seriesWorkflows[slug].videos.length} 条视频</text>
+    </g>`).join('')}</svg>`;
+  return `<section class="coupling-map">
+    <div><h2>整车系统耦合图 <small>选择系统，查看相互影响</small></h2>${scrollableSheet(svg)}</div>
+    <div class="coupling-panel" aria-live="polite">${couplingPanel(activeSlug)}</div>
+  </section>`;
+}

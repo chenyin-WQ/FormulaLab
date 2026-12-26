@@ -131,3 +131,10 @@
 - 第五个专题 `#series/braking` 收录 9 条已核验视频（总时长 02:49:02），6 阶段独立交互 SVG（含阶段 02 平衡杆双回路制动偏置 3 模式实时交互）与 6 项交付自查；`#series` 总览升级为 **5 大专题 · 77 条条目（去重 76 条）**，实现 `localStorage['fl_series_progress']` 已阅阶段/自查勾选持久化恢复与页内重置。
 - Codex CLI 在 v14 收尾处触达额度上限（重置时间 2026-12-27 01:22），随后由本地独立执行 `python scripts/build.py` 与 `python qa/verify.py` 全部退出 0：331 条路由、八档视口零横向溢出、390px 视频首卡顶部 638px、风洞 60.0 fps、四主题 AA 对比度通过、浏览器零外网请求、顶部 6 导航与 34 张 WebP、三份受保护数据 SHA-256 不变。
 - 离线 HTML `3,754.0 KB`，静态 ZIP `2,586.3 KB`。截图见 `work/v14_preview/` 下的 `series_braking_stage2_bias.png`、`series_hub_all5.png`、`mobile_braking.png`。
+
+## v15 · 整车系统耦合图与视频详情微图解（2026-12-27）
+
+- `#series` 的 5 个系统、7 条耦合关系通过鼠标、键盘、相邻节点高亮、三条约束与专题链接检查。车架和电车分别标出防护包络、质心与扭转刚度。窄屏默认显示全图，放大定位到选中节点。修复 320px 下节点名称与视频数量的文字边界相交后，八档视口复测通过。
+- 23 个总榜详情页和 `#watch/BV1Fs421M7ja` 补充课复用专题图纸。另逐一比对 25 个专题预览的 33 种工况与默认状态，SVG 与完整专题一致。`#watch/1`、`#watch/41` 的三档工况、`#watch/43` 电车 02 与制动 06 双向切换、减少动态时冻结动画及 `#watch/50` 原六步图解均通过。
+- `python scripts/build.py` 与 `python qa/verify.py` 均退出 0。331 条路由在 320、360、390、768、980、981、1024、1440px 无横向溢出。390px 视频首卡顶部 638px，风洞 90 帧间隔采样 60.0 fps。四主题文字对比度均通过 4.5∶1 门槛，浏览器无外部 HTTP(S) 请求或控制台错误。
+- 导航 6 项，WebP 34 张，离线 HTML 3,856,330 字节。备份目录与三份受保护数据 SHA-256 未变，静态 ZIP 与 `site/` 逐文件一致。已目检 `work/v15_preview/` 下的 `series_coupling_map.png`、`mobile_coupling_map.png`、`watch_mini_aero.png`、`watch_mini_ev.png` 和 `mobile_watch_mini.png`。

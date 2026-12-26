@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v14_preview"
+OUT = ROOT / "work/v15_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -118,6 +118,21 @@ def check_palette(page,go):
     aero = page.evaluate("""$$('.workflow-svg text').map(e=>
         [getComputedStyle(e).fill,getComputedStyle($('.workflow-svg')).backgroundColor])""")
     assert min(contrast(*pair) for pair in aero)>=4.5,(theme,aero)
+    for route in ("series","watch/41","watch/43"):
+        go(route)
+        pairs = page.evaluate("""() => {
+          const card = $('.coupling-map,.watch-mini-diagram');
+          const paper = getComputedStyle(card).backgroundColor;
+          const grid = getComputedStyle(card.querySelector('svg')).backgroundColor;
+          return [
+            ...$$('.frame-sheet text').map(t=>[getComputedStyle(t).fill,
+              t.closest('[data-couple-node]') ? getComputedStyle(t.parentNode.querySelector('rect')).fill : grid]),
+            ...card.querySelectorAll('small,.ex-note,b,.coupling-panel p,.mini-summary p'),
+            ...card.querySelectorAll('a,button[aria-pressed=true]')
+          ].map(el=>Array.isArray(el) ? el : [getComputedStyle(el).color,
+            el.matches('a,button') ? getComputedStyle(el).backgroundColor : paper]);
+        }""")
+        assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,route,pairs)
     go("import")
     button = page.locator("[data-analyze]").evaluate("e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]")
     assert contrast(*button)>=4.5,(theme,button)
@@ -708,6 +723,114 @@ def check_v11_aero_and_importer(page, go, snap):
     print("v11 aero and importer passed: 11 videos, 6 stages, 3 CoP modes, offline save/export/remove")
 
 
+def check_v15_coupling_and_mini(page, go, snap):
+    def capture(selector, name):
+        page.locator(selector).evaluate("e=>scrollTo({top:e.getBoundingClientRect().top+scrollY-84,behavior:'instant'})")
+        snap(name,False)
+
+    def check_sheet(selector):
+        assert page.locator(selector).evaluate("""svg=>{
+          const sheet=svg.getBoundingClientRect();
+          const boxes=[...svg.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+          return boxes.length && boxes.every((a,i)=>a.width>0 && a.left>=sheet.left && a.top>=sheet.top &&
+            a.right<=sheet.right && a.bottom<=sheet.bottom && boxes.slice(0,i).every(b=>
+              a.left>=b.right || b.left>=a.right || a.top>=b.bottom || b.top>=a.bottom));
+        }"""),(page.url,page.viewport_size)
+        assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
+
+    go("series")
+    assert page.locator('.coupling-map [role=button][tabindex="0"][data-couple-node]').count()==5
+    assert page.locator('[data-couple-link]').count()==7
+    assert page.get_attribute('.coupling-svg','viewBox')=='0 0 920 340'
+    for slug,neighbors,edges in [('chassis',['aero','ev','suspension'],4),('aero',['chassis','suspension'],2),
+                                  ('ev',['chassis','braking'],3),('braking',['ev','suspension'],2),
+                                  ('suspension',['chassis','braking','aero'],3)]:
+        node=page.locator(f'[data-couple-node="{slug}"]')
+        if slug in ('aero','ev'):
+            node.click()
+        elif slug!='chassis':
+            node.press('Enter' if slug=='braking' else 'Space')
+        assert node.get_attribute('aria-pressed')=='true'
+        assert page.locator('[data-couple-link].connected').count()==edges
+        connected=page.locator('[data-couple-node].connected').evaluate_all("els=>els.map(e=>e.dataset.coupleNode)")
+        assert set(connected)=={slug,*neighbors}
+        assert page.locator('.coupling-panel p').count()==3
+        assert node.locator('text').first.text_content() in page.inner_text('.coupling-panel h3')
+        assert page.get_attribute('.coupling-panel a','href')==f'#series/{slug}'
+        if slug=='ev':
+            capture('.coupling-map','series_coupling_map')
+    assert page.evaluate("$('.coupling-map').getAnimations({subtree:true}).length===0")
+
+    cases=[(11,'BV1tf4y1F7RL','aero',1),(1,'BV1mV4y1o72n','suspension',3),
+           (35,'BV13V41197Xi','ev',3),(41,'BV19BuC6BEHE','braking',2),
+           ('BV1Fs421M7ja','BV1Fs421M7ja','braking',5)]
+    for vid,bv,slug,stage in cases:
+        go(f'watch/{vid}')
+        mini=page.locator('.series-jump-banner + .watch-mini-diagram')
+        assert mini.get_attribute('data-bv')==bv and mini.get_attribute('data-slug')==slug
+        assert 'undefined' not in mini.inner_html() and mini.locator('.mini-summary p').count()==3
+        assert mini.locator('.mini-links a').first.get_attribute('href')==f'#series/{slug}/{stage}'
+        assert mini.locator('.mini-links a').count()==2
+        assert page.get_attribute('.workflow-svg','data-workflow-stage')==str(stage)
+        if vid in (1,41):
+            drawings=set()
+            for mode in (1,2,0):
+                page.click(f'[data-mini-mode="{mode}"]')
+                assert page.get_attribute('.workflow-svg','data-submode')==str(mode)
+                assert page.get_attribute('[data-mini-mode][aria-pressed=true]','data-mini-mode')==str(mode)
+                drawings.add(page.inner_html('.workflow-svg'))
+            assert len(drawings)==3
+        assert mini.evaluate("el=>el.getAnimations({subtree:true}).length===0")
+        if vid in (11,35):
+            capture('.watch-mini-diagram','watch_mini_'+slug)
+
+    go('watch/50')
+    assert page.locator('.explainer [data-step]').count()==6 and not page.locator('.watch-mini-diagram').count()
+    go('watch/43')
+    assert page.get_attribute('.watch-mini-diagram','data-bv')=='BV1EjSszGEjG'
+    assert page.locator('[data-mini-series]').count()==2
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_function("$('.workflow-svg').getAnimations({subtree:true}).length>0")
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_function("document.documentElement.dataset.motion==='reduced' && !$('.watch-mini-diagram').getAnimations({subtree:true}).length")
+    page.click('[data-mini-mode="2"]')
+    for slug,stage in [('braking',6),('ev',2)]:
+        page.click(f'[data-mini-series="{slug}"]')
+        assert page.get_attribute('[data-mini-series][aria-pressed=true]','data-mini-series')==slug
+        assert page.get_attribute('.workflow-svg','data-workflow-stage')==str(stage)
+        assert page.get_attribute('.workflow-svg','data-submode')=='0'
+        assert page.locator('[data-mini-mode]').count()==(3 if slug=='ev' else 0)
+        assert page.locator(f'.watch-page a[href="#series/{slug}/{stage}"]').count()==2
+
+    for w in (320,360,390,768,980,981,1024,1440):
+        page.set_viewport_size({"width":w,"height":844})
+        go('series')
+        check_sheet('.coupling-svg')
+        if w==390:
+            assert page.locator('.sheet-scroll.overview').count()==1
+            page.click('[data-couple-node="aero"]')
+            capture('.coupling-map','mobile_coupling_map')
+            page.click('.sheet-toggle')
+            check_sheet('.coupling-svg')
+            assert page.locator('[data-couple-node="aero"]').evaluate("""el=>{
+              const r=el.getBoundingClientRect(), area=el.closest('.sheet-scroll').getBoundingClientRect();
+              return r.left>=area.left && r.right<=area.right;
+            }""")
+        go('watch/41')
+        check_sheet('.workflow-svg')
+        if w==390:
+            page.click('.sheet-toggle')
+            page.click('[data-mini-mode="1"]')
+            assert page.locator('.sheet-scroll.overview').count()==1
+            check_sheet('.workflow-svg')
+            capture('.watch-mini-diagram','mobile_watch_mini')
+            page.click('.sheet-toggle')
+            assert page.locator('.sheet-scroll').evaluate("el=>el.scrollWidth>el.clientWidth")
+    page.set_viewport_size({"width":1440,"height":900})
+    go("home")
+    print("v15 coupling, mini diagrams, shared lesson and mobile controls passed")
+
+
 def check_v14_braking_and_progress(page, go, snap):
     go("watch/43")
     assert page.locator(".series-jump-banner a").all_text_contents() == ["进入阶段 02 →"]
@@ -1060,6 +1183,7 @@ def main():
         check_v12_suspension(page,go,snap)
         check_v13_ev(page,go,snap)
         check_v14_braking_and_progress(page,go,snap)
+        check_v15_coupling_and_mini(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -1301,6 +1425,11 @@ def main():
                 if (section && r.startsWith('chapter/') && document.querySelector('.toc a').hash!=='#page='+refSection(section)[2]) return true;
                 if (r.startsWith('watch/')) {
                     const v=videoById.get(+r.split('/')[1]);
+                    const stage=videoToSeriesStage[v.bv];
+                    const mini=$('.watch-mini-diagram');
+                    if (!!mini!==(!!stage && !videoExplainers[v.bv])) return true;
+                    if (mini && (mini.dataset.slug!==stage.slug ||
+                        +mini.querySelector('.workflow-svg').dataset.workflowStage!==stage.id)) return true;
                     const expected=articles.flatMap((a,i)=>a.linkedChapter===v.chapter?['#article/'+i]:[]);
                     const actual=[...document.querySelectorAll('.watch-reading a')].map(a=>a.hash);
                     if (actual.join()!==expected.join() || document.querySelector('.watch-pdf a').hash!=='#page='+refSection(v.sectionId)[2]) return true;

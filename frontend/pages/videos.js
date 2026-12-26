@@ -157,8 +157,67 @@ function renderPreloadLesson() {
     ${pageHeader('系列补充课','OPTIMUM G / 04',v.title,`UP ${v.uploader} · ${v.durationText} · ${v.bv}`,'series/braking/5','返回差速器阶段')}
     <div class="series-jump-banner"><span>观察预载变化对弯中轮速差和出弯牵引力的影响。</span>
       <a href="#series/braking/5">进入阶段 05 →</a></div>
+    ${watchMiniDiagram(v.bv)}
     <div class="watch-actions"><a class="primary" href="${biliUrl(v)}" target="_blank" rel="noopener noreferrer">前往 B 站观看 ↗</a>
       <a href="#chapter/7/7.3.3">原书 7.3.3 · 摩擦片式限滑差速器</a></div></div>`;
+}
+
+function watchStageLink(stage) {
+  const wf = seriesWorkflows[stage.slug];
+  return `<span>已整合进《${wf.title} · ${wf.stages.length} 阶段交互动画专题》 · 当前对应阶段 ${stage.code} · ${stage.title}</span>
+    <a href="#series/${stage.slug}/${stage.id}">进入阶段 ${stage.code} →</a>`;
+}
+
+function watchMiniDiagram(bv) {
+  const stages = stagesByVideo[bv];
+  if (!stages) return '';
+  const first = stages[0];
+  return `<section class="watch-mini-diagram" data-bv="${bv}" data-slug="${first.slug}">
+    ${stages.length > 1 ? `<div class="stage-submodes mini-switch" role="group" aria-label="切换专题图解">
+      ${stages.map(s=>`<button data-mini-series="${s.slug}" aria-pressed="${s===first}">${seriesWorkflows[s.slug].shortName}</button>`).join('')}
+    </div>` : ''}
+    <div class="mini-stage">${miniStage(first)}</div>
+    <p class="ex-note"><strong>编绘说明　</strong>图解依据公开标题、合集结构、FSCC / FS Rules 与原书提炼，未逐帧听写原视频音频。尺寸与验收要求以当季官方规则为准。</p>
+  </section>`;
+}
+
+function miniStage(s) {
+  const wf = seriesWorkflows[s.slug];
+  const calc = s.calcIds?.[0];
+  const [key,label] = s.bookRefs[0];
+  const ref = calc === 'tools' ? '<a href="#tools">工具 · 轮胎曲线</a>' :
+    calc != null ? `<a href="#calc/${calc}">计算器 · ${tools[calc][1]}</a>` :
+    `<a href="#chapter/${key}">原书 ${key.split('/')[1]} · ${label}</a>`;
+  return `<h2 aria-live="polite">10 秒看懂核心机理 <small>· 对应${wf.shortName}阶段 ${s.code}「${s.title}」</small></h2>
+    <div class="mini-art">${stageDiagram(wf,s.id-1,0,'mini-mode')}</div>
+    <div class="mini-summary">
+      ${[['red','红线'],['blue','逻辑'],['green','类比']].map(([key,name])=>
+        `<p><b>${name}</b>${key === 'green' ? s.cards[key] : s.cards[key].replace(/。.*$/, '。')}</p>`).join('')}
+      <div class="mini-links"><a href="#series/${s.slug}/${s.id}">打开完整全流程专题 →</a>${ref}</div>
+    </div>`;
+}
+
+function mountMiniDiagrams(signal, reduced) {
+  const root = $('.watch-mini-diagram');
+  const stages = stagesByVideo[root.dataset.bv];
+  if (reduced) root.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  root.addEventListener('click', e=>{
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.matches('.sheet-toggle')) return toggleSheet(b);
+    const {miniSeries,miniMode} = b.dataset;
+    const s = stages.find(stage=>stage.slug === (miniSeries || root.dataset.slug));
+    if (miniSeries) {
+      root.dataset.slug = s.slug;
+      root.querySelectorAll('[data-mini-series]').forEach(el=>el.setAttribute('aria-pressed', el===b));
+      $('.series-jump-banner').innerHTML = watchStageLink(s);
+      replaceDiagram(root.querySelector('.mini-stage'), miniStage(s), false, reduced);
+    } else if (miniMode != null) {
+      const art = root.querySelector('.mini-art');
+      replaceDiagram(art, stageDiagram(seriesWorkflows[s.slug],s.id-1,+miniMode,'mini-mode'), true, reduced);
+      art.querySelector('[aria-pressed=true][data-mini-mode]').focus({preventScroll:true});
+    }
+  }, {signal});
 }
 
 function renderWatch(i) {
@@ -171,9 +230,8 @@ function renderWatch(i) {
     ${pageHeader('视频·详情', `BILIBILI　/　${v.bv}　/　${chapterMeta[v.chapter-1].stamp}`,
       escapeText(v.title), `${chapterName(v.chapter)} · 卷内第 ${v.chapterRank} 名 · 发布于 ${v.pubDate}`,
       'videos', '视频课堂', starBtn('watch/' + i))}
-    ${stage ? `<div class="series-jump-banner"><span>已整合进《${seriesWorkflows[stage.slug].title} · ${seriesWorkflows[stage.slug].stages.length} 阶段交互动画专题》 · 当前对应阶段 ${stage.code} · ${stage.title}</span>
-      <a href="#series/${stage.slug}/${stage.id}">进入阶段 ${stage.code} →</a></div>` : ''}
-    ${videoExplainers[v.bv] ? renderExplainer(v) : ''}
+    ${stage ? `<div class="series-jump-banner">${watchStageLink(stage)}</div>` : ''}
+    ${videoExplainers[v.bv] ? renderExplainer(v) : watchMiniDiagram(v.bv)}
     <div class="reader-layout">
       <article>
         <div class="side-card watch-card">

@@ -2895,10 +2895,49 @@ const seriesWorkflows = {
   }
 };
 
-// Shared lessons keep their earliest workflow as the watch-page destination.
-const videoToSeriesStage = Object.fromEntries(Object.values(seriesWorkflows).reverse().flatMap(wf =>
-  wf.videos.map(v => [v.bv, {...wf.stages[v.stage - 1], slug:wf.slug}])
-));
+// Keep the first workflow as the default for search, imports and watch links.
+const stagesByVideo = {};
+for (const wf of Object.values(seriesWorkflows)) {
+  for (const v of wf.videos) {
+    (stagesByVideo[v.bv] ??= []).push({...wf.stages[v.stage - 1], slug:wf.slug});
+  }
+}
+const videoToSeriesStage = Object.fromEntries(Object.entries(stagesByVideo).map(([bv,stages]) => [bv, stages[0]]));
+
+const systemCouplings = {
+  nodes: {
+    aero: {name:'空气动力学', x:114, y:170, notes:[
+      '接收车架的翼架安装点和允许载荷。',
+      '向悬架提供不同车速下的前后轴下压力。',
+      '用悬架压缩后的离地间隙复核底板气流。']},
+    chassis: {name:'车架结构', x:454, y:64, notes:[
+      '接收悬架硬点坐标和电池箱防护包络。',
+      '向空动组提供前翼、尾翼支架安装节点。',
+      '按电池箱质心布局复核扭转刚度和轮边变形。']},
+    suspension: {name:'悬架与轮胎', x:454, y:276, notes:[
+      '接收车架安装点刚度和空动垂向载荷。',
+      '按下压力选弹簧刚度，反馈动态离地间隙。',
+      '结合制动分配校核前轴抗点头和后轴反抬升几何。']},
+    ev: {name:'电车三电', x:806, y:64, notes:[
+      '接收车架防护空间与高低压防火墙包络。',
+      '向车架组提供电池箱质量、质心和固定点。',
+      '核对 BSPD 制动压力输入与能量回收安全互锁。']},
+    braking: {name:'制动与轮边', x:806, y:276, notes:[
+      '接收悬架组的动态轴荷与轮边安装边界。',
+      '按制动载荷前移量分配前后制动力，反馈轮端力矩。',
+      '向 BSPD 提供制动压力，另核对踏板行程与回收互锁。']}
+  },
+  // Parallel links separate the enclosure limit from the mass and stiffness feedback.
+  links: [
+    ['chassis','suspension','硬点与轮边刚度'],
+    ['chassis','aero','翼架载荷传递'],
+    ['chassis','ev','防护与防火墙',-21],
+    ['aero','suspension','下压力与车高'],
+    ['suspension','braking','抗点头与轴荷'],
+    ['braking','ev','BSPD 与回收互锁'],
+    ['ev','chassis','质心与扭转刚度',21]
+  ]
+};
 
 
 // 「告示」弹窗数据：规则红线 / 备赛节点 / 免费软件与资源
@@ -4352,13 +4391,17 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
+function blueprintGrid(id, height) {
+  return `<defs><pattern id="${id}" width="23" height="23" patternUnits="userSpaceOnUse">
+    <path d="M23 0H0V23" fill="none" stroke="currentColor" opacity=".19"/></pattern></defs>
+    <rect width="920" height="${height}" fill="url(#${id})"/>`;
+}
+
 function workflowSheet(s,subMode,art) {
   return `<svg class="frame-sheet workflow-svg" viewBox="0 0 920 440" data-workflow-stage="${s.id}" data-submode="${subMode}"
     role="img" aria-label="${s.title} · ${s.subModes?.[subMode]?.label || s.deliverable}">
-    <defs><pattern id="wf-grid" width="23" height="23" patternUnits="userSpaceOnUse">
-      <path d="M23 0H0V23" fill="none" stroke="currentColor" opacity=".19"/></pattern>
-      <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--red)"/></marker></defs>
-    <rect width="920" height="440" fill="url(#wf-grid)"/>
+    ${blueprintGrid('wf-grid',440)}
+    <defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--red)"/></marker></defs>
     <g stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
 }
 
@@ -4787,6 +4830,35 @@ const workflowDiagramRenderers = {
   frame:renderChassisWorkflowSvg, aero:renderAeroWorkflowSvg, suspension:renderSuspensionWorkflowSvg
 };
 
+function couplingPanel(slug) {
+  const {name,notes} = systemCouplings.nodes[slug];
+  return `<h3>${name} · 接口约束</h3>
+    ${notes.map(note=>`<p>${note}</p>`).join('')}
+    <a href="#series/${slug}">进入${name}动画工作室 →</a>`;
+}
+
+function renderSystemsCouplingMap(activeSlug = 'chassis') {
+  const {nodes,links} = systemCouplings;
+  const svg = `<svg class="frame-sheet coupling-svg" viewBox="0 0 920 340" role="group"
+    aria-label="整车系统耦合，选择节点查看接口约束" text-anchor="middle">
+    ${blueprintGrid('coupling-grid',340)}
+    ${links.map(([from,to,label,dy=0])=>{
+      const a = nodes[from], b = nodes[to];
+      return `<g data-couple-link="${from} ${to}">
+        <path d="M${a.x} ${a.y+dy}L${b.x} ${b.y+dy}"/>
+        <text x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2+dy+6}">${label}</text></g>`;
+    }).join('')}
+    ${Object.entries(nodes).map(([slug,{x,y,name}])=>`<g transform="translate(${x} ${y})"
+      role="button" tabindex="0" data-couple-node="${slug}" aria-pressed="${slug===activeSlug}">
+      <rect x="-90" y="-43" width="180" height="86" rx="9"/>
+      <text y="-6">${name}</text><text y="28">${seriesWorkflows[slug].videos.length} 条视频</text>
+    </g>`).join('')}</svg>`;
+  return `<section class="coupling-map">
+    <div><h2>整车系统耦合图 <small>选择系统，查看相互影响</small></h2>${scrollableSheet(svg)}</div>
+    <div class="coupling-panel" aria-live="polite">${couplingPanel(activeSlug)}</div>
+  </section>`;
+}
+
 
 function workflowWithImports(slug) {
   const wf = seriesWorkflows[slug];
@@ -4812,6 +4884,41 @@ function progressFor(wf) {
 }
 
 function mountSeriesHub() {
+  const map = $('.coupling-map');
+  function selectSystem(node) {
+    const slug = node.dataset.coupleNode;
+    const neighbors = new Set();
+    for (const edge of map.querySelectorAll('[data-couple-link]')) {
+      const ends = edge.dataset.coupleLink.split(' ');
+      const active = ends.includes(slug);
+      edge.classList.toggle('connected', active);
+      if (active) ends.forEach(end=>neighbors.add(end));
+    }
+    for (const other of map.querySelectorAll('[data-couple-node]')) {
+      other.setAttribute('aria-pressed', other === node);
+      other.classList.toggle('connected', neighbors.has(other.dataset.coupleNode));
+    }
+    map.querySelector('.coupling-panel').innerHTML = couplingPanel(slug);
+  }
+  selectSystem(map.querySelector('[aria-pressed=true]'));
+  map.onclick = e => {
+    const node = e.target.closest('[data-couple-node]');
+    if (node) selectSystem(node);
+    if (e.target.matches('.sheet-toggle')) {
+      toggleSheet(e.target);
+      const active = map.querySelector('[data-couple-node][aria-pressed=true]');
+      const {left,width} = active.getBoundingClientRect();
+      sheet.scrollLeft += left + width/2 - sheet.getBoundingClientRect().left - sheet.clientWidth/2;
+    }
+  };
+  map.onkeydown = e => {
+    if (e.target.matches('[data-couple-node]') && ['Enter',' '].includes(e.key)) {
+      e.preventDefault();
+      selectSystem(e.target);
+    }
+  };
+  const sheet = map.querySelector('.sheet-scroll');
+  if (sheet.scrollWidth > sheet.clientWidth) toggleSheet(map.querySelector('.sheet-toggle'));
   const reset = $('[data-reset-series]');
   const confirm = $('[data-confirm-series]');
   reset.onclick = () => {
@@ -4837,6 +4944,7 @@ function renderSeriesHub() {
       <button data-reset-series aria-expanded="false">重置学习进度</button>
       <button data-confirm-series hidden>确认清空全部专题进度</button>
     </div>
+    ${renderSystemsCouplingMap()}
     <div class="series-hub">${Object.keys(seriesWorkflows).map(slug => {
       const wf = workflowWithImports(slug);
       const {lastStage,visited,checks} = progressFor(wf);
@@ -4900,17 +5008,48 @@ function seriesVideo(item, directory = false) {
   </div>`;
 }
 
+const sheetToggleLabel = '查看全图 · 当前可左右滑动 ↔';
+function scrollableSheet(svg) {
+  return `<button class="sheet-toggle" aria-pressed="false">${sheetToggleLabel}</button>
+    <div class="sheet-scroll" tabindex="0" aria-label="工程图，窄屏可横向滚动">${svg}</div>`;
+}
+
+function toggleSheet(button) {
+  const fit = button.nextElementSibling.classList.toggle('overview');
+  button.setAttribute('aria-pressed', fit);
+  button.textContent = fit ? '放大图纸 ↗' : sheetToggleLabel;
+}
+
+function stageDiagram(wf, index, mode, control) {
+  const s = wf.stages[index];
+  const load = s.subModes?.[mode];
+  return `${load ? `<div class="stage-submodes">${s.subModes.map((m,i) =>
+    `<button data-${control}="${i}" aria-pressed="${i === mode}">${m.label}</button>`).join('')}</div>
+    <p aria-live="polite">${load.desc}重点看${load.highlight}。</p>` : ''}
+    ${scrollableSheet(workflowDiagramRenderers[wf.diagram](index, mode))}`;
+}
+
+function replaceDiagram(container, html, sameStage, reduced) {
+  const sheet = container.querySelector('.sheet-scroll');
+  const left = sameStage ? sheet.scrollLeft : 0;
+  const fit = sheet.classList.contains('overview');
+  const previous = sheet.querySelector('.cop-marker')?.dataset.x;
+  container.innerHTML = html;
+  if (fit) toggleSheet(container.querySelector('.sheet-toggle'));
+  container.querySelector('.sheet-scroll').scrollLeft = left;
+  const marker = container.querySelector('.cop-marker');
+  if (sameStage && marker && previous && !reduced) {
+    marker.animate([{transform:`translateX(${previous - marker.dataset.x}px)`},{transform:'none'}], {duration:420,easing:'ease-out'});
+  }
+}
+
 function seriesStage(wf, index, mode = 0) {
   const s = wf.stages[index];
   const load = s.subModes?.[mode];
   return `<div class="series-heading">
     <h2 aria-live="polite">${s.code} · ${s.title}${load ? ' / ' + load.label : ''}</h2>
     <span>交付物 · ${s.deliverable}</span></div>
-    ${load ? `<div class="stage-submodes">${s.subModes.map((m,i) =>
-      `<button data-loadcase="${i}" aria-pressed="${i === mode}">${m.label}</button>`).join('')}</div>
-      <p>${load.desc}重点看${load.highlight}。</p>` : ''}
-    <button class="sheet-toggle" aria-pressed="false">查看全图 · 当前可左右滑动 ↔</button>
-    <div class="sheet-scroll" tabindex="0" aria-label="工程图，窄屏可横向滚动">${workflowDiagramRenderers[wf.diagram](index, mode)}</div>
+    ${stageDiagram(wf,index,mode,'loadcase')}
     <div class="ex-cards">${[['red','规则与交付红线'],['blue','工程师底层逻辑'],['green','小白大白话类比']].map(([key,title]) =>
       `<div><b>${title}</b><p>${s.cards[key]}</p></div>`).join('')}</div>
     <section class="stage-videos"><h3>本阶段配套视频</h3>
@@ -4990,22 +5129,8 @@ function mountSeriesStudio(signal, reduced) {
   }
   function show(next, mode = 0) {
     index = (next + steps.length) % steps.length;
-    const sheet = stage.querySelector('.sheet-scroll');
     const same = Number($('.workflow-svg').dataset.workflowStage) === index + 1;
-    const left = same ? sheet.scrollLeft : 0;
-    const fit = sheet.classList.contains('overview');
-    const previous = stage.querySelector('.cop-marker')?.dataset.x;
-    stage.innerHTML = seriesStage(wf, index, mode);
-    if (fit) {
-      $('.sheet-scroll').classList.add('overview');
-      $('.sheet-toggle').setAttribute('aria-pressed', true);
-      $('.sheet-toggle').textContent = '放大图纸 ↗';
-    }
-    $('.sheet-scroll').scrollLeft = left;
-    const marker = stage.querySelector('.cop-marker');
-    if (same && marker && previous && !reduced) {
-      marker.animate([{transform:`translateX(${previous - marker.dataset.x}px)`},{transform:'none'}], {duration:420,easing:'ease-out'});
-    }
+    replaceDiagram(stage, seriesStage(wf,index,mode), same, reduced);
     mark();
     history.replaceState(null, '', '#series/' + wf.slug + '/' + (index + 1));
   }
@@ -5024,12 +5149,7 @@ function mountSeriesStudio(signal, reduced) {
       return;
     }
     stop();
-    if (b.matches('.sheet-toggle')) {
-      const fit = stage.querySelector('.sheet-scroll').classList.toggle('overview');
-      b.setAttribute('aria-pressed', fit);
-      b.textContent = fit ? '放大图纸 ↗' : '查看全图 · 当前可左右滑动 ↔';
-      return;
-    }
+    if (b.matches('.sheet-toggle')) return toggleSheet(b);
     const d = b.dataset;
     if (d.playlistView) {
       view = d.playlistView;
@@ -6438,8 +6558,67 @@ function renderPreloadLesson() {
     ${pageHeader('系列补充课','OPTIMUM G / 04',v.title,`UP ${v.uploader} · ${v.durationText} · ${v.bv}`,'series/braking/5','返回差速器阶段')}
     <div class="series-jump-banner"><span>观察预载变化对弯中轮速差和出弯牵引力的影响。</span>
       <a href="#series/braking/5">进入阶段 05 →</a></div>
+    ${watchMiniDiagram(v.bv)}
     <div class="watch-actions"><a class="primary" href="${biliUrl(v)}" target="_blank" rel="noopener noreferrer">前往 B 站观看 ↗</a>
       <a href="#chapter/7/7.3.3">原书 7.3.3 · 摩擦片式限滑差速器</a></div></div>`;
+}
+
+function watchStageLink(stage) {
+  const wf = seriesWorkflows[stage.slug];
+  return `<span>已整合进《${wf.title} · ${wf.stages.length} 阶段交互动画专题》 · 当前对应阶段 ${stage.code} · ${stage.title}</span>
+    <a href="#series/${stage.slug}/${stage.id}">进入阶段 ${stage.code} →</a>`;
+}
+
+function watchMiniDiagram(bv) {
+  const stages = stagesByVideo[bv];
+  if (!stages) return '';
+  const first = stages[0];
+  return `<section class="watch-mini-diagram" data-bv="${bv}" data-slug="${first.slug}">
+    ${stages.length > 1 ? `<div class="stage-submodes mini-switch" role="group" aria-label="切换专题图解">
+      ${stages.map(s=>`<button data-mini-series="${s.slug}" aria-pressed="${s===first}">${seriesWorkflows[s.slug].shortName}</button>`).join('')}
+    </div>` : ''}
+    <div class="mini-stage">${miniStage(first)}</div>
+    <p class="ex-note"><strong>编绘说明　</strong>图解依据公开标题、合集结构、FSCC / FS Rules 与原书提炼，未逐帧听写原视频音频。尺寸与验收要求以当季官方规则为准。</p>
+  </section>`;
+}
+
+function miniStage(s) {
+  const wf = seriesWorkflows[s.slug];
+  const calc = s.calcIds?.[0];
+  const [key,label] = s.bookRefs[0];
+  const ref = calc === 'tools' ? '<a href="#tools">工具 · 轮胎曲线</a>' :
+    calc != null ? `<a href="#calc/${calc}">计算器 · ${tools[calc][1]}</a>` :
+    `<a href="#chapter/${key}">原书 ${key.split('/')[1]} · ${label}</a>`;
+  return `<h2 aria-live="polite">10 秒看懂核心机理 <small>· 对应${wf.shortName}阶段 ${s.code}「${s.title}」</small></h2>
+    <div class="mini-art">${stageDiagram(wf,s.id-1,0,'mini-mode')}</div>
+    <div class="mini-summary">
+      ${[['red','红线'],['blue','逻辑'],['green','类比']].map(([key,name])=>
+        `<p><b>${name}</b>${key === 'green' ? s.cards[key] : s.cards[key].replace(/。.*$/, '。')}</p>`).join('')}
+      <div class="mini-links"><a href="#series/${s.slug}/${s.id}">打开完整全流程专题 →</a>${ref}</div>
+    </div>`;
+}
+
+function mountMiniDiagrams(signal, reduced) {
+  const root = $('.watch-mini-diagram');
+  const stages = stagesByVideo[root.dataset.bv];
+  if (reduced) root.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  root.addEventListener('click', e=>{
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.matches('.sheet-toggle')) return toggleSheet(b);
+    const {miniSeries,miniMode} = b.dataset;
+    const s = stages.find(stage=>stage.slug === (miniSeries || root.dataset.slug));
+    if (miniSeries) {
+      root.dataset.slug = s.slug;
+      root.querySelectorAll('[data-mini-series]').forEach(el=>el.setAttribute('aria-pressed', el===b));
+      $('.series-jump-banner').innerHTML = watchStageLink(s);
+      replaceDiagram(root.querySelector('.mini-stage'), miniStage(s), false, reduced);
+    } else if (miniMode != null) {
+      const art = root.querySelector('.mini-art');
+      replaceDiagram(art, stageDiagram(seriesWorkflows[s.slug],s.id-1,+miniMode,'mini-mode'), true, reduced);
+      art.querySelector('[aria-pressed=true][data-mini-mode]').focus({preventScroll:true});
+    }
+  }, {signal});
 }
 
 function renderWatch(i) {
@@ -6452,9 +6631,8 @@ function renderWatch(i) {
     ${pageHeader('视频·详情', `BILIBILI　/　${v.bv}　/　${chapterMeta[v.chapter-1].stamp}`,
       escapeText(v.title), `${chapterName(v.chapter)} · 卷内第 ${v.chapterRank} 名 · 发布于 ${v.pubDate}`,
       'videos', '视频课堂', starBtn('watch/' + i))}
-    ${stage ? `<div class="series-jump-banner"><span>已整合进《${seriesWorkflows[stage.slug].title} · ${seriesWorkflows[stage.slug].stages.length} 阶段交互动画专题》 · 当前对应阶段 ${stage.code} · ${stage.title}</span>
-      <a href="#series/${stage.slug}/${stage.id}">进入阶段 ${stage.code} →</a></div>` : ''}
-    ${videoExplainers[v.bv] ? renderExplainer(v) : ''}
+    ${stage ? `<div class="series-jump-banner">${watchStageLink(stage)}</div>` : ''}
+    ${videoExplainers[v.bv] ? renderExplainer(v) : watchMiniDiagram(v.bv)}
     <div class="reader-layout">
       <article>
         <div class="side-card watch-card">
@@ -6704,6 +6882,7 @@ const motion = (() => {
     controller = new AbortController();
     const {signal} = controller;
     if ($(".explainer")) mountExplainer(signal, reduced());
+    if ($('.watch-mini-diagram')) mountMiniDiagrams(signal, reduced());
     if ($('.series-studio')) mountSeriesStudio(signal, reduced());
     if ($('#importInput')) mountImporter(signal);
     const hero = $('.studio-hero');
