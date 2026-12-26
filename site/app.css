@@ -2575,6 +2575,47 @@ html[data-motion="reduced"] .coupling-map *,
 html[data-motion="reduced"] .watch-mini-diagram *,
 html[data-motion="reduced"] .workflow-svg * { animation:none!important; transition:none!important; }
 .series-studio .ex-cards b::before { content:"● "; }
+.series-keys { color:var(--muted); font-size:13px; }
+.series-keys kbd {
+  display:inline-block; padding:1px 6px; border:1px solid var(--line); border-radius:4px;
+  color:var(--ink); background:var(--bg); font:600 13px/1.5 var(--mono);
+}
+[data-motion="reduced"] .series-keys span, .series-studio > .series-player [data-act="close"],
+.series-present [data-present], .series-present .stage-videos { display:none; }
+.series-player :is([data-present],[data-act="close"]) {
+  border-color:currentColor; color:var(--accent-text); font-family:var(--sans);
+}
+.series-present {
+  width:100%; max-width:none; height:100dvh; max-height:none;
+  border:0; border-radius:0; overscroll-behavior:contain;
+}
+.series-present .series-player { min-height:100%; padding:clamp(12px,1.6vh,30px) 2vw; }
+.series-present .ex-controls { border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:10px; }
+.series-present h2 { font-size:clamp(20px,2.1vw,40px); }
+.series-present .ex-cards :is(b,p), .series-present .series-stage > p { font-size:clamp(15px,1.18vw,24px); }
+.series-present .ex-cards p { line-height:1.55; }
+@media(min-width:801px) {
+  .series-present .series-player { display:flex; flex-direction:column; }
+  .series-present .series-stage {
+    flex:1; display:grid; grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:auto minmax(320px,1fr) auto;
+  }
+  .series-present .series-stage:has(.stage-submodes) { grid-template-rows:auto auto minmax(320px,1fr) auto; }
+  .series-present :is(.series-heading,.sheet-scroll,.ex-cards) { grid-column:1/-1; }
+  .series-present .stage-submodes { max-width:56vw; gap:8px; margin-right:20px; }
+  .series-present .series-stage > p { align-self:center; }
+  .series-present .sheet-scroll { position:relative; }
+  .series-present .workflow-svg { position:absolute; inset:0; height:100%; width:auto; max-width:100%; }
+  .series-present .ex-controls button, .series-present .stage-submodes { font-size:clamp(14px,1.1vw,22px); }
+}
+@media(max-width:900px) {
+  .series-keys { order:1; width:100%; font-size:12px; }
+}
+@media(max-width:440px) {
+  .series-player .ex-controls > div { width:100%; justify-content:space-between; gap:3px; }
+  .series-player .ex-controls { row-gap:8px; }
+  .series-keys kbd { padding:0 3px; font-size:12px; }
+}
 .stage-videos, .series-playlist, .series-check { margin-top:28px; }
 .series-playlist, .stage-videos { border-top:1px solid var(--line); padding-top:18px; }
 .series-playlist h2, .series-check h2 { margin-bottom:10px; }
@@ -2601,6 +2642,13 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
   .workflow-svg text { font-size:21px; }
 }
 @media(max-width:800px) {
+  .series-present .series-player { padding:12px; }
+  :is(.mach-preview,.series-studio[data-slug="machining"] .series-present) .stage-submodes {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px;
+  }
+  .mach-preview .mini-art .stage-submodes button,
+  .series-present .stage-submodes button { padding:6px 4px; text-wrap:balance; }
+  :is(.mach-preview,.series-studio[data-slug="machining"]) .stage-submodes button { word-break:keep-all; }
   .sheet-toggle { display:flex; padding:6px 0; font-size:13px; color:var(--accent-text); font-weight:700; }
 }
 @media(max-width:390px) {
@@ -2736,6 +2784,15 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
 .mini-links a + a { background:var(--surface); color:var(--accent-text); border:1px solid currentColor; }
 .mini-switch button { border-radius:24px; }
 .watch-mini-diagram .ex-note { margin:14px 0 0; }
+.mach-preview { margin-top:20px; }
+.mach-overview h2 { margin:6px 0 12px; }
+.mach-overview p { line-height:1.85; }
+.mach-overview .mach-options { margin:18px 0 0; }
+.mach-overview .mach-options a:first-child { color:white; background:var(--accent-solid); border-color:var(--accent-solid); }
+@media(max-width:1120px) {
+  .mach-preview .mach-overview { grid-row:1; }
+  .mach-overview .mach-options { margin-top:10px; }
+}
 @media(min-width:801px) {
   .mini-art .workflow-svg { min-width:0; }
 }

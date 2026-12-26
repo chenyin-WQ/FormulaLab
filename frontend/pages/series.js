@@ -229,8 +229,16 @@ function renderSeriesPage(slug, initialStage = progressFor(seriesWorkflows[slug]
       <p class="ex-note"><strong>编绘说明　</strong>${wf.notice}</p>
       <div class="series-stepper" style="--steps:${wf.stages.length}" role="group" aria-label="设计阶段">${wf.stages.map((s,i) =>
         `<button data-step="${i}" aria-pressed="${i === index}"><b>${s.code}</b>${s.shortTitle}<small>${s.phase}</small></button>`).join('')}</div>
-      <div class="ex-controls"><button data-nav="-1">← 上一步</button><button data-play>自动演示</button><button data-nav="1">下一步 →</button></div>
-      <div class="series-stage">${seriesStage(wf, index)}</div>
+      <div class="series-player">
+        <div class="ex-controls">
+          <div><button data-nav="-1">← 上一步</button><button data-play>自动演示</button><button data-nav="1">下一步 →</button></div>
+          <small class="series-keys"><kbd>←</kbd> <kbd>→</kbd> 阶段　<span><kbd>空格</kbd> 播放 / 暂停　</span><kbd>1–3</kbd> 工况</small>
+          <button data-present aria-haspopup="dialog">投影演示模式</button>
+          <button data-act="close">退出演示 · Esc</button>
+        </div>
+        <div class="series-stage">${seriesStage(wf, index)}</div>
+      </div>
+      <dialog class="series-present" aria-label="${wf.shortName}投影演示模式"></dialog>
       <section class="series-playlist"><h2>全系列目录 · ${wf.videos.length} 条</h2>
         <div class="playlist-switch" role="group" aria-label="目录排序">
           <button data-playlist-view="stage" aria-pressed="true">按设计阶段 01→${pad(wf.stages.length)}</button>
@@ -254,6 +262,9 @@ function mountSeriesStudio(signal, reduced) {
   const steps = $$('.series-stepper button');
   const play = $('.series-studio [data-play]');
   const stage = $('.series-stage');
+  const player = $('.series-player');
+  const dialog = $('.series-present');
+  const present = $('[data-present]');
   let index = Number($('.workflow-svg').dataset.workflowStage) - 1;
   let timer;
   function stop() {
@@ -292,9 +303,39 @@ function mountSeriesStudio(signal, reduced) {
   stop();
   play.disabled = reduced;
   if (reduced) stage.querySelector('.cop-marker')?.getAnimations().forEach(a=>a.cancel());
+  // Move the live player so the SVG IDs, playback timer and progress stay unique.
+  present.addEventListener('click', () => {
+    dialog.append(player);
+    dialog.showModal();
+    if (matchMedia('(max-width:800px)').matches && !stage.querySelector('.overview')) {
+      toggleSheet(stage.querySelector('.sheet-toggle'));
+    }
+    dialog.scrollTop = 0;
+  }, {signal});
+  dialog.addEventListener('close', () => {
+    stop();
+    dialog.before(player);
+    present.focus({preventScroll:true});
+  }, {signal});
+  window.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+        e.target.isContentEditable || e.target.closest?.('input, textarea, select, button[dialog]') ||
+        $('dialog[open]:not(.series-present)')) return;
+    let button;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      button = player.querySelector(`[data-nav="${e.key === 'ArrowLeft' ? -1 : 1}"]`);
+    } else if (e.key === ' ') {
+      button = play;
+    } else if (/^[123]$/.test(e.key)) {
+      button = stage.querySelector(`[data-loadcase="${Number(e.key)-1}"]`);
+    }
+    if (!button) return;
+    e.preventDefault();
+    if (!e.repeat && !button.disabled) button.click();
+  }, {signal});
   root.addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || b === present) return;
     if (b === play) {
       if (timer || reduced) return stop();
       play.textContent = '暂停演示';

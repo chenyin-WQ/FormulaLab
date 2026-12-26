@@ -209,22 +209,23 @@ function miniStage(s) {
 
 function mountMiniDiagrams(signal, reduced) {
   const root = $('.watch-mini-diagram');
-  const stages = stagesByVideo[root.dataset.bv];
+  if (root.matches('.mach-preview') && !root.querySelector('.overview')) toggleSheet(root.querySelector('.sheet-toggle'));
   if (reduced) root.getAnimations({subtree:true}).forEach(a=>a.cancel());
   root.addEventListener('click', e=>{
     const b = e.target.closest('button');
     if (!b) return;
     if (b.matches('.sheet-toggle')) return toggleSheet(b);
     const {miniSeries,miniMode} = b.dataset;
-    const s = stages.find(stage=>stage.slug === (miniSeries || root.dataset.slug));
     if (miniSeries) {
+      const s = stagesByVideo[root.dataset.bv].find(stage=>stage.slug === miniSeries);
       root.dataset.slug = s.slug;
       root.querySelectorAll('[data-mini-series]').forEach(el=>el.setAttribute('aria-pressed', el===b));
       $('.series-jump-banner').innerHTML = watchStageLink(s);
       replaceDiagram(root.querySelector('.mini-stage'), miniStage(s), false, reduced);
     } else if (miniMode != null) {
       const art = root.querySelector('.mini-art');
-      replaceDiagram(art, stageDiagram(seriesWorkflows[s.slug],s.id-1,+miniMode,'mini-mode'), true, reduced);
+      const index = Number(art.querySelector('.workflow-svg').dataset.workflowStage) - 1;
+      replaceDiagram(art, stageDiagram(seriesWorkflows[root.dataset.slug],index,+miniMode,'mini-mode'), true, reduced);
       art.querySelector('[aria-pressed=true][data-mini-mode]').focus({preventScroll:true});
     }
   }, {signal});

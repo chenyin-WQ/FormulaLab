@@ -65,12 +65,22 @@ document.addEventListener('click', e => {
 });
 
 function machiningDetail(g) {
+  const wf = seriesWorkflows.machining;
+  const stages = wf.stages.filter(s=>s.machiningRefs.includes(g.id));
+  const first = stages[0];
   return `<div class="wrap page-wrap mach">
     ${moduleBanner(layerCover(g.layer),g.layer+'　/　'+g.layerTitle,g.title,g.subtitle,
       `<div class="mach-actions">${starBtn('machining/'+g.id)} ${g.difficulty} · 约 ${g.readMin} 分钟</div>`,'machining')}
-    <div class="mach-options">${seriesWorkflows.machining.stages.filter(s=>s.machiningRefs.includes(g.id))
-      .map(s=>`<a href="#series/machining/${s.id}">制造动画 · ${s.code} ${s.shortTitle} →</a>`).join('')}</div>
-    <article class="mach-detail"><strong>${g.summary}</strong>
+    <section class="mach-preview watch-mini-diagram mini-stage" data-slug="machining">
+      <div class="mini-art">${stageDiagram(wf, first.id-1, 0, 'mini-mode')}</div>
+      <div class="mach-overview">
+        <small>制造图解　/　${first.code} · ${first.phase}</small>
+        <h2>${first.title}</h2>
+        <p>${g.summary}</p>
+        <div class="mach-options">${stages.map(s=>`<a href="#series/machining/${s.id}">制造动画 · ${s.code} ${s.shortTitle} →</a>`).join('')}</div>
+      </div>
+    </section>
+    <article class="mach-detail">
       <h2>工程规则</h2><div class="mach-rules">${machTable(['检查对象','判定依据','加工与验证'],g.rules.map(r=>[r.metric,r.value,r.note]))}</div>
       <h2>常见误区</h2><div class="mach-pitfalls">${g.pitfalls.map(p=>`<div><b>别这么做</b>${p.bad}</div><div><b>应该这么做</b>${p.good}</div>`).join('')}</div>
       <h2>车间自检</h2><div class="mach-checklist">${g.checklist.map(t=>`<label><input type="checkbox"> ${t}</label>`).join('')}</div>

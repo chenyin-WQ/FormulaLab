@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v25_preview"
+OUT = ROOT / "work/v26_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -147,6 +147,13 @@ def check_palette(page,go):
         ...$$('.stage-submodes [aria-pressed=true]').map(e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor])
     ]""")
     assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
+    page.click("[data-present]")
+    pairs = page.locator(".series-present :is(.series-keys,kbd,.ex-controls button:visible)").evaluate_all(
+        """els=>els.map(e=>[getComputedStyle(e).color,getComputedStyle(e.matches('small') ?
+            e.closest('dialog') : e).backgroundColor])""")
+    assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
+    page.keyboard.press("Escape")
+    page.wait_for_selector(".series-studio > .series-player")
     for route in ("series/machining/3","series/testing/2"):
         go(route)
         fit = page.evaluate("""$$('.workflow-svg text').map(e=>
@@ -156,7 +163,7 @@ def check_palette(page,go):
     aero = page.evaluate("""$$('.workflow-svg text').map(e=>
         [getComputedStyle(e).fill,getComputedStyle($('.workflow-svg')).backgroundColor])""")
     assert min(contrast(*pair) for pair in aero)>=4.5,(theme,aero)
-    for route in ("series","watch/41","watch/43"):
+    for route in ("series","watch/41","watch/43","machining/m-06"):
         go(route)
         pairs = page.evaluate("""() => {
           const card = $('.coupling-map,.watch-mini-diagram');
@@ -165,10 +172,10 @@ def check_palette(page,go):
           return [
             ...$$('.frame-sheet text').map(t=>[getComputedStyle(t).fill,
               t.closest('[data-couple-node]') ? getComputedStyle(t.parentNode.querySelector('rect')).fill : grid]),
-            ...card.querySelectorAll('small,.ex-note,b,.coupling-panel p,.mini-summary p'),
+            ...card.querySelectorAll('small,.ex-note,b,.coupling-panel p,.mini-summary p,.mach-overview p'),
             ...card.querySelectorAll('a,button[aria-pressed=true]')
           ].map(el=>Array.isArray(el) ? el : [getComputedStyle(el).color,
-            el.matches('a,button') ? getComputedStyle(el).backgroundColor : paper]);
+            el.matches('a,button:not(.sheet-toggle)') ? getComputedStyle(el).backgroundColor : paper]);
         }""")
         assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,route,pairs)
     go("library")
@@ -861,6 +868,121 @@ def check_v18_calc_visuals(page, go, snap):
     print("v18 calculator visuals passed, 8 diagrams, input focus, limits, reset and stage links")
 
 
+def check_v26_presentation(page, go, snap):
+    press = page.keyboard.press
+    dialog = page.locator("dialog.series-present[open]")
+    workflows = page.evaluate("Object.keys(seriesWorkflows)")
+    assert len(workflows) == 8
+    for slug in workflows:
+        go(f"series/{slug}/1")
+        press("ArrowRight")
+        assert page.url.endswith(f"#series/{slug}/2")
+        page.click("[data-present]")
+        assert dialog.locator('[data-workflow-stage="2"]').is_visible()
+        assert dialog.locator(".ex-cards p:visible").count() == 3
+        assert not dialog.locator(".stage-videos").is_visible()
+        press("Space")
+        assert dialog.locator("[data-play]").is_disabled()
+        assert dialog.locator('[data-workflow-stage="2"]').is_visible()
+        dialog.locator('[data-nav="1"]').click()
+        assert dialog.locator('[data-workflow-stage="3"]').is_visible()
+        if slug == "machining":
+            for key in ("3", "1", "2"):
+                press(key)
+                assert dialog.locator(".workflow-svg").get_attribute("data-submode") == str(int(key)-1)
+            assert dialog.locator(".workflow-svg").bounding_box()["width"] > 1080
+            snap("series_present_mode", False)
+        assert dialog.evaluate("d=>d.scrollWidth<=d.clientWidth && !d.getAnimations({subtree:true}).length")
+        press("Escape")
+        page.wait_for_selector('.series-studio > .series-player [data-workflow-stage="3"]')
+        assert page.evaluate("document.activeElement === $('[data-present]')")
+        assert page.url.endswith(f"#series/{slug}/3")
+        if slug == "machining":
+            assert "H7/k6" in page.inner_text(".series-stage h2")
+        page.click("[data-present]")
+        press("ArrowLeft")
+        dialog.locator('[data-act="close"]').click()
+        page.wait_for_selector('.series-studio > .series-player [data-workflow-stage="2"]')
+        assert page.evaluate("slug=>readSeriesProgress()[slug].lastStage===2",slug)
+
+    go("series/machining/1")
+    assert page.evaluate("""() => ['textarea','select','button'].every(tag=>{
+        const field=document.createElement(tag);
+        if(tag==='button') field.setAttribute('dialog','');
+        $('.series-studio').append(field);
+        field.focus();
+        const ignored=field.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
+        field.remove();
+        return ignored;
+    })""")
+    page.locator(".series-check input").first.focus()
+    press("ArrowRight")
+    press("Control+k")
+    page.wait_for_selector("#finder input")
+    press("ArrowRight")
+    press("Escape")
+    assert page.url.endswith("#series/machining/1")
+    page.locator("main").focus()
+    press("ArrowLeft")
+    assert page.url.endswith("#series/machining/6")
+    press("ArrowRight")
+    assert page.url.endswith("#series/machining/1")
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_function("!$('.series-player [data-play]').disabled")
+    press("Space")
+    assert page.is_visible('[data-play][aria-pressed=true]')
+    page.click("[data-present]")
+    press("Space")
+    assert dialog.locator('[data-play][aria-pressed=false]').count() == 1
+    press("Space")
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_function("$('.series-present [data-play]').disabled")
+    assert dialog.locator('[data-play][aria-pressed=false]').count() == 1
+    press("Escape")
+    page.wait_for_selector(".series-studio > .series-player")
+
+    for width in (320, 360, 390, 768, 980, 981, 1024, 1440):
+        page.set_viewport_size(dict(width=width, height=844))
+        for route in ("series/ev/2", "series/machining/3"):
+            go(route)
+            page.click("[data-present]")
+            assert dialog.evaluate("""d=>[d,d.querySelector('.sheet-scroll'),...d.querySelectorAll('button')]
+                .every(e=>e.scrollWidth<=e.clientWidth)"""),(width,route)
+            if width == 390 and route == "series/machining/3":
+                snap("mobile_present", False)
+            press("Escape")
+            page.wait_for_selector(".series-studio > .series-player")
+
+    for width, height in [(1440,900), (390,844)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        for n, stage in enumerate([1]*3 + [2]*2 + [3]*2 + [4]*5 + [6]*3, 1):
+            go(f"machining/m-{n:02}")
+            card = page.locator(".mach-preview")
+            assert card.locator(".workflow-svg").get_attribute("data-workflow-stage") == str(stage)
+            assert card.locator("a").first.get_attribute("href") == f"#series/machining/{stage}"
+            assert card.locator("[data-mini-mode]").count() == (3 if stage == 3 else 0)
+            check_sheet(page, ".mach-preview .workflow-svg")
+            assert card.evaluate("c=>!c.getAnimations({subtree:true}).length")
+            if stage == 3:
+                for i, fit, gap in [(0,"g6","+7 … +41"), (2,"p6","-35 … -1"), (1,"k6","-15 … +19")]:
+                    card.locator(f'[data-mini-mode="{i}"]').click()
+                    drawing = card.locator(".workflow-svg").text_content()
+                    assert "H7/" + fit in drawing and gap in drawing
+                    check_sheet(page, ".mach-preview .workflow-svg")
+                if width == 390:
+                    card.locator(".sheet-toggle").click()
+                    assert card.locator(".sheet-scroll").evaluate("s=>s.scrollWidth>s.clientWidth")
+                    card.locator(".sheet-toggle").click()
+                if n == 6:
+                    card.evaluate("c=>c.scrollIntoView({block:'center'})")
+                    snap("mobile_mach_svg" if width == 390 else "machining_detail_svg", False)
+    press("ArrowRight")
+    assert page.url.endswith("#machining/m-15")
+    page.set_viewport_size(dict(width=1440,height=900))
+    go("home")
+    print("v26 passed: 8 studios, modal controls and keyboard, 15 machining guides, both fit previews")
+
+
 def check_v25_all_articles(page, go, snap):
     card = page.locator(".article-visual")
     svg = card.locator(".av-sheet")
@@ -1206,7 +1328,7 @@ def check_v16_machining_series(page, go, snap):
                     snap('series_mach_stage3_fit',False)
             page.click('.stage-refs a[href="#machining/m-06"]')
             page.click('.mach-options a[href="#series/machining/3"]')
-            page.wait_for_selector('[data-workflow-stage="3"]')
+            page.wait_for_selector('.series-studio [data-workflow-stage="3"]')
     for box in page.locator('.series-check input').all():
         box.check()
     assert 'PRE-CHECK PASS ✓' in page.inner_text('.series-check output')
@@ -1904,6 +2026,7 @@ def main():
         check_v19_powertrain(page,go,snap)
         check_v20_scrutineering(page,go,snap)
         check_v25_all_articles(page,go,snap)
+        check_v26_presentation(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three

@@ -251,7 +251,7 @@ document.addEventListener('click', e => {
 window.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
-    if (!$('#finder').open && !$('#reader').open && !$('#noticeModal').open) openSearch();
+    if (!$('dialog[open]')) openSearch();
   }
   if (e.key === 'Escape') setMenu(false);
 });
