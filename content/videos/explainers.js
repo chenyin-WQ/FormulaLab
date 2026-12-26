@@ -616,10 +616,63 @@ const seriesWorkflows = {
       ['脱胎后已复测？','对照焊前焊后硬点。','2.4'],
       ['首件批准放行？','核对报价、量具校准、安全记录和图纸版本。','2.4']
     ]
+  },
+  testing: {
+    slug:'testing', diagram:'testing', shortName:'测试与答辩', highlight:'从赛道到评审席',
+    title:'动态赛项、测试数采与设计答辩全流程',
+    subtitle:'从一个慢弯出发，把车手反馈、传感器记录和设计决策串成一条证据链。',
+    notice:'依据公开标题、合集结构、FSCC / FS Rules 与原书编绘，未逐帧听写原视频音频。轨迹、时间差和温升均为教学示意，尺寸与验收要求以当季官方规则为准。',
+    videos:[
+      {"bv": "BV1rz17YuEhb", "aid": 113385375012907, "title": "[FSEC 2024] 广东工业大学 E12 八字绕环车载", "uploader": "臻电日记", "durationSec": 338, "durationText": "05:38", "stage": 2, "role": "八字绕环车载", "seriesGroup": "广东工业大学 E12 · FSEC 2024 赛项全录"},
+      {"bv": "BV1cz17YgEZC", "aid": 113385375078485, "title": "[FSEC 2024] 广东工业大学 E12 高速避障车载", "uploader": "臻电日记", "durationSec": 109, "durationText": "01:49", "stage": 3, "role": "高速避障车载", "seriesGroup": "广东工业大学 E12 · FSEC 2024 赛项全录"},
+      {"bv": "BV1beSxYJEAp", "aid": 113389166663559, "title": "[FSEC 2024] 广东工业大学 E12 耐久测试车载", "uploader": "臻电日记", "durationSec": 2379, "durationText": "39:39", "stage": 4, "role": "耐久测试车载", "seriesGroup": "广东工业大学 E12 · FSEC 2024 赛项全录"},
+      {"bv": "BV19am6YFE8Q", "aid": 113458020359999, "title": "[FSEC 2024]  E12的征程", "uploader": "臻电日记", "durationSec": 116, "durationText": "01:56", "stage": 6, "role": "E12 征程", "seriesGroup": "广东工业大学 E12 · FSEC 2024 赛项全录"},
+      {"bv": "BV1gQ4y1M79o", "aid": 710041084, "title": "【FSC】“转向过度”甩出5秒11！？——八字绕环项目第一视角练习记录", "uploader": "武汉理工大学WUT车队", "durationSec": 233, "durationText": "03:53", "stage": 2, "role": "八字绕环过转实录", "seriesGroup": "国内车队赛道实战"},
+      {"bv": "BV1JWmhYyEkq", "aid": 113470787818073, "title": "2024FSEC深圳技术大学耐久测试二车手车载——传奇铲桩王耐久赛车载", "uploader": "锦喜Paul_Jason", "durationSec": 1111, "durationText": "18:31", "stage": 4, "role": "2024 深技大耐久车载", "seriesGroup": "国内车队赛道实战"},
+      {"bv": "BV1dM4y1n7dC", "aid": 912516133, "title": "FSAE车辆测试和调校-Claude Rouelle克劳德·鲁埃尔OptimumG- 俄罗斯大学生方程式网络研讨会", "uploader": "葉湘倫的秘密", "durationSec": 5533, "durationText": "01:32:13", "apiTitle": "FSAE车辆测试和调校-Claude Rouelle克劳德·鲁埃尔OptimumG- 俄罗斯大学生方程式网络研讨会 双语字幕", "stage": 1, "role": "测试与调校", "seriesGroup": "OptimumG 调校与国际设计评审"},
+      {"bv": "BV1Xg4y1K7x5", "aid": 827550223, "title": "驾驶员和底盘汇报 - Claude Rouelle克劳德·鲁埃尔OptimumG-俄罗斯大学生方程式网络研讨会 双语字幕", "uploader": "葉湘倫的秘密", "durationSec": 5058, "durationText": "01:24:18", "apiTitle": "FSAE驾驶员和底盘汇报-Claude Rouelle克劳德·鲁埃尔OptimumG-俄罗斯大学生方程式网络研讨会 双语字幕", "stage": 1, "role": "车手与底盘汇报", "seriesGroup": "OptimumG 调校与国际设计评审"},
+      {"bv": "BV1uh411M7mA", "aid": 229899784, "title": "2023赛季FSAE公开设计评审和颁奖典礼-FSAE密西根赛IC 2023", "uploader": "葉湘倫的秘密", "durationSec": 10132, "durationText": "02:48:52", "stage": 5, "role": "2023 密西根公开设计评审", "seriesGroup": "OptimumG 调校与国际设计评审"},
+      {"bv": "BV1Nh4y1j7PL", "aid": 615799984, "title": "德国奥地利赛总亚军 设计汇报 匈牙利ART车队第9号车2022赛季大学生方程式设计冻结汇报", "uploader": "葉湘倫的秘密", "durationSec": 3378, "durationText": "56:18", "apiTitle": "德国奥地利赛总亚军 设计汇报 匈牙利ART车队2022赛季第9号车大学生方程式设计冻结汇报", "stage": 5, "role": "匈牙利 ART 设计冻结汇报", "seriesGroup": "OptimumG 调校与国际设计评审"},
+      {"bv": "BV1EjSszGE7A", "aid": 117839591637918, "title": "【FSG Academy 2026｜02-02】隆德大学车队如何权衡换代风险与队员留任【中英双语】", "uploader": "百渡sama", "durationSec": 1443, "durationText": "24:03", "stage": 6, "role": "隆德大学换代权衡", "seriesGroup": "OptimumG 调校与国际设计评审"}
+    ],
+    stages:[
+      {title:'测试计划与数采传感器布置',shortTitle:'计划与数采',phase:'定义问题',deliverable:'通道表与基准圈记录',
+        keywords:'数采 IMU 轮速 胎温 转向角 踏板压力 测试与调校',bookRefs:[['8/8.4','数据记录系统']],
+        cards:{red:'记录安装位置、正方向、单位和采样率。静止归零后检查时钟与丢帧。',blue:'固定胎压、车手和路线。用一次制动对齐压力上升、轮速下降和纵向减速度。',green:'车手说入弯推头时，请他指出弯号。把这个弯的方向盘转角和横向加速度叠起来看。'}},
+      {title:'动态赛项物理剖面',shortTitle:'三项赛道',phase:'选择工况',deliverable:'赛道切片与指标对照表',
+        keywords:'八字绕环 Skidpad 高速避障 Autocross 22km 耐久 Endurance',bookRefs:[['10/10.2.2','八字环绕'],['10/10.2.3','高速避障'],['10/10.2.4','耐久比赛']],
+        subModes:[
+          {label:'八字绕环 Skidpad',desc:'剔除进出环过渡段，配对左右稳定圈。',highlight:'相同半径下的侧向加速度差'},
+          {label:'高速避障 Autocross',desc:'沿距离轴标出制动、转向和回正。',highlight:'换向后车身响应是否滞后'},
+          {label:'22km 耐久 Endurance',desc:'分开统计换手前后的有效圈。',highlight:'温升和每公里能耗是否同时增加'}],
+        cards:{red:'按当季赛道图确认计时区、行驶方向和换手要求，单列碰桩与无效圈。',blue:'定圆比较稳态抓地，连续弯比较瞬态响应。长距离还要结合圈速看热量积累与能耗。',green:'选一段车载画面，先找计时线和弯心，再选能解释这段表现的通道。'}},
+      {title:'圈速分段与 G-G 图诊断',shortTitle:'圈速与 G-G',phase:'定位损失',deliverable:'分段时间差与弯道复测单',
+        keywords:'G-G 图 GG图 加速度包络 圈速分段 高速避障',bookRefs:[['3/3.1','车辆坐标系与赛车基本运动']],
+        cards:{red:'按距离对齐有效圈，检查坐标方向和坡度影响。选胎况与路况相近的对照圈。',blue:'每个点对应同一时刻的侧向和纵向加速度。用分段时间差定位慢弯，再回查点迹和制动压力。',green:'示例里 S2 慢了 0.35 秒。先找松刹车的位置，再查出弯速度。'}},
+      {title:'耐久可靠性、散热与换车手节奏',shortTitle:'耐久与散热',phase:'长程验证',deliverable:'热趋势图与交接点检表',
+        keywords:'耐久测试 换车手 散热 温升 紧固件',bookRefs:[['10/10.2.4','耐久比赛'],['8/8.3.4','温度']],
+        cards:{red:'出车前明确报警与停测条件，核查关键紧固件及防松标记。换手按当季规则执行。',blue:'停车后迎风量下降，温度可能继续上升。将车速、环境温度和风扇状态与峰值对齐。',green:'给交接时刻画一条竖线。第二位车手恢复速度后，温度能否回落并趋稳？'}},
+      {title:'静态设计答辩闭环',shortTitle:'设计答辩',phase:'举证决策',deliverable:'一页设计证据与版本记录',
+        keywords:'静态设计答辩 设计评审 设计冻结 ART 仿真 试制',bookRefs:[['2/2.3.3','车架刚度仿真分析']],
+        cards:{red:'每项结论附图号、模型边界、试验条件和原始记录，注明尚未验证的假设。',blue:'以扭转刚度为例，保持载荷和约束一致，用扭矩除以扭角，再查夹具变形对实测值的影响。',green:'评委追问为什么加这根杆时，依次展示目标、预测值、样件、台架结果和下一版改动。'}},
+      {title:'赛季复盘与下一代换代权衡',shortTitle:'复盘与换代',phase:'交接验证',deliverable:'风险矩阵与下一季首测计划',
+        keywords:'赛季复盘 换代风险 知识留任 隆德大学 E12的征程',bookRefs:[['10/10.1.3','FSAE实车练习']],
+        cards:{red:'为高影响变更写明负责人、最晚验证日和回退方案，保留可复测的旧版配置。',blue:'按失效可能性与后果排序。优先验证高风险接口，把成熟模块留作对照组。',green:'让新队员只拿交接包重跑一次基准圈。缺的标定文件和操作步骤写进下一季计划。'}}
+    ].map((s,i)=>({...s,id:i+1,code:'0'+(i+1),articleIds:[],videoBvs:[]})),
+    checks:[
+      ['通道已同步？','附归零记录和制动对齐图。','8.4'],
+      ['工况可比？','标出有效计时段和剔除原因。','10.2.2'],
+      ['找到慢弯？','对齐分段时间差与 G-G 点迹。','10.2.3'],
+      ['换手可追溯？','记录温升、报警与紧固件复核结果。','10.2.4'],
+      ['结论有证据？','对照同一边界下的预测与实测。','2.3.3'],
+      ['新人能复测？','交接标定版本、原始数据和回退条件。','10.1.3']
+    ]
   }
 };
 
-for (const v of seriesWorkflows.machining.videos) seriesWorkflows.machining.stages[v.stage-1].videoBvs.push(v.bv);
+for (const wf of [seriesWorkflows.machining,seriesWorkflows.testing]) {
+  for (const v of wf.videos) wf.stages[v.stage-1].videoBvs.push(v.bv);
+}
 
 // Keep the first workflow as the default for search, imports and watch links.
 const stagesByVideo = {};
@@ -632,6 +685,7 @@ const videoToSeriesStage = Object.fromEntries(Object.entries(stagesByVideo).map(
 
 const systemCouplings = {
   nodes: {
+    testing: {name:'测试与答辩', x:114, y:170, notes:['接收悬架定位、胎压和阻尼基线。','向悬架组返回稳定圈侧向加速度与胎温分布。','把同工况调校对比带入设计答辩。']},
     machining: {name:'机加工艺', x:114, y:276, notes:['接收立柱轴承孔配合与硬点基准。','向悬架组返回首件孔位实测值。','试装偏差回写装夹图与定位基准。']},
     aero: {name:'空气动力学', x:114, y:64, notes:[
       '接收车架的翼架安装点和允许载荷。',
@@ -656,6 +710,7 @@ const systemCouplings = {
   },
   // Parallel links separate the enclosure limit from the mass and stiffness feedback.
   links: [
+    ['testing','suspension','胎温与稳态抓地'],
     ['machining','suspension','立柱孔位与配合'],
     ['chassis','suspension','硬点与轮边刚度'],
     ['chassis','aero','翼架载荷传递'],

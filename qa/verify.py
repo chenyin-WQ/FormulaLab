@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v16_preview"
+OUT = ROOT / "work/v17_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -114,10 +114,11 @@ def check_palette(page,go):
         ...$$('.stage-submodes [aria-pressed=true]').map(e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor])
     ]""")
     assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
-    go("series/machining/3")
-    fit = page.evaluate("""$$('.workflow-svg text').map(e=>
-        [getComputedStyle(e).fill,getComputedStyle($('.workflow-svg')).backgroundColor])""")
-    assert min(contrast(*pair) for pair in fit)>=4.5,(theme,fit)
+    for route in ("series/machining/3","series/testing/2"):
+        go(route)
+        fit = page.evaluate("""$$('.workflow-svg text').map(e=>
+            [getComputedStyle(e).fill,getComputedStyle($('.workflow-svg')).backgroundColor])""")
+        assert min(contrast(*pair) for pair in fit)>=4.5,(theme,fit)
     go("series/aero/5")
     aero = page.evaluate("""$$('.workflow-svg text').map(e=>
         [getComputedStyle(e).fill,getComputedStyle($('.workflow-svg')).backgroundColor])""")
@@ -548,7 +549,7 @@ def check_v10_series(page, go, snap):
     for bv,n in [("BV1Pt411h7zv",1),("BV1om6bB5Ea9",2)]:
         go("watch/"+str(page.evaluate("bv=>videos.find(v=>v.bv===bv).id",bv)))
         page.click(".series-jump-banner a")
-        page.wait_for_selector(f'[data-workflow-stage="{n}"]')
+        page.wait_for_selector(f'.series-stage [data-workflow-stage="{n}"]')
         assert page.url.endswith(f"#series/chassis/{n}")
     for term,n in [("坡口展开",4),("拓扑优化",8)]:
         page.wait_for_selector("#finder",state="hidden")
@@ -607,7 +608,9 @@ def check_v11_aero_and_importer(page, go, snap):
     assert page.evaluate("""new Set(aeroVideos.map(v=>v.bv)).size===11 &&
         aeroVideos.reduce((n,v)=>n+v.durationSec,0)===32635 &&
         Object.values(seriesWorkflows).every(wf=>wf.videos.every(v=>
-          (wf.slug==='braking' && v.bv==='BV1EjSszGEjG'
+          (wf.slug==='testing' && ['BV1dM4y1n7dC','BV1Xg4y1K7x5'].includes(v.bv)
+            ? videoToSeriesStage[v.bv].slug==='suspension' && videoToSeriesStage[v.bv].id===6
+            : wf.slug==='braking' && v.bv==='BV1EjSszGEjG'
             ? videoToSeriesStage[v.bv].slug==='ev' && videoToSeriesStage[v.bv].id===2
             : videoToSeriesStage[v.bv].slug===wf.slug && videoToSeriesStage[v.bv].id===v.stage) &&
           wf.stages[v.stage-1].videoBvs.includes(v.bv) && v.seriesGroup &&
@@ -739,6 +742,73 @@ def check_sheet(page, selector):
     }"""),(page.url,page.viewport_size)
     assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
 
+def check_v17_testing_series(page, go, snap):
+    go("series/testing/1")
+    assert page.evaluate("""() => {
+      const {videos,stages,checks}=seriesWorkflows.testing;
+      return videos.length===11 && stages.length===6 && checks.length===6 &&
+        new Set(videos.map(v=>v.bv)).size===11 && videos.reduce((n,v)=>n+v.durationSec,0)===29830 &&
+        videos.every(v=>v.aid && v.title && v.uploader && classifyVideo(v.title).targetSeries==='testing' &&
+          classifyVideo(v.title).stage===v.stage);
+    }""")
+    assert page.locator('.series-playlist .series-video').count()==11
+    page.emulate_media(reduced_motion='no-preference')
+    page.wait_for_function("$('.workflow-svg').getAnimations({subtree:true}).length>0")
+    page.emulate_media(reduced_motion='reduce')
+    page.wait_for_function("!$('.workflow-svg').getAnimations({subtree:true}).length")
+    page.click('[data-playlist-view="group"]')
+    assert [g.locator('.series-video').count() for g in page.locator('.playlist-group').all()]==[4,2,5]
+    assert page.evaluate("$$('.playlist-group .series-video').every((el,i)=>el.dataset.bv===seriesWorkflows.testing.videos[i].bv)")
+    for width,height in [(1440,900),(390,844)]:
+        page.set_viewport_size(dict(width=width,height=height))
+        for n,count in enumerate([2,2,1,2,2,2],1):
+            go(f'series/testing/{n}')
+            assert page.locator('.stage-videos .series-video').count()==count
+            svg=page.locator('.workflow-svg')
+            assert svg.get_attribute('data-workflow-stage')==str(n)
+            assert svg.get_attribute('viewBox')=='0 0 920 440'
+            check_sheet(page,'.workflow-svg')
+            if n==2:
+                tracks=set()
+                for mode in (1,2,0):
+                    page.click(f'[data-loadcase="{mode}"]')
+                    assert svg.get_attribute('data-submode')==str(mode)
+                    assert ['Skidpad','Autocross','Endurance'][mode] in svg.text_content()
+                    tracks.add(svg.locator('.flow').get_attribute('d'))
+                    check_sheet(page,'.workflow-svg')
+                assert len(tracks)==3
+            assert svg.evaluate("el=>!el.getAnimations({subtree:true}).length")
+            if n==2 or (n==5 and width==1440):
+                if width==390:
+                    page.click('.series-stage .sheet-toggle')
+                    check_sheet(page,'.workflow-svg')
+                page.locator('.series-stage').evaluate("e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-85)")
+                snap('mobile_testing' if width==390 else
+                     'series_testing_stage2_events' if n==2 else 'series_testing_stage5_design',False)
+    page.set_viewport_size(dict(width=1440,height=900))
+    assert page.locator('.series-check input').count()==6
+    for box in page.locator('.series-check input').all():
+        box.check()
+    assert 'PRE-CHECK PASS' in page.inner_text('.series-check output')
+    page.click('[data-jump-stage="1"]')
+    page.wait_for_selector('[data-workflow-stage="1"]')
+    for term,n in [('Skidpad',2),('G-G',3),('设计答辩',5),('换代风险',6)]:
+        page.keyboard.press('Control+k')
+        page.fill('#finder input',term)
+        assert page.locator(f'.matches a[href="#series/testing/{n}"]').count(),term
+        page.keyboard.press('Escape')
+    ids=page.evaluate("videos.filter(v=>videoToSeriesStage[v.bv]?.slug==='testing').map(v=>v.id)")
+    assert len(ids)==4
+    for vid in ids:
+        go(f'watch/{vid}')
+        assert page.get_attribute('.watch-mini-diagram','data-slug')=='testing'
+        if page.locator('[data-mini-mode]').count():
+            page.click('[data-mini-mode="2"]')
+            assert 'Endurance' in page.text_content('.workflow-svg')
+    go('home')
+    print('v17 testing passed, 11 videos, 6 stages, 3 events, watch IDs', ids)
+
+
 def check_v16_machining_series(page, go, snap):
     go("series/machining/1")
     assert page.evaluate(r"""() => {
@@ -810,12 +880,13 @@ def check_v15_coupling_and_mini(page, go, snap):
         snap(name,False)
 
     go("series")
-    assert page.locator('.coupling-map [role=button][tabindex="0"][data-couple-node]').count()==6
-    assert page.locator('[data-couple-link]').count()==8
+    assert page.locator('.coupling-map [role=button][tabindex="0"][data-couple-node]').count()==7
+    assert page.locator('[data-couple-link]').count()==9
     assert page.get_attribute('.coupling-svg','viewBox')=='0 0 920 340'
     for slug,neighbors,edges in [('chassis',['aero','ev','suspension'],4),('aero',['chassis','suspension'],2),
                                   ('ev',['chassis','braking'],3),('braking',['ev','suspension'],2),
-                                  ('machining',['suspension'],1),('suspension',['chassis','braking','aero','machining'],4)]:
+                                  ('machining',['suspension'],1),('testing',['suspension'],1),
+                                  ('suspension',['chassis','braking','aero','machining','testing'],5)]:
         node=page.locator(f'[data-couple-node="{slug}"]')
         if slug in ('aero','ev'):
             node.click()
@@ -939,7 +1010,7 @@ def check_v14_braking_and_progress(page, go, snap):
     go("series/braking")
     assert page.get_attribute(".workflow-svg","data-workflow-stage")=="4"
     go("series")
-    assert "89 条视频条目（去重后 88 条）" in page.inner_text(".series-summary")
+    assert "100 条视频条目（去重后 97 条）" in page.inner_text(".series-summary")
     card=page.locator('.series-card[data-slug="braking"]')
     assert card.locator("progress").evaluate_all("els=>els.map(e=>e.value)")==[3,2]
     assert "继续第 04 阶段" in card.inner_text()
@@ -1075,8 +1146,8 @@ def check_v13_ev(page, go, snap):
 def check_v12_suspension(page, go, snap):
     go("series")
     cards = page.locator(".series-card")
-    assert cards.count() == 6 and "undefined" not in page.inner_text("main")
-    for card, count in zip(cards.all(), [28, 11, 14, 15, 9, 12]):
+    assert cards.count() == 7 and "undefined" not in page.inner_text("main")
+    for card, count in zip(cards.all(), [28, 11, 14, 15, 9, 12, 11]):
         assert f"{count} 条视频" in card.inner_text() and card.locator("div a").count() == 4
     snap("series_hub")
     go("series/suspension")
@@ -1260,6 +1331,7 @@ def main():
         check_v14_braking_and_progress(page,go,snap)
         check_v15_coupling_and_mini(page,go,snap)
         check_v16_machining_series(page,go,snap)
+        check_v17_testing_series(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -1482,7 +1554,8 @@ def main():
         snap("watch_dark")
         theme()
         bad = page.evaluate("""() => {
-            window.qaRoutes = ['series','series/machining', ...Array.from({length:6},(_,i)=>'series/machining/'+(i+1)),'series/braking', ...Array.from({length:6},(_,i)=>'series/braking/'+(i+1)),
+            window.qaRoutes = ['series','series/testing', ...Array.from({length:6},(_,i)=>'series/testing/'+(i+1)),
+                'series/machining', ...Array.from({length:6},(_,i)=>'series/machining/'+(i+1)),'series/braking', ...Array.from({length:6},(_,i)=>'series/braking/'+(i+1)),
                 'series/ev', ...Array.from({length:6},(_,i)=>'series/ev/'+(i+1)),
                 'series/suspension', ...Array.from({length:6},(_,i)=>'series/suspension/'+(i+1)),
                 'import','series/aero', ...Array.from({length:6},(_,i)=>'series/aero/'+(i+1)),

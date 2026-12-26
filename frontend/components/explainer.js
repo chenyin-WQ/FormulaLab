@@ -757,7 +757,81 @@ function renderMachiningWorkflowSvg(index, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
+function renderTestingWorkflowSvg(index, subMode = 0) {
+  const s = seriesWorkflows.testing.stages[index];
+  const {label,path,flow,box,ring,strip} = fabricationMarks();
+  let art;
+  if (index === 0) {
+    art = path('M148 178L365 136H546L710 158V242L546 264H365L148 222Z', 'blue', 5) +
+      box(119,107,26,186) + box(718,116,28,168) + box(365,160,128,80,'blue',35) +
+      path('M246 110V290M634 110V290M350 167V233M300 181V219') +
+      flow('M254 200H450') + flow('M628 200H485');
+    for (const x of [246,634]) for (const y of [110,290]) {
+      art += box(x-45,y-22,90,44,'blue',12) + ring(x,y,9,'green');
+    }
+    for (const [x,y,tx,ty,t] of [[246,110,190,53,'轮速'],[350,168,390,53,'转向角'],
+      [634,88,680,53,'胎温'],[300,215,381,315,'踏板压力'],[461,200,520,315,'IMU']]) {
+      art += ring(x,y,6,'red') + path(`M${x} ${y}L${tx} ${ty+(ty<100?12:-25)}`,'green') + label(tx,ty,t);
+    }
+    art += strip('车头朝左　｜　统一时间戳，核对零点和信号方向');
+  } else if (index === 1) {
+    const [track,metric,unit,focus] = [
+      ['M295 187a109 109 0 1 0 -218 0a109 109 0 1 0 218 0a109 109 0 1 1 218 0a109 109 0 1 1 -218 0',
+        '稳态侧向加速度','|aᵧ| = v² / R','固定半径 R，对照左环与右环的稳定车速'],
+      ['M54 280H119C210 280 148 85 241 85S292 287 382 287S431 97 532 97',
+        '横摆响应延迟','Δt = t响应 − t转向','用同一触发判据，比较转向输入与横摆响应的时间差'],
+      ['M97 271Q26 246 98 136L146 83Q190 42 260 110T392 110C496 22 579 179 495 261Q468 290 410 264L327 225Q286 206 237 260Q185 315 97 271Z',
+        '单位里程能耗','e = ΔE / Δs','分段累计能量消耗，结合圈速和温升检查后程衰减']
+    ][subMode];
+    art = `<g opacity=".18">${path(track,'blue',32)}</g>` + path(track,'blue',7) + flow(track) +
+      box(572,57,307,250) + label(725,111,s.subModes[subMode].label,'blue') +
+      label(725,182,metric) + label(725,248,unit,'red') + strip(focus);
+    if (!subMode) art += label(186,195,'左环') + label(404,195,'右环');
+    if (subMode===1) for (const [x,y] of [[130,224],[240,135],[381,238],[489,144]]) {
+      art += path(`M${x} ${y-12}l-10 22h20Z`,'red');
+    }
+    if (subMode===2) art += ring(97,271,15,'green',5) + label(300,181,'重复圈 · 22 km');
+  } else if (index === 2) {
+    art = label(235,48,'纵向加速度 / g') + label(408,148,'侧向 / g') +
+      path('M60 192H450M235 67V327','ink',2) + ring(235,192,120) +
+      flow('M146 250Q209 304 283 274T337 166') +
+      label(660,53,'分段耗时 − 基准圈（示例）','blue');
+    for (const [i,dt] of [0.08,0.35,0.12].entries()) {
+      const y=108+i*86, c=i===1?'red':'blue';
+      art += label(502,y+7,'S'+(i+1)) + box(544,y-16,dt*625,32,c) + label(826,y+7,'+'+dt.toFixed(2)+' s',c);
+    }
+    art += strip('蓝圈为参考包络　｜　回查 S2 红色点迹对应的松刹车位置');
+  } else if (index === 3) {
+    art = label(202,52,'车手 A') + label(460,52,'换车手','red') + label(714,52,'车手 B') +
+      box(68,77,348,28) + box(416,77,88,28,'red') + box(504,77,348,28,'green') +
+      path('M68 145V293H852M460 108V293','blue',2) + label(186,156,'温升趋势（示意）') +
+      flow('M69 276C214 210 311 230 420 179Q466 117 503 150T618 192T850 158') +
+      label(78,327,'0 km') + label(460,327,'约 11 km') + label(823,327,'22 km') +
+      strip('紧固件点检　｜　出车前核对扭矩记录，收车后检查防松标记');
+  } else if (index === 4) {
+    art = label(460,53,'车架扭转刚度　/　从设计目标到台架复测','blue');
+    ['目标','计算 / 仿真','试制','实测','改进'].forEach((t,i)=>{
+      const x=112+i*174, c=i>2?'green':'blue';
+      art += ring(x,157,61,c,4) + label(x,164,t,c) +
+        label(x,265,['刚度门槛','预测扭角','样件图号','扭矩与扭角','修订杆件'][i]);
+      if (i<4) art += flow(`M${x+66} 157h40`);
+    });
+    art += flow('M808 287V319H112V287') + strip('回到目标　｜　相同约束下复测，记录偏差和版本号');
+  } else {
+    art = label(246,46,'失效可能性 ↑') + label(271,326,'后果由轻到重 →');
+    ['加强监测','优先验证','沿用基线','准备回退'].forEach((t,i)=>{
+      const x=58+i%2*186, y=i<2?74:189, c=['blue','red','green','blue'][i];
+      art += box(x,y,178,106,c) + label(x+89,y+60,t,c);
+    });
+    art += flow('M441 184H520') + box(541,74,320,221,'green') +
+      label(701,125,'知识留任 · 交接包','green') + label(701,190,'标定文件 + 失效记录') +
+      label(701,247,'新人独立复现基准圈') + strip('回流 01　｜　把未解决的风险写成下一季首测问题');
+  }
+  return workflowSheet(s,subMode,art);
+}
+
 const workflowDiagramRenderers = {
+  testing:renderTestingWorkflowSvg,
   machining:renderMachiningWorkflowSvg,
   braking:renderBrakingDriveSvg,
   ev:renderEvWorkflowSvg,

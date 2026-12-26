@@ -1,7 +1,9 @@
 function workflowWithImports(slug) {
   const wf = seriesWorkflows[slug];
   const local = getImportedVideos().filter(v => v.targetSeries === slug);
-  return {...wf, videos:[...wf.videos, ...local].sort((a,b) => a.stage - b.stage)};
+  const videos = [...wf.videos, ...local];
+  if (slug !== 'testing') videos.sort((a,b) => a.stage - b.stage);
+  return {...wf, videos};
 }
 
 const seriesProgressKey = 'fl_series_progress';
@@ -116,7 +118,10 @@ function seriesDuration(items) {
 }
 
 function playlistRows(wf, view) {
-  if (view !== 'group') return wf.videos.map(v => seriesVideo(v,true)).join('');
+  if (view !== 'group') {
+    const ordered = wf.slug === 'testing' ? [...wf.videos].sort((a,b)=>a.stage-b.stage) : wf.videos;
+    return ordered.map(v => seriesVideo(v,true)).join('');
+  }
   const groups = new Map();
   for (const v of wf.videos) {
     if (!groups.has(v.seriesGroup)) groups.set(v.seriesGroup, []);
@@ -124,7 +129,7 @@ function playlistRows(wf, view) {
   }
   const episodePattern = new RegExp(importRules.episode);
   // The suspension syllabus mixes numbered lessons, seminars and years in titles.
-  const episode = v => wf.slug === 'ev'
+  const episode = v => wf.slug === 'testing' ? 0 : wf.slug === 'ev'
     ? Number(v.title.match(/第(\d+)[课讲]/)?.[1] ?? 999)
     : wf.slug === 'suspension'
     ? (suspensionVideos.indexOf(v) + 1 || 999)
@@ -199,7 +204,7 @@ function seriesStage(wf, index, mode = 0) {
         ${s.articleIds.map(id => `<a href="#article/${id}">精读 · ${articles[id].title}</a>`).join('')}
         ${(s.calcIds || []).map(i=>i === 'tools' ? '<a href="#tools">工具 · 轮胎曲线</a>' :
           `<a href="#calc/${i}">计算 · ${tools[i][1]}</a>`).join('')}
-        ${s.id === wf.stages.length ? `<button data-jump-stage="1">回到 01 · ${wf.slug === 'machining' ? '工艺路线与图纸更新' : wf.slug === 'braking' ? '制动分配与目标复核' : wf.slug === 'suspension' ? '轮胎目标与外倾复核' : '规则复核'} ↩</button>` : ''}
+        ${s.id === wf.stages.length ? `<button data-jump-stage="1">回到 01 · ${wf.slug === 'testing' ? '更新测试计划' : wf.slug === 'machining' ? '工艺路线与图纸更新' : wf.slug === 'braking' ? '制动分配与目标复核' : wf.slug === 'suspension' ? '轮胎目标与外倾复核' : '规则复核'} ↩</button>` : ''}
       </div>
     </section>`;
 }
