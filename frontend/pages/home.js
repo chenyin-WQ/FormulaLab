@@ -37,7 +37,7 @@ function renderHome() {
         </a>
 
         <a class="pillar" href="#tools">
-          <div class="pillar-top"><span class="pillar-num">贰 · 试算</span><small>8 工具 + 2 图</small></div>
+          <div class="pillar-top"><span class="pillar-num">贰 · 试算</span><small>9 工具 + 2 图</small></div>
           <h3>工程计算与权衡</h3>
           <ul class="pillar-mini">
             <li><span>轮胎载荷敏感性交互图</span><span class="mini-badge">交互</span></li>
@@ -96,6 +96,7 @@ function renderHome() {
           <a href="#article/2"><span>${pad(articles[2].order)}. 初二数学看懂轮胎与调校</span>${icon('arrow-right', 14)}</a>
           <a href="#article/3"><span>${pad(articles[3].order)}. 极简悬架运动学指南</span>${icon('arrow-right', 14)}</a>
           <a href="#series/suspension"><span>专题：轮胎与双叉臂悬架（14 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
+          <a href="#series"><span>5 大专题 · 查看学习进度</span>${icon('arrow-right', 14)}</a>
           <a href="#series/chassis"><span>专题：车架设计全流程（28 视频 · 8 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#calc/2"><span>工具：悬架偏频 + 经验标尺</span>${icon('arrow-right', 14)}</a>
         </div>
@@ -106,6 +107,7 @@ function renderHome() {
         <h3>套件验证 / 测试数采 / 静态答辩</h3>
         <p>算清楚尾翼何时回本，学会用秒表和低成本温度计拿数据说话，并掌握裁判的提问逻辑。</p>
         <div class="route-links">
+          <a href="#series/braking"><span>专题：制动与轮边（9 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#series/ev"><span>专题：电车三电与电气车检（15 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#series/aero"><span>专题：空动套件全流程（11 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#article/7"><span>${pad(articles[7].order)}. 新手到底该不该装尾翼？</span>${icon('arrow-right', 14)}</a>

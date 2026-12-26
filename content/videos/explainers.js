@@ -148,6 +148,26 @@ const evVideos = [
   ({bv,aid,title,uploader,durationSec,durationText,stage,role,seriesGroup,
     apiTitle:title.includes('讲-') ? title.replace('讲-','课-') : undefined}));
 
+const preloadVideo = {
+  bv:'BV1Fs421M7ja', aid:1855852996, title:'理解机械差速器的预载设定_Optimum G性能工程系列 第四集',
+  uploader:'葉湘倫的秘密', durationSec:707, durationText:'11:47'
+};
+const brakingVideos = [
+  ['BV14g3g6iEeu',1,'制动系统科普'],
+  ['BV19BuC6BEHE',2,'制动计算表格'],
+  ['BV1wrFuzjE9P',3,'制动底板 ANSYS'],
+  ['BV1EjSszGEjG',6,'紧急制动与车检'],
+  ['BV1VH4y1P72u',4,'轮边二维装配'],
+  ['BV1jFAeeXEj6',4,'德累斯顿轮毂制造'],
+  ['BV1dJ411k7o8',4,'NTNU 电动轮边'],
+  ['BV1fJ411y7dN',5,'差速器原理经典'],
+  [preloadVideo.bv,5,'OptimumG 差速器预载']
+].map(([bv,stage,role]) => {
+  const item = bv === preloadVideo.bv ? preloadVideo : videos.find(v=>v.bv===bv);
+  return {...item, aid:item.aid || importRules.catalogAids[bv], stage, role,
+    seriesGroup:stage===4 || stage===5 ? '轮边总成、轮毂与差速器' : '制动系统设计与安全校核'};
+});
+
 const seriesWorkflows = {
   chassis: {
     slug: 'chassis', diagram: 'frame', shortName:'车架设计', highlight:'3 极限工况',
@@ -505,9 +525,48 @@ const seriesWorkflows = {
       ['踏板与制动保护分别通过？','分开记录零扭矩请求和 BSPD 断路结果。','8.4.1'],
       ['淋雨前后复测证据齐全？','归档 DBC 版本、日志和整改记录。','8.4']
     ]
+  },
+  braking: {
+    slug:'braking', diagram:'braking', shortName:'制动与轮边', highlight:'双回路与轮边传动',
+    title:'制动系统与轮边传动全流程', subtitle:'从急刹时的轴荷变化出发，沿踏板、油路和轮毂追踪力的传递，再用轮速与脚感复核设计。',
+    notice:'9 条视频的 BV、UP 主与时长均已核验。图解依据公开标题与原书提炼，未逐帧听写原视频音频，仅供教学与概念评审。车检要求以当季官方规则为准。',
+    videos:brakingVideos,
+    stages:[
+      {title:'制动载荷前移与四轮抱死红线', shortTitle:'目标与法规', phase:'轴荷预算', deliverable:'轴荷表与分配曲线',
+        keywords:'制动分配 四轮抱死 载荷转移 I 曲线', bookRefs:[['5/5.1','制动系统总体设计'],['5/5.2.2','计算过程']], articleIds:[6,2], calcIds:[3],
+        cards:{red:'列出含车手质量、轴距、质心高度与附着假设。检查不同载荷下的抱死顺序。',blue:'平路忽略气动时，前轴增加的载荷为 ma h/L。减速度越高，理想前制动力占比越大。',green:'急停时身体向前扑，前轮也要多担一份重量。沿蓝线向右看，后轮能分担的制动力增长越来越慢。'}},
+      {title:'平衡杆与双回路液压分配', shortTitle:'液压分配', phase:'偏置调校', deliverable:'主缸选型与偏置范围',
+        keywords:'制动分配 平衡杆 双回路 主缸 踏板', bookRefs:[['5/5.3.3','平衡杆'],['5/5.3.2','制动主缸']], articleIds:[6], calcIds:[3],
+        subModes:[
+          {label:'前偏置 · 安全锁死',desc:'前轴先到极限，较少出现甩尾，但前轮抱死会丧失转向能力。',highlight:'支点与前主缸的距离'},
+          {label:'理想分配参考',desc:'示例假设两主缸等径、两轴制动增益相同，当前动态轴荷为 60∶40。',highlight:'两轴同步临界的条件'},
+          {label:'后偏置 · 甩尾风险',desc:'即使前后管压相同，卸载的后轮也可能先抱死。',highlight:'后回路相对参考值的增量'}],
+        cards:{red:'检查两路独立性、推杆干涉及单路失效行程。“方向可控”仅指直线姿态相对稳定，抱死后不能依赖转向。',blue:'力臂决定反力比。管压等于推杆力除以主缸面积，还要结合卡钳面积、摩擦系数和有效半径换算轮端力。',green:'像两人用扁担抬箱子。箱子往哪边移，哪边承担的重量就增加。'}},
+      {title:'制动盘热容、卡钳活塞与底板刚度', shortTitle:'热与结构', phase:'温升与挠度', deliverable:'单盘温升与底板挠度记录',
+        keywords:'制动底板 制动盘 热容 对置卡钳 踏板盒', bookRefs:[['5/5.3.4','制动盘'],['5/5.3.1','制动卡钳']], articleIds:[6,4], calcIds:[8],
+        cards:{red:'复核连续制动温升、片盘温度窗口和固定点反力。脚感发软还应排查空气与软管膨胀。',blue:'按单盘吸收的能量估算平均温升。分别测量踏板和主缸座位移，分离底板挠曲与液压行程。',green:'卡钳像夹住转盘的两只手。如果脚下的支架也跟着弯，一部分行程就用在弯支架上。'}},
+      {title:'轮边总成载荷与轴承装配', shortTitle:'轮边结构', phase:'剖面与配合', deliverable:'轮边剖面与装配公差链',
+        keywords:'轮边总成 轮毂 角接触轴承 立柱 半轴', bookRefs:[['7/7.5.1','立柱'],['7/7.5.2','轮毂']], articleIds:[4],
+        cards:{red:'标出内外圈定位肩、配合与预紧依据。压装力施加在有过盈的套圈上，避免经滚珠传力。',blue:'接地点的力经轮毂和轴承传入立柱。径向力偏离支承中心时产生弯矩，还要叠加侧向力矩。',green:'像双手托住伸出的长杆，两排轴承分开支撑。轮子越往外伸，手上抵抗翻转的负担越大。'}},
+      {title:'机械差速器（LSD）预载与扭矩分配', shortTitle:'传动差速', phase:'锁止趋势', deliverable:'预载测量与弯中轮速对照',
+        keywords:'机械差速器 LSD 预载 传动 限滑', bookRefs:[['7/7.3.1','自由差速器'],['7/7.3.3','摩擦片式限滑差速器']], articleIds:[2], calcIds:[4],
+        cards:{red:'记录油温、磨合状态和起滑扭矩测法。比较同一弯道的轮速、油门和方向盘角。',blue:'摩擦片预载提供初始抗差速扭矩。驱动与滑行时的锁止还取决于坡道角和输入扭矩。',green:'转弯时外轮走的路长。两轮拧得太紧会妨碍转弯，放得太松又可能让内轮空转。'}},
+      {title:'急刹四轮抱死车检与脚感闭环', shortTitle:'验证闭环', phase:'试验复核', deliverable:'轮速时序与整改复测单',
+        keywords:'四轮抱死 车检 急刹 自由行程', bookRefs:[['5/5.1','制动系统总体设计'],['5/5.3.5','制动油管']], articleIds:[6,8],
+        cards:{red:'按当季车检要求核查四轮抱死和直线稳定性。前轮先锁本身不足以判定通过，电气保护也需单独验证。',blue:'对齐四路轮速、管压和踏板行程时间戳，结合车速确认抱死顺序。后轴先锁或踏板触底时停止测试。',green:'像回看终点录像，逐个确认四只轮子何时停止转动。把异常带回第一阶段，用实测数据修正假设。'}}
+    ].map((stage,i)=>({...stage,id:i+1,code:'0'+(i+1),videoBvs:brakingVideos.filter(v=>v.stage===i+1).map(v=>v.bv)})),
+    checks:[
+      ['动态轴荷已复算？','附上质心、轴距和附着范围。','5.2.2'],
+      ['双回路可独立工作？','记录偏置边界和失效行程。','5.3.3'],
+      ['热与刚度有余量？','对照温升和踏板座挠度。','5.3.4'],
+      ['轴承定位与预紧有依据？','核对剖面配合、公差和装配顺序。','7.5.2'],
+      ['差速器预载可复现？','保留油温与起滑扭矩记录。','7.3.3'],
+      ['急刹整改已复测？','归档四轮轮速、脚感和管路检查表。','5.1']
+    ]
   }
 };
 
-const videoToSeriesStage = Object.fromEntries(Object.values(seriesWorkflows).flatMap(wf =>
+// Shared lessons keep their earliest workflow as the watch-page destination.
+const videoToSeriesStage = Object.fromEntries(Object.values(seriesWorkflows).reverse().flatMap(wf =>
   wf.videos.map(v => [v.bv, {...wf.stages[v.stage - 1], slug:wf.slug}])
 ));

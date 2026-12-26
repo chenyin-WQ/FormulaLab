@@ -4,18 +4,63 @@ function workflowWithImports(slug) {
   return {...wf, videos:[...wf.videos, ...local].sort((a,b) => a.stage - b.stage)};
 }
 
+const seriesProgressKey = 'fl_series_progress';
+function readSeriesProgress() {
+  let raw;
+  try { raw = JSON.parse(localStorage.getItem(seriesProgressKey)); } catch { return {}; }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  return raw;
+}
+
+function progressFor(wf) {
+  const row = readSeriesProgress()[wf.slug] || {};
+  const valid = (items,min,n) => Array.isArray(items)
+    ? [...new Set(items.filter(i=>Number.isInteger(i) && i>=min && i<min+n))] : [];
+  const visited = valid(row.visited,1,wf.stages.length);
+  return {lastStage:visited.includes(row.lastStage) ? row.lastStage : visited.at(-1) || 1,
+    visited, checks:valid(row.checks,0,wf.checks.length)};
+}
+
+function mountSeriesHub() {
+  const reset = $('[data-reset-series]');
+  const confirm = $('[data-confirm-series]');
+  reset.onclick = () => {
+    confirm.hidden = !confirm.hidden;
+    reset.setAttribute('aria-expanded', !confirm.hidden);
+  };
+  confirm.onclick = () => {
+    try { localStorage.removeItem(seriesProgressKey); }
+    catch { confirm.textContent = '无法清除，请检查浏览器存储权限'; return; }
+    render();
+    $('[data-reset-series]').focus();
+  };
+}
+
 function renderSeriesHub() {
+  const workflows = Object.values(seriesWorkflows);
+  const entries = workflows.flatMap(wf=>wf.videos);
   return `<div class="wrap page-wrap">
     ${pageHeader('系列·专题','DESIGN WORKFLOWS','全流程专题合集','按设计阶段看图解，按原合集追课，完成交付自查。','videos','视频课堂')}
-    <div class="series-switch"><a href="#import">＋ 快速导入分析视频</a></div>
+    <div class="series-switch series-summary">
+      <strong>${workflows.length} 大专题 · ${entries.length} 条视频条目（去重后 ${new Set(entries.map(v=>v.bv)).size} 条）</strong>
+      <a href="#import">＋ 快速导入分析视频</a>
+      <button data-reset-series aria-expanded="false">重置学习进度</button>
+      <button data-confirm-series hidden>确认清空全部专题进度</button>
+    </div>
     <div class="series-hub">${Object.keys(seriesWorkflows).map(slug => {
       const wf = workflowWithImports(slug);
-      return `<article class="series-card">
+      const {lastStage,visited,checks} = progressFor(wf);
+      const done = visited.length === wf.stages.length && checks.length === wf.checks.length;
+      return `<article class="series-card" data-slug="${slug}">
         <strong>${slug.toUpperCase()} · ${wf.highlight}</strong>
         <h2>${wf.title}</h2>
         <p>${wf.videos.length} 条视频 · ${seriesDuration(wf.videos)} · ${wf.stages.length} 阶段</p>
         <div>${wf.stages.slice(0,4).map(s=>`<a href="#series/${slug}/${s.id}">${s.code} ${s.shortTitle}</a>`).join('')}</div>
-        <a href="#series/${slug}">进入${wf.shortName}工作室 →</a>
+        <div class="series-metrics">
+          <label>已阅阶段 ${visited.length} / ${wf.stages.length}<progress value="${visited.length}" max="${wf.stages.length}"></progress></label>
+          <label>自查完成 ${checks.length} / ${wf.checks.length}<progress value="${checks.length}" max="${wf.checks.length}"></progress></label>
+        </div>
+        <a href="#series/${slug}/${lastStage}">${done ? '✓ 已完成复习' : visited.length ? '继续第 '+pad(lastStage)+' 阶段 →' : '开始学习 →'}</a>
       </article>`;
     }).join('')}</div></div>`;
 }
@@ -54,7 +99,7 @@ function playlistRows(wf, view) {
 }
 
 function seriesVideo(item, directory = false) {
-  const id = videos.find(v => v.bv === item.bv)?.id;
+  const id = item.bv === preloadVideo.bv ? item.bv : videos.find(v => v.bv === item.bv)?.id;
   const local = !!item.canonicalUrl;
   return `<div class="series-video" data-bv="${item.bv}">
     ${directory ? `<button data-jump-stage="${item.stage}" aria-label="跳到阶段 ${pad(item.stage)}">${pad(item.stage)} ↗</button>` : ''}
@@ -85,12 +130,12 @@ function seriesStage(wf, index, mode = 0) {
         ${s.articleIds.map(id => `<a href="#article/${id}">精读 · ${articles[id].title}</a>`).join('')}
         ${(s.calcIds || []).map(i=>i === 'tools' ? '<a href="#tools">工具 · 轮胎曲线</a>' :
           `<a href="#calc/${i}">计算 · ${tools[i][1]}</a>`).join('')}
-        ${s.id === wf.stages.length ? `<button data-jump-stage="1">回到 01 · ${wf.slug === 'suspension' ? '轮胎目标与外倾复核' : '规则复核'} ↩</button>` : ''}
+        ${s.id === wf.stages.length ? `<button data-jump-stage="1">回到 01 · ${wf.slug === 'braking' ? '制动分配与目标复核' : wf.slug === 'suspension' ? '轮胎目标与外倾复核' : '规则复核'} ↩</button>` : ''}
       </div>
     </section>`;
 }
 
-function renderSeriesPage(slug, initialStage = 1) {
+function renderSeriesPage(slug, initialStage = progressFor(seriesWorkflows[slug]).lastStage) {
   const wf = workflowWithImports(slug);
   const index = Number.isInteger(initialStage) && wf.stages[initialStage - 1] ? initialStage - 1 : 0;
   return `<div class="wrap page-wrap">
@@ -136,10 +181,20 @@ function mountSeriesStudio(signal, reduced) {
     play.textContent = '自动演示';
     play.setAttribute('aria-pressed', false);
   }
+  const progress = progressFor(wf);
+  function persist() {
+    const all = readSeriesProgress();
+    all[wf.slug] = progress;
+    try { localStorage.setItem(seriesProgressKey, JSON.stringify(all)); }
+    catch { root.querySelector('.ex-note strong').textContent = '进度无法保存 · 编绘说明　'; }
+  }
   function mark() {
+    progress.lastStage = index + 1;
+    if (!progress.visited.includes(index+1)) progress.visited.push(index+1);
+    persist();
     steps.forEach((b,i) => b.setAttribute('aria-pressed', i === index));
     const active = steps[index];
-    active.classList.add('visited');
+    steps.forEach((b,i) => b.classList.toggle('visited',progress.visited.includes(i+1)));
     const strip = active.parentElement;
     strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
   }
@@ -214,10 +269,18 @@ function mountSeriesStudio(signal, reduced) {
       $('.series-stepper').scrollIntoView({behavior:reduced ? 'instant' : 'smooth'});
     }
   }, {signal});
-  $('.series-check').addEventListener('change', () => {
-    const n = $$('.series-check input:checked').length;
+  const boxes = $$('.series-check input');
+  boxes.forEach((box,i)=>box.checked = progress.checks.includes(i));
+  function updateChecks() {
+    const n = progress.checks.length;
     $('.series-check progress').value = n;
     $('.series-check output').value = `${n} / ${wf.checks.length}${n === wf.checks.length ? ' · PRE-CHECK PASS ✓' : ''}`;
+  }
+  updateChecks();
+  $('.series-check').addEventListener('change', () => {
+    progress.checks = boxes.flatMap((box,i)=>box.checked ? [i] : []);
+    updateChecks();
+    persist();
   }, {signal});
   signal.addEventListener('abort', stop, {once:true});
   window.addEventListener('pagehide', stop, {signal});

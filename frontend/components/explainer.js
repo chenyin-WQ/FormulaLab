@@ -598,7 +598,94 @@ function renderEvWorkflowSvg(index, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
+function renderBrakingDriveSvg(index, subMode = 0) {
+  const s = seriesWorkflows.braking.stages[index];
+  const label = (x,y,t,c='ink') => `<text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--${c})">${t}</text>`;
+  const path = (d,c='blue',w=3) => `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}"/>`;
+  const flow = d => `<path d="${d}" class="flow"/>`;
+  const box = (x,y,w,h,c='blue',r=8) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke="var(--${c})" stroke-width="3" fill="var(--${c})" fill-opacity=".1"/>`;
+  const ring = (x,y,r,c='blue',w=3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--${c})" stroke-width="${w}"/>`;
+  const strip = (t,c='green') => box(40,351,840,60,c)+label(460,389,t,c);
+  let art;
+  if (index === 0) {
+    art = label(222,49,'急刹 · 载荷向前轴转移','blue') +
+      path('M40 290H428M44 244L60 222L182 194L241 190L265 144H286L321 198L386 207V246H44Z') +
+      path('M352 205V173H407V187H352M45 251H96M213 189L228 171L241 190','blue',5) +
+      [116,348].map(x=>ring(x,249,36,'ink',9)+ring(x,249,16)).join('') +
+      flow('M332 110H129') + flow('M116 281V145') + flow('M348 281V218') +
+      label(116,325,'前轴 ↑','green') + label(348,325,'后轴 ↓') +
+      path('M492 74V306H881','ink') + label(539,47,'后制动力') + label(823,337,'前制动力') +
+      path('M492 306Q619 104 869 113','blue',5) + path('M492 306L867 144','green',4) +
+      label(774,93,'理想 I 曲线','blue') + label(798,218,'实际分配线','green') +
+      label(609,116,'后轮先抱死甩尾区','red') + label(736,281,'前轮先抱死稳定区','green') +
+      strip('前轮先锁时仍会失去转向能力 · 车检还需确认四轮均能抱死');
+  } else if (index === 1) {
+    const front = [70,60,50][subMode];
+    const pivot = 230 + 4.6*(100-front);
+    art = label(139,57,'平衡杆 · 俯视','blue') + label(731,57,'等径主缸 · 相对管压') +
+      label(pivot,47,'踏板力 F_p','red') + flow(`M${pivot} 62V118`) +
+      path('M230 128H690','blue',13) + ring(pivot,128,13,'red',7) +
+      label(pivot,181,'支点','red') +
+      [front,100-front].map((p,i)=>{
+        const x = i ? 690 : 230;
+        return path(`M${x} 138V217`,'ink',7) + box(x-98,205,196,52) +
+          label(x,239,i?'后主缸 · P_r':'前主缸 · P_f','blue') +
+          flow(`M${x} 259V288`) + box(x-163,292,326,37,'ink') +
+          `<rect x="${x-160}" y="295" width="${3.2*p}" height="31" rx="5" fill="var(--blue)" opacity=".65"/>` +
+          label(x+122,318,p+'%');
+      }).join('') + strip(['前轴先抱死 · 方向可控（直线姿态，转向受限）','四轮接近同步临界','后轴先抱死 · 易甩尾失稳'][subMode],subMode===2?'red':'green');
+  } else if (index === 2) {
+    art = label(223,47,'对置活塞 · 制动盘剖面','blue') +
+      box(208,84,30,225,'red',2) + path('M84 211V68H362V211','blue',12) +
+      box(82,137,91,70) + box(274,137,91,70) + box(177,116,20,112,'ink') + box(249,116,20,112,'ink') +
+      flow('M101 172H172') + flow('M346 172H275') +
+      [0,1,2].map(i=>path(`M${183-i*23} 245q-28 31 0 62M${263+i*23} 245q28 31 0 62`,'red')).join('') +
+      label(222,337,'热扩散 · ΔT = Q / (mc)','red') + label(676,47,'踏板盒 · 固定点反力','blue') +
+      box(493,270,373,25) + path('M560 267L644 92M610 171H768M766 132V267','blue',10) +
+      box(634,75,66,32) + box(681,146,81,50) + ring(560,264,13,'green',6) +
+      flow('M506 92H625') + [525,825].map(x=>ring(x,282,7,'green')+flow(`M${x} 337V298`)).join('') +
+      label(674,331,'底板反力锚点','green') + strip('脚感发软或有绵感时，检查底板挠度、油路排气和软管膨胀');
+  } else if (index === 3) {
+    art = label(159,47,'立柱 Upright','blue') + label(437,47,'背靠背角接触轴承') + label(764,47,'轮毂 Hub','blue') +
+      path('M158 61L286 105M763 60L641 109') +
+      box(269,98,278,47) + box(269,269,278,47) + box(71,191,565,32,'ink') +
+      path('M297 180H615V96H642V316H615V235H297','blue',10) +
+      [342,474].map((x,i)=>[158,256].map(y=>ring(x,y,18,'green',5)+
+        path(`M${x-30} ${y+(i?1:-1)*(y<200?30:-30)}L${x+30} ${y-(i?1:-1)*(y<200?30:-30)}`,'green',2)).join('')).join('') +
+      box(568,71,16,103,'red',2) + box(568,241,16,97,'red',2) +
+      label(134,170,'半轴')+label(173,305,'制动盘','red')+path('M224 299L252 331H565','red',2) +
+      flow('M851 206H656') + label(763,181,'过弯轴向力 F_a','red') +
+      flow('M695 330V239') + label(796,313,'径向载荷 F_r','red') +
+      flow('M231 237A75 75 0 0 1 264 137') + label(134,102,'偏置力矩','red') +
+      strip('装配复核 · 定位肩 → 套圈配合 → 预紧与端跳');
+  } else if (index === 4) {
+    art = label(155,50,'内轮 · 短弧') + label(765,50,'外轮 · 长弧') + label(460,50,'摩擦片式 LSD','blue') +
+      flow('M82 273Q43 185 128 103') + flow('M840 312Q914 155 759 79') +
+      path('M160 203H760','blue',13) + box(307,112,306,182) +
+      [161,759].map(x=>box(x-37,130,74,146,'ink',20)+
+        [152,178,228,254].map(y=>path(`M${x-24} ${y}h48`,'ink',4)).join('')).join('') +
+      [361,530].map(x=>[0,1,2,3].map(i=>box(x+i*12,141,7,124,i%2?'green':'blue',2)).join('')).join('') +
+      path('M410 204l10 -27 16 54 16 -54 16 54 16 -54 16 54 16 -54 11 27','ink') +
+      flow('M288 162H351')+flow('M632 162H578')+label(460,327,'预载弹簧与摩擦片组','green') +
+      box(35,353,414,57,'red') + label(242,390,'低预载 · 出弯内轮易滑转','red') +
+      box(471,353,414,57) + label(678,390,'高预载 · 直线及入弯锁止趋势','blue');
+  } else {
+    art = label(258,48,'直线急刹 · 对齐四路轮速','blue') + box(40,80,441,177) +
+      path('M54 168H459','ink',2) + box(293,124,144,89) +
+      [286,414].map(x=>[105,206].map(y=>box(x,y,38,25,'ink')+path(`M${x-101} ${y+12}h95`,'red',6)).join('')).join('') +
+      flow('M75 168H237') + label(261,297,'同步或前轴先锁 → 确认四轮抱死','green') +
+      label(693,48,'踏板自由行程与脚感','blue') + box(538,81,339,176) +
+      path('M576 231H837M616 224L679 114','blue',9) + ring(616,223,10,'green',6) +
+      path('M616 224L736 114','green',4) + flow('M688 100Q721 92 750 108') +
+      label(789,184,'接触点','green') + label(705,297,'复测行程、回位与刚度') +
+      flow('M844 320Q844 386 760 386H589') + box(80,355,500,59,'green') +
+      label(330,393,'01 · 制动分配与目标复核','green');
+  }
+  return workflowSheet(s,subMode,art);
+}
+
 const workflowDiagramRenderers = {
+  braking:renderBrakingDriveSvg,
   ev:renderEvWorkflowSvg,
   frame:renderChassisWorkflowSvg, aero:renderAeroWorkflowSvg, suspension:renderSuspensionWorkflowSvg
 };

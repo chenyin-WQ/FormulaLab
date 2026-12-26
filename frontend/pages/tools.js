@@ -1,11 +1,11 @@
-// 工程计算台（8 个带经验区间标尺与滑块的计算器 + 2 张交互 SVG 权衡图）
+// 工程计算台（9 个带滑块的计算器 + 2 张交互 SVG 权衡图）
 const calcDrafts = {};
 
 function renderTools() {
   return `<div class="wrap page-wrap">
-    ${moduleBanner('cover-tools','ENGINEERING TOOLS','工程计算与权衡看板','8 个离线试算器 · 2 张交互曲线，拖动滑块比较设计方案。')}
+    ${moduleBanner('cover-tools','ENGINEERING TOOLS','工程计算与权衡看板','9 个离线试算器 · 2 张交互曲线，拖动滑块比较设计方案。')}
     ${renderChartsSection()}
-    ${secHead('参数试算', 'PARAMETRIC CALCULATORS', '全部 8 个离线工程计算器', '修改参数实时出数，支持导出 UTF-8 CSV 归档进车队设计报告。')}
+    ${secHead('参数试算', 'PARAMETRIC CALCULATORS', '全部 9 个离线工程计算器', '修改参数实时出数，支持导出 UTF-8 CSV 归档进车队设计报告。')}
     <div class="grid-2">
       ${tools.map((_, i) => toolRow(i)).join('')}
     </div>

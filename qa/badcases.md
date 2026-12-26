@@ -125,3 +125,9 @@
 - 6 阶段、3 种 SDC 工况、6 项自查与取消、14 个搜索词、CLI 与前端六阶段分类均通过。急停与锁存工况已消除重复绘制的虚线。常规动画下核对预充、AIR+ 闭合、预充断开的先后顺序，减少动态时直接显示终态并禁用自动演示。八档视口共 64 组 SVG 文字边界检查无碰撞。
 - `python scripts/build.py` 与 `python qa/verify.py` 退出 0。323 条路由在八档视口均无横向溢出。390px 视频首卡顶部 638px，风洞采样 60.0 fps。四主题 AA、原有三个专题、`#watch/50` 和离线导入回归通过，浏览器无外部 HTTP(S) 请求或控制台错误。
 - 顶部导航 6 项，WebP 34 张，离线 HTML 3,824,263 字节。备份与三份受保护数据 SHA-256 未变，静态 ZIP 与 site 逐文件一致。验收截图见 `work/v13_preview/` 下的 `series_ev_stage2_sdc.png`、`series_ev_stage3_precharge.png` 和 `mobile_ev.png`。
+
+## v14 · 制动与轮边传动专题 + 5 大专题学习进度看板（2026-12-26）
+
+- 第五个专题 `#series/braking` 收录 9 条已核验视频（总时长 02:49:02），6 阶段独立交互 SVG（含阶段 02 平衡杆双回路制动偏置 3 模式实时交互）与 6 项交付自查；`#series` 总览升级为 **5 大专题 · 77 条条目（去重 76 条）**，实现 `localStorage['fl_series_progress']` 已阅阶段/自查勾选持久化恢复与页内重置。
+- Codex CLI 在 v14 收尾处触达额度上限（重置时间 2026-12-27 01:22），随后由本地独立执行 `python scripts/build.py` 与 `python qa/verify.py` 全部退出 0：331 条路由、八档视口零横向溢出、390px 视频首卡顶部 638px、风洞 60.0 fps、四主题 AA 对比度通过、浏览器零外网请求、顶部 6 导航与 34 张 WebP、三份受保护数据 SHA-256 不变。
+- 离线 HTML `3,754.0 KB`，静态 ZIP `2,586.3 KB`。截图见 `work/v14_preview/` 下的 `series_braking_stage2_bias.png`、`series_hub_all5.png`、`mobile_braking.png`。

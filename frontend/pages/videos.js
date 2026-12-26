@@ -127,7 +127,7 @@ function renderVideos() {
       </div>
     </div>
     <div class="videos-hub-bar">
-      <span><a href="#series"><span>专题合集 · </span>车架28 / 空动11 / 悬架14 / 电车15</a></span>
+      <span><a href="#series"><span>5 大专题 · </span>车架28 / 空动11 / 悬架14 / 电车15 / 制动9</a></span>
       <a href="#import">＋ 导入视频</a>
     </div>
     ${importStrip()}
@@ -149,6 +149,16 @@ function relatedVideos(v) {
     if (videoExplainers[x.bv]) add(10,'互动图解');
     return {x, score, reasons};
   }).filter(r=>r.score).sort((a,b)=>b.score-a.score).slice(0,4);
+}
+
+function renderPreloadLesson() {
+  const v = preloadVideo;
+  return `<div class="wrap page-wrap watch-page">
+    ${pageHeader('系列补充课','OPTIMUM G / 04',v.title,`UP ${v.uploader} · ${v.durationText} · ${v.bv}`,'series/braking/5','返回差速器阶段')}
+    <div class="series-jump-banner"><span>观察预载变化对弯中轮速差和出弯牵引力的影响。</span>
+      <a href="#series/braking/5">进入阶段 05 →</a></div>
+    <div class="watch-actions"><a class="primary" href="${biliUrl(v)}" target="_blank" rel="noopener noreferrer">前往 B 站观看 ↗</a>
+      <a href="#chapter/7/7.3.3">原书 7.3.3 · 摩擦片式限滑差速器</a></div></div>`;
 }
 
 function renderWatch(i) {

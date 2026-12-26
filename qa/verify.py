@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v13_preview"
+OUT = ROOT / "work/v14_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -50,7 +50,7 @@ def check_data(page):
     assert len({v["bv"] for v in videos}) == len({v["id"] for v in videos}) == len(videos)
     assert sorted(a["order"] for a in arts) == list(range(1,len(arts)+1))
     assert all(a["reason"] and 0 < a["score"] <= 100 for a in arts)
-    assert page.evaluate("toc.length===186 && guides.length===10 && tools.length===8")
+    assert page.evaluate("toc.length===186 && guides.length===10 && tools.length===9")
     assert page.evaluate("videos.every(v=>refSection(v.sectionId) && parseInt(v.sectionId)===v.chapter)")
     assert page.evaluate("articles.slice(10).every(a=>a.linkedPages.every(([id,n,p])=>refSection(id)[2]===p))")
     scores = [v["qualityScore"] for v in videos]
@@ -587,7 +587,9 @@ def check_v11_aero_and_importer(page, go, snap):
     assert page.evaluate("""new Set(aeroVideos.map(v=>v.bv)).size===11 &&
         aeroVideos.reduce((n,v)=>n+v.durationSec,0)===32635 &&
         Object.values(seriesWorkflows).every(wf=>wf.videos.every(v=>
-          videoToSeriesStage[v.bv].slug===wf.slug && videoToSeriesStage[v.bv].id===v.stage &&
+          (wf.slug==='braking' && v.bv==='BV1EjSszGEjG'
+            ? videoToSeriesStage[v.bv].slug==='ev' && videoToSeriesStage[v.bv].id===2
+            : videoToSeriesStage[v.bv].slug===wf.slug && videoToSeriesStage[v.bv].id===v.stage) &&
           wf.stages[v.stage-1].videoBvs.includes(v.bv) && v.seriesGroup &&
           v.durationText.split(':').reduce((n,s)=>n*60+Number(s),0)===v.durationSec) &&
           wf.checks.every(c=>refSection(c[2])) &&
@@ -706,6 +708,100 @@ def check_v11_aero_and_importer(page, go, snap):
     print("v11 aero and importer passed: 11 videos, 6 stages, 3 CoP modes, offline save/export/remove")
 
 
+def check_v14_braking_and_progress(page, go, snap):
+    go("watch/43")
+    assert page.locator(".series-jump-banner a").all_text_contents() == ["进入阶段 02 →"]
+    go("watch/BV1Fs421M7ja")
+    assert "预载" in page.inner_text("h1")
+    go("calc/8")
+    assert "56.25" in page.inner_text("#results")
+    page.fill("#ci-1","0")
+    assert "56.25" not in page.inner_text("#results")
+    page.fill("#ci-3","0")
+    assert page.get_attribute("#ci-3","aria-invalid")=="true"
+    go("series/braking")
+    assert page.locator(".series-stepper button").count()==6
+    assert page.locator('.series-playlist a[href^="#watch/"]').count()==9
+    assert page.evaluate("brakingVideos.map(v=>v.durationSec)")==[157,818,902,2635,3971,187,194,571,707]
+    page.click('[data-playlist-view="group"]')
+    assert [g.locator(".series-video").count() for g in page.locator(".playlist-group").all()]==[4,5]
+    for n in [1,2]:
+        page.click(f'[data-step="{n-1}"]')
+    for i,title in enumerate(["前偏置 · 安全锁死","理想分配参考","后偏置 · 甩尾风险"]):
+        page.click(f'[data-loadcase="{i}"]')
+        assert page.get_attribute(".workflow-svg","data-submode")==str(i)
+        assert title in page.inner_text(".series-stage h2")
+        assert str(70-i*10)+"%" in page.text_content(".workflow-svg")
+        page.locator(".series-stage").evaluate("el=>scrollTo(0,el.getBoundingClientRect().top+scrollY-85)")
+        snap("series_braking_stage2_bias" if i==1 else f"braking_bias_{i}",False)
+    boxes=page.locator(".series-check input")
+    for i in [0,2]:
+        boxes.nth(i).check()
+    page.click('[data-step="3"]')
+    page.reload()
+    page.wait_for_selector('[data-workflow-stage="4"]')
+    assert page.evaluate("$$('.series-check input').map(b=>b.checked)")==[True,False,True,False,False,False]
+    assert page.evaluate("$('.series-check progress').value===2 && $$('.series-stepper .visited').length===3")
+    go("series/braking")
+    assert page.get_attribute(".workflow-svg","data-workflow-stage")=="4"
+    go("series")
+    assert "77 条视频条目（去重后 76 条）" in page.inner_text(".series-summary")
+    card=page.locator('.series-card[data-slug="braking"]')
+    assert card.locator("progress").evaluate_all("els=>els.map(e=>e.value)")==[3,2]
+    assert "继续第 04 阶段" in card.inner_text()
+    page.screenshot(path=OUT/"series_hub_all5.png",full_page=True)
+    card.locator('a[href="#series/braking/4"]').last.click()
+    page.wait_for_selector('[data-workflow-stage="4"]')
+    for n in range(1,7):
+        page.click(f'[data-step="{n-1}"]')
+        assert page.evaluate("""() => {
+          const boxes=$$('.workflow-svg text').map(t=>t.getBBox());
+          return boxes.every((a,i)=>a.x>=0 && a.y>=0 && a.x+a.width<=920 && a.y+a.height<=440 &&
+            boxes.slice(0,i).every(b=>a.x>=b.x+b.width || b.x>=a.x+a.width ||
+              a.y>=b.y+b.height || b.y>=a.y+a.height));
+        }"""),n
+        page.locator(".series-stage").evaluate("el=>scrollTo(0,el.getBoundingClientRect().top+scrollY-85)")
+        snap(f"braking_{n}",False)
+    for box in boxes.all():
+        box.check()
+    assert "PRE-CHECK PASS ✓" in page.inner_text(".series-check output")
+    go("series")
+    assert "✓ 已完成复习" in card.inner_text()
+    page.click("[data-reset-series]")
+    page.click("[data-confirm-series]")
+    assert page.evaluate("!localStorage.fl_series_progress && $$('.series-card progress').every(p=>!p.value)")
+    assert "开始学习" in card.inner_text()
+    for term in ["平衡杆","轮边总成","差速器"]:
+        page.keyboard.press("Control+k")
+        page.fill("#finder input",term)
+        assert page.locator('.matches a[href^="#series/braking"]').count(),term
+        page.keyboard.press("Escape")
+    samples=["制动分配","平衡杆 双回路 主缸","制动底板 热容 卡钳","轮边总成 轮毂 角接触轴承","差速器 LSD 预载","四轮抱死车检"]
+    raw="\n".join(f"【{t}】 av{93000+i}" for i,t in enumerate(samples))
+    parsed=json.loads(subprocess.check_output([sys.executable,"-X","utf8",str(ROOT/"scripts/import_video.py"),"--dry-run","--json",raw]))
+    assert len(parsed)==6
+    for i,v in enumerate(parsed,1):
+        assert (v["targetSeries"],v["stage"],v["chapter"])==("braking",i,7 if i in (4,5) else 5)
+        assert page.evaluate("v=>classifyVideo(v.title)",v)=={
+            k:v[k] for k in ("chapter","targetSeries","stage","tags","episode","seriesGroup")}
+    page.set_viewport_size({"width":390,"height":844})
+    for route in ["series","series/braking","videos"]:
+        go(route)
+        assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth"),route
+        if route=="videos":
+            top=page.locator(".podium-card").first.bounding_box()["y"]
+            assert top<780,top
+        if route=="series/braking":
+            page.click('[data-step="1"]')
+            page.click('[data-loadcase="1"]')
+            page.click(".sheet-toggle")
+            page.locator(".series-stepper").evaluate("e=>e.scrollIntoView({behavior:'instant'})")
+            snap("mobile_braking",False)
+    page.set_viewport_size({"width":1440,"height":900})
+    go("home")
+    print("v14 braking, progress, import and search passed, mobile card top",top)
+
+
 def check_v13_ev(page, go, snap):
     go("series/ev")
     assert page.locator(".series-stepper button").count() == 6
@@ -783,8 +879,8 @@ def check_v13_ev(page, go, snap):
 def check_v12_suspension(page, go, snap):
     go("series")
     cards = page.locator(".series-card")
-    assert cards.count() == 4 and "undefined" not in page.inner_text("main")
-    for card, count in zip(cards.all(), [28, 11, 14, 15]):
+    assert cards.count() == 5 and "undefined" not in page.inner_text("main")
+    for card, count in zip(cards.all(), [28, 11, 14, 15, 9]):
         assert f"{count} 条视频" in card.inner_text() and card.locator("div a").count() == 4
     snap("series_hub")
     go("series/suspension")
@@ -963,6 +1059,7 @@ def main():
         check_v11_aero_and_importer(page,go,snap)
         check_v12_suspension(page,go,snap)
         check_v13_ev(page,go,snap)
+        check_v14_braking_and_progress(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -1185,7 +1282,8 @@ def main():
         snap("watch_dark")
         theme()
         bad = page.evaluate("""() => {
-            window.qaRoutes = ['series','series/ev', ...Array.from({length:6},(_,i)=>'series/ev/'+(i+1)),
+            window.qaRoutes = ['series','series/braking', ...Array.from({length:6},(_,i)=>'series/braking/'+(i+1)),
+                'series/ev', ...Array.from({length:6},(_,i)=>'series/ev/'+(i+1)),
                 'series/suspension', ...Array.from({length:6},(_,i)=>'series/suspension/'+(i+1)),
                 'import','series/aero', ...Array.from({length:6},(_,i)=>'series/aero/'+(i+1)),
                 'series/chassis', ...Array.from({length:8},(_,i)=>'series/chassis/'+(i+1)),
