@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-accent="cinnabar" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>方程式工坊 · 大学生方程式赛车设计</title>
+<meta name="description" content="为大学生方程式新手整理的中文入门精读、10 卷原书导读、8 个工程计算器、交互权衡图与视频阶梯榜。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='4' fill='%23c82822'/%3E%3Ctext x='18' y='23' font-size='16' font-family='serif' font-weight='700' fill='%23fff' text-anchor='middle'%3E%E8%B5%9B%3C/text%3E%3C/svg%3E">
+<!--STYLES-->
+</head>
+<body>
+<svg id="inkBackdrop" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <filter id="wash"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="haze"><feGaussianBlur stdDeviation="13"/></filter>
+  </defs>
+  <path filter="url(#wash)" opacity=".38" d="M-40 466C68 430 44 588 143 591S193 719 404 764Q119 736-40 625ZM1480 406C1354 472 1416 562 1284 586S1190 731 975 764Q1280 746 1480 574Z"/>
+  <path class="mist" filter="url(#haze)" d="M-48 542C159 713 122 548 340 764Q98 656-48 701ZM1488 533C1382 643 1273 564 1100 798Q1266 663 1488 736Z"/>
+  <path filter="url(#wash)" opacity=".65" d="M-40 620C62 612 90 799 213 784S346 893 529 922H-40ZM1480 591C1339 580 1374 786 1212 761S1080 885 849 922H1480Z"/>
+</svg>
+<a href="#main" class="skip">跳至正文</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#home" aria-label="方程式工坊首页">
+      <span class="brand-seal" aria-hidden="true"><span>方</span><span>程</span><span>工</span><span>坊</span></span>
+      <span class="brand-text"><strong>方程式工坊</strong><small>FORMULA LAB</small></span>
+    </a>
+    <nav aria-label="主导航"></nav>
+    <div class="actions">
+      <button class="notice-btn" data-act="notice" aria-label="打开告示"></button>
+      <button class="icon-btn" data-act="search" aria-label="全站搜索" title="全站搜索 (Ctrl+K)"></button>
+      <button class="icon-btn" data-act="theme" aria-label="切换主题"></button>
+      <a class="save-link" href="#saved" aria-label="我的收藏"></a>
+      <button class="icon-btn hamburger" data-act="menu" aria-label="展开菜单" aria-expanded="false"></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <h4>方程式工坊 · Formula Lab</h4>
+        <p style="line-height:1.75;max-width:34ch">面向大学生方程式新手的开源式工程手账。融合桌面《大学生方程式赛车设计》原书索引与已实读核验的裁判级入门精读，离线可用。</p>
+      </div>
+      <div class="foot-col">
+        <h4>核心板块</h4>
+        <a href="#articles">精读文章库（推荐阅读顺序）</a>
+        <a href="#library">原书 10 大系统卷册</a>
+        <a href="#machining">机加工艺与工程速查表</a>
+        <a href="#tools">工程计算与交互权衡图</a>
+        <a href="#videos">视频课堂（阶梯总榜）</a>
+      </div>
+      <div class="foot-col">
+        <h4>快捷直达</h4>
+        <a href="#article/2">初二数学看懂轮胎抓地</a>
+        <a href="#article/0">整车设计的 10 大优先级</a>
+        <a href="#article/7">新手该不该装尾翼？</a>
+        <a href="#resources">资料中心与本地原书</a>
+      </div>
+      <div class="foot-col">
+        <h4>外观设置</h4>
+        <div class="switch-group">
+          <button class="pill-sw" data-set-theme="light" aria-pressed="true">图纸暖纸</button>
+          <button class="pill-sw" data-set-theme="dark" aria-pressed="false">碳纤夜墨</button>
+        </div>
+        <div class="switch-group">
+          <button class="pill-sw" data-set-accent="cinnabar" aria-pressed="true">赛红朱砂</button>
+          <button class="pill-sw" data-set-accent="indigo" aria-pressed="false">风洞靛青</button>
+        </div>
+        <div class="switch-group" role="group" aria-label="动效偏好">
+          <button class="pill-sw" data-set-motion="full" aria-pressed="true">丝滑动效</button>
+          <button class="pill-sw" data-set-motion="reduced" aria-pressed="false">省电减弱</button>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>核验基线：2026-12-26 · 图表与模型仅供教学估算，请以当季官方规则为准</span>
+      <span>原书《大学生方程式赛车设计》· AI 示意图仅供导览</span>
+    </div>
+  </div>
+</footer>
+
+<dialog id="finder" aria-label="全站搜索"></dialog>
+<dialog id="noticeModal" aria-label="规则红线与备赛告示"></dialog>
+<dialog id="reader" aria-label="查看赛车示意图"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
+<noscript>请启用 JavaScript 以使用本地搜索、精读阅读与工程计算器。</noscript>
+<!--SCRIPTS-->
+</body>
+</html>

@@ -1,0 +1,70 @@
+/* Design Tokens：图纸暖纸 / 碳纤夜墨 + 朱砂 / 靛蓝 */
+:root {
+  --bg: #f4f1ea;
+  --surface: #faf8f4;
+  --subtle: #ebe6dc;
+  --ink: #1a1917;
+  --muted: #66625c;
+  --line: #d6cfc2;
+  --rule: #1a1917;
+  --accent: #c82822;
+  --accent-solid: #c82822;
+  --accent-text: #b9231e;
+  --accent-hover: #a51e19;
+  --accent-soft: rgba(200, 40, 34, 0.1);
+  --ok: #17623f;
+  --ok-soft: rgba(31, 111, 74, 0.12);
+  --warn: #844807;
+  --warn-soft: rgba(160, 91, 9, 0.12);
+  --studio-bg: #0c0d10;
+  --studio-surface: rgba(255, 255, 255, 0.05);
+  --studio-line: rgba(255, 255, 255, 0.14);
+  --studio-ink: #f3f2ee;
+  --studio-muted: #b0aea7;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --bar: 68px;
+  --pad: clamp(18px, 4.5vw, 56px);
+  --maxw: 1320px;
+  --r-sm: 2px;
+  --r-md: 10px;
+  --r-lg: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #0b0c0f;
+  --surface: #13151a;
+  --subtle: #1c1f26;
+  --ink: #f3f2ee;
+  --muted: #9b9992;
+  --line: rgba(255, 255, 255, 0.12);
+  --rule: rgba(255, 255, 255, 0.85);
+  --accent: #e8453c;
+  --accent-solid: #d53730;
+  --accent-text: #ff7b72;
+  --accent-hover: #ff5f56;
+  --accent-soft: rgba(232, 69, 60, 0.16);
+  --ok: #38b57d;
+  --ok-soft: rgba(56, 181, 125, 0.15);
+  --warn: #e6a23c;
+  --warn-soft: rgba(230, 162, 60, 0.15);
+  color-scheme: dark;
+}
+
+[data-accent="indigo"] {
+  --accent: #1e4e8c;
+  --accent-solid: #1e4e8c;
+  --accent-text: #1e4e8c;
+  --accent-hover: #163b6b;
+  --accent-soft: rgba(30, 78, 140, 0.11);
+}
+
+[data-theme="dark"][data-accent="indigo"] {
+  --accent: #4c8dff;
+  --accent-solid: #2563eb;
+  --accent-text: #78a9ff;
+  --accent-hover: #6fa3ff;
+  --accent-soft: rgba(76, 141, 255, 0.18);
+}

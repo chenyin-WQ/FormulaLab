@@ -1,0 +1,356 @@
+/* Interactive Animated Video Explainer — Reusable across Formula Lab watch pages */
+.explainer {
+  --red: var(--accent-text);
+  --blue: #1e4e8c;
+  --green: #17623f;
+  margin: 0 0 28px;
+  padding: 24px 26px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent-solid);
+  border-radius: var(--r-sm);
+}
+[data-theme="dark"] .explainer {
+  --blue: #78a9ff;
+  --green: #45c78f;
+}
+.explainer h2 {
+  font: 700 22px/1.3 var(--serif);
+  margin: 0 0 8px;
+}
+.explainer > h2:not(:first-child) {
+  margin-top: 26px;
+}
+.ex-note {
+  font-size: 13px;
+  line-height: 1.68;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.ex-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.ex-controls > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.ex-controls button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 13px/1 var(--mono);
+  white-space: nowrap;
+}
+.ex-controls button:hover:not(:disabled) {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+.ex-controls [data-step] {
+  position: relative;
+  min-width: 42px;
+  padding: 0 12px;
+}
+.ex-controls [data-step].visited::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.ex-controls [data-step][aria-pressed="true"] {
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: #fff;
+}
+.ex-controls [data-step][aria-pressed="true"]::after {
+  background: #fff;
+}
+.ex-controls [data-play] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  font-family: var(--sans);
+}
+.ex-controls [data-play]:hover:not(:disabled) {
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: #fff;
+}
+.ex-stage h3 {
+  font: 700 18px/1.35 var(--serif);
+  margin: 4px 0 10px;
+  color: var(--ink);
+}
+.frame-sheet {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 920 / 440;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--muted);
+}
+.frame-sheet .skeleton path,
+.frame-sheet .skeleton circle {
+  stroke: var(--muted);
+  fill: none;
+}
+.frame-sheet .skeleton circle {
+  fill: var(--surface);
+}
+.frame-sheet .driver {
+  fill: color-mix(in srgb, var(--blue) 22%, transparent);
+  stroke: var(--blue);
+  stroke-width: 2;
+}
+.frame-sheet .draw {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: ex-draw 1.1s var(--ease) forwards;
+}
+.frame-sheet .dash {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-dasharray: 10 6;
+}
+.frame-sheet .thin {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  opacity: 0.72;
+}
+.frame-sheet .flow {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 14 9;
+  marker-end: url(#tip);
+  animation: ex-flow 1.4s linear infinite;
+}
+.frame-sheet .pulse {
+  fill: color-mix(in srgb, var(--red) 18%, transparent);
+  stroke: var(--red);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ex-pulse 1.6s ease-out infinite;
+}
+.frame-sheet text {
+  fill: var(--ink);
+  font: 700 17px/1 var(--sans);
+  stroke: var(--bg);
+  stroke-width: 5px;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+}
+@keyframes ex-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ex-flow {
+  to { stroke-dashoffset: -46; }
+}
+@keyframes ex-pulse {
+  0% { transform: scale(0.92); opacity: 1; }
+  75%, 100% { transform: scale(1.65); opacity: 0.28; }
+}
+
+.ex-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.ex-cards > div {
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--red);
+  border-radius: var(--r-sm);
+}
+.ex-cards > div:nth-child(2) {
+  border-left-color: var(--blue);
+}
+.ex-cards > div:nth-child(3) {
+  border-left-color: var(--green);
+}
+.ex-cards b {
+  display: block;
+  font: 700 13px/1.3 var(--sans);
+  letter-spacing: 0.04em;
+  color: var(--red);
+  margin-bottom: 6px;
+}
+.ex-cards > div:nth-child(2) b {
+  color: var(--blue);
+}
+.ex-cards > div:nth-child(3) b {
+  color: var(--green);
+}
+.ex-cards p {
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--ink);
+}
+
+.ex-route {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.ex-route > div {
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ex-route b {
+  font: 700 14.5px/1.35 var(--serif);
+  color: var(--ink);
+}
+.ex-route p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.62;
+  flex: 1;
+}
+.ex-route > div > div {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.ex-route a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ex-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+  margin-top: 24px;
+}
+.ex-check,
+.ex-series {
+  padding: 18px 20px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.ex-check h2,
+.ex-series h2 {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+.ex-check output {
+  display: block;
+  font: 700 13.5px/1.4 var(--mono);
+  color: var(--green);
+  margin-bottom: 6px;
+}
+.ex-check progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--green);
+  margin-bottom: 12px;
+}
+.ex-check > div {
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.ex-check label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ex-check input {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--green);
+}
+.ex-check small {
+  display: block;
+  padding-left: 24px;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.ex-check small a {
+  color: var(--accent-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ex-series b {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: 600 12.5px/1.3 var(--sans);
+}
+.ex-series a {
+  display: block;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.ex-series a:hover {
+  color: var(--accent-text);
+}
+
+html[data-motion="reduced"] .explainer *,
+html[data-motion="reduced"] .explainer *::before,
+html[data-motion="reduced"] .explainer *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion="reduced"] .frame-sheet .draw {
+  stroke-dashoffset: 0 !important;
+}
+
+@media (max-width: 980px) {
+  .ex-cards { grid-template-columns: minmax(0, 1fr); }
+  .ex-route { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ex-bottom { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  .explainer { padding: 16px 14px; }
+  .ex-route { grid-template-columns: minmax(0, 1fr); }
+  .ex-controls button { min-height: 34px; padding: 0 10px; font-size: 12.5px; }
+  .frame-sheet text { font-size: 20px; }
+}

@@ -1,0 +1,161 @@
+[
+  {
+    "id": "hub",
+    "url": "https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "How to design parts for CNC machining  | Protolabs Network",
+    "domain": "www.hubs.com",
+    "topics": [
+      "型腔",
+      "刀具",
+      "装夹"
+    ],
+    "excerpt": "Using the recommended value for internal corner radii ensures that a suitable diameter tool can be used and aligns with guidelines for the recommended cavity"
+  },
+  {
+    "id": "cnc",
+    "url": "https://www.hubs.com/guides/cnc-machining/",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "CNC machining design guide | Protolabs Network (formerly Hubs)",
+    "domain": "www.hubs.com",
+    "topics": [
+      "报价",
+      "粗糙度",
+      "阳极氧化"
+    ],
+    "excerpt": "The standard surface roughness of as-machined parts is 3.2 μm (125 μin) and can be reduced down to 0.4 μm (16 μin) with further operations."
+  },
+  {
+    "id": "mat",
+    "url": "https://www.hubs.com/knowledge-base/selecting-right-cnc-material/",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "How do you select the right materials for CNC machining? | Protolabs Network",
+    "domain": "www.hubs.com",
+    "topics": [
+      "选材",
+      "铝合金",
+      "聚合物"
+    ],
+    "excerpt": "Aluminum 7075 is the alloy most commonly used in aerospace applications where weight reduction is critical. It has excellent fatigue properties and can be heat"
+  },
+  {
+    "id": "steel",
+    "url": "https://www.azom.com/article.aspx?ArticleID=6742",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "AISI 4130 Alloy Steel (UNS G41300)",
+    "domain": "www.azom.com",
+    "topics": [
+      "4130",
+      "焊接"
+    ],
+    "excerpt": "AISI 4130 alloy steel contains chromium and molybdenum as strengthening agents. It has low carbon content, and can be welded easily. The datasheet below provides"
+  },
+  {
+    "id": "ti",
+    "url": "https://www.azom.com/article.aspx?ArticleID=1547",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "Titanium Alloys - Ti6Al4V Grade 5",
+    "domain": "www.azom.com",
+    "topics": [
+      "钛合金",
+      "比强度"
+    ],
+    "excerpt": "This alpha-beta alloy is the workhorse alloy of the titanium industry. The alloy is fully heat treatable in section sizes up to 15mm and is"
+  },
+  {
+    "id": "gb",
+    "url": "https://www.theworldmaterial.com/42crmo-steel-equivalent-composition-properties/",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "42CrMo Steel Equivalent, Chemical Composition, Mechanical Properties",
+    "domain": "www.theworldmaterial.com",
+    "topics": [
+      "42CrMo",
+      "调质"
+    ],
+    "excerpt": "42CrMo steel is a Chinese alloy steel, and has high strength and toughness, good hardenability, and no obvious temper brittleness. After quenching and tempering treatment,"
+  },
+  {
+    "id": "cr",
+    "url": "https://www.theworldmaterial.com/40cr-steel/",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "40Cr Steel Equivalent, Mechanical Properties & Chemical Composition",
+    "domain": "www.theworldmaterial.com",
+    "topics": [
+      "40Cr",
+      "表面淬火"
+    ],
+    "excerpt": "After quenching and tempering treatment, 40Cr steel has good comprehensive mechanical properties, low temperature impact toughness, low notch sensitivity, good hardenability, and high fatigue strength"
+  },
+  {
+    "id": "bfit",
+    "url": "https://www.nsk.com/tools-resources/abc-bearings/fits-and-internal-clearance/",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "7—Fits and Internal Clearance | NSK Global",
+    "domain": "www.nsk.com",
+    "topics": [
+      "轴承",
+      "游隙"
+    ],
+    "excerpt": "When a bearing is mounted on a shaft with too tight of a fit (excessive interference), stress begins to concentrate and exceed the tensile strength"
+  },
+  {
+    "id": "qc",
+    "url": "https://www.keyence.com/products/3d-measure/cmm/",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "CMM (Coordinate Measuring Machine) | KEYENCE America",
+    "domain": "www.keyence.com",
+    "topics": [
+      "三坐标",
+      "计量"
+    ],
+    "excerpt": "A coordinate measuring machine (CMM) is a measuring device that measures the geometry of objects by establishing discrete points on a physical surface using a"
+  },
+  {
+    "id": "shop",
+    "url": "https://maker-hub.georgefox.edu/wiki/Lathe",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "Lathe - makerhub",
+    "domain": "maker-hub.georgefox.edu",
+    "topics": [
+      "旋转机床",
+      "防护"
+    ],
+    "excerpt": "Never wear gloves, long sleeves, jewelry, or have long hair down as all of these can get caught in the rotating portion of the machine."
+  },
+  {
+    "id": "iso",
+    "url": "https://www.noramark.com/resources/charts/preferred-fits-chart/",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "ISO Preferred Fits Chart (Hole Basis) | NORAMARK",
+    "domain": "www.noramark.com",
+    "topics": [
+      "ISO286",
+      "配合"
+    ],
+    "excerpt": "H7/k6 K7 / h6 Locational transition Transition Accurate location where a little interference is acceptable and a little clearance is tolerable: gears, pulleys and couplings"
+  },
+  {
+    "id": "ss",
+    "url": "https://www.azom.com/article.aspx?ArticleID=965",
+    "http": 200,
+    "fetchedDate": "2026-12-26",
+    "title": "Stainless Steel - Grade 304 (UNS S30400)",
+    "domain": "www.azom.com",
+    "topics": [
+      "不锈钢",
+      "304"
+    ],
+    "excerpt": "Grade 304 is a standard \"18/8\" stainless. It is the most versatile and most widely used stainless steel available, even though a wide range of"
+  }
+]

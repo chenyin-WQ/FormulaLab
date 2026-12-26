@@ -1,0 +1,274 @@
+[
+  {
+    "id": "site-01",
+    "category": "赛事官网与规则",
+    "requestedUrl": "https://www.formulastudent.cn/",
+    "url": "https://www.formulastudent.cn/",
+    "domain": "www.formulastudent.cn",
+    "http": 200,
+    "title": "中国大学生方程式系列赛事",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-02",
+    "category": "赛事官网与规则",
+    "requestedUrl": "https://www.formulastudent.de/",
+    "url": "https://www.formulastudent.de/",
+    "domain": "www.formulastudent.de",
+    "http": 200,
+    "title": "FSG: Formula Student Germany",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-03",
+    "category": "赛事官网与规则",
+    "requestedUrl": "https://www.formulastudent.de/academy/",
+    "url": "https://www.formulastudent.de/academy/20261107-helsing",
+    "domain": "www.formulastudent.de",
+    "http": 200,
+    "title": "FSG: FSG Academy 20261107 - Helsing in Munich",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-04",
+    "category": "赛事官网与规则",
+    "requestedUrl": "https://www.fsaeonline.com/",
+    "url": "https://www.fsaeonline.com/",
+    "domain": "www.fsaeonline.com",
+    "http": 200,
+    "title": "FSAEOnline.com",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-05",
+    "category": "赛事官网与规则",
+    "requestedUrl": "https://www.sae-china.org/",
+    "url": "https://www.sae-china.org/",
+    "domain": "www.sae-china.org",
+    "http": 200,
+    "title": "中国汽车工程学会",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-06",
+    "category": "工程百科与翼型材料库",
+    "requestedUrl": "http://airfoiltools.com/",
+    "url": "http://airfoiltools.com/",
+    "domain": "airfoiltools.com",
+    "http": 200,
+    "title": "Airfoil Tools",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-07",
+    "category": "工程百科与翼型材料库",
+    "requestedUrl": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/",
+    "domain": "www1.grc.nasa.gov",
+    "http": 200,
+    "title": "Beginners Guide to Aeronautics | Glenn Research Center | NASA",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-08",
+    "category": "工程百科与翼型材料库",
+    "requestedUrl": "https://www.engineeringtoolbox.com/",
+    "url": "https://www.engineeringtoolbox.com/",
+    "domain": "www.engineeringtoolbox.com",
+    "http": 200,
+    "title": "The Engineering ToolBox",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-09",
+    "category": "工程百科与翼型材料库",
+    "requestedUrl": "https://www.azom.com/",
+    "url": "https://www.azom.com/",
+    "domain": "www.azom.com",
+    "http": 200,
+    "title": "Material Science | News | Materials Engineering | News",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-10",
+    "category": "工程百科与翼型材料库",
+    "requestedUrl": "https://www.hubs.com/guides/cnc-machining/",
+    "url": "https://www.hubs.com/guides/cnc-machining/",
+    "domain": "www.hubs.com",
+    "http": 200,
+    "title": "CNC machining design guide | Protolabs Network (formerly Hubs)",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-11",
+    "category": "工程百科与翼型材料库",
+    "requestedUrl": "https://www.noramark.com/resources/charts/preferred-fits-chart/",
+    "url": "https://www.noramark.com/resources/charts/preferred-fits-chart/",
+    "domain": "www.noramark.com",
+    "http": 200,
+    "title": "ISO Preferred Fits Chart (Hole Basis) | NORAMARK",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-12",
+    "category": "开源仿真与车队代码",
+    "requestedUrl": "https://github.com/BITFSAE/.github",
+    "url": "https://github.com/BITFSAE/.github",
+    "domain": "github.com",
+    "http": 200,
+    "title": "GitHub - BITFSAE/.github: BITFSAE Organization Profile, Guides, and Standards · GitHub",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-13",
+    "category": "开源仿真与车队代码",
+    "requestedUrl": "https://fsae.mit.edu/",
+    "url": "https://fsae.mit.edu/",
+    "domain": "fsae.mit.edu",
+    "http": 200,
+    "title": "MIT Motorsports",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-14",
+    "category": "开源仿真与车队代码",
+    "requestedUrl": "https://fs-driverless.github.io/Formula-Student-Driverless-Simulator/",
+    "url": "https://fs-driverless.github.io/Formula-Student-Driverless-Simulator/",
+    "domain": "fs-driverless.github.io",
+    "http": 200,
+    "title": "Redirecting",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-15",
+    "category": "开源仿真与车队代码",
+    "requestedUrl": "https://www.openfoam.com/",
+    "url": "https://www.openfoam.com/",
+    "domain": "www.openfoam.com",
+    "http": 200,
+    "title": "OpenFOAM",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-16",
+    "category": "开源仿真与车队代码",
+    "requestedUrl": "https://www.freecad.org/",
+    "url": "https://www.freecad.org/",
+    "domain": "www.freecad.org",
+    "http": 200,
+    "title": "FreeCAD",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-17",
+    "category": "开源仿真与车队代码",
+    "requestedUrl": "https://openvsp.org/",
+    "url": "https://openvsp.org/",
+    "domain": "openvsp.org",
+    "http": 0,
+    "title": "",
+    "error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-18",
+    "category": "开源仿真与车队代码",
+    "requestedUrl": "https://github.com/topics/formula-student",
+    "url": "https://github.com/topics/formula-student",
+    "domain": "github.com",
+    "http": 200,
+    "title": "formula-student · GitHub Topics · GitHub",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-19",
+    "category": "免费 CAD·CAE·PCB 栈",
+    "requestedUrl": "https://www.ansys.com/academic/students",
+    "url": "https://ansys.synopsys.com/academic/students",
+    "domain": "ansys.synopsys.com",
+    "http": 200,
+    "title": "Ansys Student Versions | Free Student Software Downloads",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-20",
+    "category": "免费 CAD·CAE·PCB 栈",
+    "requestedUrl": "https://www.simscale.com/",
+    "url": "https://www.simscale.com/",
+    "domain": "www.simscale.com",
+    "http": 200,
+    "title": "Agentic Engineering AI & Simulation Platform | SimScale",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-21",
+    "category": "免费 CAD·CAE·PCB 栈",
+    "requestedUrl": "https://www.kicad.org/",
+    "url": "https://www.kicad.org/",
+    "domain": "www.kicad.org",
+    "http": 200,
+    "title": "KiCad - Schematic Capture & PCB Design Software",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-22",
+    "category": "免费 CAD·CAE·PCB 栈",
+    "requestedUrl": "https://www.mathworks.com/academia/student-competitions/formula-student.html",
+    "url": "https://www.mathworks.com/academia/student-competitions/formula-student.html",
+    "domain": "www.mathworks.com",
+    "http": 0,
+    "title": "",
+    "error": "HTTP Error 403: Forbidden",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-23",
+    "category": "免费 CAD·CAE·PCB 栈",
+    "requestedUrl": "https://www.onshape.com/en/education/",
+    "url": "https://www.onshape.com/en/education/",
+    "domain": "www.onshape.com",
+    "http": 200,
+    "title": "Onshape for Education",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-24",
+    "category": "数采·轴承·测试工具",
+    "requestedUrl": "https://www.aim-sportline.com/",
+    "url": "https://www.aim-sportline.com/",
+    "domain": "www.aim-sportline.com",
+    "http": 200,
+    "title": "AiM, The World Leader in Motorsport Data Acquisition",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-25",
+    "category": "数采·轴承·测试工具",
+    "requestedUrl": "https://www.nsk.com/tools-resources/abc-bearings/fits-and-internal-clearance/",
+    "url": "https://www.nsk.com/tools-resources/abc-bearings/fits-and-internal-clearance/",
+    "domain": "www.nsk.com",
+    "http": 200,
+    "title": "7—Fits and Internal Clearance | NSK Global",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-26",
+    "category": "数采·轴承·测试工具",
+    "requestedUrl": "https://www.keyence.com/products/3d-measure/cmm/",
+    "url": "https://www.keyence.com/products/3d-measure/cmm/",
+    "domain": "www.keyence.com",
+    "http": 200,
+    "title": "CMM (Coordinate Measuring Machine) | KEYENCE America",
+    "verifiedDate": "2026-12-26"
+  },
+  {
+    "id": "site-27",
+    "category": "数采·轴承·测试工具",
+    "requestedUrl": "https://maker-hub.georgefox.edu/wiki/Lathe",
+    "url": "https://maker-hub.georgefox.edu/wiki/Lathe",
+    "domain": "maker-hub.georgefox.edu",
+    "http": 200,
+    "title": "Lathe - makerhub",
+    "verifiedDate": "2026-12-26"
+  }
+]

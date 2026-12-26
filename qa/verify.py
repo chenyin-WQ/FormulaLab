@@ -1,0 +1,892 @@
+"""Chrome acceptance tests for the offline bundle and portable site."""
+import base64
+import hashlib
+import json
+import re
+import zipfile
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "work/v9_preview"
+CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
+HTML = ROOT / "方程式工坊.html"
+
+
+def check_package():
+    for name,digest in {
+        "videos/videos.js":"517941de4fe3aed3543770c776c1356bd8f46bd00c909ea033a59bd84d096d8f",
+        "articles/articles.js":"86f56bb35ba0812a24ed59c15048d2158c647ea6a00059dede8b859d886b6153",
+        "book-toc/toc.js":"f067b66ab20e211c53f55cd4dd1f71851bc74d1e03d248087f5163d1ebb938b6"
+    }.items():
+        assert hashlib.sha256((ROOT/"content"/name).read_bytes()).hexdigest()==digest,name
+    payload = HTML.read_text("utf8")
+    assert BOOK.is_file() and BOOK.as_uri() in payload
+    assert HTML.stat().st_size < 4_400_000 and payload.count("data:image/webp;base64,") == 34
+    assert len(list((ROOT/"site").glob("*.webp"))) == 34
+    assert not re.search(r"\bfetch\s*\(|^\s*(?:import|export)\s",payload,re.M)
+    with zipfile.ZipFile(ROOT / "方程式工坊-静态网站.zip") as archive:
+        assert set(archive.namelist()) == {f.name for f in (ROOT / "site").iterdir()}
+        for name in archive.namelist():
+            assert archive.read(name) == (ROOT / "site" / name).read_bytes()
+
+
+def check_data(page):
+    audit = json.loads((ROOT / "scripts/video-curator/raw_candidates.json").read_text("utf8"))
+    videos, arts = page.evaluate("[videos,articles]")
+    assert len(videos)==38 and len(arts)==13
+    assert [sum(v["tier"].startswith(t) for v in videos) for t in "SAB"]==[12,17,9]
+    assert len({v["bv"] for v in videos}) == len({v["id"] for v in videos}) == len(videos)
+    assert sorted(a["order"] for a in arts) == list(range(1,len(arts)+1))
+    assert all(a["reason"] and 0 < a["score"] <= 100 for a in arts)
+    assert page.evaluate("toc.length===186 && guides.length===10 && tools.length===8")
+    assert page.evaluate("videos.every(v=>refSection(v.sectionId) && parseInt(v.sectionId)===v.chapter)")
+    assert page.evaluate("articles.slice(10).every(a=>a.linkedPages.every(([id,n,p])=>refSection(id)[2]===p))")
+    scores = [v["qualityScore"] for v in videos]
+    assert scores == sorted(scores, reverse=True)
+    counts = [0]*10
+    for rank,v in enumerate(videos,1):
+        assert re.fullmatch("BV[0-9A-Za-z]{10}",v["bv"]) and v["verified"] is True
+        log = audit["views"][v["bv"]]
+        d = log["data"]
+        assert log["code"] == 0 and log["http"] == 200 and v["verifiedDate"] == log["time"][:10]
+        assert (v.get("userPick") or d["desc"].strip(" -\r\n")) and d["title"] == v["title"] and d["owner"]["name"] == v["uploader"]
+        assert d["duration"] == v["durationSec"] and v["editorNote"] and v["tags"]
+        assert not v["watchFrom"] or v["watchFrom"] in d["desc"]
+        for key,field in zip(["views","likes","favorites","coins"],["view","like","favorite","coin"]):
+            assert v[key] == d["stat"][field]
+        assert abs(v["favRate"]-v["favorites"]/max(1,v["views"])) < 1e-7
+        score = v["qualityScore"]
+        parts = v["scoreBreakdown"]
+        limits = dict(density=40, beginner=25, practice=20, community=15)
+        assert parts.keys()==limits.keys() and all(0 <= parts[k] <= limit for k,limit in limits.items())
+        assert sum(parts.values()) == score and v["tier"] == ("S级·必看" if score>=84 else "A级·推荐" if score>=72 else "B级·拓展")
+        counts[v["chapter"]-1] += 1
+        assert v["overallRank"] == rank and v["chapterRank"] == counts[v["chapter"]-1]
+    assert counts==[3,9,2,3,4,3,4,4,3,3]
+    print("Videos", len(videos), counts, "Articles",len(arts))
+    return videos, arts, counts
+
+
+def contrast(fg,bg):
+    def luminance(color):
+        rgb = [int(x)/255 for x in re.findall(r"\d+",color)]
+        assert len(rgb)==3,color
+        return sum(weight*(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4)
+                   for weight,v in zip((.2126,.7152,.0722),rgb))
+    low,high=sorted([luminance(fg),luminance(bg)])
+    return (high+.05)/(low+.05)
+
+
+def check_palette(page,go):
+    theme = page.evaluate("[document.documentElement.dataset.theme,document.documentElement.dataset.accent]")
+    ratios=[]
+    for route,selector in [("home",".mini-badge:not(.soft),.bulletin-meta strong"),("chapter/2",".btn-pill.solid"),
+                           ("article/2",".primary"),("videos",".bpill.accent")]:
+        go(route)
+        styles=page.locator(selector).evaluate_all("els=>els.map(e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor])")
+        assert styles and all(fg=="rgb(255, 255, 255)" for fg,bg in styles),styles
+        ratios.extend(contrast(fg,bg) for fg,bg in styles)
+        assert page.evaluate("""[...document.querySelectorAll('.studio-bg,.car,.collage-cell,.bulletin-image')].every(el=>
+            !getComputedStyle(el).filter.includes('invert'))""")
+    assert min(ratios)>=4.5 and len(set(ratios))==1,(theme,ratios)
+    text=page.evaluate("""() => ['.total-score','.rank-stamp','[data-act="clear-video"]'].map(sel=>{
+        const el=document.querySelector(sel);
+        return [getComputedStyle(el).color,getComputedStyle(el.closest('.video-card')||document.body).backgroundColor];
+    })""")
+    lowest=min(contrast(*pair) for pair in text)
+    assert lowest>=4.5,(theme,text)
+    print(*theme,f"white on accent {min(ratios):.2f}, accent text {lowest:.2f}")
+
+
+def check_ink_wash(page, go):
+    go("home")
+    assert page.locator("#inkBackdrop").evaluate("""svg=>{
+        const s=getComputedStyle(svg), fog=getComputedStyle(svg.querySelector('.mist'));
+        return s.pointerEvents==='none' && s.zIndex==='0' && s.position==='fixed' &&
+            document.documentElement.dataset.motion==='reduced' &&
+            (fog.animationName==='none' || fog.animationPlayState==='paused') &&
+            Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth;
+    }""")
+    assert page.locator(".resonance").evaluate("""el=>{
+        const titles=el.querySelectorAll('h3');
+        return el.scrollWidth<=el.clientWidth && getComputedStyle(el,'::before').content.includes('工') &&
+            titles.length===3 && [...titles].every(h=>{
+                const a=h.getBoundingClientRect(),b=h.querySelector('svg').getBoundingClientRect();
+                return Math.abs(a.top+a.bottom-b.top-b.bottom)<2 && getComputedStyle(h).whiteSpace==='nowrap';
+            });
+    }""")
+
+
+def check_motion(page, go):
+    def active(n):
+        assert page.inner_text(".bulletin-page") == f"{n:02} / 05"
+        assert page.locator(f'.bulletins [data-slide="{n-1}"][aria-current=true]').count() == 2
+        assert page.locator(".bulletin-slide:not([inert]) .bulletin-mark").inner_text() == marks[n-1]
+
+    def mode(value):
+        page.wait_for_selector(f'html[data-motion="{value}"]')
+        assert page.locator(f'[data-set-motion="{value}"]').get_attribute("aria-pressed") == "true"
+
+    def canvas():
+        return page.locator("#windTunnelCanvas").evaluate("c=>c.toDataURL().slice(-8000)")
+
+    marks = ["939.2", "FSEC", "#33", "v1.1", "927.61"]
+    assert page.locator(".bulletin-slide").count() == 5
+    assert page.locator(".bulletin-mark").all_text_contents() == marks
+    assert page.locator(".bulletin-slide a").evaluate_all("els=>els.map(a=>a.hostname)") == [
+        "www.formulastudent.cn", "www.formulastudent.cn", "www.formulastudent.de",
+        "www.formulastudent.cn", "www.sae-china.org"]
+    assert page.locator("#windTunnelCanvas").evaluate("""c=>c.width>0 && c.height>0 &&
+        c.width<=2*c.clientWidth && c.height<=2*c.clientHeight &&
+        c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0)""")
+    mode("reduced")
+    assert page.is_disabled('[data-set-motion="full"]')
+    frame = canvas()
+    page.wait_for_timeout(120)
+    assert frame == canvas()
+    page.evaluate("setAccent('indigo')")
+    assert canvas() != frame
+    page.evaluate("setAccent('cinnabar')")
+    active(1)
+    page.click(".bulletin-next")
+    active(2)
+    page.click('.bulletin-index [data-slide="3"]')
+    active(4)
+    page.click('.bulletin-caption [data-act="notice"]')
+    assert page.is_visible("#noticeModal[open]")
+    page.keyboard.press("Escape")
+    page.click(".bulletin-prev")
+    active(3)
+    page.keyboard.press("ArrowRight")
+    active(4)
+    page.click('.bulletin-dots [data-slide="0"]')
+    page.keyboard.press("ArrowLeft")
+    active(5)
+    page.click(".bulletin-next")
+    active(1)
+    page.click(".bulletin-all")
+    assert page.is_visible("#noticeModal[open]")
+    page.keyboard.press("Escape")
+
+    page.emulate_media(reduced_motion="no-preference")
+    mode("full")
+    assert page.locator("#inkBackdrop .mist").evaluate("e=>getComputedStyle(e).animationDuration==='38s'")
+    for value in ["reduced","full"]:
+        page.click(f'[data-set-motion="{value}"]')
+        mode(value)
+        page.reload()
+        mode(value)
+    page.mouse.move(1,1)
+    page.evaluate("scrollTo({top:0,behavior:'instant'})")
+    go("home")
+    page.wait_for_function("document.querySelector('.studio-stats [data-count]').textContent==='10'")
+    assert page.locator("[data-count]").all_text_contents() == ["10","186","13","38","12"]
+    frame = canvas()
+    fps = page.evaluate("""async () => {
+        const start = await new Promise(requestAnimationFrame);
+        let end;
+        for(let i=0; i<90; i++) end=await new Promise(requestAnimationFrame);
+        return 90000/(end-start);
+    }""")
+    print(f"Hero rAF sample, 90 intervals at 1440px: {fps:.1f} fps")
+    page.mouse.move(1120,180)
+    page.wait_for_timeout(130)
+    assert canvas() != frame
+    assert page.locator(".studio-bg").evaluate("el=>parseFloat(el.style.translate)<0")
+    page.evaluate("""() => {
+        Object.defineProperty(document, 'hidden', {value:true, configurable:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    frame = canvas()
+    page.wait_for_timeout(100)
+    assert frame == canvas() and page.locator(".bulletin-stage.is-hidden").count()==1
+    page.evaluate("delete document.hidden; document.dispatchEvent(new Event('visibilitychange'))")
+    page.wait_for_timeout(120)
+    assert canvas()!=frame
+    for sel in [".pillar", ".podium-card"]:
+        card = page.locator(sel).first
+        card.hover(position={"x":32,"y":32})
+        assert card.evaluate("el=>el.classList.contains('is-tilted') && el.style.getPropertyValue('--mx')")
+        page.mouse.move(1,1)
+        assert not card.evaluate("el=>el.classList.contains('is-tilted')")
+    page.wait_for_selector(".studio-hero.is-paused")
+    frame = canvas()
+    page.wait_for_timeout(110)
+    assert frame == canvas()
+    page.locator(".bulletin-next").hover()
+    clock = """() => getComputedStyle(document.querySelector('.bulletin-dots [aria-current=true] i'),
+        '::before').animationPlayState"""
+    assert page.evaluate(clock) == "paused"
+    page.click(".bulletin-next")
+    page.mouse.move(1,1)
+    assert page.evaluate(clock) == "paused"
+    page.evaluate("document.activeElement.blur()")
+    assert page.evaluate(clock) == "running"
+    page.wait_for_function("document.querySelector('.bulletin-page').textContent==='03 / 05'", timeout=8500)
+    active(3)
+    page.locator(".anatomy-card").evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+    dots, rows = page.locator(".tag i"), page.locator(".hotspot-list a")
+    assert dots.count() == rows.count() == 5
+    for dot, row in [(0,0),(1,1),(2,2),(2,3),(3,4),(4,4)]:
+        dots.nth(dot).hover()
+        assert rows.nth(row).evaluate("el=>el.classList.contains('is-linked')")
+        rows.nth(row).hover()
+        assert dots.nth(dot).evaluate("el=>el.closest('.tag').classList.contains('is-linked')")
+    for route in ["videos","articles","library","home"]:
+        page.evaluate("r=>location.hash=r",route)
+        page.wait_for_selector(f'nav [href="#{route}"][aria-current]')
+        page.evaluate("scrollTo({top:document.body.scrollHeight,behavior:'instant'})")
+        assert page.evaluate("""$$('.reveal').length>0 && $$('.reveal').every(e=>
+            +getComputedStyle(e).opacity>0 && e.getBoundingClientRect().height>0)""")
+    page.emulate_media(reduced_motion="reduce")
+    mode("reduced")
+    assert page.evaluate("$$('.reveal').every(el=>el.classList.contains('is-visible'))")
+    go("home")
+    print("Motion, wind tunnel, autoplay, navigation, notice, hotspot links and rapid scroll passed")
+
+
+def check_carousel_layout(page, width):
+    frame, index = [page.locator(sel).bounding_box() for sel in (".bulletin-frame", ".bulletin-index")]
+    assert (index["y"] >= frame["y"] + frame["height"] - 1) == (width<=980)
+    assert index["x"] + index["width"] <= width
+    assert page.evaluate("""$$('.bulletin-slide').every(el=>{
+        const rect = sel => el.querySelector(sel).getBoundingClientRect();
+        const frame=el.getBoundingClientRect();
+        const image=rect('.bulletin-image'), caption=getComputedStyle(el.querySelector('.bulletin-caption'));
+        return Math.abs(image.height-frame.height)<=2 && Math.abs(image.width-frame.width)<=2 &&
+            Math.abs(image.top-frame.top)<=1 && Math.abs(image.left-frame.left)<=1 &&
+            getComputedStyle(el.querySelector('.bulletin-image')).backgroundSize==='cover' &&
+            caption.backdropFilter==='none' && caption.borderTopWidth==='0px' &&
+            caption.backgroundImage==='none' && caption.backgroundColor==='rgba(0, 0, 0, 0)' &&
+            rect('.bulletin-caption').top > rect('.bulletin-mark').bottom &&
+            rect('.bulletin-actions').bottom <= frame.bottom-48 &&
+            rect('.bulletin-caption').bottom <= frame.bottom+1 &&
+            rect('p').bottom <= frame.bottom-48 &&
+            rect('h3').right <= frame.right && el.scrollWidth <= el.clientWidth+1;
+    })"""),width
+
+
+def check_resonance(page, go, snap):
+    assert page.evaluate("""['.studio-hero','footer'].every(sel=>{
+        const curb=getComputedStyle(document.querySelector(sel),'::before');
+        return curb.height==='3px' && curb.backgroundImage.includes('repeating-linear-gradient');
+    })""")
+    assert page.locator('.pit-mini[href="#library"] .pit-led').count()==10
+    assert page.locator('.plate-key svg').count()==1
+    assert all(t in page.inner_text('.plate-key') for t in ('SAE J670','FS SPEC','+X 前进','+Y 左','+Z 上'))
+    assert page.inner_text('.resonance .vstamp')=='车房·共鸣'
+    assert page.locator('.resonance a').evaluate_all('els=>els.map(a=>a.hash)')==['#chapter/2','#article/2','#library']
+    page.evaluate("scrollTo(0,document.body.scrollHeight)")
+    snap("home_resonance",False)
+    go("library")
+    assert "PIT-WALL READINESS" in page.inner_text(".pit-wall")
+    assert page.locator(".pit-volumes a").evaluate_all("els=>els.map(a=>a.hash)")==[f"#chapter/{i}" for i in range(1,11)]
+    assert page.locator(".pit-wall .pit-led").count()==10
+    assert "0 / 30" in page.inner_text(".pit-heading")
+    for n in range(1,4):
+        go("chapter/2")
+        page.locator("[data-done]").nth(n-1).check()
+        go("library")
+        assert f"{n} / 30" in page.inner_text(".pit-heading")
+        assert page.locator('.pit-volumes a[href="#chapter/2"] .'+('passed' if n==3 else 'active')).count()==1
+    assert "1 / 10 卷" in page.inner_text(".pit-heading")
+    for parent in (".pit-volumes",".panel-row"):
+        assert "TECH PASS" in page.inner_text(parent+' a[href="#chapter/2"]')
+    snap("library_pitwall")
+    go("home")
+    assert "3 / 30" in page.inner_text(".pit-mini")
+    assert page.locator(".pit-mini .passed").count()==1
+    assert "TECH PASS" in page.inner_text('.topic-card[href="#chapter/2"]')
+    go("chapter/2")
+    for box in page.locator("[data-done]").all():
+        box.uncheck()
+    go("home")
+    assert "0 / 30" in page.inner_text(".pit-mini") and not page.locator(".tech-pass").count()
+
+
+def check_swipe(page):
+    frame = page.locator(".bulletin-frame")
+    frame.evaluate("el=>el.scrollIntoView({block:'center'})")
+    box = frame.bounding_box()
+    touch = page.context.new_cdp_session(page)
+    for start,end,expected in [(290,85,"02"),(85,290,"01")]:
+        for kind,x in [("touchStart",start),("touchMove",end),("touchEnd",None)]:
+            points = [] if x is None else [{"x":x,"y":box["y"]+64}]
+            touch.send("Input.dispatchTouchEvent", {"type":kind,"touchPoints":points})
+        assert page.inner_text(".bulletin-page") == expected+" / 05"
+    touch.detach()
+
+
+def check_covers(page, go, offline):
+    def images(selector, names):
+        actual = page.locator(selector).evaluate_all("""els=>els.map(el=>{
+            const style=getComputedStyle(el);
+            if (!el.offsetHeight || !el.offsetWidth || style.filter.includes('invert')) return '';
+            return style.backgroundImage.match(/url\\("([^"]+)"\\)/)?.[1] || '';
+        })""")
+        assert len(actual) == len(names), selector
+        for url, name in zip(actual,names):
+            path = ROOT / "assets" / (name+".webp")
+            expected = ("data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode()
+                        if offline else (ROOT/"site"/path.name).as_uri())
+            assert url == expected, (selector,name,url[:50])
+    volumes = [f"vol-{n:02}" for n in range(1,11)]
+    go("home")
+    images(".topic-card .topic-cover",volumes)
+    assert page.evaluate("""$$('.topic-cover').every(e=>Math.abs(e.offsetHeight-e.offsetWidth*9/16)<1)""")
+    images(".studio-bg",["garage"])
+    go("library")
+    images(".volume-thumb",volumes)
+    for n,name in enumerate(volumes,1):
+        go(f"chapter/{n}")
+        images(".volume-banner",[name])
+    for route in ["articles","tools","videos","machining"]:
+        go(route)
+        images(".dark-banner",["mach-l1" if route=="machining" else "cover-"+route])
+    images(".mach-cover",[f"mach-l{i}" for i in range(1,5)])
+    for g in page.evaluate("machiningGuides"):
+        go("machining/"+g["id"])
+        images(".module-banner-bg",["mach-"+g["layer"].lower()])
+    go("resources")
+    assert page.locator(".media-credits li").count()==25
+    assert page.locator(".media-credits a").count()==22
+    go("home")
+    print("Cover mappings passed", "offline" if offline else "static")
+
+
+def check_resources_v7(page, go, snap):
+    audit = json.loads((ROOT / "scripts/resource-curator/sites_audit.json").read_text("utf8"))
+    ok_urls = {r["url"] for r in audit if r["http"] == 200}
+    sites = page.evaluate("curatedSites")
+    assert len(sites) >= 20, len(sites)
+    for s in sites:
+        assert s["url"] in ok_urls, s
+    go("home")
+    assert page.evaluate("""$$('.route-cover').length===3 && $$('.route-cover').every(e=>e.offsetHeight>80 && !getComputedStyle(e).filter.includes('invert'))""")
+    assert page.evaluate("""$$('.scrut-cover').length===4 && $$('.scrut-cover').every(e=>e.offsetHeight>80 && !getComputedStyle(e).filter.includes('invert'))""")
+    page.locator(".route-grid").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+    snap("home_routes", False)
+    page.locator(".scrut-section").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+    snap("home_scrutineering", False)
+    go("resources")
+    assert page.locator(".resources-banner").count() == 1
+    assert page.evaluate("!getComputedStyle($('.resources-banner')).filter.includes('invert')")
+    assert page.locator(".site-card").count() == len(sites)
+    snap("resources_hub")
+    page.click('[data-site-cat="开源仿真与车队代码"]')
+    expected = sum(s["cat"] == "开源仿真与车队代码" for s in sites)
+    assert page.locator(".site-card").count() == expected
+    page.click('[data-site-cat="全部"]')
+    assert page.locator(".site-card").count() == len(sites)
+    for term in ["Airfoil", "KiCad", "OpenFOAM"]:
+        page.keyboard.press("Control+k")
+        page.fill("#finder input", term)
+        assert page.locator('.matches a[href^="#resources/site-"]').count() >= 1, term
+        page.keyboard.press("Escape")
+    page.set_viewport_size({"width": 390, "height": 844})
+    go("resources")
+    assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
+    snap("mobile_resources")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    go("home")
+    print(f"Resources v7 passed: {len(sites)} verified sites, 3 route covers, 4 scrutineering covers")
+
+
+def check_v9_explainer(page, go, snap):
+    must = ["BV1hwzZByEHf", "BV1Pt411h7zv", "BV1144y1W7i7", "BV1NuyTzxEXe", "BV12V411H7eL"]
+    picks = page.evaluate("videos.filter(v=>v.userPick).map(v=>[v.bv, v.aid, v.id])")
+    assert {b for b, _, _ in picks} == set(must) and all(a for _, a, _ in picks), picks
+    pilot_id = next(i for b, _, i in picks if b == "BV1hwzZByEHf")
+    go("videos")
+    assert page.locator(".pilot-link").count() == 1
+    assert page.locator(".diagram-badge").count() == 1
+    for term, expected_bv in [
+        ("av41331573", "BV1Pt411h7zv"),
+        ("莞翎", "BV1hwzZByEHf"),
+        ("CATIA", "BV12V411H7eL"),
+        ("头枕", "BV1NuyTzxEXe"),
+        ("BV1hwzZByEHf", "BV1hwzZByEHf"),
+    ]:
+        page.fill("#videoQuery", term)
+        assert page.locator(f'.video-card[data-bv="{expected_bv}"]').count() == 1, term
+    page.fill("#videoQuery", "莞翎")
+    snap("videos_search")
+    page.click('[data-act="clear-query"]')
+    assert page.locator(".video-card").count() == 38
+
+    go(f"watch/{pilot_id}")
+    page.wait_for_selector(".explainer")
+    assert page.locator("[data-step]").count() == 6
+    assert page.locator("[data-play]").count() == 1
+    assert page.locator(".ex-cards > div").count() == 3
+    assert page.locator(".ex-route > div").count() == 6
+    assert page.locator(".ex-series a").count() >= 5
+    assert page.locator(".match-reason").count() >= 1
+    page.locator(".explainer").evaluate("el=>el.scrollIntoView({block:'start',behavior:'instant'})")
+    snap("watch_pilot_stage1", False)
+    page.click('[data-step="2"]')
+    assert page.locator('[data-layer="3"]').count() == 1
+    assert "三角" in page.inner_text(".ex-stage h3")
+    page.locator(".explainer").evaluate("el=>el.scrollIntoView({block:'start',behavior:'instant'})")
+    snap("watch_pilot_stage3", False)
+    page.click('[data-step="5"]')
+    assert page.locator('[data-layer="6"]').count() == 1
+    assert "5 秒" in page.inner_text(".ex-stage h3")
+    page.locator(".explainer").evaluate("el=>el.scrollIntoView({block:'start',behavior:'instant'})")
+    snap("watch_pilot_stage6", False)
+    for box in page.locator(".ex-check input").all():
+        box.check()
+    assert "5 / 5" in page.inner_text(".ex-check output") and "PRE-CHECK PASS" in page.inner_text(".ex-check output")
+    for box in page.locator(".ex-check input").all():
+        box.uncheck()
+    page.set_viewport_size({"width": 390, "height": 844})
+    go(f"watch/{pilot_id}")
+    assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
+    page.locator(".explainer").evaluate("el=>el.scrollIntoView({block:'start',behavior:'instant'})")
+    snap("mobile_watch_explainer", False)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    go("home")
+    print(f"v9 explainer passed: 5 user videos (38 total), pilot BV1hwzZByEHf (#{pilot_id}) 6-stage interactive SVG")
+
+
+def check_machining(page,go,snap):
+    audit=json.loads((ROOT/"scripts/machining-curator/sources_audit.json").read_text("utf8"))
+    urls={r["url"] for r in audit if r["http"]==200 and 80<=len(r["excerpt"])<=250}
+    assert 8<=len(urls)==len(audit)<=12
+    data=page.evaluate("machiningGuides")
+    assert 12<=len(data)<=16 and len({g["id"] for g in data})==len(data)
+    go("machining")
+    snap("machining_home")
+    for layer in ["L1","L2","L3","L4"]:
+        count=sum(g["layer"]==layer for g in data)
+        assert 3<=count<=4
+        page.click(f'.mach-options [data-layer="{layer}"]')
+        assert page.locator(".mach-grid a:visible").count()==count
+        assert page.locator(f'[data-level="{layer}"]:visible').count()==count
+    page.click('.mach-options [data-layer=""]')
+    assert page.locator(".mach-grid a:visible").count()==len(data)
+    for g in data:
+        go("machining/"+g["id"])
+        refs=[s["url"] for s in g["sources"]]
+        assert refs and set(refs)<=urls
+        assert page.locator('.mach-detail a[target="_blank"][rel="noopener noreferrer"]').evaluate_all("els=>els.map(e=>e.href)")==refs
+        for key,sel in [('rules','tbody tr'),('pitfalls','div:nth-child(even)'),('checklist','input')]:
+            assert page.locator(f".mach-{key} {sel}").count()==len(g[key])>0
+    go("machining/m-06")
+    snap("machining_detail")
+    page.click(".mach-actions .star")
+    go("saved")
+    assert page.locator('main a[href="#machining/m-06"]').count()==1
+    page.click('main [data-save="machining/m-06"]')
+    for term in ["7075","H7","阳极氧化","线切割","千分尺"]:
+        page.keyboard.press("Control+k")
+        page.fill("#finder input",term)
+        assert page.locator('.matches a[href^="#machining/m-"]').count(),term
+        page.keyboard.press("Escape")
+    for width in [390,1024,1440]:
+        page.set_viewport_size({"width":width,"height":844})
+        go("home")
+        assert page.evaluate("""$$('.resonance h3').length===3 && $$('.resonance h3').every(h=>{
+            const a=h.getBoundingClientRect(),b=h.querySelector('svg').getBoundingClientRect();
+            return Math.abs(a.top+a.bottom-b.top-b.bottom)<2 && getComputedStyle(h).whiteSpace==='nowrap'
+        })""")
+        if width>390:
+            assert page.evaluate("""(()=>{const links=$$('header nav a');
+              return links.length===6 && new Set(links.map(a=>a.offsetTop)).size===1 &&
+                links.every(a=>a.offsetWidth && getComputedStyle(a).whiteSpace==='nowrap') &&
+                $('nav').getBoundingClientRect().right <= $('[data-act="search"]').getBoundingClientRect().left
+            })()"""),width
+        else:
+            go("machining")
+            snap("mobile_machining")
+            for i in range(3):
+                page.click(f'[data-table="{i}"]')
+                assert page.inner_text("#quick-sheet th:first-child")==page.evaluate(f"machTables[{i}].columns[0]")
+                assert page.locator("#quick-sheet .mach-scroll").evaluate("""el=>{
+                    el.scrollLeft=40;return el.scrollLeft>0 && document.documentElement.scrollWidth<=innerWidth
+                }""")
+    page.set_viewport_size({"width":1440,"height":900})
+    go("home")
+    print("Machining, bookmarks, search, tables, nav and resonance passed",len(data),len(urls))
+
+
+
+def main():
+    OUT.mkdir(exist_ok=True,parents=True)
+    check_package()
+    errors = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=CHROME)
+        ctx = browser.new_context(viewport={"width":1440,"height":900}, reduced_motion="reduce", offline=True)
+        ctx.grant_permissions(["clipboard-read","clipboard-write"])
+        page = ctx.new_page()
+        page.set_default_timeout(6500)
+        page.on("pageerror",lambda e: errors.append(str(e)))
+        page.on("console",lambda m: errors.append(m.text) if m.type=="error" else None)
+        page.on("request",lambda r: errors.append(r.url) if r.url.startswith(("https:","http:")) else None)
+        page.goto(HTML.as_uri())
+        page.wait_for_selector(".studio-hero")
+        videos,arts,counts = check_data(page)
+
+        def snap(name,top=True):
+            page.mouse.move(1,1)
+            if top:
+                page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+            page.evaluate("document.querySelector('#toast').textContent=''")
+            page.wait_for_timeout(80)
+            page.screenshot(path=OUT/(name+".png"))
+
+        def go(route):
+            page.evaluate("r=>{history.replaceState(null,'','#'+r);render()}", route)
+
+        def theme():
+            page.click('[data-act="theme"]')
+
+        check_motion(page,go)
+        check_ink_wash(page,go)
+        check_resonance(page,go,snap)
+        check_machining(page,go,snap)
+        check_covers(page,go,True)
+        check_resources_v7(page,go,snap)
+        check_v9_explainer(page,go,snap)
+        card_ids = "els=>els.map(el=>el.dataset.bv)"
+        top_three = [v["bv"] for v in videos[:3]]
+        assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
+        assert page.locator(".volume-number").all_text_contents()==[f"{i:02}" for i in range(1,11)]
+        assert page.evaluate("document.querySelector('.car').naturalWidth>1000 && document.querySelectorAll('.pillar').length===4")
+        assert page.evaluate("document.querySelector('.studio-stats').textContent.includes(videos.length+' 条')")
+        for mode in ("light","dark"):
+            if mode=="dark":
+                theme()
+            assert page.evaluate("document.documentElement.dataset.theme")==mode
+            assert page.evaluate("[...document.querySelectorAll('.car,.studio-bg')].every(el=>!getComputedStyle(el).filter.includes('invert'))")
+            snap("home_"+mode)
+            if mode=="light":
+                (ROOT/"首页预览.png").write_bytes((OUT/"home_light.png").read_bytes())
+            page.locator(".bulletins").evaluate("el=>el.scrollIntoView({block:'center'})")
+            snap("home_carousel_"+mode,False)
+            if mode=="light":
+                for si in range(1, 6):
+                    if si > 1:
+                        page.click(".bulletin-next")
+                    page.wait_for_timeout(560)
+                    snap(f"home_carousel_slide{si}",False)
+                page.click('.bulletin-dots [data-slide="0"]')
+                page.wait_for_timeout(560)
+            page.locator(".anatomy-card").evaluate("el=>el.scrollIntoView({block:'center'})")
+            snap("home_anatomy_"+mode,False)
+            if mode=="light":
+                page.evaluate("scrollTo(0,document.querySelector('.home-picks').offsetTop-100)")
+                snap("home_s_videos",False)
+                page.locator(".topic-grid").evaluate("""el=>{
+                    const head=el.closest('section').querySelector('.sec-head');
+                    scrollTo(0,head.getBoundingClientRect().top+scrollY-100);
+                }""")
+                snap("home_volumes",False)
+        for accent in ("indigo","cinnabar"):
+            page.click(f'[data-set-accent="{accent}"]')
+            assert page.evaluate("document.documentElement.dataset.accent")==accent
+        theme()
+        page.evaluate("scrollTo(0,0)")
+        page.click('[data-act="notice"]')
+        page.wait_for_selector("#noticeModal[open]")
+        snap("notice_modal")
+        page.click('[data-nm-tab="timeline"]')
+        assert "阶段" in page.inner_text("#noticeModal")
+        page.click('[data-act="notice-ack"]')
+        assert not page.is_visible("#noticeModal")
+        page.keyboard.press("Control+k")
+        page.fill("#finder input","刹车")
+        assert "制动" in page.inner_text(".matches")
+        for term in (videos[0]["bv"],videos[0]["uploader"],videos[0]["tier"],videos[0]["tags"][0]):
+            page.fill("#finder input",term)
+            assert page.locator(f'.matches a[href="#watch/{videos[0]["id"]}"]').count()==1,term
+        page.fill("#finder input","2.3.3")
+        page.click('.matches a[href="#chapter/2/2.3.3"]')
+        assert page.locator(".toc a").first.get_attribute("href")==BOOK.as_uri()+"#page=83"
+        with ctx.expect_page() as pdf_tab:
+            page.locator(".toc a").first.click()
+        pdf_tab.value.wait_for_url(BOOK.as_uri()+"#page=83",wait_until="commit")
+        pdf_tab.value.close()
+        page.bring_to_front()
+        page.locator(".done input").first.check()
+        page.locator("summary").first.click()
+        page.locator("textarea").first.fill("QA测试记录 2026")
+        page.reload()
+        assert page.locator("textarea").first.input_value()=="QA测试记录 2026"
+        assert "1 / 3" in page.inner_text("#progress")
+        go("chapter/2")
+        snap("chapter_detail")
+        snap("chapter_ch2")
+        for n in range(1,11):
+            go(f"chapter/{n}")
+            assert not page.locator(".collage").count()
+            if n<=4:
+                assert page.locator(f".blueprint.p{n-1}").count()==1
+            else:
+                panel=page.locator(".telemetry")
+                first=next(v for v in videos if v["chapter"]==n)
+                assert panel.locator(f'a[href="#watch/{first["id"]}"]').count()==1
+                matches=[i for i,a in enumerate(arts) if a["linkedChapter"]==n]
+                links=panel.locator('a[href^="#article/"]')
+                assert links.count()==int(bool(matches))
+                if matches:
+                    assert links.first.get_attribute("href")==f"#article/{matches[0]}"
+        go("chapter/6")
+        page.locator(".done input").first.check()
+        assert page.locator(".telemetry progress").get_attribute("value")=="1"
+        snap("chapter_ch6")
+        page.locator(".done input").first.uncheck()
+        assert page.locator(".telemetry progress").get_attribute("value")=="0"
+        go("chapter/9")
+        snap("chapter_ch9")
+        go("articles")
+        assert page.locator(".step").all_inner_texts()==[f"STEP {i:02}" for i in range(1,len(arts)+1)]
+        snap("articles_list")
+        page.click('[data-art-sort="零基础优先"]')
+        assert page.evaluate("Array.from(document.querySelectorAll('.article-card'),el=>articles[+el.hash.split('/')[1]].level).join('').indexOf('低门槛零基础')===-1")
+        page.click('[data-art-sort="系统分类"]')
+        ordered = page.evaluate("Array.from(document.querySelectorAll('.article-card'),el=>articles[+el.hash.split('/')[1]].linkedChapter)")
+        assert ordered==sorted(ordered)
+        page.click('[data-art-cat="空气动力学"]')
+        assert page.locator(".article-card").count()==sum(a["category"]=="空气动力学" for a in arts)
+        page.click('[data-art-cat="全部"]')
+        page.click('[data-art-sort="推荐阅读顺序"]')
+        go("article/2")
+        snap("article_detail")
+        assert page.locator(".reading-guide .doc-analogy").count()==1
+        page.click(".article-toc summary")
+        assert page.is_visible('.article-toc [data-jump="point-0"]')
+        snap("article_toc")
+        page.click('.article-toc [data-jump="point-0"]')
+        page.wait_for_function("document.querySelector('#point-0').getBoundingClientRect().top<160")
+        assert page.evaluate("getComputedStyle(document.querySelector('.article-page aside')).position==='sticky'")
+        page.wait_for_function("""() => {
+            const bar=document.querySelector('.reading-progress');
+            return +bar.ariaValueNow>0 && +bar.ariaValueNow<100 &&
+                Math.abs(bar.getBoundingClientRect().width/bar.parentElement.clientWidth - bar.ariaValueNow/100)<.01;
+        }""")
+        snap("article_reading",False)
+        page.locator(".citation").first.click()
+        assert page.evaluate("document.activeElement.id==='ref-1'")
+        page.evaluate("scrollTo(0,document.body.scrollHeight)")
+        page.wait_for_function("document.querySelector('.reading-progress').ariaValueNow==='100'")
+        page.click(".article-toc summary")
+        assert not page.is_visible('.article-toc [data-jump="point-0"]')
+        go("article/9")
+        page.click('.citation[data-jump="ref-2"]')
+        assert page.evaluate("document.activeElement.id==='ref-2' && document.querySelector('#ref-2 a').hostname==='github.com'")
+        go("article/2")
+        page.click('[data-act="copy-md"]')
+        page.wait_for_function("document.querySelector('#toast').textContent.includes('已复制')")
+        assert page.evaluate("async()=> (await navigator.clipboard.readText()).replaceAll('\\r','') === articleToMarkdown(articles[2])")
+        go("tools")
+        page.wait_for_selector("#chart-tire svg")
+        page.wait_for_selector("#chart-aero svg")
+        before=page.inner_text("#ct-kpis")
+        page.fill("#ct-xfer","20")
+        assert before!=page.inner_text("#ct-kpis")
+        page.fill("#ct-xfer","67")
+        snap("tools_charts")
+        go("calc/1")
+        assert "1,000" in page.inner_text("#results")
+        bar = page.locator(".bm-fill")
+        before = bar.get_attribute("style")
+        page.fill('[data-range="0"]',"1000")
+        assert page.input_value("#ci-0")=="1000" and "2,000" in page.inner_text("#results")
+        assert bar.get_attribute("style")!=before
+        page.fill("#ci-0","500")
+        assert page.input_value('[data-range="0"]')=="500"
+        with page.expect_download() as dl:
+            page.click('[data-act="download"]')
+        assert "1000" in Path(dl.value.path()).read_text("utf8")
+        snap("calc_detail")
+        go("calc/3")
+        page.fill("#ci-3","5")
+        assert "失效" in page.inner_text("#results") and page.is_disabled('[data-act="download"]')
+        page.fill("#ci-3","")
+        assert page.is_disabled('[data-act="download"]')
+        go("calc/0")
+        page.fill("#ci-0","1")
+        assert page.is_enabled('[data-act="download"]')
+        page.fill("#ci-0","0")
+        assert page.is_disabled('[data-act="download"]')
+        page.fill("#ci-0","300")
+        go("videos")
+        assert page.locator(".video-card").evaluate_all(card_ids)==[v["bv"] for v in videos]
+        assert page.locator(".podium-card").evaluate_all(card_ids)==top_three
+        for i,v in enumerate(videos[:3]):
+            card=page.locator(".podium-card").nth(i)
+            assert card.locator(".vc-foot a").first.get_attribute("href")==f'#watch/{v["id"]}'
+            assert card.locator(".vc-foot a").last.get_attribute("href")==f'https://www.bilibili.com/video/{v["bv"]}/'
+            assert v["uploader"] in card.inner_text() and v["durationText"] in card.inner_text()
+        assert page.locator(".rank-group .video-card").evaluate_all(card_ids)==[v["bv"] for v in videos[3:]]
+        assert page.locator(".filter-system b").all_text_contents()==list(map(str,[38]+counts))
+        check_palette(page,go)
+        snap("videos_wall")
+        page.click('[data-set-accent="indigo"]')
+        check_palette(page,go)
+        snap("videos_light_indigo")
+        page.click('[data-set-accent="cinnabar"]')
+        theme()
+        check_palette(page,go)
+        snap("videos_dark")
+        page.click('[data-set-accent="indigo"]')
+        check_palette(page,go)
+        snap("videos_indigo")
+        page.click('[data-set-accent="cinnabar"]')
+        theme()
+        page.click('[data-filter="tier"][value="S级·必看"]')
+        assert not page.locator(".podium").count()
+        assert page.locator(".video-card").count()==12
+        assert page.locator(".filter-system b").all_text_contents()==list(map(str,[12]+[
+            sum(v["chapter"]==n for v in videos[:12]) for n in range(1,11)]))
+        page.click('.catalog-bar [data-act="clear-video"]')
+        page.click('[data-filter="view"][value="按系统分组"]')
+        assert not page.locator(".podium").count()
+        assert page.locator(".rank-group").evaluate_all("gs=>gs.map(g=>g.querySelectorAll('.video-card').length)")==counts
+        snap("videos_grouped")
+        for key,value in (("system","空气动力学"),("level","零基础"),("tier","S级·必看")):
+            page.click(f'[data-filter="{key}"][value="{value}"]')
+        expected=[v["bv"] for v in videos if v["level"]=="零基础" and v["chapter"]==9 and v["tier"].startswith("S")]
+        assert expected and page.locator(".video-card").evaluate_all(card_ids)==expected
+        page.click('[data-filter="system"][value="驾驶与测试"]')
+        assert page.locator("#videoBoard .empty").count()==1
+        page.click('.catalog-bar [data-act="clear-video"]')
+        page.click('[data-filter="view"][value="阶梯总榜"]')
+        assert page.locator(".rank-group").count()==3
+        page.locator(".video-card h3 a").first.click()
+        page.wait_for_selector(".score-bars")
+        assert page.locator(".score-bars .track").count()==4
+        assert page.evaluate("""[...document.querySelectorAll('.track')].every(el=>
+            getComputedStyle(el,'::after').backgroundSize==='25% 100%')""")
+        assert page.evaluate("document.querySelector('.watch-pdf a').hash==='#page='+refSection(videos[0].sectionId)[2]")
+        assert videos[0]["bv"] in page.inner_text(".watch-page .eyebrow")
+        assert page.locator(".watch-pdf a").evaluate("a=>getComputedStyle(a).display==='inline-flex'")
+        snap("watch_detail")
+        page.click(".score-guide summary")
+        assert page.is_visible(".score-guide p")
+        page.click(".score-guide summary")
+        theme()
+        snap("watch_dark")
+        theme()
+        bad = page.evaluate("""() => {
+            window.qaRoutes = ['machining', ...machiningGuides.map(g=>'machining/'+g.id),
+                ...layerKeys.map(k=>'machining/'+k), ...machTables.map((_,i)=>'machining/table'+i),'home','articles','library','tools','videos','resources','saved',
+                ...articles.map((_,i)=>'article/'+i), ...guides.map((_,i)=>'chapter/'+(i+1)),
+                ...tools.map((_,i)=>'calc/'+i), ...videos.map(v=>'watch/'+v.id),
+                ...sources.map((_,i)=>'resources/'+i)];
+            qaRoutes.push(...toc.map(([id])=>'chapter/'+parseInt(id)+'/'+id));
+            return qaRoutes.filter(r=>{
+                history.replaceState(null,'','#'+r);
+                render();
+                const html = document.querySelector('main').innerHTML;
+                const section=r.split('/')[2];
+                if (section && r.startsWith('chapter/') && document.querySelector('.toc a').hash!=='#page='+refSection(section)[2]) return true;
+                if (r.startsWith('watch/')) {
+                    const v=videoById.get(+r.split('/')[1]);
+                    const expected=articles.flatMap((a,i)=>a.linkedChapter===v.chapter?['#article/'+i]:[]);
+                    const actual=[...document.querySelectorAll('.watch-reading a')].map(a=>a.hash);
+                    if (actual.join()!==expected.join() || document.querySelector('.watch-pdf a').hash!=='#page='+refSection(v.sectionId)[2]) return true;
+                }
+                if (r.startsWith('article/') && [...document.querySelectorAll('.citation')].some(b=>!document.getElementById(b.dataset.jump))) return true;
+                return !document.querySelector('h1') || html.includes('undefined') ||
+                    html.includes('[object Object]') || (r.startsWith('watch/') && !document.querySelector('.watch-page'));
+            });
+        }""")
+        assert not bad,bad
+        assert page.evaluate("new Set(qaRoutes).size>=286")
+        print("Routes checked",page.evaluate("qaRoutes.length"))
+        go("home")
+        for w in [320,360,980,981,390,768,1024,1440]:
+            page.set_viewport_size({"width":w,"height":844})
+            go("home")
+            check_carousel_layout(page,w)
+            check_ink_wash(page,go)
+            overflow=page.evaluate("""() => {
+                return [...qaRoutes,'grouped'].filter(r=>{
+                    videoFilter.view=r==='grouped'?'按系统分组':'阶梯总榜';
+                    history.replaceState(null,'','#'+(r==='grouped'?'videos':r));
+                    render();
+                    return Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)>innerWidth ||
+                        [...document.querySelectorAll('.vstamp')].some(el=>getComputedStyle(el).whiteSpace!=='nowrap');
+                });
+            }""")
+            print(f"width={w} overflow={overflow}")
+            assert not overflow,overflow
+            if w in (320,360,980,981):
+                continue
+            if w in (768,1024):
+                page.click('[data-filter="view"][value="阶梯总榜"]')
+                snap(f"videos_{w}")
+            if w>=1024:
+                assert page.evaluate("""Math.abs(document.querySelector('.filter-view').offsetTop -
+                    document.querySelector('.filter-level').offsetTop)<10""")
+            assert page.locator(".filter-system").evaluate("el=>new Set([...el.querySelectorAll('button')].map(b=>b.offsetTop)).size===1")
+            if w==390:
+                snap("mobile_grouped")
+                page.click('[data-filter="view"][value="阶梯总榜"]')
+                snap("mobile_videos")
+                first=page.locator(".podium-card").first.bounding_box()
+                assert first["y"]<780 and first["height"]<420
+                print("390px first card top/bottom",round(first["y"]),round(first["y"]+first["height"]))
+                assert page.locator(".filter-system").evaluate("""el=>el.scrollWidth>el.clientWidth &&
+                    getComputedStyle(el).flexWrap==='nowrap' && new Set([...el.querySelectorAll('button')].map(b=>b.offsetTop)).size===1""")
+                page.locator(".filter-system button").last.click()
+                assert page.locator(".filter-system").evaluate("el=>el.scrollLeft>0 && document.documentElement.scrollWidth===390")
+                assert page.locator(".video-card").count()==counts[-1]
+                page.click('.catalog-bar [data-act="clear-video"]')
+                assert page.locator(".filter-system").evaluate("el=>el.scrollLeft===0")
+                go("home")
+                snap("mobile_390")
+                check_swipe(page)
+                page.set_viewport_size({"width":390,"height":1170})
+                page.locator(".bulletin-frame").evaluate("el=>el.scrollIntoView({block:'center'})")
+                snap("mobile_carousel",False)
+                page.click(".bulletin-next")
+                page.wait_for_timeout(560)
+                snap("mobile_e27",False)
+                page.click(".bulletin-prev")
+                page.set_viewport_size({"width":390,"height":844})
+                go("articles")
+                snap("mobile_articles")
+                go("article/2")
+                page.locator(".citation").first.click()
+                assert page.locator(".references").evaluate("e=>e.getBoundingClientRect().top>110 && e.getBoundingClientRect().bottom<innerHeight")
+                snap("mobile_references",False)
+                go("chapter/6")
+                snap("mobile_chapter")
+                go("watch/"+str(videos[0]["id"]))
+                snap("mobile_watch")
+        mobile = ctx.new_cdp_session(page)
+        mobile.send("Emulation.setDeviceMetricsOverride", dict(width=390,height=844,deviceScaleFactor=3,mobile=True))
+        go("home")
+        page.wait_for_function("devicePixelRatio===3 && $('#windTunnelCanvas').width===780")
+        mobile.send("Emulation.clearDeviceMetricsOverride")
+        mobile.detach()
+        page.goto((ROOT/"site/index.html").as_uri()+"#videos")
+        page.wait_for_selector(".video-card")
+        check_covers(page,go,False)
+        go("videos")
+        assert page.locator(".video-card").count()==len(videos)
+        go("home")
+        assert page.locator(".bulletin-slide").count()==5
+        assert page.evaluate("$$('.bulletin-image').every(el=>getComputedStyle(el).backgroundImage.includes('.webp'))")
+        go("library")
+        assert page.locator(".pit-wall .pit-led").count()==10
+        go("chapter/2")
+        page.wait_for_selector("[data-page]")
+        page.set_input_files("#pdfFile", {"name":"bad.pdf","mimeType":"application/pdf","buffer":b"notpdf"})
+        page.wait_for_function("document.querySelector('#toast').textContent.includes('有效')")
+        page.set_input_files("#pdfFile",str(BOOK))
+        page.wait_for_selector('.toc a[href^="blob:"]')
+        assert page.locator('.toc a[href$="#page=83"]').count() >= 1
+        browser.close()
+    assert not errors, errors
+    print("ALL QA CHECKS PASSED!", OUT)
+
+
+if __name__ == "__main__":
+    main()

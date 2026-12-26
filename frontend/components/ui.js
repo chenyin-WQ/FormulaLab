@@ -1,0 +1,138 @@
+// 全局状态、辅助函数与通用 UI 组件
+'use strict';
+const $ = q => document.querySelector(q);
+const $$ = q => [...document.querySelectorAll(q)];
+const icon = (name, n = 18) =>
+  `<svg class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ''}</svg>`;
+const pad = n => String(n).padStart(2, '0');
+const navMap = {
+  home: '首页',
+  articles: '精读文章',
+  library: '原书专题',
+  machining: '机加工艺',
+  tools: '工程计算',
+  videos: '视频课堂'
+};
+const marks = ['car', 'box', 'gauge', 'activity', 'disc-3', 'thermometer', 'settings', 'cpu', 'wind', 'flag'];
+const chapterName = n => guides[n - 1][0];
+const chapterContents = n => toc.filter(t => parseInt(t[0]) === n);
+const refSection = id => toc.find(t => t[0] === id);
+const biliUrl = v => 'https://www.bilibili.com/video/' + v.bv + '/';
+
+let toastTimer, currentCalc = 0, latestCsv = null;
+let activeArticleCat = '全部';
+let activeSiteCat = '全部';
+let articleSort = '推荐阅读顺序';
+const videoFilter = { view: '阶梯总榜', system: '全部', level: '全部', tier: '全部' };
+const videoById = new Map(videos.map(v => [v.id, v]));
+const topVideos = videos.filter(v => v.tier.startsWith('S'));
+const escapeText = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+let activeNoticeTab = 'rules';
+let activeNoticeId = 'rule-01';
+
+function toast(msg) {
+  clearTimeout(toastTimer);
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  toastTimer = setTimeout(() => { el.textContent = ''; }, 2400);
+}
+function storeGet(key, fallback) {
+  try { return JSON.parse(localStorage.getItem('flab2.' + key)) ?? fallback; } catch { return fallback; }
+}
+function storeSet(key, val) {
+  try { localStorage.setItem('flab2.' + key, JSON.stringify(val)); return true; } catch { return false; }
+}
+
+const saved = new Set(storeGet('saved', []));
+const reviews = storeGet('reviews', {});
+const noticeSeen = storeGet('noticeSeen', false);
+
+const progressOf = n => guides[n - 1].slice(4).filter(([id]) => reviews[id]?.done).length;
+
+function starBtn(key) {
+  const on = saved.has(key);
+  return `<button class="star ${on ? 'on' : ''}" data-save="${key}" aria-pressed="${on}" aria-label="${on ? '取消收藏' : '收藏'}" title="${on ? '取消收藏' : '收藏'}">${icon('bookmark', 17)}</button>`;
+}
+
+function setTheme(mode) {
+  document.documentElement.dataset.theme = mode;
+  storeSet('theme', mode);
+  const btn = $('[data-act="theme"]');
+  if (btn) {
+    btn.innerHTML = icon(mode === 'dark' ? 'sun' : 'moon', 18);
+    btn.title = mode === 'dark' ? '切换为图纸暖纸（浅色）' : '切换为碳纤夜墨（深色）';
+    btn.setAttribute('aria-label', btn.title);
+  }
+  $$('[data-set-theme]').forEach(el => el.setAttribute('aria-pressed', el.dataset.setTheme === mode));
+}
+
+function setAccent(accent) {
+  document.documentElement.dataset.accent = accent;
+  storeSet('accent', accent);
+  $$('[data-set-accent]').forEach(el => el.setAttribute('aria-pressed', el.dataset.setAccent === accent));
+}
+
+function setMenu(open) {
+  const h = $('header');
+  if (!h) return;
+  h.classList.toggle('open', open);
+  const btn = $('.hamburger');
+  if (btn) {
+    btn.innerHTML = icon(open ? 'x' : 'menu', 19);
+    btn.setAttribute('aria-expanded', open);
+    btn.setAttribute('aria-label', open ? '关闭菜单' : '展开菜单');
+  }
+}
+
+function secHead(stamp, eyebrow, title, desc, to = '', moreText = '') {
+  return `<div class="sec-head">
+    <div class="sec-head-left">
+      <span class="vstamp">${stamp}</span>
+      <div>
+        <div class="eyebrow">${eyebrow}</div>
+        <h2>${title}</h2>
+        ${desc ? `<p>${desc}</p>` : ''}
+      </div>
+    </div>
+    ${to ? `<a class="more-link" href="#${to}">${moreText} ${icon('arrow-right', 15)}</a>` : ''}
+  </div>`;
+}
+
+function pageHeader(stamp, eyebrow, title, desc, back = 'home', backLabel = '首页', rightHtml = '') {
+  return `<a class="crumb" href="#${back}">${icon('arrow-left', 15)} 返回${backLabel}</a>
+  <div class="page-header">
+    <div class="page-header-left">
+      <span class="vstamp accent">${stamp}</span>
+      <div>
+        <div class="eyebrow">${eyebrow}</div>
+        <h1>${title}</h1>
+        <p class="page-lead">${desc}</p>
+      </div>
+    </div>
+    ${rightHtml ? `<div class="page-actions">${rightHtml}</div>` : ''}
+  </div>`;
+}
+
+function listRow(url, heading, desc, mark) {
+  return `<div class="row"><a href="#${url}">${url.startsWith('chapter/') ? `<span class="volume-thumb" style="background-image:var(--img-vol-${pad(url.split('/')[1])})"></span>` : `<span class="mark">${icon(mark, 19)}</span>`}<span><strong>${heading}</strong><small>${desc}</small></span>${icon('chevron-right', 16)}</a>${starBtn(url)}</div>`;
+}
+
+function toolRow(i) {
+  const [n, name, g, , fields] = tools[i];
+  return `<div class="panel-row">${listRow('calc/' + i, name, chapterName(n) + ' · ' + fields.map(x => x[0].split('（')[0]).join(' / '), g)}</div>`;
+}
+
+// 构建全局搜索索引（覆盖 6 大内容池）
+const searchIndex = [
+  ...machiningGuides.map(g => ['machining/' + g.id, g.title, '机加工艺', g.layer + ' · ' + g.layerTitle,
+    [g.subtitle, g.summary, ...g.fsaeParts, ...g.rules.flatMap(Object.values)].join(' ')]),
+  ...machTables.map((t,i) => ['machining/table' + i, t.title, '工程速查', '机加工艺', t.rows.flat().join(' ')]),
+  ...articles.map((a, i) => ['article/' + i, a.title, '精读文章', `${a.category} · ${a.level} · ${a.readMin} 分钟`, a.subtitle + ' ' + a.tags.join(' ') + ' ' + a.summary]),
+  ...guides.map(([name, en, desc, kw, ...tasks], i) => ['chapter/' + (i + 1), name, '原书专题', `${chapterMeta[i].stamp} · ${desc}`, kw + ' ' + en + ' ' + tasks.flat().join(' ')]),
+  ...tools.map(([n, name, , id, , formula, desc], i) => ['calc/' + i, name, '工程计算', chapterName(n) + ' · ' + id, desc + ' ' + formula]),
+  ...videos.map(v => ['watch/' + v.id, escapeText(v.title), '视频课堂', `${v.tier} · ${chapterName(v.chapter)} · ${escapeText(v.uploader)}`, [v.bv, v.aid ? 'av'+v.aid : '', v.userPick ? '用户推荐' : '', videoExplainers[v.bv] ? '互动图解 互动动画图解' : '', v.level, v.tags.join(' '), v.editorNote].join(' ')]),
+  ...toc.map(([id, name, p]) => ['chapter/' + parseInt(id) + '/' + id, name, '原书目录', `${id} · PDF 第 ${p} 页`, chapterName(parseInt(id))]),
+  ...sources.map(([t, d], i) => ['resources/' + i, t, '参考资料', d, '']),
+  ...curatedSites.map(s => ['resources/' + s.id, s.name, '全球网站', `${s.cat} · ${s.cost} · ${s.domain}`, `${s.bestFor} ${s.summary} ${s.howToUse}`])
+];

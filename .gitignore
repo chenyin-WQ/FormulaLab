@@ -1,0 +1,18 @@
+# Local-only build outputs & archives (single-file HTML contains local desktop PDF URI)
+方程式工坊.html
+*.zip
+work/
+backup_gpt_v1/
+
+# Legacy v1 root scripts
+build.py
+prepare.py
+test.cjs
+
+# Caches, logs, OS junk
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.taste-skill/

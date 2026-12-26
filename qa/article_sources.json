@@ -1,0 +1,43 @@
+[
+  {
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation-2/",
+    "http": 200,
+    "title": "Lift Equation",
+    "verified": "2026-12-26T15:22:47.542160+08:00",
+    "chars": 1498,
+    "bodySHA256": "a98a787122a8116c83c6abe7c67a6e84810997239e1ca2d0f39e6511f9682ee0",
+    "headings": [
+      "Lift",
+      "Determining Lift Coefficient"
+    ]
+  },
+  {
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/",
+    "http": 200,
+    "title": "Drag Equation",
+    "verified": "2026-12-26T15:22:49.264840+08:00",
+    "chars": 3240,
+    "bodySHA256": "9fc147505466c9ae40e1a5bfde62a45cbcaa9c6675e1c37ce775f09073485036",
+    "headings": [
+      "Drag",
+      "Drag Coefficient",
+      "Lift Coefficient",
+      "Reference Area",
+      "Density"
+    ]
+  },
+  {
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/pitot-static-tube-speedometer/",
+    "http": 200,
+    "title": "Pitot – Static Tube – Speedometer",
+    "verified": "2026-12-26T15:22:50.992577+08:00",
+    "chars": 3878,
+    "bodySHA256": "8b64d395ee3b61e0eefdcaf727b155ffd45e7da545251e55cb4244bee4983fcb",
+    "headings": [
+      "Pitot-Static Tubes",
+      "Difference in Static and Total Pressure",
+      "Solve for Velocity",
+      "Limitations"
+    ]
+  }
+]
