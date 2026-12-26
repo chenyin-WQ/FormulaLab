@@ -65,3 +65,127 @@ const videoExplainers = {
     ]
   }
 };
+
+const chassisVideos = [
+  {"bv": "BV1Pt411h7zv", "title": "车架培训1-认识车架", "uploader": "梧桐明明桑", "durationText": "15:55", "durationSec": 955, "stage": 1, "role": "车架启蒙", "userPick": true, "aid": 41331573},
+  {"bv": "BV1hwzZByEHf", "title": "【01】FSCC莞翎车队关于桁架式钢管车架与座舱安全的规则讲解", "uploader": "Hundred_rivers", "durationText": "51:56", "durationSec": 3116, "stage": 1, "role": "规则与保护笼", "userPick": true, "aid": 115976817344976},
+  {"bv": "BV1om6bB5Ea9", "title": "【02】FSCC莞翎车队关于车架设计的前置人机工程设计", "uploader": "Hundred_rivers", "durationText": "01:11:04", "durationSec": 4264, "stage": 2, "role": "前置人机工程", "userPick": false},
+  {"bv": "BV1NuyTzxEXe", "title": "大学生方程式头枕支架设计分享", "uploader": "yang哥梦想笑了", "durationText": "03:36", "durationSec": 216, "stage": 2, "role": "头枕支架设计", "userPick": true, "aid": 117774881921312},
+  {"bv": "BV1144y1W7i7", "title": "从零开始画赛车01", "uploader": "南昌大学梅老板", "durationText": "53:57", "durationSec": 3237, "stage": 3, "role": "从零画线框", "userPick": true, "aid": 978351644},
+  {"bv": "BV12V411H7eL", "title": "基于CATIA的FSC车架设计", "uploader": "stovesam", "durationText": "57:02", "durationSec": 3422, "stage": 3, "role": "CATIA 建模", "userPick": true, "aid": 419230254},
+  {"bv": "BV1uqFLzVEH5", "title": "【03】FSCC莞翎车队关于桁架式钢管车架的设计以及钢管坡口的平面图导出", "uploader": "Hundred_rivers", "durationText": "01:18:16", "durationSec": 4696, "stage": 4, "role": "坡口展开图", "userPick": false},
+  {"bv": "BV1uxFazdEbW", "title": "【05】FSCC莞翎车队关于车架模态的前处理以及仿真", "uploader": "Hundred_rivers", "durationText": "01:11:40", "durationSec": 4300, "stage": 5, "role": "模态前处理与仿真", "userPick": false},
+  {"bv": "BV1tbcKzDECN", "title": "【06】FSCC莞翎车队关于车架扭转刚度和弯曲刚度的仿真与计算", "uploader": "Hundred_rivers", "durationText": "28:42", "durationSec": 1722, "stage": 6, "role": "扭转与弯曲刚度", "userPick": false},
+  {"bv": "BV1TecKzEEFs", "title": "【07】FSCC莞翎车队关于车架的弯曲工况、急转弯工况、紧急制动工况的仿真", "uploader": "Hundred_rivers", "durationText": "24:29", "durationSec": 1469, "stage": 7, "role": "三大极限工况", "userPick": false},
+  {"bv": "BV1pMfnByEUf", "title": "【08】FSCC莞翎车队关于桁架式钢管车架结构的拓扑优化设计", "uploader": "Hundred_rivers", "durationText": "42:17", "durationSec": 2537, "stage": 8, "role": "结构拓扑优化", "userPick": false}
+];
+
+const seriesWorkflows = {
+  chassis: {
+    slug: 'chassis',
+    title: '桁架式钢管车架设计全流程',
+    subtitle: '整合 11 条已核验车架教学视频（含 5 条用户投稿 + 莞翎车队【01】–【08】系列），以 8 阶段交互动画串联“规则保护笼 → 人机样架 → 线框建模 → 坡口焊接 → 模态仿真 → 刚度标定 → 极限工况 → 拓扑优化闭环”',
+    notice: '本图解依据 11 条已核验视频的主题、FSCC / FS Rules 通行条款及原书第 1–2 章提炼，未逐帧听写原视频音频。图中载荷为教学示例，具体尺寸与管材规格以当季官方规则书为准。',
+    videos: chassisVideos,
+    stages: [
+      {
+        title: '认识车架与规则保护笼', shortTitle: '规则保护笼', phase: '定义与合规',
+        deliverable: '保护包络图与 SES 清单', keywords: '主环 前环 防滚 离车',
+        bookRefs: [['2/2.2.4','车架结构设计'],['2/2.1.4','结构相关文件']], articleIds: [5],
+        cards: {
+          red: '从主环整根连续冷弯的要求查起。把前隔板、防滚环和侧防护的材料证明、尺寸及连接方式逐项填进 SES。',
+          blue: '在侧视图上连起两环顶部，用戴头盔的车手检查净空，再单独验证离车路线。静态净空和动态逃生要分别通过。',
+          green: '想象把直尺架在两道门框上。头盔上方要留出余量，车手也得能迅速从门框之间钻出去。'
+        }
+      },
+      {
+        title: '前置人机样架与头枕支架', shortTitle: '人机样架', phase: '人机封装',
+        deliverable: '坐姿记录与头枕安装图', keywords: '人机样架 头枕支架 视线 肩带',
+        bookRefs: [['1/1.5.1','驾驶坐姿'],['1/1.5.3','车手安全装置']], articleIds: [0],
+        cards: {
+          red: '让不同身材的车手穿齐装备试坐。检查踏板全行程、方向盘快拆、肩带走向与头枕支撑，实测离车时间。',
+          blue: '以髋点为基准记录眼点、肩点和脚跟。头枕背板通过三角支架把力送到车架节点，逐向检查支架和紧固件。',
+          green: '先用能移动的椅子、方向盘和踏板搭一间驾驶室。矮个子踩得到底，高个子转得开手，才值得把位置焊死。'
+        }
+      },
+      {
+        title: '空间线框建模与硬点冻结', shortTitle: '空间线框', phase: '几何建模',
+        deliverable: '硬点坐标表与中心线模型', keywords: 'CATIA 硬点 节点偏心',
+        bookRefs: [['2/2.2.2','车架建模初步'],['1/1.1','总体布置']], articleIds: [3,4],
+        cards: {
+          red: '统一坐标原点与轴向，锁定悬架拾取点和动力安装点。加上真实管径后复查装配干涉和焊枪空间。',
+          blue: '杆件中心线尽量汇到同一节点。力的作用线偏离节点 e 时，会多出弯矩 F × e，细长管也随之承受弯曲。',
+          green: '把几根吸管捏在同一个点上，推力就能直接传过去。错开一指宽，中间那段就像一把小扳手。'
+        }
+      },
+      {
+        title: '钢管坡口展开与夹具焊接', shortTitle: '坡口焊接', phase: '下料制造',
+        deliverable: '展开样板与三次测量表', keywords: '坡口展开 鱼嘴口 马鞍口 夹具',
+        bookRefs: [['2/2.2.3','坡口处理'],['2/2.4','焊接定位']], articleIds: [4],
+        cards: {
+          red: '从实际管径和夹角导出样板，核对打印比例与周长。试拼检查间隙，焊前、点固后、脱胎后用同一基准复测。',
+          blue: '沿母线切开管面，横坐标是圆周弧长，纵坐标是切口高度。分段对称退焊有助于减小单侧热收缩。',
+          green: '把纸卷成筒，贴着另一根管子修剪。摊开就能看到鱼嘴轮廓。图上曲线只讲原理，不能直接拿来下料。'
+        }
+      },
+      {
+        title: '有限元前处理与自由模态', shortTitle: '自由模态', phase: '动态模态',
+        deliverable: '连接检查表与弹性振型图', keywords: '模态分析 梁单元 刚体模态',
+        bookRefs: [['2/2.3.1','有限元模型'],['2/2.3.4','模态分析']], articleIds: [4],
+        cards: {
+          red: '核对截面、密度和总质量。连通的三维自由车架应有六阶近零刚体模态，出现额外零频先查断点与机构。',
+          blue: '排除整体平移和转动，再观察第一阶弹性变形。把频率与实际激振频带比较，振型放大倍数不代表行驶位移。',
+          green: '端起一把尺子平移，尺子没有变形。让它像琴弦一样起伏，才看得出哪一段最容易弯。'
+        }
+      },
+      {
+        title: '扭转刚度与弯曲刚度仿真', shortTitle: '刚度标定', phase: '刚度标定',
+        deliverable: '扭矩–转角曲线与挠度表', keywords: '扭转刚度 弯曲刚度 比刚度',
+        bookRefs: [['2/2.3.3','车架刚度仿真分析']], articleIds: [4,5],
+        cards: {
+          red: '注明后端约束、加载位置和单位。比较两版模型时保持工装和载荷一致，切勿把弧度读数直接当作度。',
+          blue: '两反向力相距 L，力偶矩为 F·L。用前后相对转角求扭转刚度。另做对称加载，以总力除以挠度求弯曲刚度。',
+          green: '像拧毛巾一样扭车架，记录同样力矩下转了几度。再称重，看看新增钢管给每公斤换来了多少刚度。'
+        }
+      },
+      {
+        title: '三大极限工况校核', shortTitle: '极限工况', phase: '强度校核',
+        deliverable: '三工况应力与反力对照表', keywords: '极限工况 急转弯 制动 弯曲',
+        bookRefs: [['2/2.3.2','车架强度仿真分析']], articleIds: [2,6],
+        subModes: [
+          {label:'2g 垂向弯曲', desc:'质量点对称向下加载，前后轮心提供向上反力。', highlight:'跨中上纵梁受压，下纵梁受拉'},
+          {label:'1.5g 急转弯侧载', desc:'横向惯性力指向弯外，外侧轮垂向反力增大。', highlight:'侧撞三角网与防滚环横向剪切'},
+          {label:'1.5g 紧急制动前俯', desc:'惯性力指向车头，垂向载荷向前轴转移。', highlight:'前悬安装点与前隔板受压路径'}
+        ],
+        cards: {
+          red: '按项目实测或设计依据确定加速度。逐项核对载荷、轮心反力与力矩平衡，分别记录最小安全裕度。',
+          blue: '沿箭头追到安装点，区分拉压、剪切和局部弯曲。对尖角应力峰值做网格收敛检查，再评估屈服、失稳与焊缝。',
+          green: '一张桌子从上面压、从侧面推、突然停住，最吃力的桌腿会变化。切换工况，看红色路径移到了哪里。'
+        }
+      },
+      {
+        title: '拓扑优化、轻量化与车检闭环', shortTitle: '优化闭环', phase: '优化闭环',
+        deliverable: '减重对照表与新版 SES', keywords: '拓扑优化 轻量化 车检',
+        bookRefs: [['2/2.3','车架仿真优化'],['2/2.1.4','SES 报告']], articleIds: [5,9],
+        cards: {
+          red: '锁定规则主结构与安装点。任何删杆或降壁厚方案都要重做包络、材料等效性和 SES 复核。',
+          blue: '叠加各工况筛选低贡献杆件，把优化结果还原成可焊管件。复算模态、刚度、强度和屈曲，再比较减重收益。',
+          green: '桥上的一根斜撑平时看着闲，遇到侧风可能最忙。先把它从模型里拿掉，重跑所有测试，再决定实车怎么改。'
+        }
+      }
+    ].map((stage, i) => ({
+      ...stage, id: i + 1, code: '0' + (i + 1),
+      videoBvs: chassisVideos.filter(v => v.stage === i + 1).map(v => v.bv)
+    })),
+    checks: [
+      ['连续冷弯主环与保护笼已写入 SES？','核对弯管记录、材料证明与头盔净空。','2.1.4'],
+      ['头枕三向支撑及 5 秒逃生已验证？','穿全套装备，记录各车手的离车测试。','1.5.3'],
+      ['节点中心线共点收敛？','核对坐标表，记录无法消除的偏心。','2.2.2'],
+      ['坡口试拼间隙与焊接三次复测合格？','对比焊前、点固和脱胎后的硬点坐标。','2.4'],
+      ['已排除 6 阶刚体模态且刚度达标？','复查弹性频率、扭转和弯曲试验边界。','2.3.3'],
+      ['三大工况强度通过并回到 01 复核包络？','用最终制造版本更新车检资料。','2.2.4']
+    ]
+  }
+};
+const videoToSeriesStage = Object.fromEntries(chassisVideos.map(v =>
+  [v.bv, seriesWorkflows.chassis.stages[v.stage - 1]]));

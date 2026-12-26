@@ -100,3 +100,8 @@
 - `#videos` 新增页内实时搜索（BV / `av` / UP 主 / 标签 / 同义词）及图解试点一键入口；`#watch/:id` 升级加权相关视频推荐（附匹配理由）与莞翎车队同系列连载导航（`【01】`–`【08】`）。
 - 打造首个可复用互动动画工程图解试点（`BV1hwzZByEHf`）：6 步 SVG 动画车架图解 + 红/蓝/绿三色双轨精讲 + 6 步全流程路线图 + 5 项 1 分钟车检自查（`PRE-CHECK PASS ✓`），新增 `frontend/styles/explainer.css`、`content/videos/explainers.js`、`frontend/components/explainer.js`。
 - 离线 HTML `3,607.9 KB`（34 张 WebP 单实例内联），291 条路由零报错、八档屏宽零溢出、四套配色最低 4.75:1、`60.0 fps`。截图见 `work/v9_preview/`。
+
+## v10 · 车架设计全流程专题（2026-12-26）
+- `#series/chassis` 汇集 11 条视频（8 小时 18 分 54 秒），6 条可直达站内详情。8 阶段 SVG、3 种载荷、6 项自查、搜索互链、自动演示与减少动态模式通过，保留 `#watch/50` 原图解。
+- `python scripts/build.py`、`python qa/verify.py` 均退出 0。300 条路由、八档宽度零溢出，四主题对比度通过，390px 视频首卡距顶部 640px。无控制台错误及外部 HTTP(S) 请求，备份及三份内容 SHA-256 一致。
+- 离线 HTML 3,729,685 字节，34 张 WebP，静态 ZIP 与 site 文件一致。截图见 `work/v10_preview/`。视频按提供清单收录，未逐帧听写，图示不作当季车检依据。

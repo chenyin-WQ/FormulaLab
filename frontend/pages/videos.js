@@ -58,8 +58,10 @@ function podium() {
 }
 
 function videoCard(v, grouped) {
+  const stage = videoToSeriesStage[v.bv];
   return `<article class="video-card" data-bv="${v.bv}">
     ${videoSummary(v, grouped)}
+    ${stage ? `<a class="series-badge" href="#series/chassis/${stage.id}">全流程 · 阶段 ${stage.code} ↗</a>` : ''}
     ${videoExplainers[v.bv] ? `<a class="diagram-badge" href="#watch/${v.id}">互动动画图解 ↗</a>` : ''}
     <h3><a href="#watch/${v.id}">${escapeText(v.title)}</a></h3>
     ${videoStats(v)}
@@ -124,7 +126,7 @@ function renderVideos() {
         ${[0,1,2,3].map(i => `<div class="collage-cell c${i}" style="background-image:url(lessons.webp)"></div>`).join('')}
       </div>
     </div>
-    <a class="pilot-link" href="#watch/${videos.find(v=>v.bv==='BV1hwzZByEHf').id}">✨ 图解试点 · 一眼看懂车架与座舱规则 ${icon('arrow-right',16)}</a>
+    <a class="pilot-link" href="#series/chassis">✨ 车架设计全流程合集 · 11 条视频 × 8 阶段交互动画 →</a>
     <div class="video-search"><input type="search" id="videoQuery" aria-label="搜索视频" placeholder="搜标题、BV号、av号、UP主、车队或标签（如 莞翎 / CATIA / av41331573）"><button data-act="clear-query">清空</button></div>
     <div id="videoBoard">${videoBoard()}</div>
   </div>`;
@@ -147,6 +149,7 @@ function relatedVideos(v) {
 
 function renderWatch(i) {
   const v = videoById.get(i);
+  const stage = videoToSeriesStage[v.bv];
   const reading = articles.filter(a => a.linkedChapter === v.chapter);
   const related = relatedVideos(v);
   const [id, section, page] = refSection(v.sectionId);
@@ -154,6 +157,8 @@ function renderWatch(i) {
     ${pageHeader('视频·详情', `BILIBILI　/　${v.bv}　/　${chapterMeta[v.chapter-1].stamp}`,
       escapeText(v.title), `${chapterName(v.chapter)} · 卷内第 ${v.chapterRank} 名 · 发布于 ${v.pubDate}`,
       'videos', '视频课堂', starBtn('watch/' + i))}
+    ${stage ? `<div class="series-jump-banner"><span>已整合进《车架设计全流程 · 8 阶段交互动画专题》 · 当前对应阶段 ${stage.code} · ${stage.title}</span>
+      <a href="#series/chassis/${stage.id}">进入阶段 ${stage.code} →</a></div>` : ''}
     ${videoExplainers[v.bv] ? renderExplainer(v) : ''}
     <div class="reader-layout">
       <article>

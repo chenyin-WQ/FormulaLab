@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v9_preview"
+OUT = ROOT / "work/v10_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -21,6 +21,14 @@ def check_package():
         "book-toc/toc.js":"f067b66ab20e211c53f55cd4dd1f71851bc74d1e03d248087f5163d1ebb938b6"
     }.items():
         assert hashlib.sha256((ROOT/"content"/name).read_bytes()).hexdigest()==digest,name
+    backup = ROOT / "backup_gpt_v1"
+    tree = hashlib.sha256()
+    for path in sorted(backup.rglob("*")):
+        if path.is_file():
+            tree.update(path.relative_to(backup).as_posix().encode() + bytes(1))
+            tree.update(hashlib.sha256(path.read_bytes()).digest())
+    assert tree.hexdigest() == "cf0cb7681452b9ad9d5363e483af91a1911b9b124dbf69f540dd882041fd08fe"
+    assert len(list((ROOT / "assets").rglob("*.webp"))) == 34
     payload = HTML.read_text("utf8")
     assert BOOK.is_file() and BOOK.as_uri() in payload
     assert HTML.stat().st_size < 4_400_000 and payload.count("data:image/webp;base64,") == 34
@@ -97,6 +105,14 @@ def check_palette(page,go):
     })""")
     lowest=min(contrast(*pair) for pair in text)
     assert lowest>=4.5,(theme,text)
+    go("series/chassis/7")
+    pairs = page.evaluate("""() => [
+        ...$$('.ex-cards b').map(e=>[getComputedStyle(e).color,getComputedStyle(e.parentElement).backgroundColor]),
+        ...$$('.workflow-svg text').map(e=>[getComputedStyle(e).fill,getComputedStyle($('.workflow-svg')).backgroundColor]),
+        ...$$('.stage-submodes [aria-pressed=true]').map(e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor])
+    ]""")
+    assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,pairs)
+    go("videos")
     print(*theme,f"white on accent {min(ratios):.2f}, accent text {lowest:.2f}")
 
 
@@ -400,7 +416,7 @@ def check_v9_explainer(page, go, snap):
     assert {b for b, _, _ in picks} == set(must) and all(a for _, a, _ in picks), picks
     pilot_id = next(i for b, _, i in picks if b == "BV1hwzZByEHf")
     go("videos")
-    assert page.locator(".pilot-link").count() == 1
+    assert page.locator(".pilot-link").get_attribute("href") == "#series/chassis"
     assert page.locator(".diagram-badge").count() == 1
     for term, expected_bv in [
         ("av41331573", "BV1Pt411h7zv"),
@@ -449,6 +465,92 @@ def check_v9_explainer(page, go, snap):
     page.set_viewport_size({"width": 1440, "height": 900})
     go("home")
     print(f"v9 explainer passed: 5 user videos (38 total), pilot BV1hwzZByEHf (#{pilot_id}) 6-stage interactive SVG")
+
+
+def check_v10_series(page, go, snap):
+    go("series/chassis")
+    steps = page.locator(".series-stepper [data-step]")
+    assert steps.count() == 8
+    assert page.locator(".series-playlist .series-video").count() == 11
+    assert page.locator(".series-playlist [data-jump-stage]").count() == 11
+    assert page.locator(".series-studio [data-play]").is_disabled()
+    assert page.evaluate("""new Set(chassisVideos.map(v=>v.bv)).size===11 &&
+        chassisVideos.filter(v=>v.userPick).length===5 &&
+        chassisVideos.reduce((n,v)=>n+v.durationSec,0)===29934 &&
+        seriesWorkflows.chassis.stages.every(s=>s.articleIds.every(i=>articles[i]) &&
+          s.bookRefs.every(([key])=>refSection(key.split('/')[1]))) &&
+        $$('.series-playlist a[target]').every(a=>a.rel==='noopener noreferrer' &&
+          a.href===biliUrl(a.closest('[data-bv]').dataset))""")
+    names = ["rules","ergo","wireframe","notch","modal","stiffness","loadcases","topo"]
+    for n,name in enumerate(names,1):
+        steps.nth(n-1).click()
+        assert page.url.endswith(f"#series/chassis/{n}")
+        assert page.locator(f'[data-workflow-stage="{n}"]').count()==1
+        assert page.locator(".ex-cards > div").count()==3
+        assert page.locator(".stage-videos a[target]").count()>=1
+        assert not re.search(r"undefined|\[object Object\]",page.inner_text("main"))
+        assert page.evaluate("$$('.workflow-svg *').every(e=>getComputedStyle(e).animationName==='none')")
+        if n==7:
+            titles=set()
+            for i in range(3):
+                page.click(f'[data-loadcase="{i}"]')
+                assert page.locator(".workflow-svg").get_attribute("data-submode")==str(i)
+                assert page.evaluate("document.activeElement.dataset.loadcase")==str(i)
+                titles.add(page.inner_text(".series-stage h2"))
+            assert len(titles)==3
+        page.locator(".series-stage").evaluate("el=>scrollTo(0,el.getBoundingClientRect().top+scrollY-85)")
+        snap(f"series_stage{n}_{name}",False)
+    page.locator('.series-playlist [data-jump-stage="3"]').first.click()
+    assert page.url.endswith("#series/chassis/3")
+    boxes=page.locator(".series-check input")
+    assert boxes.count()==6
+    for box in boxes.all():
+        box.check()
+    assert "6 / 6 · PRE-CHECK PASS" in page.inner_text(".series-check output")
+    for box in boxes.all():
+        box.uncheck()
+    assert page.inner_text(".series-check output")=="0 / 6"
+    for bv,n in [("BV1Pt411h7zv",1),("BV1om6bB5Ea9",2)]:
+        go("watch/"+str(page.evaluate("bv=>videos.find(v=>v.bv===bv).id",bv)))
+        page.click(".series-jump-banner a")
+        page.wait_for_selector(f'[data-workflow-stage="{n}"]')
+        assert page.url.endswith(f"#series/chassis/{n}")
+    for term,n in [("坡口展开",4),("拓扑优化",8)]:
+        page.keyboard.press("Control+k")
+        page.fill("#finder input",term)
+        assert page.locator(f'.matches a[href="#series/chassis/{n}"]').count()==1
+        page.keyboard.press("Escape")
+    page.set_viewport_size({"width":390,"height":844})
+    go("series/chassis")
+    assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
+    page.locator(".series-stepper").evaluate("e=>e.scrollIntoView({behavior:'instant'})")
+    snap("mobile_series",False)
+    page.click(".sheet-toggle")
+    assert page.evaluate("$('.sheet-scroll').scrollWidth <= $('.sheet-scroll').clientWidth")
+    for n in range(1,9):
+        go(f"series/chassis/{n}")
+        assert page.locator(".workflow-svg").get_attribute("data-workflow-stage")==str(n)
+        assert page.evaluate("""() => {
+            const boxes=$$('.workflow-svg text').map(e=>e.getBBox());
+            return boxes.every((r,i)=>r.x>=0 && r.y>=0 && r.x+r.width<=920 && r.y+r.height<=440 &&
+                boxes.slice(0,i).every(q=>r.x>=q.x+q.width || q.x>=r.x+r.width ||
+                    r.y>=q.y+q.height || q.y>=r.y+r.height));
+        }"""), n
+    go("series/chassis/99")
+    assert page.locator('[data-workflow-stage="1"]').count()==1
+    page.set_viewport_size({"width":1440,"height":900})
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_function("!$('.series-studio [data-play]').disabled")
+    page.click(".series-studio [data-play]")
+    page.wait_for_selector('[data-workflow-stage="2"]',timeout=9500)
+    page.click('.series-studio [data-nav="-1"]')
+    assert page.locator(".series-studio [data-play]").get_attribute("aria-pressed")=="false"
+    page.click(".series-studio [data-play]")
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))")
+    assert page.inner_text(".series-studio [data-play]")=="自动演示"
+    page.emulate_media(reduced_motion="reduce")
+    go("home")
+    print("v10 series passed: 11 videos, 8 stages, 3 load cases, 6 checks")
 
 
 def check_machining(page,go,snap):
@@ -551,6 +653,7 @@ def main():
         check_covers(page,go,True)
         check_resources_v7(page,go,snap)
         check_v9_explainer(page,go,snap)
+        check_v10_series(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -773,7 +876,8 @@ def main():
         snap("watch_dark")
         theme()
         bad = page.evaluate("""() => {
-            window.qaRoutes = ['machining', ...machiningGuides.map(g=>'machining/'+g.id),
+            window.qaRoutes = ['series/chassis', ...Array.from({length:8},(_,i)=>'series/chassis/'+(i+1)),
+                'machining', ...machiningGuides.map(g=>'machining/'+g.id),
                 ...layerKeys.map(k=>'machining/'+k), ...machTables.map((_,i)=>'machining/table'+i),'home','articles','library','tools','videos','resources','saved',
                 ...articles.map((_,i)=>'article/'+i), ...guides.map((_,i)=>'chapter/'+(i+1)),
                 ...tools.map((_,i)=>'calc/'+i), ...videos.map(v=>'watch/'+v.id),

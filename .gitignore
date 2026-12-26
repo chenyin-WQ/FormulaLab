@@ -5,7 +5,7 @@ work/
 backup_gpt_v1/
 
 # Legacy v1 root scripts
-build.py
+/build.py
 prepare.py
 test.cjs
 

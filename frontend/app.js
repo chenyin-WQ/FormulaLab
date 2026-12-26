@@ -10,12 +10,6 @@ function initChrome() {
   bindLocalPdfInput();
 }
 
-document.addEventListener('input', e => {
-  if (e.target.id !== 'videoQuery') return;
-  $('#videoBoard').innerHTML = videoBoard(e.target.value);
-  motion.mount(false);
-});
-
 function render() {
   setMenu(false);
   $('#finder')?.close();
@@ -58,6 +52,9 @@ function render() {
     tab = 'tools';
   } else if (key === 'videos') {
     main.innerHTML = renderVideos();
+    tab = 'videos';
+  } else if (key === 'series' && Object.hasOwn(seriesWorkflows, num)) {
+    main.innerHTML = renderSeriesPage(num, Number(id) || 1);
     tab = 'videos';
   } else if (key === 'watch' && valid && videoById.has(i)) {
     main.innerHTML = renderWatch(i);

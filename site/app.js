@@ -2394,6 +2394,130 @@ const videoExplainers = {
   }
 };
 
+const chassisVideos = [
+  {"bv": "BV1Pt411h7zv", "title": "车架培训1-认识车架", "uploader": "梧桐明明桑", "durationText": "15:55", "durationSec": 955, "stage": 1, "role": "车架启蒙", "userPick": true, "aid": 41331573},
+  {"bv": "BV1hwzZByEHf", "title": "【01】FSCC莞翎车队关于桁架式钢管车架与座舱安全的规则讲解", "uploader": "Hundred_rivers", "durationText": "51:56", "durationSec": 3116, "stage": 1, "role": "规则与保护笼", "userPick": true, "aid": 115976817344976},
+  {"bv": "BV1om6bB5Ea9", "title": "【02】FSCC莞翎车队关于车架设计的前置人机工程设计", "uploader": "Hundred_rivers", "durationText": "01:11:04", "durationSec": 4264, "stage": 2, "role": "前置人机工程", "userPick": false},
+  {"bv": "BV1NuyTzxEXe", "title": "大学生方程式头枕支架设计分享", "uploader": "yang哥梦想笑了", "durationText": "03:36", "durationSec": 216, "stage": 2, "role": "头枕支架设计", "userPick": true, "aid": 117774881921312},
+  {"bv": "BV1144y1W7i7", "title": "从零开始画赛车01", "uploader": "南昌大学梅老板", "durationText": "53:57", "durationSec": 3237, "stage": 3, "role": "从零画线框", "userPick": true, "aid": 978351644},
+  {"bv": "BV12V411H7eL", "title": "基于CATIA的FSC车架设计", "uploader": "stovesam", "durationText": "57:02", "durationSec": 3422, "stage": 3, "role": "CATIA 建模", "userPick": true, "aid": 419230254},
+  {"bv": "BV1uqFLzVEH5", "title": "【03】FSCC莞翎车队关于桁架式钢管车架的设计以及钢管坡口的平面图导出", "uploader": "Hundred_rivers", "durationText": "01:18:16", "durationSec": 4696, "stage": 4, "role": "坡口展开图", "userPick": false},
+  {"bv": "BV1uxFazdEbW", "title": "【05】FSCC莞翎车队关于车架模态的前处理以及仿真", "uploader": "Hundred_rivers", "durationText": "01:11:40", "durationSec": 4300, "stage": 5, "role": "模态前处理与仿真", "userPick": false},
+  {"bv": "BV1tbcKzDECN", "title": "【06】FSCC莞翎车队关于车架扭转刚度和弯曲刚度的仿真与计算", "uploader": "Hundred_rivers", "durationText": "28:42", "durationSec": 1722, "stage": 6, "role": "扭转与弯曲刚度", "userPick": false},
+  {"bv": "BV1TecKzEEFs", "title": "【07】FSCC莞翎车队关于车架的弯曲工况、急转弯工况、紧急制动工况的仿真", "uploader": "Hundred_rivers", "durationText": "24:29", "durationSec": 1469, "stage": 7, "role": "三大极限工况", "userPick": false},
+  {"bv": "BV1pMfnByEUf", "title": "【08】FSCC莞翎车队关于桁架式钢管车架结构的拓扑优化设计", "uploader": "Hundred_rivers", "durationText": "42:17", "durationSec": 2537, "stage": 8, "role": "结构拓扑优化", "userPick": false}
+];
+
+const seriesWorkflows = {
+  chassis: {
+    slug: 'chassis',
+    title: '桁架式钢管车架设计全流程',
+    subtitle: '整合 11 条已核验车架教学视频（含 5 条用户投稿 + 莞翎车队【01】–【08】系列），以 8 阶段交互动画串联“规则保护笼 → 人机样架 → 线框建模 → 坡口焊接 → 模态仿真 → 刚度标定 → 极限工况 → 拓扑优化闭环”',
+    notice: '本图解依据 11 条已核验视频的主题、FSCC / FS Rules 通行条款及原书第 1–2 章提炼，未逐帧听写原视频音频。图中载荷为教学示例，具体尺寸与管材规格以当季官方规则书为准。',
+    videos: chassisVideos,
+    stages: [
+      {
+        title: '认识车架与规则保护笼', shortTitle: '规则保护笼', phase: '定义与合规',
+        deliverable: '保护包络图与 SES 清单', keywords: '主环 前环 防滚 离车',
+        bookRefs: [['2/2.2.4','车架结构设计'],['2/2.1.4','结构相关文件']], articleIds: [5],
+        cards: {
+          red: '从主环整根连续冷弯的要求查起。把前隔板、防滚环和侧防护的材料证明、尺寸及连接方式逐项填进 SES。',
+          blue: '在侧视图上连起两环顶部，用戴头盔的车手检查净空，再单独验证离车路线。静态净空和动态逃生要分别通过。',
+          green: '想象把直尺架在两道门框上。头盔上方要留出余量，车手也得能迅速从门框之间钻出去。'
+        }
+      },
+      {
+        title: '前置人机样架与头枕支架', shortTitle: '人机样架', phase: '人机封装',
+        deliverable: '坐姿记录与头枕安装图', keywords: '人机样架 头枕支架 视线 肩带',
+        bookRefs: [['1/1.5.1','驾驶坐姿'],['1/1.5.3','车手安全装置']], articleIds: [0],
+        cards: {
+          red: '让不同身材的车手穿齐装备试坐。检查踏板全行程、方向盘快拆、肩带走向与头枕支撑，实测离车时间。',
+          blue: '以髋点为基准记录眼点、肩点和脚跟。头枕背板通过三角支架把力送到车架节点，逐向检查支架和紧固件。',
+          green: '先用能移动的椅子、方向盘和踏板搭一间驾驶室。矮个子踩得到底，高个子转得开手，才值得把位置焊死。'
+        }
+      },
+      {
+        title: '空间线框建模与硬点冻结', shortTitle: '空间线框', phase: '几何建模',
+        deliverable: '硬点坐标表与中心线模型', keywords: 'CATIA 硬点 节点偏心',
+        bookRefs: [['2/2.2.2','车架建模初步'],['1/1.1','总体布置']], articleIds: [3,4],
+        cards: {
+          red: '统一坐标原点与轴向，锁定悬架拾取点和动力安装点。加上真实管径后复查装配干涉和焊枪空间。',
+          blue: '杆件中心线尽量汇到同一节点。力的作用线偏离节点 e 时，会多出弯矩 F × e，细长管也随之承受弯曲。',
+          green: '把几根吸管捏在同一个点上，推力就能直接传过去。错开一指宽，中间那段就像一把小扳手。'
+        }
+      },
+      {
+        title: '钢管坡口展开与夹具焊接', shortTitle: '坡口焊接', phase: '下料制造',
+        deliverable: '展开样板与三次测量表', keywords: '坡口展开 鱼嘴口 马鞍口 夹具',
+        bookRefs: [['2/2.2.3','坡口处理'],['2/2.4','焊接定位']], articleIds: [4],
+        cards: {
+          red: '从实际管径和夹角导出样板，核对打印比例与周长。试拼检查间隙，焊前、点固后、脱胎后用同一基准复测。',
+          blue: '沿母线切开管面，横坐标是圆周弧长，纵坐标是切口高度。分段对称退焊有助于减小单侧热收缩。',
+          green: '把纸卷成筒，贴着另一根管子修剪。摊开就能看到鱼嘴轮廓。图上曲线只讲原理，不能直接拿来下料。'
+        }
+      },
+      {
+        title: '有限元前处理与自由模态', shortTitle: '自由模态', phase: '动态模态',
+        deliverable: '连接检查表与弹性振型图', keywords: '模态分析 梁单元 刚体模态',
+        bookRefs: [['2/2.3.1','有限元模型'],['2/2.3.4','模态分析']], articleIds: [4],
+        cards: {
+          red: '核对截面、密度和总质量。连通的三维自由车架应有六阶近零刚体模态，出现额外零频先查断点与机构。',
+          blue: '排除整体平移和转动，再观察第一阶弹性变形。把频率与实际激振频带比较，振型放大倍数不代表行驶位移。',
+          green: '端起一把尺子平移，尺子没有变形。让它像琴弦一样起伏，才看得出哪一段最容易弯。'
+        }
+      },
+      {
+        title: '扭转刚度与弯曲刚度仿真', shortTitle: '刚度标定', phase: '刚度标定',
+        deliverable: '扭矩–转角曲线与挠度表', keywords: '扭转刚度 弯曲刚度 比刚度',
+        bookRefs: [['2/2.3.3','车架刚度仿真分析']], articleIds: [4,5],
+        cards: {
+          red: '注明后端约束、加载位置和单位。比较两版模型时保持工装和载荷一致，切勿把弧度读数直接当作度。',
+          blue: '两反向力相距 L，力偶矩为 F·L。用前后相对转角求扭转刚度。另做对称加载，以总力除以挠度求弯曲刚度。',
+          green: '像拧毛巾一样扭车架，记录同样力矩下转了几度。再称重，看看新增钢管给每公斤换来了多少刚度。'
+        }
+      },
+      {
+        title: '三大极限工况校核', shortTitle: '极限工况', phase: '强度校核',
+        deliverable: '三工况应力与反力对照表', keywords: '极限工况 急转弯 制动 弯曲',
+        bookRefs: [['2/2.3.2','车架强度仿真分析']], articleIds: [2,6],
+        subModes: [
+          {label:'2g 垂向弯曲', desc:'质量点对称向下加载，前后轮心提供向上反力。', highlight:'跨中上纵梁受压，下纵梁受拉'},
+          {label:'1.5g 急转弯侧载', desc:'横向惯性力指向弯外，外侧轮垂向反力增大。', highlight:'侧撞三角网与防滚环横向剪切'},
+          {label:'1.5g 紧急制动前俯', desc:'惯性力指向车头，垂向载荷向前轴转移。', highlight:'前悬安装点与前隔板受压路径'}
+        ],
+        cards: {
+          red: '按项目实测或设计依据确定加速度。逐项核对载荷、轮心反力与力矩平衡，分别记录最小安全裕度。',
+          blue: '沿箭头追到安装点，区分拉压、剪切和局部弯曲。对尖角应力峰值做网格收敛检查，再评估屈服、失稳与焊缝。',
+          green: '一张桌子从上面压、从侧面推、突然停住，最吃力的桌腿会变化。切换工况，看红色路径移到了哪里。'
+        }
+      },
+      {
+        title: '拓扑优化、轻量化与车检闭环', shortTitle: '优化闭环', phase: '优化闭环',
+        deliverable: '减重对照表与新版 SES', keywords: '拓扑优化 轻量化 车检',
+        bookRefs: [['2/2.3','车架仿真优化'],['2/2.1.4','SES 报告']], articleIds: [5,9],
+        cards: {
+          red: '锁定规则主结构与安装点。任何删杆或降壁厚方案都要重做包络、材料等效性和 SES 复核。',
+          blue: '叠加各工况筛选低贡献杆件，把优化结果还原成可焊管件。复算模态、刚度、强度和屈曲，再比较减重收益。',
+          green: '桥上的一根斜撑平时看着闲，遇到侧风可能最忙。先把它从模型里拿掉，重跑所有测试，再决定实车怎么改。'
+        }
+      }
+    ].map((stage, i) => ({
+      ...stage, id: i + 1, code: '0' + (i + 1),
+      videoBvs: chassisVideos.filter(v => v.stage === i + 1).map(v => v.bv)
+    })),
+    checks: [
+      ['连续冷弯主环与保护笼已写入 SES？','核对弯管记录、材料证明与头盔净空。','2.1.4'],
+      ['头枕三向支撑及 5 秒逃生已验证？','穿全套装备，记录各车手的离车测试。','1.5.3'],
+      ['节点中心线共点收敛？','核对坐标表，记录无法消除的偏心。','2.2.2'],
+      ['坡口试拼间隙与焊接三次复测合格？','对比焊前、点固和脱胎后的硬点坐标。','2.4'],
+      ['已排除 6 阶刚体模态且刚度达标？','复查弹性频率、扭转和弯曲试验边界。','2.3.3'],
+      ['三大工况强度通过并回到 01 复核包络？','用最终制造版本更新车检资料。','2.2.4']
+    ]
+  }
+};
+const videoToSeriesStage = Object.fromEntries(chassisVideos.map(v =>
+  [v.bv, seriesWorkflows.chassis.stages[v.stage - 1]]));
+
 
 // 「告示」弹窗数据：规则红线 / 备赛节点 / 免费软件与资源
 // 核验日期：2026-12-26（规则细节请以当季报名组别正式文件为准）
@@ -3558,6 +3682,9 @@ function toolRow(i) {
 
 // 构建全局搜索索引（覆盖 6 大内容池）
 const searchIndex = [
+  ['series/chassis', seriesWorkflows.chassis.title, '系列专题', '11 条视频 · 8 阶段交互动画', '车架全流程 系列合集 莞翎'],
+  ...seriesWorkflows.chassis.stages.map(s => ['series/chassis/' + s.id, s.title, '系列专题', s.code + ' · ' + s.phase,
+    [s.keywords, ...chassisVideos.filter(v => v.stage === s.id).map(v => v.uploader + ' ' + v.title)].join(' ')]),
   ...machiningGuides.map(g => ['machining/' + g.id, g.title, '机加工艺', g.layer + ' · ' + g.layerTitle,
     [g.subtitle, g.summary, ...g.fsaeParts, ...g.rules.flatMap(Object.values)].join(' ')]),
   ...machTables.map((t,i) => ['machining/table' + i, t.title, '工程速查', '机加工艺', t.rows.flat().join(' ')]),
@@ -3714,6 +3841,254 @@ function mountExplainer(signal, reduced) {
   window.addEventListener('pagehide',pause,{signal});
   show(index);
   count();
+}
+
+function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
+  const s = seriesWorkflows.chassis.stages[stageIndex];
+  const label = (x,y,t,c='ink') => `<text x="${x}" y="${y}" style="fill:var(--${c})">${t}</text>`;
+  const line = (d,c='blue',w=3,cls='') =>
+    `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}" ${cls === 'draw' ? 'pathLength="1200"' : ''} class="${cls}"/>`;
+  const flow = d => line(d,'red',4,'flow');
+  const node = (x,y,r=6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--surface)" stroke="var(--green)" stroke-width="4"/>`;
+  const pulse = (x,y) => `<circle class="pulse" cx="${x}" cy="${y}" r="11"/>${node(x,y)}`;
+  const tri = 'M110 305V226L310 168L324 305L510 216L540 89L715 207L810 225V305ZM110 226L324 305L310 168M110 305L310 168M510 216L495 305L715 207L810 305M495 305L540 89M310 168L510 216H715V305';
+  const space = `<g transform="translate(0 30) skewY(-4)">
+    ${line('M104 292L221 214L392 158L551 182L792 219L692 311ZM104 292L285 226L392 158M285 226L441 264L551 182M441 264L692 311M221 214L285 226M441 264L392 158M551 182L692 311','muted',3)}
+    ${line('M104 292V235L221 157V214M104 235L285 169L392 101V158M285 169V226L104 235M221 157L392 101L551 182M285 169L441 264L466 90L574 28L551 182M466 90L692 311V248L792 156V219M574 28L792 156L551 182M441 264L692 248','blue',4,'draw')}
+    ${[[104,292],[221,214],[441,264],[692,248],[792,156]].map(p=>pulse(...p)).join('')}</g>`;
+  const driver = `<g class="driver">
+    <path d="M515 180L555 194L512 297Q499 319 462 310L320 266L185 302L176 273L320 232L460 267Z"/>
+    <path d="M528 199L452 235L380 184" fill="none" stroke-width="16"/>
+    <circle cx="525" cy="141" r="34"/><path d="M492 135H530L516 149H492" fill="var(--surface)"/>
+    <path d="M362 212L398 157M380 184L306 204" stroke-width="8"/></g>`;
+  let art;
+  switch (s.id) {
+    case 1:
+      art = `<path fill="var(--blue)" opacity=".1" d="M48 321V255L150 232L310 152L330 321ZM568 321L606 56L741 218H850V321Z"/>
+        <path fill="var(--green)" opacity=".13" d="M310 152L606 56L568 321H330Z"/>
+        ${line('M48 321V255L150 232V321H850V218H741L606 56M150 232L310 152M150 321L310 152M150 232L330 321L582 221L741 218L568 321L850 218M330 321L310 152M320 226H582L741 321','muted',4)}
+        ${driver}${line('M330 321L310 152M568 321L606 56','red',6,'draw')}
+        ${line('M310 152L606 56','blue',2,'dash')}${line('M525 83V107M516 83H534M516 107H534','green')}
+        ${flow('M441 207Q420 12 239 72')}
+        ${label(46,55,'5s · 独立离车','red')}${label(244,138,'前环','red')}${label(614,52,'连续冷弯主环','red')}
+        ${label(394,52,'头盔净空 ≥50 mm','green')}${label(55,374,'前隔板 · IA / AIP')}${label(377,374,'座舱保护区','green')}${label(692,374,'后部动力舱')}`;
+      break;
+    case 2:
+      art = `<path fill="var(--green)" opacity=".15" d="M507 139L52 56V174Z"/>
+        ${line('M52 56L507 139L52 174','green',2)}
+        ${line('M120 330H690M437 326H514L585 183M514 326H628M582 326A68 68 0 0 0 545 265','ink',4)}
+        ${line('M131 307Q136 209 308 215L410 158Q469 54 543 81Q597 102 562 187L509 318H421L314 284Z','blue',2,'dash')}
+        ${driver}${line('M144 257L160 305H211L190 244M349 234A83 83 0 0 1 409 137','green',5)}
+        <path fill="var(--blue)" opacity=".2" d="M528 198L831 183V272Z"/>
+        ${line('M528 198L831 183M528 198L831 272','blue',2,'dash')}
+        ${line('M574 96V186M585 106L722 72L585 169L704 148L722 72M585 106L704 148','red',6,'draw')}
+        ${label(59,45,'视线锥','green')}${label(254,85,'方向盘可达弧','green')}${label(548,43,'头枕背板 · 三向三角支撑','red')}
+        ${label(660,234,'肩带锚点角度带','blue')}${label(85,372,'踏板行程','green')}${label(277,407,'5%–95% 车手包络','blue')}${label(556,371,'座椅倾角')}`;
+      break;
+    case 3:
+      art = `${label(42,50,'01   冻结悬架 / 动力硬点','green')}${label(42,85,'02   连接空间中心线','red')}
+        <g transform="translate(0 60) scale(.86)">${space}</g>
+        <circle cx="752" cy="123" r="106" fill="var(--surface)" stroke="var(--blue)" stroke-width="3"/>
+        ${line('M678 87L711 130L744 87M711 130V164M682 130H744','green',4)}${node(711,130)}
+        ${line('M765 87L789 130H824M813 87V166','red',4)}${pulse(789,130)}
+        ${label(687,193,'共点','green')}${label(766,193,'偏心 e','red')}${label(643,263,'M = F × e','red')}
+        ${line('M663 196L594 260','blue',2,'dash')}${label(46,409,'硬点坐标 → 杆件交汇 → 偏心检查')}`;
+      break;
+    case 4:
+      art = `${label(55,52,'A   相贯管端 · 鱼嘴口')}${label(514,52,'B   1:1 展开样板示意')}
+        <g stroke="var(--blue)" stroke-width="3" fill="var(--surface)">
+          <path d="M91 105V281C91 308 223 308 223 281V105Z"/><ellipse cx="157" cy="105" rx="66" ry="19"/>
+          <path d="M163 146Q261 196 163 246L350 276V176Z"/><ellipse cx="350" cy="226" rx="25" ry="50"/></g>
+        ${line('M163 146Q261 196 163 246','red',6,'draw')}${line('M163 146Q73 196 163 246','blue',2,'dash')}
+        <g class="unwrap">${flow('M390 198H494')}</g>${label(404,166,'展开','red')}
+        ${line('M522 146V281H862V146M522 99H862M522 89V109M862 89V109','blue')}
+        ${[607,692,777].map(x=>line(`M${x} 132V280`,'blue',2,'dash')).join('')}
+        ${line('M522 146C550 93 579 93 607 146S664 199 692 146S749 93 777 146S834 199 862 146','red',5,'draw')}
+        ${label(620,87,'管周长 πD','blue')}${label(582,254,'沿母线裁开 · 核对比例')}
+        ${line('M45 332H875','muted',1)}${label(56,391,'01  点固定位','green')}${label(248,391,'→  02  对称退焊','blue')}${label(466,391,'→  03  焊前 / 点固 / 脱胎三次复测','red')}`;
+      break;
+    case 5:
+      art = `${label(46,45,'1D Beam · 梁单元抽线')}${label(623,45,'合并重合节点','green')}
+        ${line('M72 130L193 72L328 130L458 72L590 130L718 72L849 130H72M193 72H718','blue',4)}
+        ${[72,193,328,458,590,718,849].map((x,i)=>node(x,i%2?72:130)).join('')}
+        ${label(45,185,'第 1 阶弹性振型 · 弯曲示意','red')}
+        ${line('M72 254H849','blue',2,'dash')}
+        <g class="oscillate">${line('M72 211C286 318 636 318 849 211M72 226C286 333 636 333 849 226','red',5)}</g>
+        ${[['muted',45,210],['red',272,268],['green',557,313]].map(([c,x,w])=>line(`M${x} 350h${w}`,c,14)).join('')}
+        ${label(45,397,'≈0 Hz · 6 阶刚体模态')}${label(289,397,'路面 / 悬架激振带','red')}${label(570,397,'目标 1 阶弹性模态安全区','green')}`;
+      break;
+    case 6:
+      art = `<g transform="translate(5 42) scale(.69 .8)">${space}</g>
+        ${line('M469 222L446 269H492ZM541 146L520 191H562Z','blue',4)}
+        <g class="twist">${line('M77 296L158 200','red',7)}${flow('M77 296V170')}${flow('M158 200V330')}</g>
+        ${line('M77 296H223M136 296A59 59 0 0 0 115 251','green',3)}
+        ${label(45,153,'+F','red')}${label(173,328,'−F','red')}${label(139,278,'θ','green')}${label(45,48,'前减振塔 · 反向力偶')}${label(384,311,'后隔板固定','blue')}
+        <rect x="584" y="75" width="308" height="198" rx="8" fill="var(--surface)" stroke="var(--blue)"/>
+        ${label(610,116,'扭转刚度','blue')}${label(610,163,'K_t = (F·L) / θ','red')}${label(610,201,'单位  N·m/°')}${label(610,245,'L 为力线间距')}
+        ${line('M44 388H400','blue',10)}${line('M481 388H867','green',10)}
+        ${label(44,365,'弯曲挠度 δ  ·  同载荷下越小越好','blue')}${label(481,365,'比刚度 K_t / m  ·  越高越好','green')}`;
+      break;
+    case 7: {
+      const load = s.subModes[subMode];
+      art = `${label(40,43,load.label,'red')}${label(410,43,load.highlight)}
+        ${subMode === 1 ? `<g transform="translate(0 43) scale(1 .96)">${space}</g>
+          ${flow('M381 147L257 244')}${flow('M572 170L448 267')}
+          ${line('M104 345L285 270L441 296L466 127L574 61M104 292L285 270L285 216L441 296L104 345','red',6)}
+          ${flow('M106 403V327')}${flow('M693 403V335')}${label(235,397,'弯外侧 · 轮心反力增大','green')}` :
+          `${line(tri,'blue',4)}${[142,779].map(x=>`<circle cx="${x}" cy="282" r="49" fill="none" stroke="var(--muted)" stroke-width="5"/>`).join('')}
+          ${subMode === 0 ? `${[220,380,540,700].map(x=>flow(`M${x} 70V159`)).join('')}
+            ${flow('M142 405V282')}${flow('M779 405V282')}${flow('M314 171L428 199')}${flow('M608 211L490 214')}
+            ${flow('M433 305H229')}${flow('M471 305H675')}${label(334,371,'下弦拉伸 · 上弦压缩','red')}` :
+          `${flow('M453 114H158')}${flow('M428 254H202')}${flow('M142 413V282')}${flow('M779 356V282')}
+            ${line('M110 305V226L310 168L324 305L110 226','red',6,'draw')}${pulse(110,226)}${pulse(324,305)}
+            ${label(227,385,'← 车头 · 前轴载荷转移峰值','red')}`}`}`;
+      break;
+    }
+    case 8:
+      art = `${line(tri,'blue',3)}
+        ${line('M110 305L310 168L324 305L510 216L540 89L715 207L810 305M110 305H810','red',8,'draw')}
+        ${line('M110 226L495 305L810 225M324 305L715 207','muted',5,'dim')}
+        ${label(47,48,'主结构 · 锁定规则下限','red')}${label(564,48,'辅助杆件 · 分级降壁厚复算','blue')}
+        ${label(612,155,'虚线 · 待验证冗余杆')}
+        ${flow('M810 319C888 418 365 428 206 357')}${label(44,396,'01 · 规则 / SES 复核','green')}`;
+  }
+  return `<svg class="frame-sheet workflow-svg" viewBox="0 0 920 440" data-workflow-stage="${s.id}" data-submode="${subMode}"
+    role="img" aria-label="${s.title} · ${s.subModes?.[subMode]?.label || s.deliverable}">
+    <defs><pattern id="wf-grid" width="23" height="23" patternUnits="userSpaceOnUse">
+      <path d="M23 0H0V23" fill="none" stroke="currentColor" opacity=".19"/></pattern>
+      <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--red)"/></marker></defs>
+    <rect width="920" height="440" fill="url(#wf-grid)"/>
+    <g stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
+}
+
+
+function seriesVideo(item, directory = false) {
+  const id = videos.find(v => v.bv === item.bv)?.id;
+  return `<div class="series-video" data-bv="${item.bv}">
+    ${directory ? `<button data-jump-stage="${item.stage}" aria-label="跳到阶段 ${pad(item.stage)}">${pad(item.stage)} ↗</button>` : ''}
+    <div><strong>${item.title}</strong><small>${item.role} · UP ${item.uploader} · ${item.durationText}${item.userPick ? ' · 用户投稿' : ''}</small></div>
+    <div>${id != null ? `<a href="#watch/${id}">站内详情</a>` : ''}
+    <a href="${biliUrl(item)}" target="_blank" rel="noopener noreferrer">B 站原帖 ↗</a></div>
+  </div>`;
+}
+
+function seriesStage(wf, index, mode = 0) {
+  const s = wf.stages[index];
+  const load = s.subModes?.[mode];
+  return `<div class="series-heading">
+    <h2 aria-live="polite">${s.code} · ${s.title}${load ? ' / ' + load.label : ''}</h2>
+    <span>交付物 · ${s.deliverable}</span></div>
+    ${load ? `<div class="stage-submodes">${s.subModes.map((m,i) =>
+      `<button data-loadcase="${i}" aria-pressed="${i === mode}">${m.label}</button>`).join('')}</div>
+      <p>${load.desc}重点看${load.highlight}。</p>` : ''}
+    <button class="sheet-toggle" aria-pressed="false">查看全图 · 当前可左右滑动 ↔</button>
+    <div class="sheet-scroll" tabindex="0" aria-label="工程图，窄屏可横向滚动">${renderChassisWorkflowSvg(index, mode)}</div>
+    <div class="ex-cards">${[['red','规则与交付红线'],['blue','工程师底层逻辑'],['green','小白大白话类比']].map(([key,title]) =>
+      `<div><b>${title}</b><p>${s.cards[key]}</p></div>`).join('')}</div>
+    <section class="stage-videos"><h3>本阶段配套视频</h3>
+      ${wf.videos.filter(v => s.videoBvs.includes(v.bv)).map(v => seriesVideo(v)).join('')}
+      <div class="stage-refs">
+        ${s.bookRefs.map(([key,label]) => `<a href="#chapter/${key}">原书 ${key.split('/')[1]} · ${label}</a>`).join('')}
+        ${s.articleIds.map(id => `<a href="#article/${id}">精读 · ${articles[id].title}</a>`).join('')}
+        ${s.id === 8 ? '<button data-jump-stage="1">回到 01 · 规则复核 ↩</button>' : ''}
+      </div>
+    </section>`;
+}
+
+function renderSeriesPage(slug, initialStage = 1) {
+  const wf = seriesWorkflows[slug];
+  const index = Number.isInteger(initialStage) && wf.stages[initialStage - 1] ? initialStage - 1 : 0;
+  const minutes = Math.floor(wf.videos.reduce((n,v) => n + v.durationSec, 0) / 60);
+  return `<div class="wrap page-wrap">
+    ${pageHeader('系列·专题', 'CHASSIS WORKFLOW / 11 VIDEOS / 8 STAGES', wf.title, wf.subtitle,
+      'videos', '视频课堂', starBtn('series/' + slug))}
+    <div class="series-meta"><span>${wf.videos.length} 条视频</span><span>${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分</span>
+      <span>${wf.stages.length} 个交互阶段</span><span>${wf.checks.length} 项交付自查</span></div>
+    <section class="series-studio" data-slug="${slug}">
+      <p class="ex-note"><strong>编绘说明　</strong>${wf.notice}</p>
+      <div class="series-stepper" role="group" aria-label="设计阶段">${wf.stages.map((s,i) =>
+        `<button data-step="${i}" aria-pressed="${i === index}"><b>${s.code}</b>${s.shortTitle}<small>${s.phase}</small></button>`).join('')}</div>
+      <div class="ex-controls"><button data-nav="-1">← 上一步</button><button data-play>自动演示</button><button data-nav="1">下一步 →</button></div>
+      <div class="series-stage">${seriesStage(wf, index)}</div>
+      <section class="series-playlist"><h2>全系列目录 · ${wf.videos.length} 条</h2>
+        <p class="ex-note">按设计阶段排序，阶段号与课程编号独立。莞翎系列未收录【04】。观看 B 站原帖需联网。</p>
+        ${wf.videos.map(v => seriesVideo(v,true)).join('')}
+      </section>
+      <section class="series-check ex-check"><h2>全流程交付自查</h2><output>0 / 6</output>
+        <progress aria-label="自查进度" value="0" max="6"></progress>
+        ${wf.checks.map(([q,note,ref]) => `<div><label><input type="checkbox">${q}</label>
+          <small>${note} <a href="#chapter/${parseInt(ref)}/${ref}">原书 ${ref} ↗</a></small></div>`).join('')}
+      </section>
+    </section></div>`;
+}
+
+function mountSeriesStudio(signal, reduced) {
+  const root = $('.series-studio');
+  const wf = seriesWorkflows[root.dataset.slug];
+  const steps = $$('.series-stepper button');
+  const play = $('.series-studio [data-play]');
+  const stage = $('.series-stage');
+  let index = Number($('.workflow-svg').dataset.workflowStage) - 1;
+  let timer;
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    play.textContent = '自动演示';
+    play.setAttribute('aria-pressed', false);
+  }
+  function mark() {
+    steps.forEach((b,i) => b.setAttribute('aria-pressed', i === index));
+    const active = steps[index];
+    active.classList.add('visited');
+    const strip = active.parentElement;
+    strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+  }
+  function show(next, mode = 0) {
+    index = (next + steps.length) % steps.length;
+    stage.innerHTML = seriesStage(wf, index, mode);
+    mark();
+    history.replaceState(null, '', '#series/' + wf.slug + '/' + (index + 1));
+  }
+  mark();
+  stop();
+  play.disabled = reduced;
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b === play) {
+      if (timer || reduced) return stop();
+      play.textContent = '暂停演示';
+      play.setAttribute('aria-pressed', true);
+      timer = setInterval(() => show(index + 1), 7500);
+      return;
+    }
+    stop();
+    if (b.matches('.sheet-toggle')) {
+      const fit = stage.querySelector('.sheet-scroll').classList.toggle('overview');
+      b.setAttribute('aria-pressed', fit);
+      b.textContent = fit ? '放大图纸 ↗' : '查看全图 · 当前可左右滑动 ↔';
+      return;
+    }
+    const d = b.dataset;
+    if (d.step != null) show(+d.step);
+    if (d.nav) show(index + Number(d.nav));
+    if (d.loadcase != null) {
+      show(index, +d.loadcase);
+      $(`[data-loadcase="${d.loadcase}"]`).focus({preventScroll:true});
+    }
+    if (d.jumpStage) {
+      show(Number(d.jumpStage) - 1);
+      steps[index].focus({preventScroll:true});
+      $('.series-stepper').scrollIntoView({behavior:reduced ? 'instant' : 'smooth'});
+    }
+  }, {signal});
+  $('.series-check').addEventListener('change', () => {
+    const n = $$('.series-check input:checked').length;
+    $('.series-check progress').value = n;
+    $('.series-check output').value = `${n} / ${wf.checks.length}${n === wf.checks.length ? ' · PRE-CHECK PASS ✓' : ''}`;
+  }, {signal});
+  signal.addEventListener('abort', stop, {once:true});
+  window.addEventListener('pagehide', stop, {signal});
 }
 
 
@@ -3996,6 +4371,7 @@ function renderHome() {
         <div class="route-links">
           <a href="#article/2"><span>${pad(articles[2].order)}. 初二数学看懂轮胎与调校</span>${icon('arrow-right', 14)}</a>
           <a href="#article/3"><span>${pad(articles[3].order)}. 极简悬架运动学指南</span>${icon('arrow-right', 14)}</a>
+          <a href="#series/chassis"><span>专题：车架设计全流程（11 视频 · 8 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#calc/2"><span>工具：悬架偏频 + 经验标尺</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
@@ -4693,8 +5069,10 @@ function podium() {
 }
 
 function videoCard(v, grouped) {
+  const stage = videoToSeriesStage[v.bv];
   return `<article class="video-card" data-bv="${v.bv}">
     ${videoSummary(v, grouped)}
+    ${stage ? `<a class="series-badge" href="#series/chassis/${stage.id}">全流程 · 阶段 ${stage.code} ↗</a>` : ''}
     ${videoExplainers[v.bv] ? `<a class="diagram-badge" href="#watch/${v.id}">互动动画图解 ↗</a>` : ''}
     <h3><a href="#watch/${v.id}">${escapeText(v.title)}</a></h3>
     ${videoStats(v)}
@@ -4759,7 +5137,7 @@ function renderVideos() {
         ${[0,1,2,3].map(i => `<div class="collage-cell c${i}" style="background-image:var(--img-lessons)"></div>`).join('')}
       </div>
     </div>
-    <a class="pilot-link" href="#watch/${videos.find(v=>v.bv==='BV1hwzZByEHf').id}">✨ 图解试点 · 一眼看懂车架与座舱规则 ${icon('arrow-right',16)}</a>
+    <a class="pilot-link" href="#series/chassis">✨ 车架设计全流程合集 · 11 条视频 × 8 阶段交互动画 →</a>
     <div class="video-search"><input type="search" id="videoQuery" aria-label="搜索视频" placeholder="搜标题、BV号、av号、UP主、车队或标签（如 莞翎 / CATIA / av41331573）"><button data-act="clear-query">清空</button></div>
     <div id="videoBoard">${videoBoard()}</div>
   </div>`;
@@ -4782,6 +5160,7 @@ function relatedVideos(v) {
 
 function renderWatch(i) {
   const v = videoById.get(i);
+  const stage = videoToSeriesStage[v.bv];
   const reading = articles.filter(a => a.linkedChapter === v.chapter);
   const related = relatedVideos(v);
   const [id, section, page] = refSection(v.sectionId);
@@ -4789,6 +5168,8 @@ function renderWatch(i) {
     ${pageHeader('视频·详情', `BILIBILI　/　${v.bv}　/　${chapterMeta[v.chapter-1].stamp}`,
       escapeText(v.title), `${chapterName(v.chapter)} · 卷内第 ${v.chapterRank} 名 · 发布于 ${v.pubDate}`,
       'videos', '视频课堂', starBtn('watch/' + i))}
+    ${stage ? `<div class="series-jump-banner"><span>已整合进《车架设计全流程 · 8 阶段交互动画专题》 · 当前对应阶段 ${stage.code} · ${stage.title}</span>
+      <a href="#series/chassis/${stage.id}">进入阶段 ${stage.code} →</a></div>` : ''}
     ${videoExplainers[v.bv] ? renderExplainer(v) : ''}
     <div class="reader-layout">
       <article>
@@ -5039,6 +5420,7 @@ const motion = (() => {
     controller = new AbortController();
     const {signal} = controller;
     if ($(".explainer")) mountExplainer(signal, reduced());
+    if ($('.series-studio')) mountSeriesStudio(signal, reduced());
     const hero = $('.studio-hero');
     if (hero) {
       attachBulletins(signal);
@@ -5289,12 +5671,6 @@ function initChrome() {
   bindLocalPdfInput();
 }
 
-document.addEventListener('input', e => {
-  if (e.target.id !== 'videoQuery') return;
-  $('#videoBoard').innerHTML = videoBoard(e.target.value);
-  motion.mount(false);
-});
-
 function render() {
   setMenu(false);
   $('#finder')?.close();
@@ -5337,6 +5713,9 @@ function render() {
     tab = 'tools';
   } else if (key === 'videos') {
     main.innerHTML = renderVideos();
+    tab = 'videos';
+  } else if (key === 'series' && Object.hasOwn(seriesWorkflows, num)) {
+    main.innerHTML = renderSeriesPage(num, Number(id) || 1);
     tab = 'videos';
   } else if (key === 'watch' && valid && videoById.has(i)) {
     main.innerHTML = renderWatch(i);

@@ -125,6 +125,9 @@ function toolRow(i) {
 
 // 构建全局搜索索引（覆盖 6 大内容池）
 const searchIndex = [
+  ['series/chassis', seriesWorkflows.chassis.title, '系列专题', '11 条视频 · 8 阶段交互动画', '车架全流程 系列合集 莞翎'],
+  ...seriesWorkflows.chassis.stages.map(s => ['series/chassis/' + s.id, s.title, '系列专题', s.code + ' · ' + s.phase,
+    [s.keywords, ...chassisVideos.filter(v => v.stage === s.id).map(v => v.uploader + ' ' + v.title)].join(' ')]),
   ...machiningGuides.map(g => ['machining/' + g.id, g.title, '机加工艺', g.layer + ' · ' + g.layerTitle,
     [g.subtitle, g.summary, ...g.fsaeParts, ...g.rules.flatMap(Object.values)].join(' ')]),
   ...machTables.map((t,i) => ['machining/table' + i, t.title, '工程速查', '机加工艺', t.rows.flat().join(' ')]),

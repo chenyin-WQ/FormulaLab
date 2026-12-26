@@ -29,6 +29,7 @@ const motion = (() => {
     controller = new AbortController();
     const {signal} = controller;
     if ($(".explainer")) mountExplainer(signal, reduced());
+    if ($('.series-studio')) mountSeriesStudio(signal, reduced());
     const hero = $('.studio-hero');
     if (hero) {
       attachBulletins(signal);
