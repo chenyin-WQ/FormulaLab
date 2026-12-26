@@ -22,7 +22,9 @@
   - 全部图解提炼自公开标题、合集结构、规则与原书，未逐帧听写音频，并直达对应工程计算器。
 - **快速导入**在 `#import` 粘贴分享文案、短链、BV 或 av 号。离线推荐可手动调整，保存后汇入专题和视频页。本机记录仅对当前浏览器和站点有效，可导出 JSON 备份。短链离线无法确定目标 BV。
 - **联网查合集**在项目根目录运行 `python scripts/import_video.py BV1aByXzAEPe --json`。支持多个参数、`--md` 和 `--save-json 新文件.json`。加 `--dry-run` 只做离线提取和分类。命令行工具只依赖 Python 标准库。
-- **可复用 Skill（`fsae-video-series-studio`）**：位于 `.agents/skills/fsae-video-series-studio/`（同步备份于 `skills/fsae-video-series-studio/`），沉淀了 B 站短链/合集解析 → 工程阶段拆解 → 交互 SVG 蓝图 → 三色精讲 → 构建与 QA 验收的标准流程。
+- **可复用 Skills（均同步于 `.agents/skills/` 与 `skills/`）**：
+  - `fsae-video-series-studio`：沉淀 B 站短链/合集解析 → 工程阶段拆解 → 交互 SVG 蓝图 → 三色精讲 → 构建与 QA 验收的标准流程。
+  - `formula-lab-iterative-craft`：沉淀多轮迭代 8 条原则、Codex 思考强度分级（`high` / `medium` / `low`）、双门禁验收与额度熔断止损规范。
 - **全球核验网站库（25 个 HTTP 200 站点）**：涵盖赛事官网与规则、翼型材料库、开源仿真与车队代码、免费 CAD/CAE/PCB 授权与数采轴承工具。
 
 ## 快速使用
