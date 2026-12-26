@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v20_preview"
+OUT = ROOT / "work/v21_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -35,7 +35,7 @@ def check_package():
     assert len(list((ROOT / "assets").rglob("*.webp"))) == 34
     payload = HTML.read_text("utf8")
     assert BOOK.is_file() and BOOK.as_uri() in payload
-    assert HTML.stat().st_size < 4_400_000 and payload.count("data:image/webp;base64,") == 34
+    assert HTML.stat().st_size < 4_300_000 and payload.count("data:image/webp;base64,") == 34
     assert len(list((ROOT/"site").glob("*.webp"))) == 34
     assert not re.search(r"\bfetch\s*\(|^\s*(?:import|export)\s",payload,re.M)
     with zipfile.ZipFile(ROOT / "方程式工坊-静态网站.zip") as archive:
@@ -829,6 +829,94 @@ def check_v18_calc_visuals(page, go, snap):
     print("v18 calculator visuals passed, 8 diagrams, input focus, limits, reset and stage links")
 
 
+def check_v21_article_visuals(page, go, snap):
+    card = page.locator(".article-visual")
+    svg = card.locator(".av-sheet")
+    modes = card.locator("[data-av-mode]")
+    result = card.locator(".av-result")
+    series = card.locator('a[href^="#series/"]')
+    layers = ["chassis", "braking", "testing", "suspension", "machining", "aero"]
+    cases = {0: ("chassis", 6), 2: ("suspension", 0), 3: ("suspension", 3),
+             7: ("aero", 0), 8: ("testing", 4)}
+
+    def check_drawing():
+        check_sheet(page, ".article-visual .av-sheet")
+        assert card.evaluate("""c=>document.documentElement.dataset.motion==='reduced' &&
+            !c.getAnimations({subtree:true}).length && c.scrollWidth<=c.clientWidth""")
+
+    for width, height in [(1440, 940), (390, 844)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        for i, (slug, count) in cases.items():
+            go(f"article/{i}")
+            assert page.locator(".reading-guide + .article-visual").count() == 1
+            assert svg.get_attribute("viewBox") == "0 0 840 340"
+            assert series.get_attribute("href") == "#series/" + slug
+            calc = page.evaluate("i=>articles[i].linkedTool", i)
+            assert card.locator('a[href^="#calc/"]').get_attribute("href") == f"#calc/{calc}"
+            assert modes.count() == count
+            check_drawing()
+            states, drawings = set(), set()
+            for j in range(count):
+                modes.nth(j).click()
+                assert modes.nth(j).get_attribute("aria-pressed") == "true"
+                assert card.locator('[data-av-mode][aria-pressed=true]').count() == 1
+                states.add(result.inner_text())
+                if i == 0:
+                    assert series.get_attribute("href") == "#series/" + layers[j]
+                    assert modes.nth(j).get_attribute("aria-label") in result.inner_text()
+                elif i == 3:
+                    assert svg.locator(".workflow-svg").get_attribute("data-submode") == str(j)
+                    assert "瞬心 IC" in svg.text_content()
+                    drawings.add(svg.locator(".pulse").get_attribute("cx"))
+                else:
+                    assert ["保留", "降压", "升压", "减小负外倾"][j] in result.inner_text()
+                    assert svg.text_content().count("°C") == 4
+                    drawings.add(tuple(svg.locator("rect[rx]").evaluate_all("els=>els.map(e=>e.getAttribute('fill'))")))
+                check_drawing()
+            assert len(states) == count
+            if i in (3, 8):
+                assert len(drawings) == count
+            if i == 0:
+                modes.first.press("Enter")
+                assert series.get_attribute("href") == "#series/chassis"
+            if i in (2, 7):
+                slider = card.locator('input[type="range"]')
+                slider.focus()
+                for v in ([0, 5, 45, 90, 60] if i == 2 else [20, 32, 33, 120, 60]):
+                    before = svg.inner_html()
+                    slider.fill(str(v))
+                    assert slider.evaluate("s=>s===document.activeElement") and svg.inner_html() != before
+                    assert card.locator("output").inner_text() == str(v) + ("%" if i == 2 else " km/h")
+                    labels = svg.locator("text").all_text_contents()
+                    if i == 2:
+                        f = 300 * 9.81 / 4
+                        loss = 2 * .00028 * (f * v / 100)**2
+                        assert f"{2*f*(1.85-.00028*f)-loss:.1f} N" in labels
+                        assert ("<" in result.inner_text()) == (v > 0)
+                    else:
+                        force = .5 * 1.225 * (v/3.6)**2 * 2.4
+                        assert f"{force:.1f} N" in labels and "32.2 km/h" in labels
+                        assert ("小" if v <= 32 else "大") in result.inner_text()
+                    check_drawing()
+            if width == 390:
+                zoom = card.locator(".sheet-toggle")
+                zoom.click()
+                assert card.locator(".sheet-scroll").evaluate("s=>s.scrollWidth>s.clientWidth")
+                check_drawing()
+                zoom.click()
+                assert card.locator(".sheet-scroll").evaluate("s=>s.scrollWidth===s.clientWidth")
+            if (width == 1440 and i in (7, 8)) or (width == 390 and i == 8):
+                card.evaluate("c=>scrollTo(0,scrollY+c.getBoundingClientRect().top-145)")
+                snap("mobile_article_visual" if width == 390 else
+                     "article_visual_aero" if i == 7 else "article_visual_tiretemp", False)
+
+    page.set_viewport_size(dict(width=1440, height=900))
+    go("article/1")
+    assert not card.count()
+    go("home")
+    print("v21 article visuals passed, 6 priorities, load and speed limits, 3 IC poses, 4 tire profiles")
+
+
 def check_v20_scrutineering(page, go, snap):
     go("library")
     assert page.locator(".pit-wall + .scrut-sim").count() == 1
@@ -1538,6 +1626,7 @@ def main():
         check_v18_calc_visuals(page,go,snap)
         check_v19_powertrain(page,go,snap)
         check_v20_scrutineering(page,go,snap)
+        check_v21_article_visuals(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three

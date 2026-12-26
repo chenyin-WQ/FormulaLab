@@ -65,6 +65,11 @@ function renderChartsSection() {
   </section>`;
 }
 
+// 精读卡片与权衡图共用教学模型，Fz 以 N 计，车速以 km/h 计。
+const tireGrip = fz => Math.max(0, fz * (1.85 - 0.00028 * fz));
+const aeroForce = (v, area) => 0.5 * 1.225 * (v / 3.6) ** 2 * area;
+const aeroCrossSpeed = (weight, area) => Math.sqrt(weight / aeroForce(1, area));
+
 function attachCharts() {
   if (!$('#chart-tire')) return;
   const updateTire = () => {
@@ -74,7 +79,7 @@ function attachCharts() {
     $('#ct-xfer-val').textContent = Math.round(xfer * 100) + '%';
 
     // 简化教学载荷敏感性模型：μ(Fz) = 1.85 - 0.00028 * Fz（N），体现典型的单调递减特征
-    const fy = fz => Math.max(0, fz * (1.85 - 0.00028 * fz));
+    const fy = tireGrip;
     const axleFz = m * 9.81 * 0.5;
     const f0 = axleFz * 0.5;
     const dF = f0 * xfer;
@@ -148,11 +153,10 @@ function attachCharts() {
     $('#ca-cda-val').textContent = cda.toFixed(2) + ' m²';
     $('#ca-wt-val').textContent = wt + ' kg';
 
-    const rho = 1.225;
     const wtN = wt * 9.81;
-    const df = v => 0.5 * rho * (v / 3.6) ** 2 * cla;
-    const dr = v => 0.5 * rho * (v / 3.6) ** 2 * cda;
-    const vCross = Math.sqrt((2 * wtN) / (rho * cla)) * 3.6;
+    const df = v => aeroForce(v, cla);
+    const dr = v => aeroForce(v, cda);
+    const vCross = aeroCrossSpeed(wtN, cla);
     const df80 = df(80), ld = cla / cda;
 
     $('#ca-kpis').innerHTML = `

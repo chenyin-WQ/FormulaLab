@@ -42,6 +42,7 @@ JS_FILES = [
     "frontend/components/ui.js",
     "frontend/components/calc-visuals.js",
     "frontend/components/explainer.js",
+    "frontend/components/article-visuals.js",
     "frontend/pages/series.js",
     "frontend/pages/importer.js",
     "frontend/pages/machining.js",

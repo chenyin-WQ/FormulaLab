@@ -32,6 +32,7 @@ function render() {
     tab = 'articles';
   } else if (key === 'article' && valid && articles[i]) {
     main.innerHTML = renderArticleDetail(i);
+    mountArticleVisual(i);
     tab = 'articles';
   } else if (key === 'library') {
     main.innerHTML = renderLibrary();

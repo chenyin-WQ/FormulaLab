@@ -2364,7 +2364,7 @@ html[data-motion="reduced"] .frame-sheet .draw {
 }
 
 /* 专题工作室与站内图解共用图纸色板 */
-.series-studio, .coupling-map, .watch-mini-diagram, .calc-visual {
+.series-studio, .coupling-map, .watch-mini-diagram, .calc-visual, .article-visual {
   --red: #a83224;
   --blue: #1e4e8c;
   --green: #17623f;
@@ -2376,8 +2376,45 @@ html[data-motion="reduced"] .frame-sheet .draw {
   border-top: 3px solid var(--accent-solid);
   border-radius: var(--r-sm);
 }
-[data-theme="dark"] :is(.series-studio,.coupling-map,.watch-mini-diagram,.calc-visual) { --red:#ff9684; --blue:#91baff; --green:#63dba7; }
+[data-theme="dark"] :is(.series-studio,.coupling-map,.watch-mini-diagram,.calc-visual,.article-visual) { --red:#ff9684; --blue:#91baff; --green:#63dba7; }
 .calc-visual { margin: 20px 0 0; }
+.article-page .reader-layout > article { min-width:0; }
+.article-visual {
+  margin-bottom:30px;
+  padding:clamp(12px,2vw,24px);
+  border:1px solid var(--line);
+  border-top:3px solid var(--accent-solid);
+  background:var(--surface);
+  font-variant-numeric:tabular-nums;
+}
+.article-visual h2 { font:700 22px/1.4 var(--serif); margin-bottom:12px; }
+.article-visual .switches { gap:6px; margin-bottom:10px; }
+.article-visual .switches button { border-color:var(--line); border-radius:var(--r-sm); }
+.av-range { display:grid; grid-template-columns:1fr auto; font-weight:600; align-items:center; }
+.av-range output { font:700 19px/1 var(--mono); color:var(--accent-text); }
+.av-range input[type=range] { grid-column:1/-1; height:28px; margin:2px 0 10px; }
+.article-visual .av-sheet { aspect-ratio:840/340; min-width:650px; }
+.av-sheet .workflow-svg { width:100%; height:100%; min-width:0; }
+.av-sheet .workflow-svg text { font-size:24px; }
+.av-sheet [role=button] { cursor:pointer; }
+.av-sheet [role=button] path { fill:var(--surface); stroke:var(--blue); stroke-width:2; }
+.av-sheet [role=button]:hover path { fill:var(--subtle); }
+.av-sheet [aria-pressed=true] path { fill:var(--accent-solid); stroke:var(--accent-solid); }
+.av-sheet [role=button] text { stroke:var(--surface); }
+.av-sheet [aria-pressed=true] text { fill:white!important; stroke:none; }
+.av-result { margin:14px 0 6px; padding-left:12px; border-left:3px solid var(--blue); font-weight:600; }
+.av-note { font-size:13px; color:var(--muted); }
+.av-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.av-links a:first-child { color:var(--accent-text); font-weight:600; }
+@media(max-width:680px) {
+  .article-visual h2 { font-size:19px; }
+  .article-visual .switches { display:grid; grid-template-columns:repeat(3,1fr); }
+  .article-visual .switches:has(:nth-child(4)) { grid-template-columns:repeat(2,1fr); }
+  .article-visual .switches button { padding:8px 3px; }
+  .av-links { display:grid; }
+  .av-links a { justify-content:center; }
+  .av-result { font-size:14px; }
+}
 .calc-visual svg {
   width: 100%;
   background-color: var(--bg);
