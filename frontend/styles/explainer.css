@@ -434,6 +434,19 @@ html[data-motion="reduced"] .frame-sheet .draw {
 .sheet-scroll { overflow-x:auto; }
 .sheet-scroll.overview .workflow-svg { min-width:0; }
 .workflow-svg { max-width:1080px; margin:auto; min-width:680px; }
+.series-studio[data-slug="ev"] { --muted:color-mix(in srgb,var(--ink) 55%,var(--bg)); }
+.ev-current .flow { stroke-width:8; stroke-dasharray:12 34; animation-duration:.6s; }
+.series-studio[data-slug="ev"] .pulse { animation:ev-alert 1s ease-in-out infinite alternate; }
+@keyframes ev-alert { to { stroke-width:6; fill-opacity:.25; } }
+/* The horizontal axis covers 4 RC in 4 s. Close AIR+ at ln(10) RC, then open the bypass. */
+.ev-curve { stroke-width:6; animation:ev-charge 4s linear; }
+@keyframes ev-charge { from { clip-path:inset(0 830px 0 0) view-box; } to { clip-path:inset(0 430px 0 0) view-box; } }
+.ev-main, .ev-bypass { transform-box:fill-box; transform-origin:left top; }
+.ev-main { animation:ev-contact 2.31s steps(1); }
+.ev-bypass { animation:ev-contact 2.68s steps(1); }
+@keyframes ev-contact { from { transform:rotate(-27deg); } to { transform:rotate(0); } }
+.ev-flash { animation:ev-flash .5s steps(1) infinite; }
+@keyframes ev-flash { 50% { opacity:.18; } }
 .workflow-svg text { font-size:20px; }
 .workflow-svg[data-workflow-stage="3"] .draw { animation-delay:.65s; }
 .workflow-svg .oscillate, .workflow-svg .twist { transform-box:fill-box; transform-origin:center; }

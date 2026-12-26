@@ -1,6 +1,6 @@
 'use strict';
 const mediaCredits = [{"filename": "vol-01.webp", "slot": "vol-01", "sourceType": "scraped_real", "credit": "图源：Oxford Brookes Racing / Formula Student", "sourceUrl": "https://fluidjobs.com/blog/how-formula-student-innovates-beyond-f1", "dimensions": [760, 428], "bytes": 48856, "pos": "center 45%"}, {"filename": "vol-02.webp", "slot": "vol-02", "sourceType": "scraped_real", "credit": "图源：Bradley University Formula SAE", "sourceUrl": "http://cegt401.bradley.edu/projects/2011-2012/FSAE/2012FSAE/mainpage.html", "dimensions": [760, 428], "bytes": 39576, "pos": "center 55%"}, {"filename": "vol-03.webp", "slot": "vol-03", "sourceType": "scraped_real", "credit": "图源：LiU Formula Student", "sourceUrl": "https://liuformulastudent.se/about", "dimensions": [760, 428], "bytes": 25644, "pos": "center 48%"}, {"filename": "vol-04.webp", "slot": "vol-04", "sourceType": "generated_nano_banana", "credit": "AI 生成示意图（Nano Banana）", "sourceUrl": "", "dimensions": [760, 428], "bytes": 31434, "pos": "center 50%"}, {"filename": "vol-05.webp", "slot": "vol-05", "sourceType": "scraped_real", "credit": "图源：Pexels 34277926", "sourceUrl": "https://www.pexels.com/photo/34277926/", "dimensions": [760, 428], "bytes": 22106, "pos": "center 50%"}, {"filename": "vol-06.webp", "slot": "vol-06", "sourceType": "generated_nano_banana", "credit": "AI 生成示意图（Nano Banana）", "sourceUrl": "", "dimensions": [760, 428], "bytes": 57888, "pos": "center 42%"}, {"filename": "vol-07.webp", "slot": "vol-07", "sourceType": "scraped_real", "credit": "图源：FSAE Hybrid Drivetrain Archive", "sourceUrl": "https://cargocollective.com/jingyisu/SAE-Hybrid-Formula-Team-Drive-train-design", "dimensions": [760, 428], "bytes": 36450, "pos": "center 50%"}, {"filename": "vol-08.webp", "slot": "vol-08", "sourceType": "scraped_real", "credit": "图源：ETH Zürich AMZ Racing / MotorBiscuit", "sourceUrl": "https://www.motorbiscuit.com/first-team-to-set-0-60-mph-record-under-1-second-is-not-who-youd-expect/", "dimensions": [760, 428], "bytes": 15922, "pos": "45% 48%"}, {"filename": "vol-09.webp", "slot": "vol-09", "sourceType": "scraped_real", "credit": "图源：Formlabs Formula Student", "sourceUrl": "https://formlabs.com/blog/tu-berlin-formula-student/", "dimensions": [760, 428], "bytes": 58150, "pos": "center 52%"}, {"filename": "vol-10.webp", "slot": "vol-10", "sourceType": "scraped_real", "credit": "图源：Škoda Motorsport Formula Student", "sourceUrl": "https://www.skoda-motorsport.com/cs/formule-student-kdyz-se-studenti-uci-stavbou-zavodnich-vozu/", "dimensions": [760, 428], "bytes": 36766, "pos": "center 52%"}, {"filename": "mach-l1.webp", "slot": "mach-l1", "sourceType": "scraped_real", "credit": "图源：CNC Rush", "sourceUrl": "https://cncrush.com/the-benefits-of-5-axis-cnc-machining-for-complex-parts/", "dimensions": [800, 450], "bytes": 29058, "pos": "center 46%"}, {"filename": "mach-l2.webp", "slot": "mach-l2", "sourceType": "scraped_real", "credit": "图源：Uneed Precision Manufacturing", "sourceUrl": "https://www.uneedpm.com/cnc-machine-tool-calibration-how-to-avoid-scrap-ensure-machining-precision/", "dimensions": [800, 450], "bytes": 20266, "pos": "center 44%"}, {"filename": "mach-l3.webp", "slot": "mach-l3", "sourceType": "scraped_real", "credit": "图源：CNC Rush", "sourceUrl": "https://cncrush.com/aluminum-anodizing-a-step-by-step-guide/", "dimensions": [800, 450], "bytes": 26512, "pos": "center 50%"}, {"filename": "mach-l4.webp", "slot": "mach-l4", "sourceType": "generated_nano_banana", "credit": "AI 生成示意图（Nano Banana）", "sourceUrl": "", "dimensions": [800, 450], "bytes": 23006, "pos": "center 50%"}, {"filename": "cover-articles.webp", "slot": "cover-articles", "sourceType": "scraped_real", "credit": "图源：CAD Engineering Workstation", "sourceUrl": "https://www.primaverse.com/post/the-role-of-cad-drafting-in-modern-engineering", "dimensions": [960, 540], "bytes": 50110, "pos": "center 45%"}, {"filename": "cover-tools.webp", "slot": "cover-tools", "sourceType": "scraped_real", "credit": "图源：Motorsport Telemetry Wall / koala.sh", "sourceUrl": "https://enginestories.com/sport/how-telemetry-is-used-in-race-strategy/", "dimensions": [960, 540], "bytes": 63550, "pos": "center 42%"}, {"filename": "cover-videos.webp", "slot": "cover-videos", "sourceType": "scraped_real", "credit": "图源：University of Southampton Formula Student", "sourceUrl": "https://www.southampton.ac.uk/engineering/news/2019/07/30-international-formula-student-comp.page", "dimensions": [960, 540], "bytes": 86088, "pos": "center 58%"}, {"filename": "route-1.webp", "slot": "route-1", "sourceType": "scraped_real", "credit": "图源：Elon University Formula Electric", "sourceUrl": "https://www.elon.edu/u/news/2023/11/17/students-build-electric-formula-1-racecar-in-new-elon-engineering-program/", "dimensions": [720, 405], "bytes": 38514, "pos": "center 36%"}, {"filename": "route-2.webp", "slot": "route-2", "sourceType": "scraped_real", "credit": "图源：ULL Formula Student / Diario de Avisos", "sourceUrl": "https://diariodeavisos.elespanol.com/2022/08/ull-formula-student/", "dimensions": [720, 405], "bytes": 64900, "pos": "center 50%"}, {"filename": "route-3.webp", "slot": "route-3", "sourceType": "scraped_real", "credit": "图源：Formula Student Netherlands", "sourceUrl": "https://www.formula-student.nl/job-category/judging-engineering-design/", "dimensions": [720, 405], "bytes": 23024, "pos": "center 35%"}, {"filename": "cover-resources.webp", "slot": "cover-resources", "sourceType": "scraped_real", "credit": "图源：ETH Zürich AMZ Racing", "sourceUrl": "https://mavt.ethz.ch/news-and-events/d-mavt-news/2026/01/amz-reaches-number-1-in-formula-student-world-rankings.html", "dimensions": [960, 540], "bytes": 78624, "pos": "center 42%"}, {"filename": "insp-tilt.webp", "slot": "insp-tilt", "sourceType": "scraped_real", "credit": "图源：ETH Zürich AMZ Racing", "sourceUrl": "https://mavt.ethz.ch/news-and-events/events/focus-rollout/focus-rollout-2024/formula-student-electric.html", "dimensions": [760, 428], "bytes": 38462, "pos": "center 52%"}, {"filename": "insp-brake.webp", "slot": "insp-brake", "sourceType": "scraped_real", "credit": "图源：Ü Motorsport URJC Madrid", "sourceUrl": "https://u-motorsport.urjc.es/?page_id=365", "dimensions": [760, 428], "bytes": 58398, "pos": "45% 56%"}, {"filename": "insp-egress.webp", "slot": "insp-egress", "sourceType": "scraped_real", "credit": "图源：HERE / Formula Student", "sourceUrl": "https://www.here.com/learn/blog/formula-student-beats-pro-racing", "dimensions": [760, 428], "bytes": 56076, "pos": "center 48%"}, {"filename": "insp-scrut.webp", "slot": "insp-scrut", "sourceType": "scraped_real", "credit": "图源：IMechE Formula Student UK", "sourceUrl": "https://www.imeche.org/news/news-article/formula-student-2025-scrutineering-queue", "dimensions": [760, 428], "bytes": 56428, "pos": "center 48%"}];
-const importRules = {"catalogAids": {"BV19BuC6BEHE": 117080271685607, "BV1VH4y1P72u": 1053753220, "BV1VqKw67ERR": 116939426892520, "BV1n7411A7Z6": 90232308, "BV1Mm411Q7HU": 1900754714, "BV1mV4y1o72n": 867868253, "BV157411a7Dc": 87287840, "BV1t7411e7Jr": 84570529, "BV1XTC8zwEfr": 117751226112325, "BV1ua4y1U73i": 663581270, "BV144411D7SX": 63677400, "BV1nod3BuENe": 116539122522896, "BV1atz4B4E8q": 115955762074057, "BV1GG4y1a7u8": 814523924, "BV1NS4y1o7fM": 723267397, "BV1fJ411y7dN": 78816246, "BV19W411578p": 22497603, "BV1EjSszGE7A": 117839591637918, "BV18A4m1L7h7": 1100086114, "BV1EjSszGEjG": 117839591637967, "BV1wrFuzjE9P": 116001781848687, "BV1Tq4y1h7JJ": 593602166, "BV13V41197Xi": 411501558, "BV1jFAeeXEj6": 114025409157124, "BV1YK4y1m7Pq": 930006695, "BV1dJ411k7o8": 78946072, "BV1gQ4y1M79o": 710041084, "BV1JWmhYyEkq": 113470787818073, "BV1rz17YuEhb": 113385375012907, "BV14g3g6iEeu": 116980615026456, "BV1Cj411f7wk": 91064758}, "token": "(?<![A-Za-z0-9_.])(?:(?:https?://)?(?:[\\w-]+\\.)*bilibili\\.com/video/)?(?:(BV[A-Za-z0-9]{10})|av([1-9][0-9]{0,14}))(?![A-Za-z0-9])|(?<![A-Za-z0-9_.])(?:https?://)?b23\\.tv/([A-Za-z0-9_-]+)", "episode": "第[0-9]{1,3}期|(?<![0-9])[0-9]{2,3}(?![0-9])", "stageChapters": {"chassis": [2, 2, 2, 2, 2, 2, 2, 2], "aero": [9, 9, 9, 9, 9, 9], "suspension": [3, 4, 4, 4, 4, 10]}, "groups": [["开赛车的工程师|飙狂男", "开赛车的工程师"], ["OptimumG|葉湘倫的秘密", "OptimumG 悬架与轮胎研讨会"], ["赛博算命|战术二狗子", "FSAE 空动【赛博算命】第一季"], ["莞翎", "莞翎车队【01–08】"], ["车架速成|sleepy-beluga", "FSAE 车架速成"], ["从零开始画赛车09|天印泠风", "车队入门与建模"], ["从零开始画赛车", "从零开始画赛车"]], "stages": [["aero", 5, "压力中心|气动平衡|CoP|尾翼|后翼|推头|过转"], ["aero", 4, "扩散器|侧箱|底板|喉道|文丘里|散热通道|diffuser"], ["aero", 3, "端板|外洗|前轮尾流|前翼|front wing"], ["aero", 2, "缝隙流|多段翼|翼型|襟翼|slot gap|airfoil|空套01|空套建模|从零开始画赛车09"], ["aero", 6, "CFD|毛线|滑行|风洞|赛道标定|y\\+"], ["aero", 1, "空套|空动|空气动力|赛博算命|规则盒|下压力|风阻|aero"], ["suspension", 6, "ADAMS|最大发挥赛车性能|调校|驾驶|性能工程|胎温"], ["suspension", 4, "阿克曼|立柱|主销|悬架转向"], ["suspension", 5, "摇臂|杠杆比|阻尼|偏频|推杆|拉杆"], ["suspension", 2, "载荷转移|侧倾中心"], ["suspension", 3, "双叉臂|双横臂|运动学|瞬心|外倾"], ["suspension", 1, "轮胎|摩擦圆|载荷敏感性|车辆动态"], ["suspension", 3, "悬架|悬挂"], ["chassis", 8, "拓扑|车架轻量化|车检闭环"], ["chassis", 7, "极限工况|急转弯|紧急制动|弯曲工况|强度校核"], ["chassis", 6, "扭转刚度|弯曲刚度|刚度标定|抗扭"], ["chassis", 5, "模态|有限元|梁单元|振型|FEA"], ["chassis", 4, "夹具|焊接|焊装|坡口|剖口|车架加工|鱼嘴|车架速成03"], ["chassis", 2, "RAMSIS|座椅|头枕|人机|人体优化|坐姿|从零开始画赛车1[012]"], ["chassis", 3, "线框|硬点|基座标|基坐标|车架建模|CATIA|从零开始画赛车|车架速成0[12]"], ["chassis", 1, "车架|防滚|保护笼|座舱|桁架|主环|chassis|SES"]], "chapters": [[4, "悬架|悬挂|转向|减振|双横臂"], [5, "制动|刹车|卡钳"], [6, "发动机|进气|排气|燃油"], [7, "传动|差速器|变速|半轴"], [8, "电控|电子|线束|数采|单片机|电池|电机|CAN总线"], [3, "车辆动力学|赛车动力学|轮胎|载荷转移|抓地"], [10, "驾驶|车手|测试|试车|赛道"], [1, "整车|总体|总布置|FSAE|FSCC"]], "seasonStages": [1, 3, 3, 4, 4, 5, 5, 6, 6]};
+const importRules = {"catalogAids": {"BV19BuC6BEHE": 117080271685607, "BV1VH4y1P72u": 1053753220, "BV1VqKw67ERR": 116939426892520, "BV1n7411A7Z6": 90232308, "BV1Mm411Q7HU": 1900754714, "BV1mV4y1o72n": 867868253, "BV157411a7Dc": 87287840, "BV1t7411e7Jr": 84570529, "BV1XTC8zwEfr": 117751226112325, "BV1ua4y1U73i": 663581270, "BV144411D7SX": 63677400, "BV1nod3BuENe": 116539122522896, "BV1atz4B4E8q": 115955762074057, "BV1GG4y1a7u8": 814523924, "BV1NS4y1o7fM": 723267397, "BV1fJ411y7dN": 78816246, "BV19W411578p": 22497603, "BV1EjSszGE7A": 117839591637918, "BV18A4m1L7h7": 1100086114, "BV1EjSszGEjG": 117839591637967, "BV1wrFuzjE9P": 116001781848687, "BV1Tq4y1h7JJ": 593602166, "BV13V41197Xi": 411501558, "BV1jFAeeXEj6": 114025409157124, "BV1YK4y1m7Pq": 930006695, "BV1dJ411k7o8": 78946072, "BV1gQ4y1M79o": 710041084, "BV1JWmhYyEkq": 113470787818073, "BV1rz17YuEhb": 113385375012907, "BV14g3g6iEeu": 116980615026456, "BV1Cj411f7wk": 91064758}, "token": "(?<![A-Za-z0-9_.])(?:(?:https?://)?(?:[\\w-]+\\.)*bilibili\\.com/video/)?(?:(BV[A-Za-z0-9]{10})|av([1-9][0-9]{0,14}))(?![A-Za-z0-9])|(?<![A-Za-z0-9_.])(?:https?://)?b23\\.tv/([A-Za-z0-9_-]+)", "episode": "第[0-9]{1,3}期|(?<![0-9])[0-9]{2,3}(?![0-9])", "stageChapters": {"ev": [8, 8, 8, 8, 8, 8], "chassis": [2, 2, 2, 2, 2, 2, 2, 2], "aero": [9, 9, 9, 9, 9, 9], "suspension": [3, 4, 4, 4, 4, 10]}, "groups": [["Fury电气组|Bobb1y灬", "Fury 电气组 2024 全体培训"], ["FSG Academy.*电气车检|EESC-USP.*遥测", "国际车检与遥测实操"], ["开赛车的工程师|飙狂男", "开赛车的工程师"], ["OptimumG|葉湘倫的秘密", "OptimumG 悬架与轮胎研讨会"], ["赛博算命|战术二狗子", "FSAE 空动【赛博算命】第一季"], ["莞翎", "莞翎车队【01–08】"], ["车架速成|sleepy-beluga", "FSAE 车架速成"], ["从零开始画赛车09|天印泠风", "车队入门与建模"], ["从零开始画赛车", "从零开始画赛车"]], "stages": [["ev", 2, "安全回路|SDC|IMD|急停|互锁|电气车检|BOTS|E-Stop"], ["ev", 3, "预充电?|(?<![a-z])AIR(?![a-z])"], ["ev", 4, "电池箱|电池介绍|BMS"], ["ev", 5, "APPS|BSPD|VCU"], ["ev", 6, "DBC|(?<![a-z])CAN(?![a-z])|V *字?[型形] *开发|遥测|淋雨测试"], ["ev", 1, "TSAL|HVD|高低压隔离|高压隔离|电车三电|Fury电气组"], ["aero", 5, "压力中心|气动平衡|CoP|尾翼|后翼|推头|过转"], ["aero", 4, "扩散器|侧箱|底板|喉道|文丘里|散热通道|diffuser"], ["aero", 3, "端板|外洗|前轮尾流|前翼|front wing"], ["aero", 2, "缝隙流|多段翼|翼型|襟翼|slot gap|airfoil|空套01|空套建模|从零开始画赛车09"], ["aero", 6, "CFD|毛线|滑行|风洞|赛道标定|y\\+"], ["aero", 1, "空套|空动|空气动力|赛博算命|规则盒|下压力|风阻|aero"], ["suspension", 6, "ADAMS|最大发挥赛车性能|调校|驾驶|性能工程|胎温"], ["suspension", 4, "阿克曼|立柱|主销|悬架转向"], ["suspension", 5, "摇臂|杠杆比|阻尼|偏频|推杆|拉杆"], ["suspension", 2, "载荷转移|侧倾中心"], ["suspension", 3, "双叉臂|双横臂|运动学|瞬心|外倾"], ["suspension", 1, "轮胎|摩擦圆|载荷敏感性|车辆动态"], ["suspension", 3, "悬架|悬挂"], ["chassis", 8, "拓扑|车架轻量化|车检闭环"], ["chassis", 7, "极限工况|急转弯|紧急制动|弯曲工况|强度校核"], ["chassis", 6, "扭转刚度|弯曲刚度|刚度标定|抗扭"], ["chassis", 5, "模态|有限元|梁单元|振型|FEA"], ["chassis", 4, "夹具|焊接|焊装|坡口|剖口|车架加工|鱼嘴|车架速成03"], ["chassis", 2, "RAMSIS|座椅|头枕|人机|人体优化|坐姿|从零开始画赛车1[012]"], ["chassis", 3, "线框|硬点|基座标|基坐标|车架建模|CATIA|从零开始画赛车|车架速成0[12]"], ["chassis", 1, "车架|防滚|保护笼|座舱|桁架|主环|chassis|SES"]], "chapters": [[4, "悬架|悬挂|转向|减振|双横臂"], [5, "制动|刹车|卡钳"], [6, "发动机|进气|排气|燃油"], [7, "传动|差速器|变速|半轴"], [8, "电控|电子|线束|数采|单片机|电池|电机|CAN总线"], [3, "车辆动力学|赛车动力学|轮胎|载荷转移|抓地"], [10, "驾驶|车手|测试|试车|赛道"], [1, "整车|总体|总布置|FSAE|FSCC"]], "seasonStages": [1, 3, 3, 4, 4, 5, 5, 6, 6]};
 const machiningSources = {"hub": {"title": "How to design parts for CNC machining  | Protolabs Network", "url": "https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/", "verifiedDate": "2026-12-26"}, "cnc": {"title": "CNC machining design guide | Protolabs Network (formerly Hubs)", "url": "https://www.hubs.com/guides/cnc-machining/", "verifiedDate": "2026-12-26"}, "mat": {"title": "How do you select the right materials for CNC machining? | Protolabs Network", "url": "https://www.hubs.com/knowledge-base/selecting-right-cnc-material/", "verifiedDate": "2026-12-26"}, "steel": {"title": "AISI 4130 Alloy Steel (UNS G41300)", "url": "https://www.azom.com/article.aspx?ArticleID=6742", "verifiedDate": "2026-12-26"}, "ti": {"title": "Titanium Alloys - Ti6Al4V Grade 5", "url": "https://www.azom.com/article.aspx?ArticleID=1547", "verifiedDate": "2026-12-26"}, "gb": {"title": "42CrMo Steel Equivalent, Chemical Composition, Mechanical Properties", "url": "https://www.theworldmaterial.com/42crmo-steel-equivalent-composition-properties/", "verifiedDate": "2026-12-26"}, "cr": {"title": "40Cr Steel Equivalent, Mechanical Properties & Chemical Composition", "url": "https://www.theworldmaterial.com/40cr-steel/", "verifiedDate": "2026-12-26"}, "bfit": {"title": "7—Fits and Internal Clearance | NSK Global", "url": "https://www.nsk.com/tools-resources/abc-bearings/fits-and-internal-clearance/", "verifiedDate": "2026-12-26"}, "qc": {"title": "CMM (Coordinate Measuring Machine) | KEYENCE America", "url": "https://www.keyence.com/products/3d-measure/cmm/", "verifiedDate": "2026-12-26"}, "shop": {"title": "Lathe - makerhub", "url": "https://maker-hub.georgefox.edu/wiki/Lathe", "verifiedDate": "2026-12-26"}, "iso": {"title": "ISO Preferred Fits Chart (Hole Basis) | NORAMARK", "url": "https://www.noramark.com/resources/charts/preferred-fits-chart/", "verifiedDate": "2026-12-26"}, "ss": {"title": "Stainless Steel - Grade 304 (UNS S30400)", "url": "https://www.azom.com/article.aspx?ArticleID=965", "verifiedDate": "2026-12-26"}};
 // 本文件由原书《大学生方程式赛车设计》（367页扫描版）目录提取，并与 10 大系统导读元数据合并。
 
@@ -2457,6 +2457,26 @@ const suspensionVideos = [
   {"bv": "BV1GG4y1a7u8", "title": "ADAMS Car快速入门教程（第三讲下：悬架模型建模实例）", "uploader": "小可爱的橙子_", "durationSec": 4394, "durationText": "01:13:14", "stage": 6, "role": "ADAMS Car 建模", "aid": 814523924, "seriesGroup": "车队实操与仿真建模"}
 ];
 
+const evVideos = [
+  ["BV16e411H7GR", 241286170, "Fury电气组2024全体培训第0课-招新题讲解", "Bobb1y灬", 1607, "26:47", 1, "第 0 课 · 招新题", "Fury 电气组 2024 全体培训"],
+  ["BV1fK411Y74t", 496309176, "Fury电气组2024全体培训第0课-招新题讲解续", "Bobb1y灬", 330, "05:30", 1, "第 0 课 · 招新续", "Fury 电气组 2024 全体培训"],
+  ["BV1Cw411J7YB", 326336446, "Fury电气组2024全体培训第1课-课程大纲及注意事项", "Bobb1y灬", 1514, "25:14", 1, "第 1 课 · 课程大纲", "Fury 电气组 2024 全体培训"],
+  ["BV1Fk4y1S7j5", 751749829, "Fury电气组2024全体培训第5讲-高压指示器、DC/DC、HVD和放电回路", "Bobb1y灬", 1902, "31:42", 1, "第 5 讲 · TSAL/HVD/放电", "Fury 电气组 2024 全体培训"],
+  ["BV1aj421Q73B", 1650973108, "Fury电气组2024全体培训第8课-安全回路开关及VCU概述", "Bobb1y灬", 1709, "28:29", 2, "第 8 课 · 安全回路与 VCU", "Fury 电气组 2024 全体培训"],
+  ["BV1se411Y7U8", 239189992, "Fury电气组2024全体培训第4讲-IMD和电压变送器", "Bobb1y灬", 2082, "34:42", 2, "第 4 讲 · IMD 与电压变送", "Fury 电气组 2024 全体培训"],
+  ["BV13V41197Xi", 411501558, "Fury电气组2024全体培训第3课-预充电和AIR", "Bobb1y灬", 1555, "25:55", 3, "第 3 课 · 预充电与 AIR", "Fury 电气组 2024 全体培训"],
+  ["BV1Fi4y1W7F7", 538987234, "Fury电气组2024全体培训第2课-电池介绍", "Bobb1y灬", 2298, "38:18", 4, "第 2 课 · 电池介绍", "Fury 电气组 2024 全体培训"],
+  ["BV18A4m1L7h7", 1100086114, "Fury电气组2024全体培训第7讲-BMS", "Bobb1y灬", 3685, "01:01:25", 4, "第 7 讲 · BMS", "Fury 电气组 2024 全体培训"],
+  ["BV1RA4m1L7S6", 1100135320, "Fury电气组2024全体培训第6讲-BSPD", "Bobb1y灬", 2311, "38:31", 5, "第 6 讲 · BSPD", "Fury 电气组 2024 全体培训"],
+  ["BV1Mm411Q7HU", 1900754714, "Fury电气组2024全体培训第9课-华海VCU编程实操", "Bobb1y灬", 4545, "01:15:45", 5, "第 9 课 · 华海 VCU 编程", "Fury 电气组 2024 全体培训"],
+  ["BV1RJ4m1e7Fi", 1251154164, "Fury电气组2024全体培训第10课-DBC的解析", "Bobb1y灬", 3203, "53:23", 6, "第 10 课 · DBC 解析", "Fury 电气组 2024 全体培训"],
+  ["BV1jz421Q7jN", 1351482478, "Fury电气组2024全体培训第11课-汽车嵌入式V字形开发流程介绍", "Bobb1y灬", 2921, "48:41", 6, "第 11 课 · 嵌入式 V 型开发", "Fury 电气组 2024 全体培训"],
+  ["BV1EjSszGEjG", 117839591637967, "【FSG Academy 2026｜07-01】无人驾驶与电气车检：紧急制动、BSPD 和轮边电机互锁【中英双语】", "百渡sama", 2635, "43:55", 2, "FSG 2026 电气车检", "国际车检与遥测实操"],
+  ["BV1Cj411f7wk", 91064758, "EESC-USP Formula SAE  大学生方程式 车载与遥测数据", "EMx月玄", 87, "01:27", 6, "车载遥测数采", "国际车检与遥测实操"]
+].map(([bv,aid,title,uploader,durationSec,durationText,stage,role,seriesGroup]) =>
+  ({bv,aid,title,uploader,durationSec,durationText,stage,role,seriesGroup,
+    apiTitle:title.includes('讲-') ? title.replace('讲-','课-') : undefined}));
+
 const seriesWorkflows = {
   chassis: {
     slug: 'chassis', diagram: 'frame', shortName:'车架设计', highlight:'3 极限工况',
@@ -2729,6 +2749,90 @@ const seriesWorkflows = {
       ['内外转角差已实测？','记录满舵与轮跳工况。','4.6.5'],
       ['运动比和偏频相符？','用实测减振器行程复算。','4.4.2'],
       ['赛道对照试验已完成？','将胎温和车手反馈写回目标表。','10.2.2']
+    ]
+  },
+  ev: {
+    slug:'ev', diagram:'ev', shortName:'电车三电', highlight:'3 种安全回路工况',
+    title:'电车三电、安全回路与电气车检全流程',
+    subtitle:'沿着一条安全回路，看懂电池如何接通、故障如何切断驱动，以及车检时要拿出哪些证据。',
+    notice:'15 条视频的 BV、UP 主与秒数均已通过 B 站接口实时核验。图解依据公开标题、合集与原书整理，未逐帧听写原视频音频，仅供教学与概念评审。高压安全与电气车检严格以当季官方规则书为准。',
+    videos:evVideos,
+    stages:[
+      {
+        title:'高低压隔离与 TSAL 警示灯', shortTitle:'高低压隔离', phase:'高压架构',
+        deliverable:'分区图与灯态真值表', keywords:'电车三电 TSAL HVD GLVMS 放电 Fury',
+        bookRefs:[['8/8.2','电源系统'],['8/8.3.5','指示灯']], articleIds:[0],
+        cards:{
+          red:'标出高压维修断开装置 HVD、隔离边界和放电路径。灯灭不能证明无电。',
+          blue:'红灯监视直流母线电压，绿灯独立核对继电器实际位置与箱侧输出电压。两路判据不能简单取反。',
+          green:'就像关水阀后管内还有压力，电池断开后，逆变器电容仍会储能。'
+        }
+      },
+      {
+        title:'串联安全回路（Shutdown Circuit）', shortTitle:'串联安全回路', phase:'安全保护',
+        deliverable:'SDC 断点与锁存复位记录', keywords:'SDC 急停 互锁 BOTS E-Stop IMD BMS BSPD 电气车检',
+        bookRefs:[['8/8.3.6','继电器']], articleIds:[6],
+        subModes:[
+          {label:'全回路闭合 · AIR 吸合',desc:'假设已获上电许可且预充完成。',highlight:'绿色脉冲如何通过每一对触点'},
+          {label:'急停 BOTS/E-Stop 断开',desc:'急停按钮或制动过行程开关任一动作，线圈失电。',highlight:'红环内的开口与下游虚线'},
+          {label:'IMD/BMS/BSPD 锁存断开',desc:'任一保护触发，故障信号消失后仍保持断开。',highlight:'锁存触点与人工复位要求'}
+        ],
+        cards:{
+          red:'逐项记录故障源、AIR 实际反馈和母线电压。切断电池供电后仍须确认残压。',
+          blue:'低压回路串联给隔离继电器线圈供电。任一断点都会使整链电流归零，VCU 不能绕过硬件保护。',
+          green:'切换两种故障，观察同一只线圈。断点虽然不同，线圈都失电，锁存故障还会保留断开状态。'
+        }
+      },
+      {
+        title:'预充电与 AIR 吸合时序', shortTitle:'预充电时序', phase:'上电控制',
+        deliverable:'母线电压与触点反馈波形', keywords:'预充电 AIR RC Precharge 电容',
+        bookRefs:[['8/8.2.1','蓄电池电压输入'],['8/8.3.6','继电器']], articleIds:[8],
+        cards:{
+          red:'同步记录包电压、母线电压和接触器反馈。达标后先确认 AIR+ 闭合，再断开预充继电器。超时或反馈异常时禁止继续吸合。',
+          blue:'理想 RC 模型中，母线电压约在 2.3 RC 达到包电压的 90%。图中门槛仅作示例，实车还要核对负载和采样误差。',
+          green:'先用细管慢慢灌水，等两边水位接近再打开大阀，就能减小瞬间冲击。'
+        }
+      },
+      {
+        title:'电池箱、BMS 采样与绝缘监测', shortTitle:'电池与绝缘', phase:'动力电池',
+        deliverable:'采样点表与绝缘故障记录', keywords:'电池箱 BMS IMD 电芯 均衡 温度',
+        bookRefs:[['8/8.2.3','电池'],['8/8.3.4','温度']], articleIds:[8],
+        cards:{
+          red:'逐一对应模组编号、电压通道与测温点，核查采样断线和绝缘异常能否触发保护。',
+          blue:'BMS 从板采集各串电压与温度，主板汇总并管理均衡。IMD 独立监视高压系统相对车架的绝缘。',
+          green:'总电压像全班总分，可能掩盖某一节电芯的异常。把各通道并排对照才能找到离群值。'
+        }
+      },
+      {
+        title:'APPS 双路踏板、BSPD 与 VCU 扭矩', shortTitle:'踏板与扭矩', phase:'驱动控制',
+        deliverable:'踏板一致性与制动保护测试表', keywords:'APPS BSPD VCU 双路踏板 扭矩',
+        bookRefs:[['8/8.4.1','模数转换']], articleIds:[6,8],
+        cards:{
+          red:'分别验证踏板不一致时的零扭矩请求和 BSPD 硬件断开 SDC 的结果，保留时间戳。',
+          blue:'两路电压先按各自标定换算为行程。比较行程差与持续时间，BSPD 则独立监测制动和驱动功率。',
+          green:'上排看两把尺量出的踏板位置是否一致，下排看重刹时动力系统是否仍在大功率输出。'
+        }
+      },
+      {
+        title:'CAN/DBC 遥测、淋雨测试与 V 型开发闭环', shortTitle:'遥测与车检', phase:'验证闭环',
+        deliverable:'需求、测试与复测追踪表', keywords:'CAN DBC 遥测 淋雨测试 V型开发 数采',
+        bookRefs:[['8/8.4','数据记录系统'],['8/8.4.3','无线通信']], articleIds:[8,9], calcIds:[5],
+        cards:{
+          red:'按当季车检流程记录淋雨前后绝缘状态与故障日志。异常项须追溯到设计要求并复测。',
+          blue:'用 DBC 定义的起始位、字节序、比例和偏移解码 CAN 帧。统一时钟后对照指令与实际反馈。',
+          green:'把每条设计要求当成一道考题。沿 V 型右侧逐级交卷，漏掉的证据就回到左侧补齐。'
+        }
+      }
+    ].map((stage,i)=>({
+      ...stage, id:i+1, code:'0'+(i+1), videoBvs:evVideos.filter(v=>v.stage===i+1).map(v=>v.bv)
+    })),
+    checks:[
+      ['高低压分区与 TSAL 判据已复核？','对照 HVD 与放电路径，检查两路灯态。','8.3.5'],
+      ['安全回路各断点均已验证？','核查线圈失电、锁存及人工复位记录。','8.3.6'],
+      ['预充时序有波形佐证？','标出达标时刻、AIR 反馈与超时保护。','8.2.1'],
+      ['电池采样与绝缘保护已核对？','对应电芯编号、温度通道与 IMD 日志。','8.2.3'],
+      ['踏板与制动保护分别通过？','分开记录零扭矩请求和 BSPD 断路结果。','8.4.1'],
+      ['淋雨前后复测证据齐全？','归档 DBC 版本、日志和整改记录。','8.4']
     ]
   }
 };
@@ -3905,6 +4009,7 @@ const searchIndex = [
   ['import','快速导入与分析 B 站视频','视频课堂','离线解析 · 本地合集','导入分析 粘贴链接 b23.tv 分享文案 BV av'],
   ...Object.values(seriesWorkflows).flatMap(wf => [
     ['series/' + wf.slug, wf.title, '系列专题', `${wf.videos.length} 条视频 · ${wf.stages.length} 阶段交互动画`,
+      wf.slug === 'ev' ? '电车三电 安全回路 SDC TSAL 预充电 AIR BMS IMD BSPD APPS VCU DBC Fury 淋雨测试' :
       wf.slug === 'suspension' ? '悬架 轮胎 双叉臂 OptimumG 开赛车的工程师 Pat Clarke ADAMS' : wf.slug === 'aero' ? '空动全流程 赛博算命 战术二狗子' : '车架全流程 系列合集 莞翎'],
     ...wf.stages.map(s => ['series/' + wf.slug + '/' + s.id, s.title, '系列专题', s.code + ' · ' + s.phase,
       [s.keywords, ...wf.videos.filter(v => v.stage === s.id).map(v => [v.bv,v.uploader,v.title,v.role].join(' '))].join(' ')])
@@ -4414,7 +4519,116 @@ function renderSuspensionWorkflowSvg(index, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
+function renderEvWorkflowSvg(index, subMode = 0) {
+  const s = seriesWorkflows.ev.stages[index];
+  const text = (x,y,t,c='ink') => `<text text-anchor="middle" x="${x}" y="${y}" style="fill:var(--${c})">${t}</text>`;
+  const line = (d,c='blue',attrs='') => `<path d="${d}" fill="none" stroke-width="3" stroke="var(--${c})" ${attrs}/>`;
+  const box = (x,y,w,h,c='blue') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"
+    fill="var(--${c})" fill-opacity=".07" stroke="var(--${c})" stroke-width="2"/>`;
+  const dot = (x,y,c,r=6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--${c})"/>`;
+  const flow = (d,c='blue') => line(d,c,`class="flow" style="stroke:var(--${c});marker-end:none"`);
+  const arrow = (x,y,w,c='blue') => flow(`M${x} ${y}h${w}`,c)+line(`M${x+w-10} ${y-8}l10 8-10 8`,c);
+  const dash = 'stroke-dasharray="7 7"';
+  let art;
+  if (index === 0) {
+    art = box(32,28,416,94,'green') + dot(68,75,'green',14) +
+      text(262,66,'TSAL 绿常亮 · 低压已开启','green') + text(262,101,'AIR 与预充均开，箱侧电压低') +
+      box(472,28,416,94,'red') + `<circle class="ev-flash" cx="510" cy="75" r="14" fill="var(--red)"/>` +
+      text(702,66,'TSAL 红闪烁 · 低压已开启','red') + text(702,101,'任一母线电容电压超限') +
+      box(32,154,390,248,'red') + box(498,154,390,248) +
+      line('M454 151V407M466 151V407','ink',dash) + text(460,258,'隔')+text(460,290,'离') +
+      text(227,194,'TS 高压域','red') + text(693,194,'LV 低压域','blue') +
+      box(54,220,154,60,'red') + text(131,257,'TS 电池箱') + arrow(212,250,44,'red') +
+      box(262,220,136,60,'red') + text(330,257,'HVD','red') +
+      line('M330 280V302H131V318','red') + text(227,343,'逆变器  →  电机') +
+      text(227,381,'母线放电 · 主动 / 被动','red') +
+      ['LV 电池','GLVMS','VCU'].map((t,i)=>box(518+i*124,239,102,64)+text(569+i*124,278,t)).join('') +
+      flow('M620 271H642M744 271H766') + text(693,363,'控制信号跨域需隔离','blue');
+  } else if (index === 1) {
+    const fault = [-1,1,4][subMode], state = subMode ? 'red' : 'green';
+    const xs = [94,246,390,514,674];
+    const gap = xs[fault];
+    const downstream = 'H802q5-34 15 0t15 0t15 0t15 0H884V272H38V229';
+    const chain = 'M38 218V185' + downstream;
+    art = text(460,54,'SDC  ·  低压串联链路','blue') +
+      (subMode ? line(`M38 218V185H${gap-26}`)+line(`M${gap+26} 185`+downstream,'muted',dash)
+        : line(chain,'green') + `<g class="ev-current">${flow(chain,'green')}</g>`) +
+      xs.map((x,i)=>{
+        const c = fault===i ? 'red' : !subMode ? 'green' : i>fault ? 'muted' : 'blue';
+        return text(x,104,['GLVMS','急停 / 过行程','互锁','惯性开关','锁存继电器'][i]) +
+          (fault===i ? `<circle class="pulse" cx="${x}" cy="185" r="42"/>` + line(`M${x-26} 185l45-34`,c) : '') +
+          dot(x-26,185,c,7)+dot(x+26,185,c,7);
+      }).join('') + text(246,249,'E-Stop / BOTS',fault===1?'red':'ink') +
+      text(674,249,'IMD / BMS / BSPD',fault===4?'red':'ink') +
+      text(832,104,'AIR 线圈') +
+      text(832,232,subMode?'失电':'得电',state) +
+      line('M26 218H50M32 229H44','blue') + text(90,232,'LV','blue') +
+      box(112,304,696,104,state) + dot(172,356,state,12) +
+      text(475,345,subMode?'AIR 释放 · 高压切断':'AIR 吸合 · 高压就绪',state) +
+      text(475,383,['已完成预充 · 全链导通','整链电流为零 · 母线仍可能带电','需人工排查复位，禁止自动重合'][subMode]);
+  } else if (index === 2) {
+    const curve = Array.from({length:81},(_,i)=>`${i?'L':'M'}${90+i*5} ${382-140*(1-Math.exp(-i/20))}`).join('');
+    art = text(112,101,'TS 电池箱','red') + line('M111 73V48H309M361 48H796V95M796 111V166H361M309 166H111V121','red') +
+      line('M212 48V107H309M361 107H447l10-12 18 24 18-24 18 24 10-12H640V48','blue') +
+      text(335,87,'预充继电器','blue') + text(490,81,'限流电阻') +
+      line('M309 166H361','green') +
+      line('M309 48H361','green','class="ev-main"') +
+      line('M309 107l46.33 23.61','blue','class="ev-bypass"') +
+      [48,107,166].map(y=>dot(309,y,'blue')+dot(361,y,'blue')).join('') +
+      text(253,36,'AIR+') + text(335,151,'AIR−') + line('M765 95H827M765 111H827','red') +
+      text(689,147,'逆变器母线电容') + line('M90 216V382H505','ink') +
+      text(193,222,'母线 / 包电压') + text(53,264,'90%','green') +
+      line('M90 256H490M320 256V382','green',dash) +
+      line(curve,'blue','class="ev-curve"') + dot(320,256,'green',8) +
+      text(320,412,'2.3 RC') + text(477,412,'时间') +
+      box(540,210,348,195) + text(714,246,'≥90% 后切换 · 绿条为闭合','green') +
+      line('M782 256V394','green',dash) +
+      ['AIR−','Precharge','AIR+'].map((t,i)=>text(612,287+i*46,t) +
+        line(`M682 ${280+i*46}H858`,'muted') +
+        line(['M682 280H858','M682 326H798','M782 372H858'][i],'green','style="stroke-width:10"')).join('');
+  } else if (index === 3) {
+    art = box(36,36,526,362,'red') + text(299,76,'TS 电池箱 · 串联模组','red') +
+      line('M66 150H530','red') + Array.from({length:6},(_,i)=>{
+        const x=98+80*i;
+        return box(x-29,108,58,84,'red')+text(x,139,`C${i+1}`)+dot(x,175,'blue',4)+
+          flow(`M${x} 192V253`)+dot(x,253,'blue',4);
+      }).join('') + box(66,253,466,65) + text(299,294,'BMS 从板 · 单体电压 / 温度采样','blue') +
+      text(299,366,'通道编号与电芯位置一一对应') + arrow(533,285,82) +
+      box(620,245,260,132) + text(750,284,'BMS 主板','blue') + text(750,322,'极值判断 · 均衡控制') +
+      text(750,356,'异常 → 断开 SDC','red') +
+      line('M530 150H638M577 150V165l-9 6 18 12-18 12 9 6V216H758V166','red') +
+      box(638,52,242,114) + text(759,94,'IMD 绝缘监测','blue') + text(759,133,'TS 对车架电阻') +
+      line('M758 216v7m-19 0h38m-31 7h24m-17 7h10','ink');
+  } else if (index === 4) {
+    art = text(460,53,'踏板行程一致性 · 软件限扭','blue') +
+      ['APPS 1','APPS 2','急刹信号','大功率信号'].map((t,i)=>{
+        const y=[82,152,270,340][i];
+        return box(42,y,166,50)+text(125,y+33,t)+arrow(211,y+25,66);
+      }).join('') + box(282,82,300,120) + text(432,120,'标定为同一行程尺度') +
+      text(432,160,'偏差 >10% 且持续超限','red') + arrow(586,141,64) +
+      box(656,82,222,120) + text(767,122,'VCU 扭矩限制','blue') + text(767,165,'请求归零','red') +
+      text(460,244,'制动与驱动冲突 · 独立硬件保护','red') +
+      box(282,270,300,120,'red') + text(432,314,'BSPD 独立判断','red') +
+      text(432,357,'两条件同时持续成立') + arrow(586,330,64,'red') +
+      box(656,270,222,120,'red') + text(767,315,'断开 SDC','red') + text(767,357,'AIR 释放');
+  } else {
+    art = ['CAN 总线帧','DBC 解码遥测','淋雨绝缘复测'].map((t,i)=>{
+      const x=156+i*304;
+      return box(x-122,44,244,116,i===2?'green':'blue')+text(x,89,t,i===2?'green':'blue')+
+        text(x,132,['ID · 数据 · 时间戳','字节序 · 比例 · 单位','复核前后绝缘记录'][i]);
+    }).join('') + arrow(282,102,52)+arrow(586,102,52) +
+      line('M230 211L460 323L690 211','blue') + dot(460,323,'blue') +
+      text(218,199,'需求分解') + text(702,199,'整车验证','green') +
+      text(460,254,'V 型开发') + text(460,297,'实现与单测','blue') +
+      flow('M844 162Q893 377 617 377','green') + line('M630 366l-14 11 14 11','green') +
+      box(254,350,350,54,'green') + text(429,385,'01 · 高低压架构与规则复核','green') +
+      line('M254 377Q87 377 87 178M76 191l11-14 11 14','green');
+  }
+  return workflowSheet(s,subMode,art);
+}
+
 const workflowDiagramRenderers = {
+  ev:renderEvWorkflowSvg,
   frame:renderChassisWorkflowSvg, aero:renderAeroWorkflowSvg, suspension:renderSuspensionWorkflowSvg
 };
 
@@ -4464,7 +4678,9 @@ function playlistRows(wf, view) {
   }
   const episodePattern = new RegExp(importRules.episode);
   // The suspension syllabus mixes numbered lessons, seminars and years in titles.
-  const episode = v => wf.slug === 'suspension'
+  const episode = v => wf.slug === 'ev'
+    ? Number(v.title.match(/第(\d+)[课讲]/)?.[1] ?? 999)
+    : wf.slug === 'suspension'
     ? (suspensionVideos.indexOf(v) + 1 || 999)
     : Number(v.title.match(episodePattern)?.[0].match(/\d+/)[0] || 999);
   return [...groups].map(([name,items]) =>
@@ -5213,6 +5429,7 @@ function renderHome() {
         <h3>套件验证 / 测试数采 / 静态答辩</h3>
         <p>算清楚尾翼何时回本，学会用秒表和低成本温度计拿数据说话，并掌握裁判的提问逻辑。</p>
         <div class="route-links">
+          <a href="#series/ev"><span>专题：电车三电与电气车检（15 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#series/aero"><span>专题：空动套件全流程（11 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#article/7"><span>${pad(articles[7].order)}. 新手到底该不该装尾翼？</span>${icon('arrow-right', 14)}</a>
           <a href="#article/8"><span>${pad(articles[8].order)}. 从秒表到“厨房温度计”数采</span>${icon('arrow-right', 14)}</a>
@@ -5971,7 +6188,7 @@ function renderVideos() {
       </div>
     </div>
     <div class="videos-hub-bar">
-      <span><a href="#series"><span>专题合集 · </span>车架(28) / 空动(11) / 悬架(14)</a></span>
+      <span><a href="#series"><span>专题合集 · </span>车架28 / 空动11 / 悬架14 / 电车15</a></span>
       <a href="#import">＋ 导入视频</a>
     </div>
     ${importStrip()}

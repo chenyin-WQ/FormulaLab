@@ -490,6 +490,115 @@ function renderSuspensionWorkflowSvg(index, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
+function renderEvWorkflowSvg(index, subMode = 0) {
+  const s = seriesWorkflows.ev.stages[index];
+  const text = (x,y,t,c='ink') => `<text text-anchor="middle" x="${x}" y="${y}" style="fill:var(--${c})">${t}</text>`;
+  const line = (d,c='blue',attrs='') => `<path d="${d}" fill="none" stroke-width="3" stroke="var(--${c})" ${attrs}/>`;
+  const box = (x,y,w,h,c='blue') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"
+    fill="var(--${c})" fill-opacity=".07" stroke="var(--${c})" stroke-width="2"/>`;
+  const dot = (x,y,c,r=6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--${c})"/>`;
+  const flow = (d,c='blue') => line(d,c,`class="flow" style="stroke:var(--${c});marker-end:none"`);
+  const arrow = (x,y,w,c='blue') => flow(`M${x} ${y}h${w}`,c)+line(`M${x+w-10} ${y-8}l10 8-10 8`,c);
+  const dash = 'stroke-dasharray="7 7"';
+  let art;
+  if (index === 0) {
+    art = box(32,28,416,94,'green') + dot(68,75,'green',14) +
+      text(262,66,'TSAL 绿常亮 · 低压已开启','green') + text(262,101,'AIR 与预充均开，箱侧电压低') +
+      box(472,28,416,94,'red') + `<circle class="ev-flash" cx="510" cy="75" r="14" fill="var(--red)"/>` +
+      text(702,66,'TSAL 红闪烁 · 低压已开启','red') + text(702,101,'任一母线电容电压超限') +
+      box(32,154,390,248,'red') + box(498,154,390,248) +
+      line('M454 151V407M466 151V407','ink',dash) + text(460,258,'隔')+text(460,290,'离') +
+      text(227,194,'TS 高压域','red') + text(693,194,'LV 低压域','blue') +
+      box(54,220,154,60,'red') + text(131,257,'TS 电池箱') + arrow(212,250,44,'red') +
+      box(262,220,136,60,'red') + text(330,257,'HVD','red') +
+      line('M330 280V302H131V318','red') + text(227,343,'逆变器  →  电机') +
+      text(227,381,'母线放电 · 主动 / 被动','red') +
+      ['LV 电池','GLVMS','VCU'].map((t,i)=>box(518+i*124,239,102,64)+text(569+i*124,278,t)).join('') +
+      flow('M620 271H642M744 271H766') + text(693,363,'控制信号跨域需隔离','blue');
+  } else if (index === 1) {
+    const fault = [-1,1,4][subMode], state = subMode ? 'red' : 'green';
+    const xs = [94,246,390,514,674];
+    const gap = xs[fault];
+    const downstream = 'H802q5-34 15 0t15 0t15 0t15 0H884V272H38V229';
+    const chain = 'M38 218V185' + downstream;
+    art = text(460,54,'SDC  ·  低压串联链路','blue') +
+      (subMode ? line(`M38 218V185H${gap-26}`)+line(`M${gap+26} 185`+downstream,'muted',dash)
+        : line(chain,'green') + `<g class="ev-current">${flow(chain,'green')}</g>`) +
+      xs.map((x,i)=>{
+        const c = fault===i ? 'red' : !subMode ? 'green' : i>fault ? 'muted' : 'blue';
+        return text(x,104,['GLVMS','急停 / 过行程','互锁','惯性开关','锁存继电器'][i]) +
+          (fault===i ? `<circle class="pulse" cx="${x}" cy="185" r="42"/>` + line(`M${x-26} 185l45-34`,c) : '') +
+          dot(x-26,185,c,7)+dot(x+26,185,c,7);
+      }).join('') + text(246,249,'E-Stop / BOTS',fault===1?'red':'ink') +
+      text(674,249,'IMD / BMS / BSPD',fault===4?'red':'ink') +
+      text(832,104,'AIR 线圈') +
+      text(832,232,subMode?'失电':'得电',state) +
+      line('M26 218H50M32 229H44','blue') + text(90,232,'LV','blue') +
+      box(112,304,696,104,state) + dot(172,356,state,12) +
+      text(475,345,subMode?'AIR 释放 · 高压切断':'AIR 吸合 · 高压就绪',state) +
+      text(475,383,['已完成预充 · 全链导通','整链电流为零 · 母线仍可能带电','需人工排查复位，禁止自动重合'][subMode]);
+  } else if (index === 2) {
+    const curve = Array.from({length:81},(_,i)=>`${i?'L':'M'}${90+i*5} ${382-140*(1-Math.exp(-i/20))}`).join('');
+    art = text(112,101,'TS 电池箱','red') + line('M111 73V48H309M361 48H796V95M796 111V166H361M309 166H111V121','red') +
+      line('M212 48V107H309M361 107H447l10-12 18 24 18-24 18 24 10-12H640V48','blue') +
+      text(335,87,'预充继电器','blue') + text(490,81,'限流电阻') +
+      line('M309 166H361','green') +
+      line('M309 48H361','green','class="ev-main"') +
+      line('M309 107l46.33 23.61','blue','class="ev-bypass"') +
+      [48,107,166].map(y=>dot(309,y,'blue')+dot(361,y,'blue')).join('') +
+      text(253,36,'AIR+') + text(335,151,'AIR−') + line('M765 95H827M765 111H827','red') +
+      text(689,147,'逆变器母线电容') + line('M90 216V382H505','ink') +
+      text(193,222,'母线 / 包电压') + text(53,264,'90%','green') +
+      line('M90 256H490M320 256V382','green',dash) +
+      line(curve,'blue','class="ev-curve"') + dot(320,256,'green',8) +
+      text(320,412,'2.3 RC') + text(477,412,'时间') +
+      box(540,210,348,195) + text(714,246,'≥90% 后切换 · 绿条为闭合','green') +
+      line('M782 256V394','green',dash) +
+      ['AIR−','Precharge','AIR+'].map((t,i)=>text(612,287+i*46,t) +
+        line(`M682 ${280+i*46}H858`,'muted') +
+        line(['M682 280H858','M682 326H798','M782 372H858'][i],'green','style="stroke-width:10"')).join('');
+  } else if (index === 3) {
+    art = box(36,36,526,362,'red') + text(299,76,'TS 电池箱 · 串联模组','red') +
+      line('M66 150H530','red') + Array.from({length:6},(_,i)=>{
+        const x=98+80*i;
+        return box(x-29,108,58,84,'red')+text(x,139,`C${i+1}`)+dot(x,175,'blue',4)+
+          flow(`M${x} 192V253`)+dot(x,253,'blue',4);
+      }).join('') + box(66,253,466,65) + text(299,294,'BMS 从板 · 单体电压 / 温度采样','blue') +
+      text(299,366,'通道编号与电芯位置一一对应') + arrow(533,285,82) +
+      box(620,245,260,132) + text(750,284,'BMS 主板','blue') + text(750,322,'极值判断 · 均衡控制') +
+      text(750,356,'异常 → 断开 SDC','red') +
+      line('M530 150H638M577 150V165l-9 6 18 12-18 12 9 6V216H758V166','red') +
+      box(638,52,242,114) + text(759,94,'IMD 绝缘监测','blue') + text(759,133,'TS 对车架电阻') +
+      line('M758 216v7m-19 0h38m-31 7h24m-17 7h10','ink');
+  } else if (index === 4) {
+    art = text(460,53,'踏板行程一致性 · 软件限扭','blue') +
+      ['APPS 1','APPS 2','急刹信号','大功率信号'].map((t,i)=>{
+        const y=[82,152,270,340][i];
+        return box(42,y,166,50)+text(125,y+33,t)+arrow(211,y+25,66);
+      }).join('') + box(282,82,300,120) + text(432,120,'标定为同一行程尺度') +
+      text(432,160,'偏差 >10% 且持续超限','red') + arrow(586,141,64) +
+      box(656,82,222,120) + text(767,122,'VCU 扭矩限制','blue') + text(767,165,'请求归零','red') +
+      text(460,244,'制动与驱动冲突 · 独立硬件保护','red') +
+      box(282,270,300,120,'red') + text(432,314,'BSPD 独立判断','red') +
+      text(432,357,'两条件同时持续成立') + arrow(586,330,64,'red') +
+      box(656,270,222,120,'red') + text(767,315,'断开 SDC','red') + text(767,357,'AIR 释放');
+  } else {
+    art = ['CAN 总线帧','DBC 解码遥测','淋雨绝缘复测'].map((t,i)=>{
+      const x=156+i*304;
+      return box(x-122,44,244,116,i===2?'green':'blue')+text(x,89,t,i===2?'green':'blue')+
+        text(x,132,['ID · 数据 · 时间戳','字节序 · 比例 · 单位','复核前后绝缘记录'][i]);
+    }).join('') + arrow(282,102,52)+arrow(586,102,52) +
+      line('M230 211L460 323L690 211','blue') + dot(460,323,'blue') +
+      text(218,199,'需求分解') + text(702,199,'整车验证','green') +
+      text(460,254,'V 型开发') + text(460,297,'实现与单测','blue') +
+      flow('M844 162Q893 377 617 377','green') + line('M630 366l-14 11 14 11','green') +
+      box(254,350,350,54,'green') + text(429,385,'01 · 高低压架构与规则复核','green') +
+      line('M254 377Q87 377 87 178M76 191l11-14 11 14','green');
+  }
+  return workflowSheet(s,subMode,art);
+}
+
 const workflowDiagramRenderers = {
+  ev:renderEvWorkflowSvg,
   frame:renderChassisWorkflowSvg, aero:renderAeroWorkflowSvg, suspension:renderSuspensionWorkflowSvg
 };

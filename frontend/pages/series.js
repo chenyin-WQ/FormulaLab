@@ -43,7 +43,9 @@ function playlistRows(wf, view) {
   }
   const episodePattern = new RegExp(importRules.episode);
   // The suspension syllabus mixes numbered lessons, seminars and years in titles.
-  const episode = v => wf.slug === 'suspension'
+  const episode = v => wf.slug === 'ev'
+    ? Number(v.title.match(/第(\d+)[课讲]/)?.[1] ?? 999)
+    : wf.slug === 'suspension'
     ? (suspensionVideos.indexOf(v) + 1 || 999)
     : Number(v.title.match(episodePattern)?.[0].match(/\d+/)[0] || 999);
   return [...groups].map(([name,items]) =>

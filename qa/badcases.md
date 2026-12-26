@@ -118,3 +118,10 @@
 - 逐条请求 B 站 API，14 条 BV、UP 主、秒数一致。BV1rftm6LEQu、BV1BP411m7a7、BV1dM4y1n7dC、BV1Xg4y1K7x5 的标题有差异，保留清单原文并附 B 站现题。图解未逐帧听写原视频音频，仅供教学与概念评审参考。
 - `python scripts/build.py` 和 `python qa/verify.py` 均退出 0。316 条路由、八档视口零溢出，390px 视频首卡顶部 638px，风洞采样 60.0 fps。四主题 AA、减少动态、原有车架与空动专题、#watch/50、离线导入回归通过。浏览器无外部 HTTP(S) 请求及控制台错误。
 - 6 项顶部导航，34 张 WebP，离线 HTML 3,804,922 字节。备份及三份受保护数据 SHA-256 未变，静态 ZIP 与 site 逐文件一致。截图见 `work/v12_preview/` 下的 series_hub.png、series_susp_stage3_ic.png、series_susp_stage5_mr.png、mobile_susp.png。
+
+## v13 · 电车三电、安全回路与电气车检（2026-12-26）
+
+- 第四个专题 `#series/ev` 收录 15 条视频，共 08:59:44。Fury 13 条按合集课号排序，国际车检与遥测 2 条，5 条有站内详情。逐条请求 B 站接口核实 BV、UP 主和秒数。Fury 第 4、5、6、7 节合集用“讲”，单条现题用“课”，页面并列显示。图解未逐帧听写原视频音频，仅供教学与概念评审。高压安全与电气车检严格以当季官方规则书为准。
+- 6 阶段、3 种 SDC 工况、6 项自查与取消、14 个搜索词、CLI 与前端六阶段分类均通过。急停与锁存工况已消除重复绘制的虚线。常规动画下核对预充、AIR+ 闭合、预充断开的先后顺序，减少动态时直接显示终态并禁用自动演示。八档视口共 64 组 SVG 文字边界检查无碰撞。
+- `python scripts/build.py` 与 `python qa/verify.py` 退出 0。323 条路由在八档视口均无横向溢出。390px 视频首卡顶部 638px，风洞采样 60.0 fps。四主题 AA、原有三个专题、`#watch/50` 和离线导入回归通过，浏览器无外部 HTTP(S) 请求或控制台错误。
+- 顶部导航 6 项，WebP 34 张，离线 HTML 3,824,263 字节。备份与三份受保护数据 SHA-256 未变，静态 ZIP 与 site 逐文件一致。验收截图见 `work/v13_preview/` 下的 `series_ev_stage2_sdc.png`、`series_ev_stage3_precharge.png` 和 `mobile_ev.png`。

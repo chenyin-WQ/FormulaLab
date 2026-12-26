@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v12_preview"
+OUT = ROOT / "work/v13_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -706,11 +706,85 @@ def check_v11_aero_and_importer(page, go, snap):
     print("v11 aero and importer passed: 11 videos, 6 stages, 3 CoP modes, offline save/export/remove")
 
 
+def check_v13_ev(page, go, snap):
+    go("series/ev")
+    assert page.locator(".series-stepper button").count() == 6
+    assert page.locator(".series-playlist .series-video").count() == 15
+    assert page.evaluate("""new Set(evVideos.map(v=>v.bv)).size===15 &&
+        evVideos.reduce((n,v)=>n+v.durationSec,0)===32384 &&
+        evVideos.every(v=>classifyVideo(v.title).stage===v.stage && classifyVideo(v.title).targetSeries==='ev')""")
+    page.click('[data-playlist-view="group"]')
+    assert [g.locator(".series-video").count() for g in page.locator(".playlist-group").all()] == [13,2]
+    page.locator(".playlist-group").first.scroll_into_view_if_needed()
+    snap("ev_groups",False)
+    for n,count in enumerate([4,3,1,2,2,3],1):
+        page.click(f'[data-step="{n-1}"]')
+        assert page.locator(".stage-videos .series-video").count() == count
+        modes = ["全回路闭合 · AIR 吸合","急停 BOTS/E-Stop 断开","IMD/BMS/BSPD 锁存断开"] if n==2 else [None]
+        for i,title in enumerate(modes):
+            if title:
+                page.click(f'[data-loadcase="{i}"]')
+                assert page.get_attribute(".workflow-svg","data-submode") == str(i)
+                assert title in page.inner_text(".series-stage h2")
+                assert page.locator(".workflow-svg .pulse").evaluate_all("els=>els.map(e=>e.cx.baseVal.value)") == [[],[246],[674]][i]
+                assert page.locator(".workflow-svg .ev-current").count() == int(i==0)
+                assert page.locator(".workflow-svg [stroke-dasharray]").count() == int(i!=0)
+                assert ["高压就绪","高压切断","禁止自动重合"][i] in page.locator(".workflow-svg").text_content()
+            assert page.locator(".series-studio [data-play]").is_disabled()
+            assert page.evaluate("$('.workflow-svg').getAnimations({subtree:true}).length===0")
+            assert page.evaluate("""() => {
+                const boxes=$$('.workflow-svg text').map(e=>e.getBoundingClientRect());
+                const svg=$('.workflow-svg').getBoundingClientRect();
+                return boxes.every((r,i)=>r.left>=svg.left && r.top>=svg.top && r.right<=svg.right && r.bottom<=svg.bottom &&
+                    boxes.slice(0,i).every(q=>r.left>=q.right || q.left>=r.right || r.top>=q.bottom || q.top>=r.bottom));
+            }"""),(n,i)
+            page.locator(".series-stage").evaluate("el=>scrollTo(0,el.getBoundingClientRect().top+scrollY-85)")
+            suffix = ["_closed","_estop","_sdc"][i] if n==2 else "_precharge" if n==3 else ""
+            snap(f"series_ev_stage{n}{suffix}",False)
+    boxes = page.locator(".series-check input")
+    assert boxes.count() == 6
+    for box in boxes.all():
+        box.check()
+    assert "6 / 6 · PRE-CHECK PASS ✓" in page.inner_text(".series-check output")
+    for box in boxes.all():
+        box.uncheck()
+    assert page.inner_text(".series-check output") == "0 / 6"
+    for term in ["安全回路","预充电","BSPD"]:
+        page.keyboard.press("Control+k")
+        page.fill("#finder input",term)
+        assert page.locator('.matches a[href^="#series/ev"]').count(),term
+        page.keyboard.press("Escape")
+    samples = ["TSAL HVD 高压隔离","安全回路 IMD 急停 互锁","预充电 AIR","电池箱 BMS","APPS BSPD VCU","DBC CAN V型开发 遥测"]
+    raw = "\n".join(f"【{t}】 av{92000+i}" for i,t in enumerate(samples))
+    parsed = json.loads(subprocess.check_output([sys.executable,"-X","utf8",str(ROOT/"scripts/import_video.py"),"--dry-run","--json",raw]))
+    assert len(parsed)==6
+    for i,v in enumerate(parsed,1):
+        assert v["targetSeries"]=="ev" and v["stage"]==i and v["chapter"]==8
+        assert page.evaluate("v=>classifyVideo(v.title)",v)=={
+            k:v[k] for k in ("chapter","targetSeries","stage","tags","episode","seriesGroup")}
+    assert page.evaluate("classifyVideo('airfoil').targetSeries==='aero' && classifyVideo('canvas').targetSeries!=='ev'")
+    page.set_viewport_size({"width":390,"height":844})
+    for route in ["series/ev","videos"]:
+        go(route)
+        assert page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
+        if route=="videos":
+            assert page.locator(".podium-card").first.bounding_box()["y"] < 780
+        else:
+            page.click('[data-step="1"]')
+            page.click('[data-loadcase="1"]')
+            page.click(".sheet-toggle")
+            page.locator(".series-stepper").evaluate("e=>e.scrollIntoView({behavior:'instant'})")
+            snap("mobile_ev",False)
+    page.set_viewport_size({"width":1440,"height":900})
+    go("home")
+    print("v13 EV passed: 15 videos, 6 stages, 3 SDC modes, search, import and mobile")
+
+
 def check_v12_suspension(page, go, snap):
     go("series")
     cards = page.locator(".series-card")
-    assert cards.count() == 3 and "undefined" not in page.inner_text("main")
-    for card, count in zip(cards.all(), [28, 11, 14]):
+    assert cards.count() == 4 and "undefined" not in page.inner_text("main")
+    for card, count in zip(cards.all(), [28, 11, 14, 15]):
         assert f"{count} 条视频" in card.inner_text() and card.locator("div a").count() == 4
     snap("series_hub")
     go("series/suspension")
@@ -888,6 +962,7 @@ def main():
         check_v10_series(page,go,snap)
         check_v11_aero_and_importer(page,go,snap)
         check_v12_suspension(page,go,snap)
+        check_v13_ev(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -1110,7 +1185,8 @@ def main():
         snap("watch_dark")
         theme()
         bad = page.evaluate("""() => {
-            window.qaRoutes = ['series','series/suspension', ...Array.from({length:6},(_,i)=>'series/suspension/'+(i+1)),
+            window.qaRoutes = ['series','series/ev', ...Array.from({length:6},(_,i)=>'series/ev/'+(i+1)),
+                'series/suspension', ...Array.from({length:6},(_,i)=>'series/suspension/'+(i+1)),
                 'import','series/aero', ...Array.from({length:6},(_,i)=>'series/aero/'+(i+1)),
                 'series/chassis', ...Array.from({length:8},(_,i)=>'series/chassis/'+(i+1)),
                 'machining', ...machiningGuides.map(g=>'machining/'+g.id),
@@ -1137,7 +1213,7 @@ def main():
             });
         }""")
         assert not bad,bad
-        assert page.evaluate("new Set(qaRoutes).size>=316")
+        assert page.evaluate("new Set(qaRoutes).size>=323")
         print("Routes checked",page.evaluate("qaRoutes.length"))
         go("home")
         for w in [320,360,980,981,390,768,1024,1440]:
