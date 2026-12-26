@@ -63,6 +63,9 @@ function render() {
   } else if (key === 'watch' && num === preloadVideo.bv) {
     main.innerHTML = renderPreloadLesson();
     tab = 'videos';
+  } else if (key === 'watch' && videoToSeriesStage[num]?.slug === 'powertrain') {
+    main.innerHTML = renderPowertrainLesson(num);
+    tab = 'videos';
   } else if (key === 'watch' && valid && videoById.has(i)) {
     main.innerHTML = renderWatch(i);
     tab = 'videos';

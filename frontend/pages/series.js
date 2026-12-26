@@ -140,7 +140,8 @@ function playlistRows(wf, view) {
 }
 
 function seriesVideo(item, directory = false) {
-  const id = item.bv === preloadVideo.bv ? item.bv : videos.find(v => v.bv === item.bv)?.id;
+  const id = item.bv === preloadVideo.bv ? item.bv : videos.find(v => v.bv === item.bv)?.id ??
+    (videoToSeriesStage[item.bv]?.slug === 'powertrain' ? item.bv : null);
   const local = !!item.canonicalUrl;
   return `<div class="series-video" data-bv="${item.bv}">
     ${directory ? `<button data-jump-stage="${item.stage}" aria-label="跳到阶段 ${pad(item.stage)}">${pad(item.stage)} ↗</button>` : ''}
@@ -204,7 +205,7 @@ function seriesStage(wf, index, mode = 0) {
         ${s.articleIds.map(id => `<a href="#article/${id}">精读 · ${articles[id].title}</a>`).join('')}
         ${(s.calcIds || []).map(i=>i === 'tools' ? '<a href="#tools">工具 · 轮胎曲线</a>' :
           `<a href="#calc/${i}">计算 · ${tools[i][1]}</a>`).join('')}
-        ${s.id === wf.stages.length ? `<button data-jump-stage="1">回到 01 · ${wf.slug === 'testing' ? '更新测试计划' : wf.slug === 'machining' ? '工艺路线与图纸更新' : wf.slug === 'braking' ? '制动分配与目标复核' : wf.slug === 'suspension' ? '轮胎目标与外倾复核' : '规则复核'} ↩</button>` : ''}
+        ${s.id === wf.stages.length ? `<button data-jump-stage="1">回到 01 · ${wf.slug === 'powertrain' ? '复核悬置与链线' : wf.slug === 'testing' ? '更新测试计划' : wf.slug === 'machining' ? '工艺路线与图纸更新' : wf.slug === 'braking' ? '制动分配与目标复核' : wf.slug === 'suspension' ? '轮胎目标与外倾复核' : '规则复核'} ↩</button>` : ''}
       </div>
     </section>`;
 }

@@ -830,7 +830,80 @@ function renderTestingWorkflowSvg(index, subMode = 0) {
   return workflowSheet(s,subMode,art);
 }
 
+function renderPowertrainWorkflowSvg(index, subMode = 0) {
+  const s = seriesWorkflows.powertrain.stages[index];
+  const {label,path,flow,box,ring,strip} = fabricationMarks();
+  const core = x => box(x,85,92,220) + Array.from({length:14},(_,i)=>
+    path(`M${x+6} ${96+i*15}h80`,'blue',2)).join('');
+  let art;
+  if (index === 0) {
+    art = label(460,44,'后车架俯视 · 动力总成定位') +
+      path('M118 70L276 103H653L803 144V246L653 287H276L118 320ZM118 70L276 287V103L118 320M653 103V287L803 144M653 103L803 246','blue',5) +
+      box(326,126,266,138,'blue',26) + box(592,166,104,58) +
+      ring(459,195,36) + path('M403 195H515M459 145V245','red') +
+      label(459,325,'发动机 / 电机中心','red') + path('M677 166L742 86','green') + label(766,70,'输出轴');
+    for (const x of [276,653]) for (const y of [103,287]) {
+      art += flow(`M${x<400?350:568} ${y<200?146:244}L${x} ${y}`) + ring(x,y,13,'green',6);
+    }
+    art += strip('四处悬置 → 车架节点　｜　复测输出轴与链轮基准');
+  } else if (index === 1) {
+    art = core(735) + label(804,34,'散热水箱') + box(98,93,174,100) + label(185,150,'缸体水套') +
+      ring(185,270,43) + label(185,277,'水泵') + box(367,111,124,64) + label(429,150,'节温器') +
+      flow('M185 227V194') + flow('M272 143H367') + flow('M491 143H733') +
+      flow('M781 159V256') + flow('M735 270H230') +
+      path('M429 175V238H222','blue',4) + label(365,221,'冷机旁通','blue') +
+      box(542,30,124,58,'green') + label(604,66,'副水箱','green') + path('M666 59H748V85','green') +
+      label(493,312,'散热后回泵') + strip('暖机后主循环　｜　水泵 → 缸体 → 节温器 → 水箱 → 水泵');
+  } else if (index === 2) {
+    const [heat,air,reach,driver] = [[2,2,235,'风扇主导'],[5,3,135,'高热低风速'],[6,6,46,'迎风压差主导']][subMode];
+    art = label(460,42,s.subModes[subMode].label+' · '+driver,'blue') +
+      path('M59 124L348 85H440L618 116M59 266L348 305H440L618 274','blue',4) +
+      core(348) + ring(529,195,72) + ring(529,195,13,'green',5);
+    for (let a=0;a<360;a+=60) {
+      art += `<g transform="rotate(${a} 529 195)">${path('M529 181Q495 133 534 132Q551 149 534 181Z','blue',4)}</g>`;
+    }
+    for (let i=0;i<air;i++) {
+      const y = 195+(i-(air-1)/2)*23;
+      art += flow(`M${reach} ${y}H341`) + flow(`M444 ${y}H${620+air*9}`);
+    }
+    art += label(157,83,'穿芯气流') + label(395,332,'散热芯') + label(537,332,'风扇') +
+      label(779,109,'排热需求','red') + label(779,232,'穿芯风量','green');
+    for (let i=0;i<6;i++) {
+      art += box(704+i*26,134,17,40,i<heat?'red':'muted',2) + box(704+i*26,254,17,40,i<air?'green':'muted',2);
+    }
+    art += strip(['检查开扇后的抽风方向与热风回吸','来流偏弱，关注连续绕桩后的水温斜率','核对出口背压与芯体前后压差'][subMode]+'　·　相对示意');
+  } else if (index === 3) {
+    art = core(437) + path('M67 145H181L437 85M67 245H181L437 305M529 85L752 142H866M529 305L752 248H866','blue',5) +
+      label(121,113,'进风口') + label(305,76,'导风罩') + label(483,50,'多孔介质芯体') + label(765,107,'出风负压区') +
+      ring(397,113,9,'green') + ring(569,113,9,'green') + label(397,324,'静压 P₁','green') + label(569,324,'静压 P₂','green') +
+      strip('用实测 Δp = P₁ − P₂ 与面速度曲线校准阻力');
+    for (const d of [-1,0,1]) art += flow(`M63 ${195+32*d}H178L437 ${195+65*d}H529L753 ${195+30*d}H858`);
+  } else if (index === 4) {
+    art = label(138,53,'节气门') + label(346,53,'固定喉道 · Ø20 mm','red') + label(720,53,'稳压腔') +
+      path('M53 85H220L322 122H368L553 85H847V193H553L368 156H322L220 193H53','blue',5) +
+      path('M114 98L160 180','green',7) + ring(137,139,8) + flow('M59 139H803') +
+      path('M345 75V121M345 158V201','red') + label(143,278,'等长支管') +
+      path('M215 232H332Q366 232 396 271M215 310H332Q366 310 396 271M396 271H840','blue',8) +
+      flow('M220 232H330Q365 232 396 271H832') + flow('M220 310H330Q365 310 396 271') +
+      path('M485 247V226H817V247M485 295V316H817V295','green',5) + label(652,305,'隔热板','green') +
+      strip('汽油机尺寸示例　｜　核对当季规则与热态间隙');
+  } else {
+    art = label(228,47,'耐久水温 / 圈次') + path('M67 82V296H417') +
+      path('M67 111H417','red') + label(312,96,'报警阈值','red') +
+      path('M74 271C176 265 162 162 266 162S340 156 406 157','green',5) +
+      flow('M74 271C176 265 162 162 266 162S340 156 406 157') +
+      label(302,213,'趋稳后查余量','green') + label(675,47,'链轮与松边挠度') +
+      ring(553,185,45) + ring(774,185,83) + ring(553,185,13) + ring(774,185,22) +
+      path('M545 141L760 103A83 83 0 1 1 760 267Q633 273 545 229A45 45 0 0 1 545 141Z','blue',5) +
+      flow('M545 141L760 103') + path('M545 229L760 267','green') + flow('M643 207V259') +
+      label(647,314,'停机断能后点检') + strip('温升或链线异常 → 回到 01 复核安装与风道空间');
+  }
+  return workflowSheet(s,subMode,art);
+}
+
+
 const workflowDiagramRenderers = {
+  powertrain:renderPowertrainWorkflowSvg,
   testing:renderTestingWorkflowSvg,
   machining:renderMachiningWorkflowSvg,
   braking:renderBrakingDriveSvg,

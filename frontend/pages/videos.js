@@ -127,7 +127,7 @@ function renderVideos() {
       </div>
     </div>
     <div class="videos-hub-bar">
-      <span><a href="#series"><span>7 大专题 · </span>车架28 / 空动11 / 悬架14 / 电车15 / 制动9 / 加工12 / 测试11</a></span>
+      <span><a href="#series"><span>8 大专题 · </span>车架28 / 空动11 / 悬架14 / 电车15 / 制动9 / 加工12 / 测试11 / 动力6</a></span>
       <a href="#import">＋ 导入视频</a>
     </div>
     ${importStrip()}
@@ -149,6 +149,16 @@ function relatedVideos(v) {
     if (videoExplainers[x.bv]) add(10,'互动图解');
     return {x, score, reasons};
   }).filter(r=>r.score).sort((a,b)=>b.score-a.score).slice(0,4);
+}
+
+function renderPowertrainLesson(bv) {
+  const v = seriesWorkflows.powertrain.videos.find(item=>item.bv===bv);
+  const stage = videoToSeriesStage[bv];
+  return `<div class="wrap page-wrap watch-page">
+    ${pageHeader('系列补充课','POWERTRAIN / '+stage.code,escapeText(v.title),`UP ${escapeText(v.uploader)} · ${v.durationText} · ${bv}`,'series/powertrain/'+stage.id,'返回动力与冷却')}
+    <div class="series-jump-banner">${watchStageLink(stage)}</div>
+    ${watchMiniDiagram(bv)}
+    <div class="watch-actions"><a class="primary" href="${biliUrl(v)}" target="_blank" rel="noopener noreferrer">前往 B 站观看 ↗</a></div></div>`;
 }
 
 function renderPreloadLesson() {

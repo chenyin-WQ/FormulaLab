@@ -667,10 +667,57 @@ const seriesWorkflows = {
       ['结论有证据？','对照同一边界下的预测与实测。','2.3.3'],
       ['新人能复测？','交接标定版本、原始数据和回退条件。','10.1.3']
     ]
+  },
+  powertrain: {
+    slug:'powertrain', diagram:'powertrain', shortName:'动力与冷却', highlight:'从安装硬点到耐久复测',
+    title:'动力布置与冷却散热全流程',
+    subtitle:'绕桩时水温上升，跑上直道却又下降？沿着冷却液和空气两条路径找原因。',
+    notice:'图解依据公开标题、合集结构、FSCC / FS Rules 与原书提炼，未逐帧听写原视频音频。热负荷、风量与温度曲线为定性示意，尺寸与验收要求以当季官方规则为准。',
+    videos:[
+      {"bv": "BV1PFaozaEfr", "aid": 115167786440769, "title": "【小车队入门·从零开始手搓FSAE赛车】发动机定位安装专题", "uploader": "-CC冲冲冲-", "durationSec": 5204, "durationText": "01:26:44", "stage": 1, "role": "发动机定位", "seriesGroup": "动力总成布置"},
+      {"bv": "BV1atz4B4E8q", "aid": 115955762074057, "title": "散热核心——汽车冷却系统基本结构与原理", "uploader": "F_A_B_G", "durationSec": 1622, "durationText": "27:02", "stage": 2, "role": "冷却回路", "seriesGroup": "冷却系统原理"},
+      {"bv": "BV1ua4y1U73i", "aid": 663581270, "title": "FSAE 空套Starccm教程（MRF、水箱散热、前处理）", "uploader": "_空手套白狼", "durationSec": 6863, "durationText": "01:54:23", "stage": 3, "role": "MRF 与水箱", "seriesGroup": "散热仿真"},
+      {"bv": "BV1Tq4y1h7JJ", "aid": 593602166, "title": "大学生方程式赛车冷却散热分析3边界条件设置", "uploader": "AA汽修-物流王师傅", "durationSec": 1254, "durationText": "20:54", "stage": 4, "role": "边界设置", "seriesGroup": "散热仿真"},
+      {"bv": "BV17A41167Yo", "aid": 308965368, "title": "汽车电子节气门工作原理，发动机进气系统", "uploader": "小屈讲车", "durationSec": 127, "durationText": "02:07", "stage": 5, "role": "节气门原理", "seriesGroup": "进气与传动基础"},
+      {"bv": "BV11K411H7tq", "aid": 498842049, "title": "摩托车链条松紧度怎么调节才对呢？", "uploader": "赛科龙摩托", "durationSec": 80, "durationText": "01:20", "stage": 6, "role": "摩托车链条示例", "seriesGroup": "进气与传动基础"}
+    ],
+    stages:[
+      {title:'动力总成定位与悬置布局',shortTitle:'定位与悬置',phase:'确定基准',deliverable:'悬置硬点坐标表与检修包络',
+        keywords:'发动机定位安装 电机 后车架 硬点 输出轴',bookRefs:[['1/1.3.1','发动机选型']],
+        cards:{red:'按车架坐标记录安装孔和输出轴位置，复核满行程间隙与拆装通道。',blue:'先对齐输出链轮和从动链轮，再将悬置反力引到车架节点。图中十字表示定位中心。',green:'把扳手也画进装配图。螺栓能穿进去，还得有空间把它拧紧。'}},
+      {title:'冷却循环回路与节温器路径',shortTitle:'冷却循环',phase:'梳理回路',deliverable:'大小循环与排气点图',
+        keywords:'水泵 缸体 节温器 水箱 副水箱 冷却系统',bookRefs:[['6/6.4.1','冷却系统基本组成'],['6/6.4.4','冷却管路']],
+        cards:{red:'核对泵的进出口、高点排气和副水箱连接方式。热态带压时禁止开盖。',blue:'冷机时液体经旁通回泵。节温器逐渐开启后，更多热液流向散热器。图示暖机后的主循环与膨胀支路。',green:'从水泵出发沿箭头走一圈，看看热量在哪里进入水里，又在哪里交给空气。'}},
+      {title:'三工况热负荷与风道流量',shortTitle:'热负荷与风量',phase:'比较工况',deliverable:'车速、风扇状态与温升对照表',
+        keywords:'原地怠速 低速绕桩 高速全油门 风扇 风道 MRF 水箱散热 热负荷',bookRefs:[['6/6.4.3','风扇的选择']],
+        subModes:[
+          {label:'原地怠速',desc:'风扇主导。迎风接近零，开扇后检查热风是否回吸。',highlight:'风扇抽风方向'},
+          {label:'低速绕桩',desc:'高热低风速。反复加速增加排热需求，来流仍弱。',highlight:'风量能否跟上热负荷'},
+          {label:'高速全油门',desc:'迎风压差主导。发热与来流一起增加，出口受阻仍会限制散热。',highlight:'芯体前后的压差'}
+        ],
+        cards:{red:'固定环境温度和起始水温，记录车速、负荷与开扇时刻。图中箭头和色块只表示相对变化。',blue:'水侧排热量可用质量流量 × 比热容 × 进出口温差估算。空气侧要测穿芯流量，不能直接代入车速。',green:'同样是水温升高，停车时先查风扇，绕桩时查漏风，高速时还要看热风能否排出去。'}},
+      {title:'散热器 CFD 多孔介质边界设置',shortTitle:'散热器 CFD',phase:'校准阻力',deliverable:'芯体压降曲线与测压截面图',
+        keywords:'散热分析 边界条件 多孔介质 CFD 导风罩 负压区',bookRefs:[['6/6.4.2','散热器的设计']],
+        cards:{red:'确认阻力曲线的速度定义、单位、芯厚和法向。出口负压需要测量或外流场支持。',blue:'用台架压降与面速度拟合黏性和惯性阻力。对照芯体前后静压和质量流量，再单独校准换热。',green:'空气会绕过阻力大的芯体。先封好导风罩边缝，再比较同一车速下穿过芯体的风量。'}},
+      {title:'进气限流阀（20mm）与排气布局',shortTitle:'进排气布局',phase:'检查包络',deliverable:'喉径量检与排气隔热图',
+        keywords:'进气限流阀 20mm 节气门 排气歧管 等长 防烫',bookRefs:[['6/6.2.2','进气系统的布置'],['6/6.3.2','排气布置']],
+        cards:{red:'20 mm 是汽油机教学示例。按当季组别与燃料核对限流尺寸和安装顺序，检查排气防烫与热间隙。',blue:'节气门调节开度，固定喉道限制流量。按中心线比较各缸排气管长度，兼顾汇流位置、热膨胀和隔热。',green:'视频讲的是能转动的节气门。顺着进气再往后看，图中收窄的固定截面才是限流喉道。'}},
+      {title:'耐久热平衡与链条传动点检闭环',shortTitle:'耐久与链条',phase:'复测回写',deliverable:'逐圈温度记录与链条点检表',
+        keywords:'耐久热平衡 安全阈 链条张紧度 链传动 松紧度',bookRefs:[['7/7.2.2','链传动的设计'],['10/10.2.4','耐久比赛']],
+        cards:{red:'按动力总成限值设报警与停车条件。停机、断能并可靠支撑后检查链条，勿套用视频中摩托车的松紧标准。',blue:'同负荷下比较连续圈的水温斜率和阈值余量。手动转动检查最紧位置，再按本车规范核对松边挠度和链轮共面度。',green:'水温还在逐圈爬升，就继续找热量积在哪里。若链条反复跑偏，带着实测偏差回到 01 查安装基准。'}}
+    ].map((s,i)=>({...s,id:i+1,code:'0'+(i+1),articleIds:[],videoBvs:[]})),
+    checks:[
+      ['硬点可复测？','记录输出轴和车架节点坐标。','1.3.1'],
+      ['冷热路径清楚？','分别追踪旁通和水箱回路。','6.4.4'],
+      ['三工况可比？','对齐环境温度、车速与开扇时刻。','6.4.3'],
+      ['压降可信？','对照台架曲线复核穿芯流量。','6.4.2'],
+      ['热区有防护？','标出隔热板和热态间隙。','6.3.2'],
+      ['点检已回写？','附逐圈水温与最紧位置挠度。','7.2.2']
+    ]
   }
 };
 
-for (const wf of [seriesWorkflows.machining,seriesWorkflows.testing]) {
+for (const wf of [seriesWorkflows.machining,seriesWorkflows.testing,seriesWorkflows.powertrain]) {
   for (const v of wf.videos) wf.stages[v.stage-1].videoBvs.push(v.bv);
 }
 
@@ -685,6 +732,7 @@ const videoToSeriesStage = Object.fromEntries(Object.entries(stagesByVideo).map(
 
 const systemCouplings = {
   nodes: {
+    powertrain: {name:'动力与冷却', x:630, y:178, notes:['接收后车架节点和可用安装空间。','向车架组返回悬置反力与输出轴坐标。','试装后复核链轮共面度、排气隔热和水管间隙。']},
     testing: {name:'测试与答辩', x:114, y:170, notes:['接收悬架定位、胎压和阻尼基线。','向悬架组返回稳定圈侧向加速度与胎温分布。','把同工况调校对比带入设计答辩。']},
     machining: {name:'机加工艺', x:114, y:276, notes:['接收立柱轴承孔配合与硬点基准。','向悬架组返回首件孔位实测值。','试装偏差回写装夹图与定位基准。']},
     aero: {name:'空气动力学', x:114, y:64, notes:[
@@ -710,6 +758,7 @@ const systemCouplings = {
   },
   // Parallel links separate the enclosure limit from the mass and stiffness feedback.
   links: [
+    ['chassis','powertrain','悬置硬点'],
     ['testing','suspension','胎温与稳态抓地'],
     ['machining','suspension','立柱孔位与配合'],
     ['chassis','suspension','硬点与轮边刚度'],

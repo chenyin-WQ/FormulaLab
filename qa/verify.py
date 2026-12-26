@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v18_preview"
+OUT = ROOT / "work/v19_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -817,6 +817,54 @@ def check_v18_calc_visuals(page, go, snap):
     print("v18 calculator visuals passed, 8 diagrams, input focus, limits, reset and stage links")
 
 
+def check_v19_powertrain(page,go,snap):
+    go("series/powertrain")
+    assert page.evaluate("""seriesWorkflows.powertrain.videos.every(v=>
+        v.aid && classifyVideo(v.title).targetSeries==='powertrain' && classifyVideo(v.title).stage===v.stage)""")
+    for width,height in [(1440,900),(390,844)]:
+        page.set_viewport_size(dict(width=width,height=height))
+        for n in range(1,7):
+            go(f'series/powertrain/{n}')
+            assert page.locator('.stage-videos .series-video').count()==1
+            svg=page.locator('.workflow-svg')
+            assert svg.get_attribute('data-workflow-stage')==str(n)
+            if width==390:
+                page.click('.series-stage .sheet-toggle')
+            check_sheet(page,'.workflow-svg')
+            if n==3:
+                paths=set()
+                for mode,label in enumerate(['原地怠速','低速绕桩','高速全油门']):
+                    page.click(f'[data-loadcase="{mode}"]')
+                    assert svg.get_attribute('data-submode')==str(mode) and label in svg.text_content()
+                    paths.add(svg.locator('.flow').first.get_attribute('d'))
+                    check_sheet(page,'.workflow-svg')
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    if mode==1:
+                        page.locator('.series-stage').evaluate("e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-85)")
+                        snap('mobile_powertrain' if width==390 else 'series_powertrain_stage3_cooling',False)
+                assert len(paths)==3
+            assert svg.evaluate("el=>!el.getAnimations({subtree:true}).length")
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.set_viewport_size(dict(width=1440,height=900))
+    page.click('[data-jump-stage="1"]')
+    page.wait_for_selector('[data-workflow-stage="1"]')
+    for term,n in [('低速绕桩',3),('多孔介质',4),('进气限流阀',5),('链条张紧度',6)]:
+        page.keyboard.press('Control+k')
+        page.fill('#finder input',term)
+        assert page.locator(f'.matches a[href="#series/powertrain/{n}"]').count(),term
+        page.keyboard.press('Escape')
+    for n,vid in enumerate(page.evaluate("seriesWorkflows.powertrain.videos.map(x=>videos.find(v=>v.bv===x.bv)?.id??x.bv)"),1):
+        go(f'watch/{vid}')
+        assert page.get_attribute('.watch-mini-diagram','data-slug')=='powertrain'
+        assert page.get_attribute('.workflow-svg','data-workflow-stage')==str(n)
+        if n==3:
+            page.click('[data-mini-mode="2"]')
+            assert '高速全油门' in page.text_content('.workflow-svg')
+    go('home')
+    print('v19 powertrain passed, 6 stages, 3 modes, 6 watch diagrams')
+
+
+
 def check_v17_testing_series(page, go, snap):
     go("series/testing/1")
     assert page.evaluate("""() => {
@@ -955,10 +1003,10 @@ def check_v15_coupling_and_mini(page, go, snap):
         snap(name,False)
 
     go("series")
-    assert page.locator('.coupling-map [role=button][tabindex="0"][data-couple-node]').count()==7
-    assert page.locator('[data-couple-link]').count()==9
+    assert page.locator('.coupling-map [role=button][tabindex="0"][data-couple-node]').count()==8
+    assert page.locator('[data-couple-link]').count()==10
     assert page.get_attribute('.coupling-svg','viewBox')=='0 0 920 340'
-    for slug,neighbors,edges in [('chassis',['aero','ev','suspension'],4),('aero',['chassis','suspension'],2),
+    for slug,neighbors,edges in [('chassis',['aero','ev','suspension','powertrain'],5),('powertrain',['chassis'],1),('aero',['chassis','suspension'],2),
                                   ('ev',['chassis','braking'],3),('braking',['ev','suspension'],2),
                                   ('machining',['suspension'],1),('testing',['suspension'],1),
                                   ('suspension',['chassis','braking','aero','machining','testing'],5)]:
@@ -1085,7 +1133,7 @@ def check_v14_braking_and_progress(page, go, snap):
     go("series/braking")
     assert page.get_attribute(".workflow-svg","data-workflow-stage")=="4"
     go("series")
-    assert "100 条视频条目（去重后 97 条）" in page.inner_text(".series-summary")
+    assert "106 条视频条目（去重后 103 条）" in page.inner_text(".series-summary")
     card=page.locator('.series-card[data-slug="braking"]')
     assert card.locator("progress").evaluate_all("els=>els.map(e=>e.value)")==[3,2]
     assert "继续第 04 阶段" in card.inner_text()
@@ -1221,8 +1269,8 @@ def check_v13_ev(page, go, snap):
 def check_v12_suspension(page, go, snap):
     go("series")
     cards = page.locator(".series-card")
-    assert cards.count() == 7 and "undefined" not in page.inner_text("main")
-    for card, count in zip(cards.all(), [28, 11, 14, 15, 9, 12, 11]):
+    assert cards.count() == 8 and "undefined" not in page.inner_text("main")
+    for card, count in zip(cards.all(), [28, 11, 14, 15, 9, 12, 11, 6]):
         assert f"{count} 条视频" in card.inner_text() and card.locator("div a").count() == 4
     snap("series_hub")
     go("series/suspension")
@@ -1408,6 +1456,7 @@ def main():
         check_v16_machining_series(page,go,snap)
         check_v17_testing_series(page,go,snap)
         check_v18_calc_visuals(page,go,snap)
+        check_v19_powertrain(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -1630,7 +1679,8 @@ def main():
         snap("watch_dark")
         theme()
         bad = page.evaluate("""() => {
-            window.qaRoutes = ['series','series/testing', ...Array.from({length:6},(_,i)=>'series/testing/'+(i+1)),
+            window.qaRoutes = ['series','series/powertrain', ...Array.from({length:6},(_,i)=>'series/powertrain/'+(i+1)),
+                'series/testing', ...Array.from({length:6},(_,i)=>'series/testing/'+(i+1)),
                 'series/machining', ...Array.from({length:6},(_,i)=>'series/machining/'+(i+1)),'series/braking', ...Array.from({length:6},(_,i)=>'series/braking/'+(i+1)),
                 'series/ev', ...Array.from({length:6},(_,i)=>'series/ev/'+(i+1)),
                 'series/suspension', ...Array.from({length:6},(_,i)=>'series/suspension/'+(i+1)),
@@ -1640,6 +1690,7 @@ def main():
                 ...layerKeys.map(k=>'machining/'+k), ...machTables.map((_,i)=>'machining/table'+i),'home','articles','library','tools','videos','resources','saved',
                 ...articles.map((_,i)=>'article/'+i), ...guides.map((_,i)=>'chapter/'+(i+1)),
                 ...tools.map((_,i)=>'calc/'+i), ...videos.map(v=>'watch/'+v.id),
+                ...seriesWorkflows.powertrain.videos.filter(x=>!videos.some(v=>v.bv===x.bv)).map(x=>'watch/'+x.bv),
                 ...sources.map((_,i)=>'resources/'+i)];
             qaRoutes.push(...toc.map(([id])=>'chapter/'+parseInt(id)+'/'+id));
             return qaRoutes.filter(r=>{
@@ -1648,7 +1699,11 @@ def main():
                 const html = document.querySelector('main').innerHTML;
                 const section=r.split('/')[2];
                 if (section && r.startsWith('chapter/') && document.querySelector('.toc a').hash!=='#page='+refSection(section)[2]) return true;
-                if (r.startsWith('watch/')) {
+                if (r.startsWith('watch/BV')) {
+                    const bv=r.split('/')[1];
+                    if ($('.watch-mini-diagram')?.dataset.bv!==bv ||
+                        +$('.workflow-svg').dataset.workflowStage!==videoToSeriesStage[bv].id) return true;
+                } else if (r.startsWith('watch/')) {
                     const v=videoById.get(+r.split('/')[1]);
                     const stage=videoToSeriesStage[v.bv];
                     const mini=$('.watch-mini-diagram');
