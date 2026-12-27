@@ -590,6 +590,30 @@ const instrumentDrawings = (() => {
 })();
 
 const machine2DRegistry = {};
+const machine2DKit = (() => {
+  const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+  const line = (d,c='') => `<path d="${d}" class="${c}"/>`;
+  const rect = (x,y,w,h,c='steel') => line(`M${x} ${y}h${w}v${h}h-${w}Z`,c);
+  const circle = (x,y,r,c='') => `<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+  const label = (x,y,value,c='') => `<text x="${x}" y="${y}" class="${c}">${value}</text>`;
+  const part = (name,html) => `<g class="${name}">${html}</g>`;
+  const node = name => $('.instrument-sheet .'+name);
+  const move = (name,x,y=0) => { const n=node(name); if(n) n.style.transform=`translate(${x}px,${y}px)`; };
+  const write = (name,value) => { const n=node(name); if(n) n.textContent=value; };
+  const spin = (name,angle) => { const n=node(name); if(n) n.style.transform=`rotate(${angle}deg)`; };
+  const show = (name,on) => { const n=node(name); if(n) n.style.opacity=on?1:0; };
+  const rad = angle => angle*Math.PI/180;
+  const hand = (x,y,r=18) => circle(x,y,r,'paper')+circle(x,y,r-4)+circle(x,y,4,'grip')+
+    repeat(3,i=>line(`M${x} ${y}l${(r-4)*Math.cos(rad(i*120))} ${(r-4)*Math.sin(rad(i*120))}`));
+  const partsSheet = (parts,processMode,title='',extra='') => {
+    const geom = parts.map((p,i)=>part('',p[5]).replace('<g class="">',`<g data-edm-part="${i}">`)).join('');
+    if (processMode) return geom + (title ? label(460,34,title,'small') : '') + extra + label(460,418,'','readout');
+    const ann = parts.map(([text,tx,ty,ax,ay],i)=>
+      line(`M${ax} ${ay}L${tx} ${ty}`,'leader')+label(tx,ty-6,`${pad(i+1)} ${text}`,'small')).join('');
+    return geom + ann;
+  };
+  return {repeat,line,rect,circle,label,part,node,move,write,spin,show,rad,hand,partsSheet};
+})();
 
 function gaugeAdvice(index) {
   const [,width,id,resolution,name,risk] = gaugeCases[index];

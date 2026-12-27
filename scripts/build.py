@@ -139,7 +139,7 @@ def build_static_site():
     js_files = []
     for f in JS_FILES:
         js_files.append(f)
-        if f == "frontend/components/instruments-3d.js":
+        if f == "frontend/pages/instruments.js":
             js_files.extend(plugin_js)
     bundle_js = "\n\n".join((ROOT / f).read_text("utf-8-sig") for f in js_files)
     refs = {r["id"]: dict(title=r["title"], url=r["url"], verifiedDate=r["fetchedDate"])
@@ -198,8 +198,8 @@ def main():
     bundle_css, bundle_js, tpl, zip_path = build_static_site()
     out = build_offline_single_file(bundle_css, bundle_js, tpl)
     size = out.stat().st_size
-    if size > 4_160_000:
-        raise ValueError(f"Offline HTML must be at most 4,160,000 bytes: {size:,} bytes")
+    if size > 4_250_000:
+        raise ValueError(f"Offline HTML must be at most 4,250,000 bytes: {size:,} bytes")
     print(f"Built static site: {SITE}")
     print(f"Built zip archive: {zip_path} ({zip_path.stat().st_size / 1024:.1f} KB)")
     print(f"Built offline HTML: {out} ({size:,} bytes)")

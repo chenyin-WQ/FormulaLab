@@ -51,11 +51,11 @@ description: >-
   - 若当波已完成编码：在本地独立跑构建、QA 与视觉验收；全部通过则更新文档、提交并推送。
   - 若当波处于半成品状态或 QA 未通过：立即保存补丁或回退至上一绿点，确保 `main` 分支与离线 HTML **任何时刻打开都是完整可用的成品**。
 
-### 9. Token 物超所值铁律（模块化隔离、禁读巨文件、低耗验收）
-- **插件化隔离**：新增 3D/2D 机床一律写成独立小文件 `frontend/components/machines/<id>.js`（通过 `machine3DRegistry` / `machine2DRegistry` 自动打包），**严禁 Codex 全文读取 `> 30 KB` 的单体文件**（如 `instruments-3d.js`、`qa/verify.py`）。
-- **标准化 10 秒快检**：Codex 侧统一运行 `python scripts/snap_machine.py --ids ... --out ... --prefix ...` 一行构建 + 验收 + 截图，**严禁反复手写临时 Playwright 脚本或探测 `uv`/`pip`**；全量 `qa/verify.py` 由主控侧在收尾时独立运行一次，杜绝双倍算力消耗。
-- **算力精准匹配**：已有共享引擎与母版后的常规机床/专题扩展一律用 **`--effort medium`**，单波最多 **2 台**复杂 3D 设备；**`--effort high`** 仅用于底层引擎、着色器重构或复杂机械纠偏。
-- **先核真机再建模**：新机床开工前由主控侧在 Spec 中定死核心朝向、关键部件位置、API 速查与故障对照，一次画对杜绝多轮返工。
+### 9. Token 物超所值铁律（v2 极简流水线：目标 ~18K/台）
+- **插件化隔离 + 预置骨架**：新增 3D/2D 机床一律写成独立小文件 `frontend/components/machines/<id>.js`（通过 `machine3DRegistry` / `machine2DRegistry` 自动打包，载入顺序位于 `instruments.js` 之后）。由主控先用零 Codex Token 预填全部已核验元数据（`instruments.push(...)`）至骨架文件，Codex 只填 3D/2D `// TODO` 实现，**严禁读取任何 `> 30 KB` 单体文件**（如 `instruments-3d.js`、`pages/instruments.js`、`qa/verify.py`）。
+- **预制件 + 共享蓝图套件**：3D 优先调用 `ctx.prefab.*`（`handwheel`/`buttonBox`/`cncPanel`/`hydraulicCyl`/`bellows`/`clamp`/`footPedal`），2D 优先调用 `machine2DKit.*`（`partsSheet` 等），既提工业质感又砍半输出 Token。
+- **3合1 批量 + 文本化门禁（Codex 零读图）**：模板化扩充一律 `--effort medium` 打包 2–3 台进同一份 `< 4.5 KB` 极简 Spec，限定 4–5 轮结束。Codex 只跑 `python scripts/snap_machine.py`（自动校验体积、WebGL2、视口填充率、居中 bbox、动作差、故障差、2D SVG 零越界与**零文本重叠**、4 主题 AA+、搜索、390px 溢出）且**不读取 PNG 大图**；五视图联系表目检与全量 `qa/verify.py` 统一由主控在外部执行，彻底消除多模态 Token 与双倍 QA 浪费。
+- **先核真机再建模**：新机床开工前由主控在 Spec 中定死核心朝向、关键坐标、API 速查与故障对照，一次画对杜绝返工；`--effort high` 仅用于底层引擎、着色器重构或复杂机械纠偏。
 
 ---
 

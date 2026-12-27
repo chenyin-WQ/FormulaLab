@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,12 +36,52 @@ def pixel_stats(page):
         const d = ctx.getImageData(0, 0, 160, 90).data;
         const cols = new Set();
         const sig = [];
-        for (let i = 0; i < d.length; i += 16) {
-            if (d[i+3] > 20) cols.add((d[i]>>4)*256 + (d[i+1]>>4)*16 + (d[i+2]>>4));
-            sig.push(d[i], d[i+1], d[i+2], d[i+3]);
+        let opaque = 0, total = 0;
+        let x0 = 160, y0 = 90, x1 = -1, y1 = -1;
+        for (let py = 0; py < 90; py++) {
+            for (let px = 0; px < 160; px += 4) {
+                const i = (py * 160 + px) * 4;
+                total++;
+                if (d[i+3] > 20) {
+                    opaque++;
+                    cols.add((d[i]>>4)*256 + (d[i+1]>>4)*16 + (d[i+2]>>4));
+                    if (px < x0) x0 = px;
+                    if (px > x1) x1 = px;
+                    if (py < y0) y0 = py;
+                    if (py > y1) y1 = py;
+                }
+                sig.push(d[i], d[i+1], d[i+2], d[i+3]);
+            }
         }
-        return {colors: cols.size, sig};
+        const bbox = x1 >= 0 ? {x0: x0/160, y0: y0/90, x1: (x1+4)/160, y1: (y1+1)/90} : null;
+        return {colors: cols.size, fill: total ? opaque / total : 0, bbox, sig};
     }""")
+
+
+def make_sheet(out, prefix, mid):
+    sheet = Image.new("RGB", (1200, 640), (22, 26, 32))
+    draw = ImageDraw.Draw(sheet)
+    cells = [
+        ("iso", (0, 0), "1. ISO 3D"),
+        ("action", (480, 0), "2. ACTION"),
+        ("fault", (0, 320), "3. FAULT"),
+        ("2d", (480, 320), "4. 2D"),
+    ]
+    for key, (ox, oy), title in cells:
+        img = Image.open(out / f"{prefix}_{mid}_{key}.png").convert("RGB")
+        img = img.resize((480, 320), Image.Resampling.LANCZOS)
+        sheet.paste(img, (ox, oy))
+        draw.rectangle([ox + 8, oy + 8, ox + 104, oy + 28], fill=(16, 20, 26))
+        draw.text((ox + 15, oy + 12), title, fill=(240, 244, 248))
+    mob = Image.open(out / f"{prefix}_{mid}_mobile.png").convert("RGB")
+    mob = mob.resize((224, 485), Image.Resampling.LANCZOS)
+    mx, my = 960 + (240 - 224) // 2, (640 - 485) // 2
+    sheet.paste(mob, (mx, my))
+    draw.rectangle([968, 8, 1086, 28], fill=(16, 20, 26))
+    draw.text((975, 12), "5. MOBILE 390px", fill=(240, 244, 248))
+    path = out / f"{prefix}_{mid}_sheet.png"
+    sheet.save(path)
+    return path
 
 
 def diff_pixels(a, b):
@@ -51,18 +92,30 @@ def diff_pixels(a, b):
 def verify_sheet(page):
     bad = page.evaluate("""() => {
         const s = document.querySelector('.instrument-sheet');
-        if (!s) return ['missing svg'];
+        if (!s) return {oob: ['missing svg'], overlaps: []};
         const [x, y, w, h] = s.getAttribute('viewBox').split(/\\s+/).map(Number);
-        const out = [];
+        const oob = [], boxes = [], overlaps = [];
         for (const t of s.querySelectorAll('text')) {
-            if (!t.textContent.trim() || getComputedStyle(t).opacity === '0') continue;
+            const txt = t.textContent.trim();
+            if (!txt || getComputedStyle(t).opacity === '0') continue;
             const b = t.getBBox();
+            if (b.width <= 0 || b.height <= 0) continue;
             if (b.x < x - 2 || b.y < y - 2 || b.x + b.width > x + w + 2 || b.y + b.height > y + h + 2)
-                out.push(t.textContent.trim());
+                oob.push(txt);
+            boxes.push({txt, x: b.x, y: b.y, w: b.width, h: b.height});
         }
-        return out;
+        for (let i = 0; i < boxes.length; i++) {
+            for (let j = i + 1; j < boxes.length; j++) {
+                const a = boxes[i], b = boxes[j];
+                const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+                const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+                if (ox > 4 && oy > 4) overlaps.push(`${a.txt} <-> ${b.txt} (${Math.round(ox)}x${Math.round(oy)})`);
+            }
+        }
+        return {oob, overlaps};
     }""")
-    assert not bad, f"SVG text outside viewBox: {bad}"
+    assert not bad["oob"], f"SVG text outside viewBox: {bad['oob']}"
+    assert not bad["overlaps"], f"SVG text overlaps: {bad['overlaps'][:6]}"
 
 
 def check_themes(page, mid):
@@ -119,6 +172,9 @@ def main():
 
             s0 = pixel_stats(page)
             assert s0["colors"] >= 12, f"{mid}: WebGL2 canvas looks flat/blank ({s0['colors']} colors)"
+            assert 0.08 <= s0["fill"] <= 0.88, f"{mid}: bad 3D framing fill={s0['fill']:.2f}"
+            bb = s0["bbox"]
+            assert bb and bb["x0"] < 0.45 and bb["x1"] > 0.55 and bb["y0"] < 0.45 and bb["y1"] > 0.55, f"{mid}: 3D model off-center bbox={bb}"
             page.screenshot(path=out / f"{args.prefix}_{mid}_iso.png")
 
             # Drag orbit + explode check
@@ -188,7 +244,10 @@ def main():
             ov = page.evaluate("Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth")
             assert ov, f"{mid}: horizontal overflow at 390px"
             page.screenshot(path=out / f"{args.prefix}_{mid}_mobile.png")
-            print(f"OK {mid}: colors={s0['colors']}, fault_px={chg}, act_vs_iso={diff_pixels(s0['sig'], s_act['sig'])}, 4 themes AA+, 390px zero overflow")
+            act_diff = diff_pixels(s0["sig"], s_act["sig"])
+            assert act_diff > 25, f"{mid}: process action barely moved vs iso ({act_diff} px)"
+            sheet_path = make_sheet(out, args.prefix, mid)
+            print(f"OK {mid}: colors={s0['colors']}, fill={s0['fill']:.2f}, bbox=({bb['x0']:.2f},{bb['y0']:.2f})-({bb['x1']:.2f},{bb['y1']:.2f}), fault_px={chg}, act_vs_iso={act_diff}, svg_clean, 4 themes AA+, 390px zero overflow, sheet={sheet_path.name}")
 
         browser.close()
     assert not errors, f"Console/page errors: {errors}"

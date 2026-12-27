@@ -1394,10 +1394,75 @@ function buildInstrument3D(id) {
     };
   }
 
+  const prefab={
+    handwheel(g,x,y,z,r=5.5,rot=Z) {
+      wheel(g,x,y,z,r,rot);
+      const m=pose(x,y,z,...rot);
+      add(g,shape('cylinder',1.95,1.95,.6,24),brass,m.translate(0,1.2,0));
+      add(g,shape('torus',2.15,.2),chrome,m.translate(0,1.52,0));
+    },
+    buttonBox(g,x,y,z,rot=O,onGreen=true,onRed=false) {
+      const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,r=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...r));
+      put(shape('box',6.4,10.6,3.8),iron,0,0,0);
+      put(shape('box',5.6,9.8,.5),steel,0,0,1.95);
+      for(const a of [-2.2,2.2]) for(const b of [-4.2,4.2]) put(shape('cylinder',.35,.35,.3,10),black,a,b,2.28,Z);
+      put(shape('cylinder',1.35,1.35,.6,20),black,0,2.2,2.3,Z);
+      put(shape('cylinder',1.02,1.02,.7,20),onGreen?mat(0x28e070,.1,.2,.72):green,0,2.2,2.55,Z);
+      put(shape('cylinder',1.35,1.35,.6,20),black,0,-.4,2.3,Z);
+      put(shape('cylinder',1.02,1.02,.7,20),onRed?ruby:red,0,-.4,2.55,Z);
+      put(shape('cylinder',.92,.92,.5,18),black,0,-3.1,2.28,Z);
+      put(shape('sphere',.68),onGreen?light:onRed?ruby:yellow,0,-3.1,2.5);
+    },
+    cncPanel(g,x,y,z,val=90,rot=O) {
+      const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,r=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...r));
+      put(shape('box',18,26,5.2),yellow,0,0,0);
+      put(shape('box',16.4,24.4,.8),black,0,0,2.6);
+      put(shape('box',13.8,8.8,.5),enamel,0,6.2,3.1);
+      const tmp={items:[]};
+      digits(tmp,val,0,6.2,3.45,3.2,light);
+      tmp.items.forEach(it=>add(g,it.geo,it.material,m.multiply(it.matrix)));
+      each(18,i=>put(shape('box',1.55,1.2,.8),i%6?white:blue,-5.2+(i%6)*2.08,-.6-Math.floor(i/6)*2,3.25));
+      put(shape('cylinder',2.2,2.2,1.2,20),yellow,-4.6,-8.6,3.15,Z);
+      put(shape('cylinder',1.65,1.65,2.2,20),ruby,-4.6,-8.6,4.25,Z);
+      put(shape('cylinder',2.1,2.1,1.1,24),brass,4.2,-8.6,3.2,Z);
+      put(shape('box',.55,3.2,.8),black,4.2,-8.6,3.9);
+    },
+    hydraulicCyl(g,x,y,z,r=3.5,bodyH=14,rodExt=6,rot=O) {
+      const m=pose(x,y,z,...rot), put=(s,ma,a,b,c)=>add(g,s,ma,m.translate(a,b,c));
+      put(shape('cylinder',r,r,bodyH,28),blue,0,0,0);
+      for(const s of [-1,1]) put(shape('cylinder',r*1.28,r*1.28,1.5,24),steel,0,s*(bodyH/2-.75),0);
+      put(shape('cylinder',r*.72,r*.72,1.6,22),iron,0,-bodyH/2-.8,0);
+      if(rodExt>0) put(shape('cylinder',r*.46,r*.46,rodExt,20),chrome,0,-bodyH/2-rodExt/2,0);
+    },
+    bellows(g,x,y,z,w,h,d,folds=7,axis='y') {
+      each(folds,i=>{
+        const u=(i+.5)/folds-.5, k=i%2?1:.76;
+        if(axis==='x') box(g,black,x+u*w,y,z,w/folds*.92,h*k,d*k);
+        else if(axis==='z') box(g,black,x,y,z+u*d,w*k,h*k,d/folds*.92);
+        else box(g,black,x,y+u*h,z,w*k,h/folds*.92,d*k);
+      });
+    },
+    clamp(g,x,y,z,rot=O) {
+      const m=pose(x,y,z,...rot), put=(s,ma,a,b,c)=>add(g,s,ma,m.translate(a,b,c));
+      put(shape('box',11,1.6,3.6),steel,0,2.8,0);
+      each(3,i=>put(shape('box',3.2,1.1+i*.9,3.6),iron,-4.2,i*.55,.0));
+      put(shape('cylinder',.65,.65,5.2,14),steel,1.2,2.6,0);
+      put(shape('cylinder',1.3,1.3,1.1,6),brass,1.2,4.15,0);
+    },
+    footPedal(g,x,y,z,rot=O,pressed=false) {
+      const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,r=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...r));
+      put(shape('box',8.4,.8,11.6),iron,0,.4,0);
+      put(shape('box',.7,6.2,10.2),yellow,-3.85,3.5,0);
+      put(shape('box',.7,6.2,10.2),yellow,3.85,3.5,0);
+      put(shape('box',8.4,.7,10.2),yellow,0,6.6,0);
+      put(shape('box',5.2,.8,8.6),black,0,pressed?1.35:2.25,.8,[pressed?2:12,0,0]);
+      put(shape('cylinder',.85,.85,1.8,14),black,0,1.2,-6.4,Z);
+    }
+  };
   const create={'drill-press':drillPress,'tig-welder':tigWelder,'cnc-mill':mill,lathe,caliper,micrometer,
     'dial-indicator':indicator,'bore-gauge':bore,'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':edm};
   const ctx={geo,groups,model,mat,mats:{steel,alum,iron,black,white,brass,blue,enamel,red,green,ruby,wire,paint,yellow,light,glass,chrome},
-    X,Z,O,pose,rad,each,group,label,shape,add,box,cyl,ball,turned,ring,pipe,screw,knurl,arc,digits,assembly};
+    X,Z,O,pose,rad,each,group,label,shape,add,box,cyl,ball,turned,ring,pipe,screw,knurl,arc,digits,wheel,prefab,assembly};
   if(machine3DRegistry[id]) machine3DRegistry[id](ctx);
   else create[id]();
   return model;

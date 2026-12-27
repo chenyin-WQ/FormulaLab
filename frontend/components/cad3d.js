@@ -114,7 +114,7 @@ const cad3d = (() => {
       float metal=material.x, rough=material.y;
       if(metal<0.){
         float d=dot(vLocal.xz,vLocal.xz);
-        pixel=vec4(.04,.045,.055,.29*(1.-smoothstep(.02,1.,d)));
+        pixel=vec4(.04,.045,.055,.33*(1.-smoothstep(.01,1.,d)));
         return;
       }
       float grain=fract(52.982*fract(dot(vLocal,vec3(29.831,71.753,37.719))))-.5;
@@ -127,19 +127,21 @@ const cad3d = (() => {
       for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++)
         shadow+=texture(shadows,shadowPos+vec3(vec2(x,y)/1024.,-.0012-.0018*(1.-diff)))/9.;
       vec3 base=pow(color,vec3(2.2)), r=reflect(-v,n);
-      vec3 sky=mix(vec3(.17,.18,.22),vec3(.65,.72,.82),.5+.5*n.y)*(1.-.18*dark);
+      float ao=.84+.16*smoothstep(-.75,.65,n.y);
+      vec3 sky=mix(vec3(.17,.18,.22),vec3(.65,.72,.82),.5+.5*n.y)*(1.-.18*dark)*ao;
       if(metal>=.22 && metal<=.58 && rough>.45) base*=1.+grain*.34;
       float strip=exp(-pow(abs(r.y+.18*r.x-.54+brush*.34)/(.105+.32*rough),2.))
                  +.63*exp(-pow(abs(r.x-.67)/(.065+.23*rough),2.));
       float room=.035+smoothstep(.035,.23+.22*rough,abs(r.y+.09))*
-        (mix(.23,.53,smoothstep(-.6,.65,r.y))+strip*1.85*(1.-rough))*(1.+brush);
+        (mix(.23,.53,smoothstep(-.6,.65,r.y))+strip*(metal>.85?2.15:1.85)*(1.-rough))*(1.+brush);
+      vec3 warm=base.r>base.b+.22?vec3(1.06,.98,.88):vec3(1.);
       vec3 h=normalize(l+v), F0=mix(vec3(.04),base,metal);
       vec3 F=F0+(1.-F0)*pow(1.-clamp(dot(h,v),0.,1.),5.);
       float a2=pow(rough,4.), nh=max(dot(n,h),0.), k=(rough+1.)*(rough+1.)/8.;
       float den=nh*nh*(a2-1.)+1.;
       float ggx=a2*diff/(12.56637*den*den*mix(nv,1.,k)*mix(diff,1.,k));
       vec3 light=sky+vec3(1.1,1.,.87)*diff*(.19+.81*shadow)+vec3(.55,.74,1.)*max(dot(n,rim),0.);
-      vec3 c=base*light*(.87-.75*metal)+F0*room*(.36+.64*shadow)+F*ggx*shadow;
+      vec3 c=base*light*(.87-.75*metal)+F0*warm*room*(.45+.55*ao)*(.36+.64*shadow)+F*ggx*shadow;
       c+=vec3(.45,.66,.91)*edge*(.14+.33*metal)+base*material.z;
       c+=highlight*vec3(1.,.35,.055)*(.18+.45*edge+.15*diff);
       vec3 x=aces(c);

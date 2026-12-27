@@ -7015,7 +7015,7 @@ const fragment=`#version 300 es
       float metal=material.x, rough=material.y;
       if(metal<0.){
         float d=dot(vLocal.xz,vLocal.xz);
-        pixel=vec4(.04,.045,.055,.29*(1.-smoothstep(.02,1.,d)));
+        pixel=vec4(.04,.045,.055,.33*(1.-smoothstep(.01,1.,d)));
         return;
       }
       float grain=fract(52.982*fract(dot(vLocal,vec3(29.831,71.753,37.719))))-.5;
@@ -7028,19 +7028,21 @@ const fragment=`#version 300 es
       for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++)
         shadow+=texture(shadows,shadowPos+vec3(vec2(x,y)/1024.,-.0012-.0018*(1.-diff)))/9.;
       vec3 base=pow(color,vec3(2.2)), r=reflect(-v,n);
-      vec3 sky=mix(vec3(.17,.18,.22),vec3(.65,.72,.82),.5+.5*n.y)*(1.-.18*dark);
+      float ao=.84+.16*smoothstep(-.75,.65,n.y);
+      vec3 sky=mix(vec3(.17,.18,.22),vec3(.65,.72,.82),.5+.5*n.y)*(1.-.18*dark)*ao;
       if(metal>=.22 && metal<=.58 && rough>.45) base*=1.+grain*.34;
       float strip=exp(-pow(abs(r.y+.18*r.x-.54+brush*.34)/(.105+.32*rough),2.))
                  +.63*exp(-pow(abs(r.x-.67)/(.065+.23*rough),2.));
       float room=.035+smoothstep(.035,.23+.22*rough,abs(r.y+.09))*
-        (mix(.23,.53,smoothstep(-.6,.65,r.y))+strip*1.85*(1.-rough))*(1.+brush);
+        (mix(.23,.53,smoothstep(-.6,.65,r.y))+strip*(metal>.85?2.15:1.85)*(1.-rough))*(1.+brush);
+      vec3 warm=base.r>base.b+.22?vec3(1.06,.98,.88):vec3(1.);
       vec3 h=normalize(l+v), F0=mix(vec3(.04),base,metal);
       vec3 F=F0+(1.-F0)*pow(1.-clamp(dot(h,v),0.,1.),5.);
       float a2=pow(rough,4.), nh=max(dot(n,h),0.), k=(rough+1.)*(rough+1.)/8.;
       float den=nh*nh*(a2-1.)+1.;
       float ggx=a2*diff/(12.56637*den*den*mix(nv,1.,k)*mix(diff,1.,k));
       vec3 light=sky+vec3(1.1,1.,.87)*diff*(.19+.81*shadow)+vec3(.55,.74,1.)*max(dot(n,rim),0.);
-      vec3 c=base*light*(.87-.75*metal)+F0*room*(.36+.64*shadow)+F*ggx*shadow;
+      vec3 c=base*light*(.87-.75*metal)+F0*warm*room*(.45+.55*ao)*(.36+.64*shadow)+F*ggx*shadow;
       c+=vec3(.45,.66,.91)*edge*(.14+.33*metal)+base*material.z;
       c+=highlight*vec3(1.,.35,.055)*(.18+.45*edge+.15*diff);
       vec3 x=aces(c);
@@ -8733,10 +8735,75 @@ focus(s,[[head,[-56,34,19]],[chuck,[4,13,0]],[tool,O],[carriage,[-4,11,28]],
 [[key.visible?key:chuck,[0,12,0]],[tool,O],[tool,O],[layers[1],[1,8,0]],[tool,O],[tool,O]]);
 };
 }
+const prefab={
+handwheel(g,x,y,z,r=5.5,rot=Z) {
+wheel(g,x,y,z,r,rot);
+const m=pose(x,y,z,...rot);
+add(g,shape('cylinder',1.95,1.95,.6,24),brass,m.translate(0,1.2,0));
+add(g,shape('torus',2.15,.2),chrome,m.translate(0,1.52,0));
+},
+buttonBox(g,x,y,z,rot=O,onGreen=true,onRed=false) {
+const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,r=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...r));
+put(shape('box',6.4,10.6,3.8),iron,0,0,0);
+put(shape('box',5.6,9.8,.5),steel,0,0,1.95);
+for(const a of [-2.2,2.2]) for(const b of [-4.2,4.2]) put(shape('cylinder',.35,.35,.3,10),black,a,b,2.28,Z);
+put(shape('cylinder',1.35,1.35,.6,20),black,0,2.2,2.3,Z);
+put(shape('cylinder',1.02,1.02,.7,20),onGreen?mat(0x28e070,.1,.2,.72):green,0,2.2,2.55,Z);
+put(shape('cylinder',1.35,1.35,.6,20),black,0,-.4,2.3,Z);
+put(shape('cylinder',1.02,1.02,.7,20),onRed?ruby:red,0,-.4,2.55,Z);
+put(shape('cylinder',.92,.92,.5,18),black,0,-3.1,2.28,Z);
+put(shape('sphere',.68),onGreen?light:onRed?ruby:yellow,0,-3.1,2.5);
+},
+cncPanel(g,x,y,z,val=90,rot=O) {
+const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,r=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...r));
+put(shape('box',18,26,5.2),yellow,0,0,0);
+put(shape('box',16.4,24.4,.8),black,0,0,2.6);
+put(shape('box',13.8,8.8,.5),enamel,0,6.2,3.1);
+const tmp={items:[]};
+digits(tmp,val,0,6.2,3.45,3.2,light);
+tmp.items.forEach(it=>add(g,it.geo,it.material,m.multiply(it.matrix)));
+each(18,i=>put(shape('box',1.55,1.2,.8),i%6?white:blue,-5.2+(i%6)*2.08,-.6-Math.floor(i/6)*2,3.25));
+put(shape('cylinder',2.2,2.2,1.2,20),yellow,-4.6,-8.6,3.15,Z);
+put(shape('cylinder',1.65,1.65,2.2,20),ruby,-4.6,-8.6,4.25,Z);
+put(shape('cylinder',2.1,2.1,1.1,24),brass,4.2,-8.6,3.2,Z);
+put(shape('box',.55,3.2,.8),black,4.2,-8.6,3.9);
+},
+hydraulicCyl(g,x,y,z,r=3.5,bodyH=14,rodExt=6,rot=O) {
+const m=pose(x,y,z,...rot), put=(s,ma,a,b,c)=>add(g,s,ma,m.translate(a,b,c));
+put(shape('cylinder',r,r,bodyH,28),blue,0,0,0);
+for(const s of [-1,1]) put(shape('cylinder',r*1.28,r*1.28,1.5,24),steel,0,s*(bodyH/2-.75),0);
+put(shape('cylinder',r*.72,r*.72,1.6,22),iron,0,-bodyH/2-.8,0);
+if(rodExt>0) put(shape('cylinder',r*.46,r*.46,rodExt,20),chrome,0,-bodyH/2-rodExt/2,0);
+},
+bellows(g,x,y,z,w,h,d,folds=7,axis='y') {
+each(folds,i=>{
+const u=(i+.5)/folds-.5, k=i%2?1:.76;
+if(axis==='x') box(g,black,x+u*w,y,z,w/folds*.92,h*k,d*k);
+else if(axis==='z') box(g,black,x,y,z+u*d,w*k,h*k,d/folds*.92);
+else box(g,black,x,y+u*h,z,w*k,h/folds*.92,d*k);
+});
+},
+clamp(g,x,y,z,rot=O) {
+const m=pose(x,y,z,...rot), put=(s,ma,a,b,c)=>add(g,s,ma,m.translate(a,b,c));
+put(shape('box',11,1.6,3.6),steel,0,2.8,0);
+each(3,i=>put(shape('box',3.2,1.1+i*.9,3.6),iron,-4.2,i*.55,.0));
+put(shape('cylinder',.65,.65,5.2,14),steel,1.2,2.6,0);
+put(shape('cylinder',1.3,1.3,1.1,6),brass,1.2,4.15,0);
+},
+footPedal(g,x,y,z,rot=O,pressed=false) {
+const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,r=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...r));
+put(shape('box',8.4,.8,11.6),iron,0,.4,0);
+put(shape('box',.7,6.2,10.2),yellow,-3.85,3.5,0);
+put(shape('box',.7,6.2,10.2),yellow,3.85,3.5,0);
+put(shape('box',8.4,.7,10.2),yellow,0,6.6,0);
+put(shape('box',5.2,.8,8.6),black,0,pressed?1.35:2.25,.8,[pressed?2:12,0,0]);
+put(shape('cylinder',.85,.85,1.8,14),black,0,1.2,-6.4,Z);
+}
+};
 const create={'drill-press':drillPress,'tig-welder':tigWelder,'cnc-mill':mill,lathe,caliper,micrometer,
 'dial-indicator':indicator,'bore-gauge':bore,'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':edm};
 const ctx={geo,groups,model,mat,mats:{steel,alum,iron,black,white,brass,blue,enamel,red,green,ruby,wire,paint,yellow,light,glass,chrome},
-X,Z,O,pose,rad,each,group,label,shape,add,box,cyl,ball,turned,ring,pipe,screw,knurl,arc,digits,assembly};
+X,Z,O,pose,rad,each,group,label,shape,add,box,cyl,ball,turned,ring,pipe,screw,knurl,arc,digits,wheel,prefab,assembly};
 if(machine3DRegistry[id]) machine3DRegistry[id](ctx);
 else create[id]();
 return model;
@@ -9309,6 +9376,30 @@ caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,
 'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':wireEdm};
 })();
 const machine2DRegistry = {};
+const machine2DKit = (() => {
+const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+const line = (d,c='') => `<path d="${d}" class="${c}"/>`;
+const rect = (x,y,w,h,c='steel') => line(`M${x} ${y}h${w}v${h}h-${w}Z`,c);
+const circle = (x,y,r,c='') => `<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+const label = (x,y,value,c='') => `<text x="${x}" y="${y}" class="${c}">${value}</text>`;
+const part = (name,html) => `<g class="${name}">${html}</g>`;
+const node = name => $('.instrument-sheet .'+name);
+const move = (name,x,y=0) => { const n=node(name); if(n) n.style.transform=`translate(${x}px,${y}px)`; };
+const write = (name,value) => { const n=node(name); if(n) n.textContent=value; };
+const spin = (name,angle) => { const n=node(name); if(n) n.style.transform=`rotate(${angle}deg)`; };
+const show = (name,on) => { const n=node(name); if(n) n.style.opacity=on?1:0; };
+const rad = angle => angle*Math.PI/180;
+const hand = (x,y,r=18) => circle(x,y,r,'paper')+circle(x,y,r-4)+circle(x,y,4,'grip')+
+repeat(3,i=>line(`M${x} ${y}l${(r-4)*Math.cos(rad(i*120))} ${(r-4)*Math.sin(rad(i*120))}`));
+const partsSheet = (parts,processMode,title='',extra='') => {
+const geom = parts.map((p,i)=>part('',p[5]).replace('<g class="">',`<g data-edm-part="${i}">`)).join('');
+if (processMode) return geom + (title ? label(460,34,title,'small') : '') + extra + label(460,418,'','readout');
+const ann = parts.map(([text,tx,ty,ax,ay],i)=>
+line(`M${ax} ${ay}L${tx} ${ty}`,'leader')+label(tx,ty-6,`${pad(i+1)} ${text}`,'small')).join('');
+return geom + ann;
+};
+return {repeat,line,rect,circle,label,part,node,move,write,spin,show,rad,hand,partsSheet};
+})();
 function gaugeAdvice(index) {
 const [,width,id,resolution,name,risk] = gaugeCases[index];
 return `<div><small>总公差 ÷ 10</small><strong>${width} ÷ 10 = ${+(width/10).toFixed(4)} mm</strong></div>
