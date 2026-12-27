@@ -372,9 +372,27 @@ function renderInstrumentsPage(activeId) {
     <div class="il-tabs">${instruments.map((item,i)=>`<a href="#instruments/${item.id}" ${item===t ? 'aria-current="page"' : ''}><small>${pad(i+1)}</small>${item.short}</a>`).join('')}</div>
     <div class="il-work">
       <section class="il-board">
-        <div class="il-head"><h2>${t.name}</h2><button class="il-zoom" aria-pressed="false">放大图纸 ＋</button></div>
+        <div class="il-head"><h2>${t.name}</h2>
+          <div class="il-view-switch il-switch">
+            <button data-il-view="3d" aria-pressed="true">3D 实体模型</button>
+            <button data-il-view="2d" aria-pressed="false">2D 精密图纸</button>
+          </div>
+          <button class="il-zoom" aria-pressed="false" hidden>放大图纸 ＋</button>
+        </div>
         ${edm ? `<div class="il-switch edm-view-switch"><button data-edm-view="machine" aria-pressed="true">01 整机结构解剖</button><button data-edm-view="process" aria-pressed="false">02 上丝与起割 6 步动画</button></div>` : ''}
-        <div class="il-scroll" tabindex="0" aria-label="仪器原理图，放大后可横向滚动">
+        <div class="il-stage-3d">
+          <div class="cad3d-viewport"></div>
+          <div class="cad3d-bar">
+            <button data-cad-view="iso" aria-pressed="true">等轴测 3D</button>
+            <button data-cad-view="front" aria-pressed="false">正视</button>
+            <button data-cad-view="top" aria-pressed="false">俯视</button>
+            <button data-explode aria-pressed="false">爆炸拆解</button>
+            <button data-zoom="0.8" aria-label="放大模型">＋</button>
+            <button data-zoom="1.25" aria-label="缩小模型">－</button>
+            <span>拖拽 360° 旋转 · 滚轮缩放</span>
+          </div>
+        </div>
+        <div class="il-scroll" hidden tabindex="0" aria-label="仪器原理图，放大后可横向滚动">
           <svg class="instrument-sheet" role="img" viewBox="0 0 920 420" aria-labelledby="il-title il-desc">
             <title id="il-title">${t.name} · ${t.task}</title><desc id="il-desc">${t.notes[1]}</desc><g class="il-art"></g>
           </svg>
@@ -429,7 +447,7 @@ function edmControls(tool) {
     </div>`;
 }
 
-function mountWireEdm(lab,tool,drawing,signal,reduced) {
+function mountWireEdm(lab,tool,drawing,signal,reduced,syncModel) {
   // 系统动效设置变化会重新挂载。保留当前图和选项，自动演示始终由用户启动。
   const art = $('.il-art'), auto = $('[data-edm-nav="auto"]');
   const selected = key => lab.querySelector(`button[data-edm-${key}][aria-pressed=true]`).getAttribute('data-edm-'+key);
@@ -468,6 +486,7 @@ function mountWireEdm(lab,tool,drawing,signal,reduced) {
     $('.il-plate strong').textContent = pad(index+1)+' '+name;
     $('.il-plate output span').innerHTML = `${detail}<b class="${jam || process && step===5 ? 'edm-red' : ''}">${note}</b>${hint || ''}`;
     $('#il-desc').textContent = [name,detail,note,hint].join(' ');
+    syncModel({process,part,step,fault});
   }
   function advance() {
     step++;
@@ -509,6 +528,32 @@ function mountInstrumentsLab(signal, reduced) {
   const tool = instruments.find(t=>t.id===lab.dataset.tool);
   const drawing = instrumentDrawings[tool.id]();
   const input = $('.il-range input'), force = $('.il-force');
+  const stage=$('.il-stage-3d'), bar=$('.cad3d-bar'), explode=$('[data-explode]');
+  let viewer, state;
+  function syncModel(next) {
+    state=next;
+    viewer?.update(state);
+  }
+  function markView(view) {
+    for(const b of bar.querySelectorAll('[data-cad-view]')) b.setAttribute('aria-pressed',b.dataset.cadView===view);
+  }
+  function switchView(is3D) {
+    for(const b of lab.querySelectorAll('[data-il-view]')) b.setAttribute('aria-pressed',(b.dataset.ilView==='3d')===is3D);
+    stage.hidden=!is3D;
+    $('.il-scroll').hidden=$('.il-zoom').hidden=is3D;
+    if(!is3D) {
+      viewer?.destroy();
+      viewer=null;
+    } else if(!viewer) {
+      viewer=createCad3DViewer($('.cad3d-viewport'),{
+        model:buildInstrument3D(tool.id),name:tool.name,onOrbit:()=>markView(null),onLoss:()=>bar.hidden=true
+      });
+      bar.hidden=!!viewer.unavailable;
+      markView('iso');
+      explode.setAttribute('aria-pressed','false');
+      viewer.update(state);
+    }
+  }
   let mode = Number($('[data-mode][aria-pressed="true"]')?.dataset.mode || 0);
   const play = (selector,frames,duration) => {
     const target = lab.querySelector(selector);
@@ -528,6 +573,7 @@ function mountInstrumentsLab(signal, reduced) {
     }
     const pressure = force?.getAttribute('aria-pressed')==='true';
     const [reading,formula,frames] = drawing.update(v,mode,pressure);
+    syncModel({v,mode,pressure});
     $('.il-plate strong').textContent = reading;
     if (tool.id==='go-nogo') lab.dataset.verdict = reading;
     $('.il-plate output span').textContent = formula;
@@ -541,17 +587,28 @@ function mountInstrumentsLab(signal, reduced) {
     }
     if (force && !pressure) play('.ratchet',Array.from({length:7},(_,i)=>({transform:`translateY(${i%2 ? -5 : 0}px)`})),540);
   }
-  if (tool.id==='wire-edm') mountWireEdm(lab,tool,drawing,signal,reduced);
+  if (tool.id==='wire-edm') mountWireEdm(lab,tool,drawing,signal,reduced,syncModel);
   else {
     $('.il-art').innerHTML = drawing.html;
     update();
   }
+  switchView(!stage.hidden);
+  signal.addEventListener('abort',()=>viewer?.destroy(),{once:true});
   input?.addEventListener('input',()=>update(),{signal});
   input?.addEventListener('change',()=>update(true),{signal});
   lab.addEventListener('click',e=>{
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.matches('[data-case],[data-mode]')) {
+    if (b.dataset.ilView) switchView(b.dataset.ilView==='3d');
+    else if (b.dataset.cadView) {
+      markView(b.dataset.cadView);
+      viewer.setView(b.dataset.cadView);
+    } else if (b===explode) {
+      const on=b.getAttribute('aria-pressed')!=='true';
+      b.setAttribute('aria-pressed',on);
+      viewer.setExplode(Number(on));
+    } else if (b.dataset.zoom) viewer.zoom(+b.dataset.zoom);
+    else if (b.matches('[data-case],[data-mode]')) {
       for (const sibling of b.parentElement.children) sibling.setAttribute('aria-pressed',sibling===b);
       if (b.hasAttribute('data-case')) $('.il-advice').innerHTML = gaugeAdvice(+b.dataset.case);
       else { mode = +b.dataset.mode; update(true); }

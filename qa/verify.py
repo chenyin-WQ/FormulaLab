@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v28_preview"
+OUT = ROOT / "work/v29_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -106,20 +106,29 @@ def check_palette(page,go):
         })""")
         assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,i,pairs)
     def check_instrument_colors(key):
-        pairs = page.locator('.instrument-lab :is(text,button,a,small,dt,dd,b,strong,span,p)').evaluate_all("""els=>els.map(e=>{
-            if(e.matches('text')) return [getComputedStyle(e).fill,getComputedStyle(e.ownerSVGElement).backgroundColor];
-            let bg=e;
-            while(getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)') bg=bg.parentElement;
-            return [getComputedStyle(e).color,getComputedStyle(bg).backgroundColor];
-        })""")
+        # 步骤切换会在下一帧重建标注。等这一帧完成，再同步取节点和颜色，避免读到已脱离文档的旧标注。
+        pairs = page.evaluate("""async ()=>{
+            await new Promise(requestAnimationFrame);
+            const nodes=document.querySelectorAll('.instrument-lab :is(text,button,a,small,dt,dd,b,strong,span,p)');
+            return Array.from(nodes,e=>{
+                if(e.matches('text')) return [getComputedStyle(e).fill,getComputedStyle(e.ownerSVGElement).backgroundColor];
+                let bg=e;
+                while(getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)') bg=bg.parentElement;
+                return [getComputedStyle(e).color,getComputedStyle(bg).backgroundColor];
+            });
+        }""")
         assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,key,[p for p in pairs if contrast(*p)<4.5])
     for key in page.evaluate('instruments.map(t=>t.id)'):
         go('instruments/'+key)
+        page.wait_for_selector('.cad3d-labels span')
         check_instrument_colors(key)
+        page.click('[data-explode]')
+        check_instrument_colors(key+' exploded')
     go('instruments/wire-edm')
     for selector in ['[data-edm-view=process]','[data-edm-step="1"]','[data-edm-step="2"]',
                      '[data-edm-fault="1"]','[data-edm-step="3"]','[data-edm-step="4"]','[data-edm-step="5"]']:
         page.locator(selector).evaluate('b=>b.click()')
+        page.wait_for_selector('.cad3d-labels span')
         check_instrument_colors(selector)
     ratios=[]
     for route,selector in [("home",".mini-badge:not(.soft),.bulletin-meta strong"),("chapter/2",".btn-pill.solid"),
@@ -884,6 +893,14 @@ def check_v18_calc_visuals(page, go, snap):
     print("v18 calculator visuals passed, 8 diagrams, input focus, limits, reset and stage links")
 
 
+def open_drawing(page,go,route):
+    go(route)
+    assert page.inner_text('.il-view-switch [aria-pressed=true]')=='3D 实体模型'
+    assert page.is_visible('.cad3d-canvas')
+    page.click('[data-il-view="2d"]')
+    assert page.is_visible('.instrument-sheet') and not page.locator('.cad3d-canvas').count()
+
+
 def check_v27_instruments(page, go, snap):
     ids = ['caliper','micrometer','dial-indicator','bore-gauge','height-gauge','go-nogo','cmm','wire-edm']
     page.set_viewport_size(dict(width=1440,height=900))
@@ -903,7 +920,7 @@ def check_v27_instruments(page, go, snap):
         assert expected in page.inner_text('.il-plate output'),expected
         check()
 
-    go('instruments')
+    open_drawing(page,go,'instruments')
     assert page.locator('.il-tabs a').evaluate_all('els=>els.map(a=>a.hash)')==['#instruments/'+s for s in ids]
     assert page.locator('[data-case]').count()==6
     assert page.get_attribute('.il-range input','step')=='0.02'
@@ -916,7 +933,7 @@ def check_v27_instruments(page, go, snap):
     assert '18 + 18 × 0.02 = 18.36 mm' in page.inner_text('.il-plate output')
     assert page.locator('.match').evaluate('e=>e.getCTM().e>0 && e.style.transform.includes("252px")')
     snap('instruments_caliper')
-    go('instruments/micrometer')
+    open_drawing(page,go,'instruments/micrometer')
     assert page.get_attribute('.il-range input','step')=='0.01'
     assert adjust(0)=='0.00 mm' and page.is_disabled('.il-force')
     assert adjust(25)=='25.00 mm'
@@ -928,7 +945,7 @@ def check_v27_instruments(page, go, snap):
     assert page.inner_text('.il-plate strong')=='12.76 mm'
     page.click('.il-force')
     snap('instruments_micrometer')
-    go('instruments/dial-indicator')
+    open_drawing(page,go,'instruments/dial-indicator')
     for i,label in enumerate(['TIR 0.03','TIR 0.14','cos 30° ≈ 0.12']):
         choose(i,label)
     adjust(0)
@@ -936,13 +953,13 @@ def check_v27_instruments(page, go, snap):
     before = page.get_attribute('.counter','style')
     adjust(180)
     assert '1.12 mm' in page.text_content('.dial-value') and before!=page.get_attribute('.counter','style')
-    go('instruments/bore-gauge')
+    open_drawing(page,go,'instruments/bore-gauge')
     assert adjust(-12)==adjust(12)=='42.95 mm'
     assert adjust(0)=='42.01 mm' and '拐点' in page.text_content('.tilt')
     snap('instruments_bore_inflection')
     for key,labels in [('height-gauge',['平台','39.00','20.67']),('go-nogo',['PASS','REWORK','SCRAP']),
                        ('cmm',['基准面 A','轴线 B','Ø0.040 mm'])]:
-        go('instruments/'+key)
+        open_drawing(page,go,'instruments/'+key)
         for i,label in enumerate(labels):
             choose(i,label)
     assert page.locator('.zone').evaluate("e=>getComputedStyle(e).opacity==='1'")
@@ -954,7 +971,7 @@ def check_v27_instruments(page, go, snap):
         assert page.evaluate('i=>gaugeCases[i][3]<=gaugeCases[i][1]/10',i)
         if i==3:
             assert '0.02 mm 游标卡尺' in page.inner_text('.il-advice')
-    go('instruments/invalid')
+    open_drawing(page,go,'instruments/invalid')
     assert page.get_attribute('.instrument-lab','data-tool')=='caliper'
     for term,index in [('游标卡尺',0),('千分尺',1),('余弦误差',2),('三坐标',6)]:
         page.keyboard.press('Control+k')
@@ -973,7 +990,7 @@ def check_v27_instruments(page, go, snap):
     go('machining')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     for key in ['instruments']+['instruments/'+i for i in ids]:
-        go(key)
+        open_drawing(page,go,key)
         check()
         assert page.locator('header nav a').count()==6
         assert page.get_attribute('header nav [aria-current]','href')=='#machining'
@@ -1007,7 +1024,7 @@ def check_v28_wire_edm(page, go, snap):
     for route_name in ('home','machining'):
         go(route_name)
         assert '8 大仪器' in page.locator('main a[href="#instruments"]').all_inner_texts()[-1]
-    go(route)
+    open_drawing(page,go,route)
     assert page.inner_text('.edm-view-switch [aria-pressed=true]')=='01 整机结构解剖'
     assert page.get_attribute('.il-plate a','href')=='#machining/m-01'
     assert page.locator('g[data-edm-part]').count()==page.locator('button[data-edm-part]').count()==7
@@ -1098,7 +1115,7 @@ def check_v28_wire_edm(page, go, snap):
 
     for width in (320,360,390,768,980,981,1024,1440):
         page.set_viewport_size(dict(width=width,height=844))
-        go(route)
+        open_drawing(page,go,route)
         sheet()
         if width==390:
             snap('mobile_wire_edm')
@@ -1111,6 +1128,156 @@ def check_v28_wire_edm(page, go, snap):
     page.set_viewport_size(dict(width=1440,height=900))
     go('home')
     print('v28 passed: 7 machine parts, 6 threading steps, winding fault, motion, links, search and 8 widths')
+
+
+
+def check_v29_3d_models(page,go,snap):
+    page.set_viewport_size(dict(width=1440,height=900))
+    canvas='.cad3d-canvas'
+    def sample():
+        # 在渲染帧之后直接读 WebGL 缓冲，排除背景、文字和工具条造成的假阳性。
+        page.wait_for_function("""()=>{
+          const c=document.querySelector('.cad3d-canvas'),dpr=Math.min(devicePixelRatio,2);
+          return c && c.width===Math.round(c.clientWidth*dpr) && c.height===Math.round(c.clientHeight*dpr);
+        }""")
+        stats=page.locator(canvas).evaluate("""async c=>{
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          const gl=c.getContext('webgl2'), w=c.width,h=c.height, pixels=new Uint8Array(w*h*4);
+          gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+          const colors=new Set();
+          let count=0,sum=0,sq=0,hash=0,red=0,blue=0,fire=0;
+          for(let i=0;i<pixels.length;i+=4) {
+            const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+            if(!pixels[i+3]) continue;
+            const rgb=(r<<16)|(g<<8)|b, light=(r+g+b)/3;
+            hash=(Math.imul(hash,31)+rgb+i)|0;
+            colors.add(rgb); count++; sum+=light; sq+=light*light;
+            if(r>175 && r>1.65*g && r>1.45*b) red++;
+            if(b>175 && b>1.6*r && b>1.18*g) blue++;
+            if(r>215 && g>115 && b<110) fire++;
+          }
+          return {hash,red,blue,fire,count,colors:colors.size,sd:Math.sqrt(sq/count-(sum/count)**2),
+                  coverage:count/(w*h),error:gl.getError(),dpr:w/c.clientWidth};
+        }""")
+        assert stats['error']==0 and stats['coverage']>.015 and stats['colors']>100 and stats['sd']>12,stats
+        assert stats['dpr']<=2.01,stats
+        assert page.locator('.cad3d-labels').evaluate("""layer=>{
+          const area=layer.getBoundingClientRect();
+          const boxes=[...layer.children].map(e=>e.getBoundingClientRect());
+          return boxes.length>0 && boxes.every((b,i)=>b.left>=area.left && b.top>=area.top &&
+            b.right<=area.right && b.bottom<=area.bottom && boxes.slice(i+1).every(o=>
+              b.right<=o.left || b.left>=o.right || b.bottom<=o.top || b.top>=o.bottom));
+        }""")
+        return stats
+
+    def change(selector,previous):
+        page.click(selector)
+        current=sample()
+        assert previous['hash']!=current['hash'],(selector,previous,current)
+        return current
+
+    def adjust(v):
+        page.locator('.il-range input').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('input'))}",v)
+        return sample()
+
+    ids=page.evaluate('instruments.map(t=>t.id)')
+    assert len(ids)==8
+    for key in ids:
+        go('instruments/'+key)
+        assert page.inner_text('.il-view-switch [aria-pressed=true]')=='3D 实体模型'
+        assert page.is_visible(canvas) and not page.is_visible('.il-scroll')
+        frame=sample()
+        assert page.locator('.cad3d-labels span').count()
+        if key in ['caliper','micrometer','wire-edm']:
+            snap('v29_3d_'+key.replace('-','_'))
+        if key=='caliper':
+            assert adjust(0)['hash']!=adjust(35)['hash']
+            old=page.locator(canvas).evaluate_handle("c=>c.getContext('webgl2')")
+            page.click('[data-il-view="2d"]')
+            assert old.evaluate('gl=>gl.isContextLost()')
+            assert '35.00 mm' in page.inner_text('.il-plate strong')
+            page.click('[data-il-view="3d"]')
+            sample()
+            assert '35.00 mm' in page.inner_text('.cad3d-labels')
+        elif key=='micrometer':
+            change('.il-force',frame)
+        elif key=='bore-gauge':
+            assert len({adjust(v)['hash'] for v in [-12,0,12]})==3
+        elif key!='wire-edm':
+            if key=='dial-indicator':
+                assert adjust(0)['hash']!=adjust(180)['hash']
+                frame=sample()
+            for i in [1,2]:
+                frame=change(f'.il-control [data-mode="{i}"]',frame)
+            if key=='cmm':
+                assert 'Ø0.05' in page.inner_text('.cad3d-labels')
+                snap('v29_3d_cmm')
+
+    go('instruments/wire-edm')
+    frame=sample()
+    rect=page.locator(canvas).bounding_box()
+    x,y=rect['x']+rect['width']/2,rect['y']+rect['height']/2
+    page.mouse.move(x,y)
+    page.mouse.down()
+    page.mouse.move(x+125,y-58,steps=8)
+    page.mouse.up()
+    rotated=sample()
+    assert rotated['hash']!=frame['hash']
+    page.mouse.wheel(0,-110)
+    page.wait_for_timeout(100)
+    frame=sample()
+    assert frame['hash']!=rotated['hash']
+    for sel in ['[data-zoom="0.8"]','[data-zoom="1.25"]','[data-cad-view=front]',
+                '[data-cad-view=top]','[data-cad-view=iso]','[data-explode]']:
+        frame=change(sel,frame)
+    snap('v29_3d_wire_edm_exploded')
+    frame=change('[data-explode]',frame)
+    for i in range(1,7):
+        frame=change(f'button[data-edm-part="{i}"]',frame)
+        assert page.inner_text('.cad3d-labels') in page.inner_text('.il-plate strong')
+    frame=change('[data-edm-view=process]',frame)
+    assert '高频 OFF' in page.inner_text('.cad3d-labels')
+    for i in range(1,6):
+        prev=frame
+        frame=change(f'[data-edm-step="{i}"]',prev)
+        if i==2:
+            fault=change('[data-edm-fault="1"]',frame)
+            assert fault['red']>frame['red']+100,(fault,frame)
+            snap('v29_3d_wire_edm_fault')
+            assert change('[data-edm-fault="0"]',fault)['hash']==frame['hash']
+        if i==3:
+            assert '闭环电极丝' in page.inner_text('.cad3d-labels') and frame['blue']>prev['blue'],(frame,prev)
+            snap('v29_3d_wire_edm_thread')
+        if i==5:
+            assert frame['fire']>prev['fire'] and frame['blue']>prev['blue'],(frame,prev)
+            assert frame['hash']==sample()['hash']
+    page.emulate_media(reduced_motion='no-preference')
+    page.wait_for_selector('html[data-motion=full]')
+    assert sample()['hash']!=sample()['hash']
+    page.emulate_media(reduced_motion='reduce')
+    page.wait_for_selector('html[data-motion=reduced]')
+    old=page.locator(canvas).evaluate_handle("c=>c.getContext('webgl2')")
+    go('instruments/wire-edm')
+    assert old.evaluate('gl=>gl.isContextLost()')
+    page.set_viewport_size(dict(width=390,height=844))
+    sample()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap('v29_3d_mobile')
+    page.set_viewport_size(dict(width=1440,height=900))
+    # 模拟无 WebGL2 的浏览器，确认仍可打开完整图纸。
+    page.evaluate("""()=>{window.savedContext=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(kind,...args){
+        return kind==='webgl2'?null:savedContext.call(this,kind,...args);
+      }}""")
+    try:
+        go('instruments/caliper')
+        assert '2D 精密图纸' in page.inner_text('.cad3d-viewport')
+        page.click('[data-il-view="2d"]')
+        check_sheet(page,'.instrument-sheet')
+    finally:
+        page.evaluate('HTMLCanvasElement.prototype.getContext=savedContext;delete window.savedContext')
+    go('home')
+    print('v29 passed: 8 shaded WebGL2 models, controls, wire states, motion, release and fallback')
 
 
 
@@ -2275,6 +2442,7 @@ def main():
         check_v26_presentation(page,go,snap)
         check_v27_instruments(page,go,snap)
         check_v28_wire_edm(page,go,snap)
+        check_v29_3d_models(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three

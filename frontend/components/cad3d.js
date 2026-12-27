@@ -1,0 +1,390 @@
+// Y 向上，+Z 朝观察者。顶点交错存放位置、法线；旋转体以 Y 为轴。
+const cad3d = (() => {
+  const tau = 2*Math.PI;
+  const sub = (a,b)=>a.map((v,i)=>v-b[i]);
+  const cross = ([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+  const unit = v=>v.map(n=>n/(Math.hypot(...v)||1));
+  const grid = (m,n,point)=>{
+    const vertices=[], indices=[];
+    for(let i=0;i<=m;i++) for(let j=0;j<=n;j++) {
+      vertices.push(...point(i,j));
+      const k=i*(n+1)+j;
+      if(i<m && j<n) indices.push(k,k+n+1,k+1,k+1,k+n+1,k+n+2);
+    }
+    return {vertices,indices};
+  };
+  function quad(mesh,a,b,c,d,na,nb,nc,nd) {
+    const k=mesh.vertices.length/6, normal=na || unit(cross(sub(b,a),sub(c,a)));
+    mesh.vertices.push(...a,...normal,...b,...(nb||normal),...c,...(nc||normal),...d,...(nd||normal));
+    mesh.indices.push(k,k+1,k+2,k,k+2,k+3);
+  }
+  // 凸轮廓沿 Z 拉伸，按逆时针给点。
+  function prism(points,d) {
+    const mesh={vertices:[],indices:[]}, front=points.map(p=>[...p,d/2]), back=points.map(p=>[...p,-d/2]);
+    for(let i=0;i<points.length;i++) {
+      const j=(i+1)%points.length;
+      quad(mesh,back[i],back[j],front[j],front[i]);
+      if(i && j) {
+        quad(mesh,front[0],front[i],front[j],front[j]);
+        quad(mesh,back[0],back[j],back[i],back[i]);
+      }
+    }
+    return mesh;
+  }
+  function box(w,h,d) {
+    return prism([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],d);
+  }
+  // [半径, 高度] 从底到顶；分段独立法线，保留轴肩、端面和槽口锐边。
+  function lathe(profile,segs=24,sweep=tau,start=0) {
+    const mesh={vertices:[],indices:[]};
+    for(let i=1;i<profile.length;i++) {
+      const [r,y]=profile[i-1], [s,h]=profile[i];
+      const p=(a,r,y)=>[r*Math.cos(a),y,r*Math.sin(a)];
+      const n=a=>unit([(h-y)*Math.cos(a),r-s,(h-y)*Math.sin(a)]);
+      for(let j=0;j<segs;j++) {
+        const a=start+sweep*j/segs,b=start+sweep*(j+1)/segs;
+        quad(mesh,p(a,r,y),p(a,s,h),p(b,s,h),p(b,r,y),n(a),n(a),n(b),n(b));
+      }
+    }
+    return mesh;
+  }
+  function cylinder(rTop,rBot,h,segs=24) {
+    return lathe([[0,-h/2],[rBot,-h/2],[rTop,h/2],[0,h/2]],segs);
+  }
+  function sphere(r,lat=14,lon=20) {
+    return grid(lat,lon,(i,j)=>{
+      const u=Math.PI*(i/lat-.5),v=tau*j/lon, c=Math.cos(u);
+      const n=[c*Math.cos(v),Math.sin(u),c*Math.sin(v)];
+      return [...n.map(x=>x*r),...n];
+    });
+  }
+  function torus(R,r,segU=28,segV=12) {
+    return grid(segU,segV,(i,j)=>{
+      const u=tau*i/segU,v=-tau*j/segV,c=Math.cos(v),s=Math.sin(v);
+      return [(R+r*c)*Math.cos(u),r*s,(R+r*c)*Math.sin(u),c*Math.cos(u),s,c*Math.sin(u)];
+    });
+  }
+  function tube(points,r,segs=10) {
+    const end=points.length-1, loop=Math.hypot(...sub(points[0],points[end]))<1e-6;
+    let side;
+    const frames=points.map((p,i)=>{
+      const t=unit(sub(points[i===end ? (loop?1:end) : i+1],points[i===0 ? (loop?end-1:0) : i-1]));
+      if(!side || Math.hypot(...cross(t,side))<.001) side=Math.abs(t[1])<.9 ? [0,1,0] : [1,0,0];
+      const up=unit(cross(t,side));
+      side=cross(up,t);
+      return [side,up];
+    });
+    if(loop) frames[end]=frames[0];
+    return grid(end,segs,(i,j)=>{
+      const [a,b]=frames[i], u=-tau*j/segs;
+      const n=a.map((x,k)=>x*Math.cos(u)+b[k]*Math.sin(u));
+      return [...points[i].map((x,k)=>x+r*n[k]),...n];
+    });
+  }
+  function helix(R,length,turns,wireR,segsPerTurn=14) {
+    const count=Math.ceil(turns*segsPerTurn);
+    return tube(Array.from({length:count+1},(_,i)=>{
+      const a=tau*turns*i/count;
+      return [R*Math.cos(a),length*(i/count-.5),R*Math.sin(a)];
+    }),wireR,8);
+  }
+  const vertex=`#version 300 es
+    layout(location=0) in vec3 position;
+    layout(location=1) in vec3 normal;
+    uniform mat4 modelView, projection, lightVP;
+    out vec3 N, P, shadowPos;
+    void main(){
+      vec4 p=modelView*vec4(position,1.);
+      gl_Position=projection*p;
+      N=transpose(inverse(mat3(modelView)))*normal;
+      P=p.xyz;
+      shadowPos=(lightVP*p).xyz*.5+.5;
+    }`;
+  const fragment=`#version 300 es
+    precision highp float;
+    in vec3 N, P, shadowPos;
+    uniform vec3 color;
+    uniform vec4 material;
+    uniform float highlight, dark;
+    uniform highp sampler2DShadow shadows;
+    out vec4 pixel;
+    vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
+    void main(){
+      float metal=material.x, rough=material.y;
+      vec3 n=normalize(gl_FrontFacing?N:-N), v=normalize(vec3(-P.xy*.18,1.));
+      vec3 l=normalize(vec3(-1.2,1.8,1.5)), rim=normalize(vec3(1.5,.9,-1.2));
+      float diff=max(dot(n,l),0.), edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
+      float shadow=0.;
+      for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++)
+        shadow+=texture(shadows,shadowPos+vec3(vec2(x,y)/1024.,-.0012-.0018*(1.-diff)))/9.;
+      vec3 base=pow(color,vec3(2.2)), r=reflect(-v,n);
+      vec3 sky=mix(vec3(.17,.18,.22),vec3(.65,.72,.82),.5+.5*n.y)*(1.-.18*dark);
+      float strip=exp(-pow(abs(r.y+.27*r.x-.42)/(.13+.34*rough),2.))
+                 +.65*exp(-pow(abs(r.x-.65)/(.08+.23*rough),2.));
+      float gloss=pow(max(dot(reflect(-l,n),v),0.),mix(120.,8.,rough));
+      vec3 light=sky+vec3(1.1,1.,.87)*diff*(.19+.81*shadow)+vec3(.55,.74,1.)*max(dot(n,rim),0.);
+      vec3 spec=mix(vec3(.045),base,metal);
+      vec3 c=base*light*(.79-.44*metal)+spec*(.11+strip*(1.-rough)*1.14+gloss*1.7)*(.48+.52*shadow);
+      c+=vec3(.45,.66,.91)*edge*(.14+.33*metal)+base*material.z;
+      c+=highlight*vec3(1.,.35,.055)*(.18+.45*edge+.15*diff);
+      vec3 x=aces(c);
+      pixel=vec4(mix(12.92*x,1.055*pow(x,vec3(1./2.4))-.055,step(vec3(.0031308),x)),material.w);
+    }`;
+  return {geo:{box,prism,cylinder,lathe,sphere,torus,tube,helix,quad},vertex,fragment};
+})();
+
+function createCad3DViewer(container,options) {
+  const canvas=document.createElement('canvas'), labels=document.createElement('div');
+  canvas.className='cad3d-canvas';
+  canvas.setAttribute('aria-label',options.name+'，拖拽旋转，滚轮缩放');
+  labels.className='cad3d-labels';
+  container.replaceChildren(canvas,labels);
+  const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true});
+  const fallback=()=>container.innerHTML='<p>当前设备无法显示 WebGL2 模型，请切换至「2D 精密图纸」。</p>';
+  if(!gl) {
+    fallback();
+    return {unavailable:true,destroy:()=>container.replaceChildren(),update(){}};
+  }
+  const controller=new AbortController(), {signal}=controller;
+  const listen=(el,event,fn,params={})=>el.addEventListener(event,fn,{...params,signal});
+  const {model}=options, root=document.documentElement;
+  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+  const meshes=new Map(), programs=[];
+  let frame=0, resize, theme, depth, target;
+  function destroy() {
+    if(signal.aborted) return;
+    cancelAnimationFrame(frame);
+    controller.abort();
+    resize?.disconnect();
+    theme?.disconnect();
+    for(const {vao,vbo,ibo} of meshes.values()) {
+      gl.deleteVertexArray(vao);
+      gl.deleteBuffer(vbo);
+      gl.deleteBuffer(ibo);
+    }
+    meshes.clear();
+    programs.forEach(p=>gl.deleteProgram(p));
+    if(target) gl.deleteFramebuffer(target);
+    if(depth) gl.deleteTexture(depth);
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    container.replaceChildren();
+  }
+  listen(canvas,'webglcontextlost',()=>{destroy(); fallback(); options.onLoss?.();});
+  function shaderProgram(vertex,fragment) {
+    const p=gl.createProgram();
+    programs.push(p);
+    for(const [kind,code] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
+      const shader=gl.createShader(kind);
+      gl.shaderSource(shader,code);
+      gl.compileShader(shader);
+      gl.attachShader(p,shader);
+      gl.deleteShader(shader);
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    }
+    gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    const uniforms={};
+    for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++) {
+      const {name}=gl.getActiveUniform(p,i);
+      uniforms[name]=gl.getUniformLocation(p,name);
+    }
+    return {p,...uniforms};
+  }
+  function upload(geo) {
+    if(meshes.has(geo)) return meshes.get(geo);
+    const {vertices,indices}=geo;
+    const mesh={vao:gl.createVertexArray(),vbo:gl.createBuffer(),ibo:gl.createBuffer(),count:indices.length};
+    meshes.set(geo,mesh);
+    gl.bindVertexArray(mesh.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER,mesh.vbo);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(indices),gl.STATIC_DRAW);
+    for(let i=0;i<2;i++) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12);
+    }
+    const ranges=[[Infinity,-Infinity],[Infinity,-Infinity],[Infinity,-Infinity]];
+    for(let i=0;i<vertices.length;i+=6) for(let k=0;k<3;k++) {
+      ranges[k][0]=Math.min(ranges[k][0],vertices[i+k]);
+      ranges[k][1]=Math.max(ranges[k][1],vertices[i+k]);
+    }
+    mesh.corners=[];
+    for(const x of ranges[0]) for(const y of ranges[1]) for(const z of ranges[2]) mesh.corners.push({x,y,z});
+    return mesh;
+  }
+  let studio,shadow;
+  try {
+    studio=shaderProgram(cad3d.vertex,cad3d.fragment);
+    shadow=shaderProgram(`#version 300 es
+      layout(location=0) in vec3 position;
+      uniform mat4 mvp;
+      void main(){gl_Position=mvp*vec4(position,1.);}`, '#version 300 es\nprecision highp float; void main(){}');
+    depth=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,depth);
+    gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,1024,1024);
+    for(const [key,value] of [[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],
+      [gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])
+      gl.texParameteri(gl.TEXTURE_2D,key,value);
+    target=gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
+    gl.drawBuffers([gl.NONE]);
+    gl.readBuffer(gl.NONE);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw Error('阴影缓冲不可用');
+    for(const group of model.groups) for(const item of group.items) {
+      item.mesh=upload(item.geo);
+      item.bounds=item.mesh.corners.map(p=>item.matrix.transformPoint(p));
+    }
+  } catch(error) {
+    destroy();
+    fallback();
+    console.warn(error);
+    return {unavailable:true,destroy:()=>container.replaceChildren(),update(){}};
+  }
+  gl.enable(gl.DEPTH_TEST);
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  const matrix=(loc,m)=>gl.uniformMatrix4fv(loc,false,m.toFloat32Array());
+  function draw(item) {
+    if(item.material.doubleSide) gl.disable(gl.CULL_FACE);
+    else gl.enable(gl.CULL_FACE);
+    gl.bindVertexArray(item.mesh.vao);
+    gl.drawElements(gl.TRIANGLES,item.mesh.count,gl.UNSIGNED_INT,0);
+  }
+  const iso=model.iso||[-25,21];
+  let [yaw,pitch]=iso, dist=1, explode=0, goal=0, drag, state={}, last=0;
+  const minDist=.35,maxDist=2.8;
+  const reduced=()=>root.dataset.motion==='reduced';
+  function request() {
+    if(!frame && !signal.aborted) frame=requestAnimationFrame(render);
+  }
+  function annotate(vp,width,height) {
+    const occupied=[];
+    while(labels.childElementCount>model.labels.length) labels.lastChild.remove();
+    model.labels.forEach(({group,point,text},i)=>{
+      const [x,y,z]=point, p=vp.multiply(group.world).transformPoint({x,y,z});
+      const el=labels.children[i] || labels.appendChild(document.createElement('span'));
+      el.hidden=p.w<=0 || !group.visible;
+      if(el.hidden) return;
+      if(el.textContent!==text) {
+        const caption=document.createElement('b');
+        caption.textContent=text;
+        el.replaceChildren(caption);
+      }
+      const ax=(1+p.x/p.w)*width/2, ay=(1-p.y/p.w)*height/2;
+      const hw=el.offsetWidth/2+7, hh=el.offsetHeight/2+6;
+      const mx=Math.max(width*.06,hw), my=Math.max(height*.06,hh);
+      const left=clamp(ax+(ax<width/2?-1:1)*Math.min(width*.1,75),mx,width-mx);
+      const above=ay<height*.6;
+      let top=above ? my : height-my;
+      if(occupied.some(b=>Math.abs(left-b.x)<hw+b.w && Math.abs(top-b.y)<hh+b.h))
+        top=above ? height-my : my;
+      occupied.push({x:left,y:top,w:hw,h:hh});
+      el.style.left=100*left/width+'%';
+      el.style.top=100*top/height+'%';
+      el.style.setProperty('--length',Math.hypot(ax-left,ay-top)+'px');
+      el.style.setProperty('--angle',Math.atan2(ay-top,ax-left)+'rad');
+    });
+  }
+  function render(now) {
+    frame=0;
+    const width=canvas.clientWidth,height=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+    if(!width || !height) return;
+    const w=Math.round(width*dpr),h=Math.round(height*dpr);
+    if(canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
+    const still=reduced();
+    explode+=(goal-explode)*(still?1:1-Math.exp(-Math.min(50,now-last)/85));
+    last=now;
+    if(Math.abs(goal-explode)<.002) explode=goal;
+    const moving=model.update(state,still?0:now/1000);
+    const rotation=new DOMMatrix().rotateSelf(pitch,0,0).rotateSelf(0,yaw,0);
+    const solid=[],glass=[];
+    let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
+    for(const g of model.groups) {
+      if(!g.visible) continue;
+      g.world=new DOMMatrix().translateSelf(...g.explodeVec.map(v=>v*explode)).multiplySelf(g.matrix);
+      const mv=rotation.multiply(g.world);
+      for(const item of g.items) {
+        item.mv=mv.multiply(item.matrix);
+        item.highlight=g.highlight || item.material.highlight || 0;
+        (item.material.opacity<1?glass:solid).push(item);
+        if(g.skipFit) continue;
+        for(const corner of item.bounds) {
+          const {x,y,z}=mv.transformPoint(corner);
+          x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y);
+          z0=Math.min(z0,z); z1=Math.max(z1,z);
+        }
+      }
+    }
+    // 正交 CAD 相机。包围球约束深度，投影包围框在横屏与竖屏下分别留边。
+    const radius=Math.hypot(x1-x0,y1-y0,z1-z0)*.55;
+    const center=new DOMMatrix().scaleSelf(1/radius,1/radius,1/radius).translateSelf(-(x0+x1)/2,-(y0+y1)/2,-(z0+z1)/2);
+    const scale=Math.min(width*.87/(x1-x0),(height-65)*.92/(y1-y0))/dist;
+    const proj=new DOMMatrix().scaleSelf(2*scale*radius/width,2*scale*radius/height,-.8);
+    const light=new DOMMatrix().scaleSelf(1,1,-1).rotateSelf(43,0,0).rotateSelf(0,38.66,0);
+    for(const item of [...solid,...glass]) item.mv=center.multiply(item.mv);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.viewport(0,0,1024,1024);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(shadow.p);
+    for(const item of solid) {
+      matrix(shadow.mvp,light.multiply(item.mv));
+      draw(item);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.viewport(0,0,w,h);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(studio.p);
+    matrix(studio.projection,proj);
+    matrix(studio.lightVP,light);
+    gl.uniform1f(studio.dark,root.dataset.theme==='dark'?1:0);
+    function shade(item) {
+      const {color,metal=.4,rough=.4,emissive=0,opacity=1}=item.material;
+      matrix(studio.modelView,item.mv);
+      gl.uniform3fv(studio.color,color);
+      gl.uniform4f(studio.material,metal,rough,emissive,opacity);
+      gl.uniform1f(studio.highlight,item.highlight);
+      draw(item);
+    }
+    solid.forEach(shade);
+    if(glass.length) {
+      gl.enable(gl.BLEND);
+      gl.depthMask(false);
+      glass.sort((a,b)=>a.mv.m43-b.mv.m43).forEach(shade);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+    annotate(proj.multiply(center).multiply(rotation),width,height);
+    if(!still && (moving || explode!==goal)) request();
+  }
+  function setView(view) {
+    [yaw,pitch]=({iso,front:[0,0],top:[0,78]})[view]||iso;
+    dist=1;
+    request();
+  }
+  function zoom(factor) { dist=clamp(dist*factor,minDist,maxDist); request(); }
+  listen(canvas,'pointerdown',e=>{
+    if(e.button!==0 || drag) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag=e;
+  });
+  listen(canvas,'pointermove',e=>{
+    if(drag?.pointerId!==e.pointerId) return;
+    yaw=(yaw+(e.clientX-drag.clientX)*.48)%360;
+    pitch=clamp(pitch+(e.clientY-drag.clientY)*.48,-78,78);
+    drag=e;
+    options.onOrbit?.();
+    request();
+  });
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])
+    listen(canvas,event,e=>{if(drag?.pointerId===e.pointerId) drag=null;});
+  listen(canvas,'wheel',e=>{
+    e.preventDefault();
+    zoom(Math.exp(clamp(e.deltaY*(e.deltaMode?16:1),-160,160)*.0018));
+  },{passive:false});
+  resize=new ResizeObserver(request);
+  resize.observe(canvas);
+  theme=new MutationObserver(request);
+  theme.observe(root,{attributes:true,attributeFilter:['data-theme','data-motion']});
+  return {destroy,setView,zoom,setExplode(value){goal=clamp(value,0,1); request();},update(next){state=next; request();}};
+}

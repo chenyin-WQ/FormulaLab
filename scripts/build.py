@@ -52,6 +52,8 @@ JS_FILES = [
     "frontend/pages/series.js",
     "frontend/pages/importer.js",
     "frontend/pages/machining.js",
+    "frontend/components/cad3d.js",
+    "frontend/components/instruments-3d.js",
     "frontend/pages/instruments.js",
     "frontend/components/bulletins.js",
     "frontend/pages/home.js",

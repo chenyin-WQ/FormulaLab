@@ -174,3 +174,46 @@
   #gauge-picker .il-switch { grid-template-columns:1fr 1fr; }
   .il-advice { grid-template-columns:1fr; }
 }
+
+.il-head { flex-wrap:wrap; gap:8px 14px; }
+.il-view-switch { grid-template-columns:repeat(2,auto); gap:0; margin-left:auto; }
+.il-view-switch button { padding:6px 12px; font-size:13px; }
+.cad3d-viewport {
+  position:relative; isolation:isolate; height:clamp(320px,30vw,438px);
+  background:radial-gradient(ellipse at 48% 40%,var(--surface) 20%,var(--subtle) 92%);
+}
+.cad3d-viewport > p { padding:32px; }
+.cad3d-canvas { width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+.cad3d-canvas:active { cursor:grabbing; }
+.cad3d-labels { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.cad3d-labels span { position:absolute; translate:-50% -50%; white-space:nowrap; background:var(--surface); border-radius:20px; }
+.cad3d-labels b {
+  position:relative; display:block; padding:4px 10px; z-index:1;
+  background:var(--surface); color:var(--ink); border:1px solid var(--rule); border-radius:20px;
+  font:600 12px/1.35 var(--sans);
+}
+.cad3d-labels span::before,.cad3d-labels span::after {
+  content:''; position:absolute; top:50%; left:50%; transform-origin:left; pointer-events:none;
+  rotate:var(--angle); background:var(--accent-text);
+}
+.cad3d-labels span::before {
+  width:var(--length); height:1px;
+}
+.cad3d-labels span::after {
+  transform:translateX(var(--length)) translate(-50%,-50%); width:7px; height:7px;
+  border-radius:50%; box-shadow:0 0 0 2px var(--surface);
+}
+.cad3d-bar { display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:8px 14px; border-top:1px solid var(--line); }
+.cad3d-bar button { font-size:13px; font-weight:700; padding:5px 10px; border:1px solid var(--line); }
+.cad3d-bar button:hover { border-color:var(--ink); }
+.cad3d-bar button[aria-pressed=true] { background:var(--ink); color:var(--surface); }
+.cad3d-bar span { color:var(--muted); margin-left:auto; font-size:12px; }
+@media(max-width:720px) {
+  .il-view-switch { margin:0; }
+  .il-view-switch button { padding:5px 8px; }
+  .cad3d-viewport { height:clamp(255px,68vw,340px); }
+  .cad3d-bar { padding:7px; gap:4px; justify-content:center; }
+  .cad3d-bar button { padding:6px 5px; font-size:12px; flex:auto; }
+  .cad3d-bar span { width:100%; text-align:center; }
+  .cad3d-labels b { padding:3px 7px; }
+}
