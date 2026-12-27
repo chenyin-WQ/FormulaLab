@@ -14,6 +14,7 @@ const videoExplainers = {
         "durationSec": 4696,
         "durationText": "01:18:16"
       },
+      {"bv": "BV1NufoBSES2", "title": "【04】FSCC莞翎车队关于SES表的填写以及SE3D模型的制作", "durationSec": 1259, "durationText": "20:59"},
       {
         "bv": "BV1uxFazdEbW",
         "title": "【05】FSCC莞翎车队关于车架模态的前处理以及仿真",
@@ -90,11 +91,25 @@ const chassisVideos = [
   {"bv": "BV1uqFLzVEH5", "title": "【03】FSCC莞翎车队关于桁架式钢管车架的设计以及钢管坡口的平面图导出", "uploader": "Hundred_rivers", "durationText": "01:18:16", "durationSec": 4696, "stage": 4, "role": "坡口展开图", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 116006747899495},
   {"bv": "BV1a7b1zzEHX", "title": "如何利用catia制作钢管剖口", "uploader": "sleepy-beluga", "durationText": "10:06", "durationSec": 606, "stage": 4, "role": "CATIA 钢管剖口", "seriesGroup": "FSAE 车架速成", "userPick": false, "aid": 114909115322122},
   {"bv": "BV1Tx9iBSERA", "title": "fsae车架速成03：车架夹具设计", "aid": 116494612564650, "uploader": "sleepy-beluga", "durationText": "13:31", "durationSec": 811, "stage": 4, "role": "速成 03 · 车架夹具", "seriesGroup": "FSAE 车架速成", "userPick": true},
-  {"bv": "BV19HGczgEMX", "title": "合工大越影车队三人40小时从0到1速通车架加工（摄于25年04月25日）", "uploader": "sleepy-beluga", "durationText": "00:41", "durationSec": 41, "stage": 4, "role": "40h 加工实录", "seriesGroup": "FSAE 车架速成", "userPick": false, "aid": 114822494554632},
   {"bv": "BV1uxFazdEbW", "title": "【05】FSCC莞翎车队关于车架模态的前处理以及仿真", "uploader": "Hundred_rivers", "durationText": "01:11:40", "durationSec": 4300, "stage": 5, "role": "模态前处理与仿真", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 116017636445128},
   {"bv": "BV1tbcKzDECN", "title": "【06】FSCC莞翎车队关于车架扭转刚度和弯曲刚度的仿真与计算", "uploader": "Hundred_rivers", "durationText": "28:42", "durationSec": 1722, "stage": 6, "role": "扭转与弯曲刚度", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 116038825936998},
   {"bv": "BV1TecKzEEFs", "title": "【07】FSCC莞翎车队关于车架的弯曲工况、急转弯工况、紧急制动工况的仿真", "uploader": "Hundred_rivers", "durationText": "24:29", "durationSec": 1469, "stage": 7, "role": "三大极限工况", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 116038842844719},
-  {"bv": "BV1pMfnByEUf", "title": "【08】FSCC莞翎车队关于桁架式钢管车架结构的拓扑优化设计", "uploader": "Hundred_rivers", "durationText": "42:17", "durationSec": 2537, "stage": 8, "role": "结构拓扑优化", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 116108417894580}
+  {"bv": "BV1pMfnByEUf", "title": "【08】FSCC莞翎车队关于桁架式钢管车架结构的拓扑优化设计", "uploader": "Hundred_rivers", "durationText": "42:17", "durationSec": 2537, "stage": 8, "role": "结构拓扑优化", "userPick": false, "seriesGroup": "莞翎车队【01–08】", "aid": 116108417894580},
+  {"bv": "BV1NufoBSES2", "aid": 116012217271594, "title": "【04】FSCC莞翎车队关于SES表的填写以及SE3D模型的制作", "uploader": "Hundred_rivers", "durationText": "20:59", "durationSec": 1259, "pubDate": "2026-02-04", "views": 993, "favorites": 26, "stage": 1, "role": "SES 与 SE3D", "seriesGroup": "莞翎车队【01–08】", "userPick": false, "note": "SES 与 SE3D", "summary": "把表格中的构件与三维模型逐一对应。", "focus": "同一根管在两处如何编号？"},
+  {"bv": "BV1jM411e7Pc", "aid": 524279562, "title": "【Ansys】钢管车架扭转刚度仿真", "uploader": "-CC冲冲冲-", "durationText": "01:14:30", "durationSec": 4470, "pubDate": "2023-02-13", "views": 23667, "favorites": 798, "stage": 6, "role": "钢管车架扭转", "seriesGroup": "-CC冲冲冲- ANSYS 车架仿真", "userPick": false, "note": "钢管车架扭转", "summary": "用钢管车架练习扭转刚度仿真。", "focus": "力臂与转角取自哪里？"},
+  {"bv": "BV1bU4y1o7tK", "aid": 682135847, "title": "【ANSYS】FSAE车架有限元分析", "uploader": "-CC冲冲冲-", "durationText": "27:53", "durationSec": 1673, "pubDate": "2022-03-13", "views": 14419, "favorites": 432, "stage": 7, "role": "车架有限元", "seriesGroup": "-CC冲冲冲- ANSYS 车架仿真", "userPick": false, "note": "车架有限元", "summary": "从整架模型入手理解有限元分析。", "focus": "标出载荷和约束的位置。"},
+  {"bv": "BV1GPNdejEjM", "aid": 113978466377539, "title": "【小车队入门·ANSYS基操】带副车架的钢管车架扭转刚度仿真", "uploader": "-CC冲冲冲-", "durationText": "33:07", "durationSec": 1987, "pubDate": "2025-02-10", "views": 4848, "favorites": 221, "stage": 6, "role": "副车架扭转", "seriesGroup": "-CC冲冲冲- ANSYS 车架仿真", "userPick": false, "note": "副车架扭转", "summary": "比较带副车架的扭转模型与主车架模型。", "focus": "连接方式怎样影响传力？"},
+  {"bv": "BV1MTPoegE1W", "aid": 113940415714260, "title": "【小车队入门·ANSYS基操】FSAE车架仿真报错常见问题", "uploader": "-CC冲冲冲-", "durationText": "32:45", "durationSec": 1965, "pubDate": "2025-02-03", "views": 2748, "favorites": 101, "stage": 5, "role": "ANSYS 排错", "seriesGroup": "-CC冲冲冲- ANSYS 车架仿真", "userPick": false, "note": "ANSYS 排错", "summary": "整理车架仿真常见报错。", "focus": "记录首条错误及触发步骤。"},
+  {"bv": "BV14K4y1C7qB", "aid": 882513566, "title": "【FSAE】当我们设计车架时我们在设计什么", "uploader": "梧桐明明桑", "durationText": "17:14", "durationSec": 1034, "pubDate": "2020-03-31", "views": 5142, "favorites": 302, "stage": 1, "role": "设计目标", "seriesGroup": "梧桐明明桑 车架与 CATIA", "userPick": false, "note": "设计目标", "summary": "梳理车架设计要解决的问题。", "focus": "哪些目标受规则约束？"},
+  {"bv": "BV1zt411b7Uu", "aid": 41613516, "title": "车架培训2-桁架建模方法", "uploader": "梧桐明明桑", "durationText": "30:23", "durationSec": 1823, "pubDate": "2019-01-25", "views": 22902, "favorites": 696, "stage": 3, "role": "桁架建模", "seriesGroup": "梧桐明明桑 车架与 CATIA", "userPick": false, "note": "桁架建模", "summary": "沿中心线建立桁架几何。", "focus": "交汇杆件是否共用节点？"},
+  {"bv": "BV1MK411g7e9", "aid": 500765029, "title": "【FSAE】CATIA_弯曲钢管的绘制", "uploader": "梧桐明明桑", "durationText": "10:51", "durationSec": 651, "pubDate": "2020-12-30", "views": 31866, "favorites": 564, "stage": 3, "role": "CATIA 弯管", "seriesGroup": "梧桐明明桑 车架与 CATIA", "userPick": false, "note": "CATIA 弯管", "summary": "在 CATIA 中表达弯曲钢管。", "focus": "核对弯曲半径与切点。"},
+  {"bv": "BV1fy4y187HQ", "aid": 799699275, "title": "FSEC车架规则", "uploader": "南昌大学板爷", "durationText": "32:13", "durationSec": 1933, "pubDate": "2021-03-17", "views": 7796, "favorites": 313, "stage": 1, "role": "FSEC 规则", "seriesGroup": "车架规则 · 坡口 · 单体壳精选", "userPick": false, "note": "FSEC 规则", "summary": "借往届规则学习车架合规检查。", "focus": "按当季规则复核条款。"},
+  {"bv": "BV1tb411K71a", "aid": 49093704, "title": "基于ansys的FSEC赛车车架扭转刚度分析", "uploader": "南昌大学板爷", "durationText": "58:10", "durationSec": 3490, "pubDate": "2019-04-12", "views": 23863, "favorites": 610, "stage": 6, "role": "FSEC 扭转分析", "seriesGroup": "车架规则 · 坡口 · 单体壳精选", "userPick": false, "note": "FSEC 扭转分析", "summary": "对照另一套赛车车架扭转分析。", "focus": "比较前先统一边界条件。"},
+  {"bv": "BV1C54y1q7bx", "aid": 841415394, "title": "FSAE车架钢管坡口处理", "uploader": "Shawn7ZH", "durationText": "04:58", "durationSec": 298, "pubDate": "2020-07-18", "views": 5842, "favorites": 170, "stage": 4, "role": "钢管坡口", "seriesGroup": "车架规则 · 坡口 · 单体壳精选", "userPick": false, "note": "钢管坡口", "summary": "观察车架钢管端部的坡口处理。", "focus": "管端与相邻管如何贴合？"},
+  {"bv": "BV1CyTizCEwT", "aid": 114653111782040, "title": "FSC车架钢管坡口的激光切割预处理", "uploader": "木染水柒", "durationText": "13:28", "durationSec": 808, "pubDate": "2025-06-09", "views": 801, "favorites": 34, "stage": 4, "role": "激光切割准备", "seriesGroup": "车架规则 · 坡口 · 单体壳精选", "userPick": false, "note": "激光切割准备", "summary": "梳理坡口激光切割前的几何准备。", "focus": "核对管端方向和切割轮廓。"},
+  {"bv": "BV1ZX4y1V7d3", "aid": 714584420, "title": "#如何打造一块方程式赛车单体壳# The Carbon Fibre Monocoque", "uploader": "FSAEerTV", "durationText": "24:28", "durationSec": 1468, "pubDate": "2021-03-12", "views": 10324, "favorites": 345, "stage": 8, "role": "碳纤维单体壳", "seriesGroup": "车架规则 · 坡口 · 单体壳精选", "userPick": false, "note": "碳纤维单体壳", "summary": "了解碳纤维单体壳的制作。", "focus": "与管架相比，载荷如何传递？"},
+  {"bv": "BV1tEME6HEPx", "aid": 116889497901614, "title": "大学生方程式ansys基础焊接仿真教学", "uploader": "yang哥梦想笑了", "durationText": "06:41", "durationSec": 401, "pubDate": "2026-07-09", "views": 957, "favorites": 61, "stage": 7, "role": "焊接仿真", "seriesGroup": "车架规则 · 坡口 · 单体壳精选", "userPick": false, "note": "焊接仿真", "summary": "从基础焊接模型理解局部连接。", "focus": "焊缝附近要观察哪些量？"},
+  {"bv": "BV1gJC1zuEPe", "aid": 117779629870034, "title": "以大学生方程式赛车设计的视角打开四种刚度", "uploader": "在风中慢慢走", "durationText": "03:00", "durationSec": 180, "pubDate": "2026-12-13", "views": 783, "favorites": 54, "stage": 6, "role": "四种刚度", "seriesGroup": "车架规则 · 坡口 · 单体壳精选", "userPick": false, "note": "四种刚度", "summary": "区分赛车设计中的不同刚度概念。", "focus": "逐项写出载荷、变形和单位。"}
 ];
 
 const aeroVideos = [
@@ -172,8 +187,8 @@ const seriesWorkflows = {
   chassis: {
     slug: 'chassis', diagram: 'frame', shortName:'车架设计', highlight:'3 极限工况',
     title: '桁架式钢管车架设计全流程',
-    subtitle: '整合 28 条已核验车架教学视频，涵盖莞翎车队、从零开始画赛车、FSAE 车架速成与单期专题，以 8 阶段交互动画串联“规则保护笼 → 人机样架 → 线框建模 → 坡口焊接 → 模态仿真 → 刚度标定 → 极限工况 → 拓扑优化闭环”',
-    notice: '本图解依据 28 条视频的公开标题、合集结构、FSCC / FS Rules 通行条款及原书第 1–2 章提炼，未逐帧听写原视频音频。图中载荷为教学示例，具体尺寸与管材规格以当季官方规则书为准。',
+    subtitle: '整合 42 条已核验车架教学视频，涵盖莞翎车队全系列、CATIA 建模、坡口加工、ANSYS 仿真与单体壳制作，以 8 阶段交互动画串联“规则保护笼 → 人机样架 → 线框建模 → 坡口焊接 → 模态仿真 → 刚度标定 → 极限工况 → 拓扑优化闭环”',
+    notice: '本图解依据 42 条视频的公开标题、合集结构、FSCC / FS Rules 通行条款及原书第 1–2 章提炼，未逐帧听写原视频音频。图中载荷为教学示例，具体尺寸与管材规格以当季官方规则书为准。',
     videos: chassisVideos,
     stages: [
       {
@@ -626,7 +641,6 @@ const seriesWorkflows = {
       {"bv": "BV1rz17YuEhb", "aid": 113385375012907, "title": "[FSEC 2024] 广东工业大学 E12 八字绕环车载", "uploader": "臻电日记", "durationSec": 338, "durationText": "05:38", "stage": 2, "role": "八字绕环车载", "seriesGroup": "广东工业大学 E12 · FSEC 2024 赛项全录"},
       {"bv": "BV1cz17YgEZC", "aid": 113385375078485, "title": "[FSEC 2024] 广东工业大学 E12 高速避障车载", "uploader": "臻电日记", "durationSec": 109, "durationText": "01:49", "stage": 3, "role": "高速避障车载", "seriesGroup": "广东工业大学 E12 · FSEC 2024 赛项全录"},
       {"bv": "BV1beSxYJEAp", "aid": 113389166663559, "title": "[FSEC 2024] 广东工业大学 E12 耐久测试车载", "uploader": "臻电日记", "durationSec": 2379, "durationText": "39:39", "stage": 4, "role": "耐久测试车载", "seriesGroup": "广东工业大学 E12 · FSEC 2024 赛项全录"},
-      {"bv": "BV19am6YFE8Q", "aid": 113458020359999, "title": "[FSEC 2024]  E12的征程", "uploader": "臻电日记", "durationSec": 116, "durationText": "01:56", "stage": 6, "role": "E12 征程", "seriesGroup": "广东工业大学 E12 · FSEC 2024 赛项全录"},
       {"bv": "BV1gQ4y1M79o", "aid": 710041084, "title": "【FSC】“转向过度”甩出5秒11！？——八字绕环项目第一视角练习记录", "uploader": "武汉理工大学WUT车队", "durationSec": 233, "durationText": "03:53", "stage": 2, "role": "八字绕环过转实录", "seriesGroup": "国内车队赛道实战"},
       {"bv": "BV1JWmhYyEkq", "aid": 113470787818073, "title": "2024FSEC深圳技术大学耐久测试二车手车载——传奇铲桩王耐久赛车载", "uploader": "锦喜Paul_Jason", "durationSec": 1111, "durationText": "18:31", "stage": 4, "role": "2024 深技大耐久车载", "seriesGroup": "国内车队赛道实战"},
       {"bv": "BV1dM4y1n7dC", "aid": 912516133, "title": "FSAE车辆测试和调校-Claude Rouelle克劳德·鲁埃尔OptimumG- 俄罗斯大学生方程式网络研讨会", "uploader": "葉湘倫的秘密", "durationSec": 5533, "durationText": "01:32:13", "apiTitle": "FSAE车辆测试和调校-Claude Rouelle克劳德·鲁埃尔OptimumG- 俄罗斯大学生方程式网络研讨会 双语字幕", "stage": 1, "role": "测试与调校", "seriesGroup": "OptimumG 调校与国际设计评审"},
@@ -656,7 +670,7 @@ const seriesWorkflows = {
         keywords:'静态设计答辩 设计评审 设计冻结 ART 仿真 试制',bookRefs:[['2/2.3.3','车架刚度仿真分析']],
         cards:{red:'每项结论附图号、模型边界、试验条件和原始记录，注明尚未验证的假设。',blue:'以扭转刚度为例，保持载荷和约束一致，用扭矩除以扭角，再查夹具变形对实测值的影响。',green:'评委追问为什么加这根杆时，依次展示目标、预测值、样件、台架结果和下一版改动。'}},
       {title:'赛季复盘与下一代换代权衡',shortTitle:'复盘与换代',phase:'交接验证',deliverable:'风险矩阵与下一季首测计划',
-        keywords:'赛季复盘 换代风险 知识留任 隆德大学 E12的征程',bookRefs:[['10/10.1.3','FSAE实车练习']],
+        keywords:'赛季复盘 换代风险 知识留任 隆德大学',bookRefs:[['10/10.1.3','FSAE实车练习']],
         cards:{red:'为高影响变更写明负责人、最晚验证日和回退方案，保留可复测的旧版配置。',blue:'按失效可能性与后果排序。优先验证高风险接口，把成熟模块留作对照组。',green:'让新队员只拿交接包重跑一次基准圈。缺的标定文件和操作步骤写进下一季计划。'}}
     ].map((s,i)=>({...s,id:i+1,code:'0'+(i+1),articleIds:[],videoBvs:[]})),
     checks:[

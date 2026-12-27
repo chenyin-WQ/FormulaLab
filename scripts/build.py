@@ -6,6 +6,7 @@
 from pathlib import Path
 import base64
 import json
+import re
 import shutil
 import zipfile
 
@@ -88,6 +89,43 @@ def image_css(urls):
     return ":root{\n" + "\n".join(rules) + "\n}\n"
 
 
+def compact_js(source: str) -> str:
+    """Keep template lines verbatim, including nested templates in interpolations."""
+    lines = []
+    # In a template, zero means literal text, positive depth means ${...}.
+    depths = []
+    tokens = re.compile(r"""//|(?:[=(,:!]|return)\s*/(?![/*])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n])+/[dgimsuvy]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[`{}]""")
+    literal = re.compile(r"\\.|\$\{|`")
+    for line in source.split("\n"):
+        if not depths:
+            line = line.lstrip()
+            if not line or line.startswith("//"):
+                continue
+        lines.append(line)
+        pos = 0
+        while pos < len(line):
+            raw = depths and depths[-1] == 0
+            match = (literal if raw else tokens).search(line, pos)
+            if not match:
+                break
+            pos = match.end()
+            token = match[0]
+            if raw:
+                if token == "`":
+                    depths.pop()
+                elif token == "${":
+                    depths[-1] = 1
+            elif token == "//":
+                break
+            elif token == "`":
+                depths.append(0)
+            elif depths and token in ("{", "}"):
+                depths[-1] += 1 if token == "{" else -1
+    if depths:
+        raise ValueError("Unbalanced template during JS compression")
+    return "\n".join(lines) + "\n"
+
+
 def build_static_site():
     assert len(set(IMAGE_ASSETS)) == len(IMAGE_ASSETS) == 34
     if SITE.exists():
@@ -106,6 +144,8 @@ def build_static_site():
                  + ";\nconst machiningSources = " + json.dumps(refs, ensure_ascii=False) + ";\n" + bundle_js)
     for name in IMAGE_ASSETS:
         bundle_js = bundle_js.replace(f"url({name})", f"var(--img-{Path(name).stem})")
+    bundle_js = compact_js(bundle_js)
+    bundle_css = "\n".join(line.lstrip() for line in bundle_css.split("\n") if line.strip()) + "\n"
     (SITE / "app.css").write_text(image_css({n: n for n in IMAGE_ASSETS}) + bundle_css, "utf-8")
     (SITE / "app.js").write_text(bundle_js, "utf-8")
 
@@ -144,7 +184,7 @@ def build_offline_single_file(bundle_css: str, bundle_js: str, tpl: str):
         .replace("<!--SCRIPTS-->", f"<script>\n{inlined_js}\n</script>")
     )
     out = ROOT / "方程式工坊.html"
-    out.write_text(offline_html, "utf-8")
+    out.write_text(offline_html, "utf-8", newline="\n")
     return out
 
 
@@ -152,8 +192,8 @@ def main():
     bundle_css, bundle_js, tpl, zip_path = build_static_site()
     out = build_offline_single_file(bundle_css, bundle_js, tpl)
     size = out.stat().st_size
-    if size >= 4_250_000:
-        raise ValueError(f"Offline HTML must be below 4,250,000 bytes: {size:,} bytes")
+    if size > 4_160_000:
+        raise ValueError(f"Offline HTML must be at most 4,160,000 bytes: {size:,} bytes")
     print(f"Built static site: {SITE}")
     print(f"Built zip archive: {zip_path} ({zip_path.stat().st_size / 1024:.1f} KB)")
     print(f"Built offline HTML: {out} ({size:,} bytes)")

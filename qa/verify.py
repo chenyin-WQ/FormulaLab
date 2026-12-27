@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v33_preview"
+OUT = ROOT / "work/v34_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -34,8 +34,10 @@ def check_package():
         "f82862501b341ba3c93ac8cfa76442e404e14a15e037f1794ca5bc284182be4b")
     assert len(list((ROOT / "assets").rglob("*.webp"))) == 34
     payload = HTML.read_text("utf8")
+    for bv in ("BV19HGczgEMX", "BV19am6YFE8Q"):
+        assert bv not in payload and bv not in (ROOT/"site/app.js").read_text("utf8")
     assert BOOK.is_file() and BOOK.as_uri() in payload
-    assert HTML.stat().st_size < 4_250_000 and payload.count("data:image/webp;base64,") == 34
+    assert HTML.stat().st_size <= 4_160_000 and payload.count("data:image/webp;base64,") == 34
     assert len(list((ROOT/"site").glob("*.webp"))) == 34
     assert not re.search(r"\bfetch\s*\(|^\s*(?:import|export)\s",payload,re.M)
     with zipfile.ZipFile(ROOT / "方程式工坊-静态网站.zip") as archive:
@@ -602,19 +604,27 @@ def check_v10_series(page, go, snap):
     go("series/chassis")
     steps = page.locator(".series-stepper [data-step]")
     assert steps.count() == 8
-    assert page.locator(".series-playlist .series-video").count() == 28
-    assert page.locator(".series-playlist [data-jump-stage]").count() == 28
+    assert page.locator(".series-playlist .series-video").count() == 42
+    assert page.locator(".series-playlist [data-jump-stage]").count() == 42
     page.click('.playlist-switch [data-playlist-view="group"]')
     assert page.evaluate("document.activeElement.dataset.playlistView==='group'")
-    assert sorted(page.locator('.playlist-group').evaluate_all("els=>els.map(el=>el.querySelectorAll('.series-video').length)"))==[5,5,7,11]
+    groups = page.locator('.playlist-group').evaluate_all("""els=>Object.fromEntries(els.map(el=>
+        [el.querySelector('h3').firstChild.textContent,Array.from(el.querySelectorAll('.series-video'),v=>v.dataset.bv)]))""")
+    assert sorted(map(len,groups.values())) == [3,4,4,5,7,8,11]
+    assert groups['莞翎车队【01–08】'][2:5] == ['BV1uqFLzVEH5','BV1NufoBSES2','BV1uxFazdEbW']
+    assert groups['莞翎车队【01–08】'][1:] == page.evaluate("videoExplainers.BV1hwzZByEHf.series.map(v=>v.bv)")
+    assert groups['-CC冲冲冲- ANSYS 车架仿真'] == ['BV1jM411e7Pc','BV1bU4y1o7tK','BV1GPNdejEjM','BV1MTPoegE1W']
+    assert groups['梧桐明明桑 车架与 CATIA'] == ['BV14K4y1C7qB','BV1zt411b7Uu','BV1MK411g7e9']
+    assert groups['车架规则 · 坡口 · 单体壳精选'] == [
+        'BV1fy4y187HQ','BV1tb411K71a','BV1C54y1q7bx','BV1CyTizCEwT','BV1ZX4y1V7d3','BV1tEME6HEPx','BV1gJC1zuEPe']
     page.locator(".series-playlist").evaluate("el=>scrollTo(0,el.getBoundingClientRect().top+scrollY-85)")
     snap("series_chassis_grouped",False)
     page.click('.playlist-switch [data-playlist-view="stage"]')
     assert page.evaluate("$$('.playlist-rows button').every((b,i,a)=>!i || +b.dataset.jumpStage>=+a[i-1].dataset.jumpStage)")
     assert page.locator(".series-studio [data-play]").is_disabled()
-    assert page.evaluate("""new Set(chassisVideos.map(v=>v.bv)).size===28 &&
+    assert page.evaluate("""new Set(chassisVideos.map(v=>v.bv)).size===42 &&
         chassisVideos.filter(v=>v.userPick).length===9 &&
-        chassisVideos.reduce((n,v)=>n+v.durationSec,0)===68486 &&
+        chassisVideos.reduce((n,v)=>n+v.durationSec,0)===91885 &&
         seriesWorkflows.chassis.stages.every(s=>s.articleIds.every(i=>articles[i]) &&
           s.bookRefs.every(([key])=>refSection(key.split('/')[1]))) &&
         $$('.series-playlist a[target]').every(a=>a.rel==='noopener noreferrer' &&
@@ -689,7 +699,7 @@ def check_v10_series(page, go, snap):
     assert page.inner_text(".series-studio [data-play]")=="自动演示"
     page.emulate_media(reduced_motion="reduce")
     go("home")
-    print("v10 series passed: 28 videos, 8 stages, 3 load cases, 6 checks")
+    print("v10 series passed: 42 videos, 8 stages, 3 load cases, 6 checks")
 
 
 def check_v11_aero_and_importer(page, go, snap):
@@ -795,12 +805,12 @@ def check_v11_aero_and_importer(page, go, snap):
     go("videos")
     assert page.locator(".import-strip a").count()==3
     go("series/chassis/4")
-    assert page.locator(".series-playlist .series-video").count()==29
+    assert page.locator(".series-playlist .series-video").count()==43
     assert "本地导入" in page.inner_text(".stage-videos")
     assert page.locator(".series-video em").count()==0
     page.click('[data-playlist-view="group"]')
     page.click(".series-playlist [data-remove-import]")
-    assert page.locator(".series-playlist .series-video").count()==28
+    assert page.locator(".series-playlist .series-video").count()==42
     assert page.locator(".stage-videos [data-remove-import]").count()==0
     page.set_viewport_size({"width":390,"height":844})
     for n in range(1,7):
@@ -2173,22 +2183,22 @@ def check_v17_testing_series(page, go, snap):
     go("series/testing/1")
     assert page.evaluate("""() => {
       const {videos,stages,checks}=seriesWorkflows.testing;
-      return videos.length===11 && stages.length===6 && checks.length===6 &&
-        new Set(videos.map(v=>v.bv)).size===11 && videos.reduce((n,v)=>n+v.durationSec,0)===29830 &&
+      return videos.length===10 && stages.length===6 && checks.length===6 &&
+        new Set(videos.map(v=>v.bv)).size===10 && videos.reduce((n,v)=>n+v.durationSec,0)===29714 &&
         videos.every(v=>v.aid && v.title && v.uploader && classifyVideo(v.title).targetSeries==='testing' &&
           classifyVideo(v.title).stage===v.stage);
     }""")
-    assert page.locator('.series-playlist .series-video').count()==11
+    assert page.locator('.series-playlist .series-video').count()==10
     page.emulate_media(reduced_motion='no-preference')
     page.wait_for_function("$('.workflow-svg').getAnimations({subtree:true}).length>0")
     page.emulate_media(reduced_motion='reduce')
     page.wait_for_function("!$('.workflow-svg').getAnimations({subtree:true}).length")
     page.click('[data-playlist-view="group"]')
-    assert [g.locator('.series-video').count() for g in page.locator('.playlist-group').all()]==[4,2,5]
+    assert [g.locator('.series-video').count() for g in page.locator('.playlist-group').all()]==[3,2,5]
     assert page.evaluate("$$('.playlist-group .series-video').every((el,i)=>el.dataset.bv===seriesWorkflows.testing.videos[i].bv)")
     for width,height in [(1440,900),(390,844)]:
         page.set_viewport_size(dict(width=width,height=height))
-        for n,count in enumerate([2,2,1,2,2,2],1):
+        for n,count in enumerate([2,2,1,2,2,1],1):
             go(f'series/testing/{n}')
             assert page.locator('.stage-videos .series-video').count()==count
             svg=page.locator('.workflow-svg')
@@ -2233,7 +2243,7 @@ def check_v17_testing_series(page, go, snap):
             page.click('[data-mini-mode="2"]')
             assert 'Endurance' in page.text_content('.workflow-svg')
     go('home')
-    print('v17 testing passed, 11 videos, 6 stages, 3 events, watch IDs', ids)
+    print('v17 testing passed, 10 videos, 6 stages, 3 events, watch IDs', ids)
 
 
 def check_v16_machining_series(page, go, snap):
@@ -2437,7 +2447,7 @@ def check_v14_braking_and_progress(page, go, snap):
     go("series/braking")
     assert page.get_attribute(".workflow-svg","data-workflow-stage")=="4"
     go("series")
-    assert "106 条视频条目（去重后 103 条）" in page.inner_text(".series-summary")
+    assert "119 条视频条目（去重后 116 条）" in page.inner_text(".series-summary")
     card=page.locator('.series-card[data-slug="braking"]')
     assert card.locator("progress").evaluate_all("els=>els.map(e=>e.value)")==[3,2]
     assert "继续第 04 阶段" in card.inner_text()
@@ -2574,7 +2584,7 @@ def check_v12_suspension(page, go, snap):
     go("series")
     cards = page.locator(".series-card")
     assert cards.count() == 8 and "undefined" not in page.inner_text("main")
-    for card, count in zip(cards.all(), [28, 11, 14, 15, 9, 12, 11, 6]):
+    for card, count in zip(cards.all(), [42, 11, 14, 15, 9, 12, 10, 6]):
         assert f"{count} 条视频" in card.inner_text() and card.locator("div a").count() == 4
     snap("series_hub")
     go("series/suspension")

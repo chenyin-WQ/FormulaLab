@@ -2,7 +2,7 @@ function workflowWithImports(slug) {
   const wf = seriesWorkflows[slug];
   const local = getImportedVideos().filter(v => v.targetSeries === slug);
   const videos = [...wf.videos, ...local];
-  if (slug !== 'testing') videos.sort((a,b) => a.stage - b.stage);
+  if (!['testing','chassis'].includes(slug)) videos.sort((a,b) => a.stage - b.stage);
   return {...wf, videos};
 }
 
@@ -124,7 +124,7 @@ function seriesDuration(items) {
 
 function playlistRows(wf, view) {
   if (view !== 'group') {
-    const ordered = wf.slug === 'testing' ? [...wf.videos].sort((a,b)=>a.stage-b.stage) : wf.videos;
+    const ordered = ['testing','chassis'].includes(wf.slug) ? [...wf.videos].sort((a,b)=>a.stage-b.stage) : wf.videos;
     return ordered.map(v => seriesVideo(v,true)).join('');
   }
   const groups = new Map();
@@ -245,7 +245,7 @@ function renderSeriesPage(slug, initialStage = progressFor(seriesWorkflows[slug]
           <button data-playlist-view="stage" aria-pressed="true">按设计阶段 01→${pad(wf.stages.length)}</button>
           <button data-playlist-view="group" aria-pressed="false">按同系列合集分组</button>
         </div>
-        <p class="ex-note">阶段号与课程编号独立。${slug==='chassis'?'莞翎系列未收录【04】。':''}观看 B 站原帖需联网。</p>
+        <p class="ex-note">阶段号与课程编号独立。${slug==='chassis'?'莞翎系列已收录【01–08】。':''}观看 B 站原帖需联网。</p>
         <div class="playlist-rows">${playlistRows(wf, 'stage')}</div>
       </section>
       <section class="series-check ex-check"><h2>全流程交付自查</h2><output>0 / 6</output>

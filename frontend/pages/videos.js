@@ -127,7 +127,7 @@ function renderVideos() {
       </div>
     </div>
     <div class="videos-hub-bar">
-      <span><a href="#series"><span>8 大专题 · </span>车架28 / 空动11 / 悬架14 / 电车15 / 制动9 / 加工12 / 测试11 / 动力6</a></span>
+      <span><a href="#series"><span>8 大专题 · </span>车架${seriesWorkflows.chassis.videos.length} / 空动11 / 悬架14 / 电车15 / 制动9 / 加工12 / 测试${seriesWorkflows.testing.videos.length} / 动力6</a></span>
       <a href="#import">＋ 导入视频</a>
     </div>
     ${importStrip()}
