@@ -307,6 +307,32 @@ function createCad3DViewer(container,options) {
       el.style.setProperty('--angle',Math.atan2(ay-top,ax-left)+'rad');
     });
   }
+  // 正交投影下只在点击时做三角形深度测试，透明罩后面的机构也能选中。
+  let projection,down;
+  function pick(e) {
+    if(state.process!==false || !projection || !down || Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>4) return;
+    const r=canvas.getBoundingClientRect(), x=2*(e.clientX-r.left)/r.width-1, y=1-2*(e.clientY-r.top)/r.height;
+    let depth=Infinity,part;
+    for(const g of model.groups) if(g.visible) for(const item of g.items) {
+      if(item.material.opacity<.3 || !item.mv) continue;
+      const m=projection.multiply(item.mv),{vertices:v,indices}=item.geo;
+      const corners=item.mesh.corners.map(c=>m.transformPoint(c));
+      if(['x','y'].some((k,i)=>corners.every(p=>p[k]<[x,y][i]) || corners.every(p=>p[k]>[x,y][i]))) continue;
+      const points=[];
+      for(let i=0;i<v.length;i+=6) points.push(m.transformPoint({x:v[i],y:v[i+1],z:v[i+2]}));
+      for(let i=0;i<indices.length*(item.fraction??1)-2;i+=3) {
+        const a=points[indices[i]],b=points[indices[i+1]],c=points[indices[i+2]];
+        const det=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);
+        if(!det) continue;
+        const u=((b.y-c.y)*(x-c.x)+(c.x-b.x)*(y-c.y))/det;
+        const w=((c.y-a.y)*(x-c.x)+(a.x-c.x)*(y-c.y))/det;
+        if(u<0 || w<0 || u+w>1) continue;
+        const z=u*a.z+w*b.z+(1-u-w)*c.z;
+        if(z<depth) { depth=z; part=g.part; }
+      }
+    }
+    if(part!=null) options.onPart(part);
+  }
   function render(now) {
     frame=0;
     const width=canvas.clientWidth,height=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
@@ -390,6 +416,31 @@ function createCad3DViewer(container,options) {
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     }
+    // 同一组实体和阴影从动作点局部放大，避免刀尖被标注圆点盖住。
+    const detail=model.detail;
+    if(detail && !explode && width>630 && dist>=.6) {
+      const n=Math.round(Math.min(width*(detail.compact ? .16 : .21),height*.44)*dpr), pad=Math.round(15*dpr);
+      const y=Math.round((h-n)/2);
+      const focus=center.multiply(rotation).transformPoint({x:detail.point[0],y:detail.point[1],z:detail.point[2]});
+      const zoom=2*radius/detail.size;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(pad-1,y-1,n+2,n+2);
+      gl.clearColor(.45,.49,.53,1);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.scissor(pad,y,n,n);
+      gl.viewport(pad,y,n,n);
+      const bg=root.dataset.theme==='dark' ? .14 : .94;
+      gl.clearColor(bg,bg,bg,1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.clearColor(0,0,0,0);
+      matrix(studio.projection,new DOMMatrix().scaleSelf(zoom,zoom,-.8).translateSelf(-focus.x,-focus.y,0));
+      for(const g of model.groups) if(g.visible && !g.skipDetail && detail.parts.includes(g.part)) {
+        for(const item of g.items) if(item.material.opacity===1) shade(item);
+      }
+      gl.disable(gl.SCISSOR_TEST);
+      gl.viewport(0,0,w,h);
+    }
+    projection=proj;
     annotate(proj.multiply(center).multiply(rotation),width,height);
     if(!still && (moving || explode!==goal || camera)) request();
   }
@@ -407,8 +458,9 @@ function createCad3DViewer(container,options) {
   listen(canvas,'pointerdown',e=>{
     if(e.button!==0 || drag) return;
     canvas.setPointerCapture(e.pointerId);
-    drag=e;
+    down=drag=e;
   });
+  listen(canvas,'click',pick);
   listen(canvas,'pointermove',e=>{
     if(drag?.pointerId!==e.pointerId) return;
     camera=null;

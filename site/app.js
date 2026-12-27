@@ -4018,12 +4018,19 @@ const instruments = [
     notes:['先做防撞检查。若 A、B 未锁定绕轴转角，按图纸处理剩余自由度，不得擅自补基准。','位置度看轴线是否落在公差圆柱内。图示为平行轴单截面，实际须检查全长及测量不确定度。','卡尺只给两点间距，不能同时建立基准面和轴线，无法单独验证位置度与同轴度。']
   },
   {
-    id:'wire-edm', short:'线切割机', name:'DK7735 快走丝线切割机', guide:'m-01',
+    id:'wire-edm', kind:'machine', short:'线切割机', name:'DK7735 快走丝线切割机', guide:'m-01',
     task:'先识整机结构，再按 6 步完成上丝与起割',
     keywords:'DK7735 维度 线切割 快走丝 WEDM-HS 上丝 上丝按钮 运丝按钮 穿丝 储丝筒 钼丝 导轮 导电块 紧丝 张紧轮 紧丝轮 断丝 乳化液 高频 BV1UHFjzGEZg 魅影',
     plate:['Ø0.18 mm 钼丝 · 快走丝','约 ±0.015–0.02 mm（多次修切可提升）','单层排丝 · 换向限位留余量','断高频上丝 · 冲液包丝再起割'],
-    sop:['确认高频脉冲电源与运丝电机断电，擦净导轮、导电块与储丝筒。','侧壁双限位留余量，前端插柄压丝固定，同步排丝单层绕筒，再依序绕过导轮与导电块。','张紧器均匀拉紧消除松弛，拔下摇把，再校直切割区钼丝。','空载往复换向 2–3 次无异常，开乳化液包丝冲屑后再合高频起割。'],
-    notes:['上丝与穿丝期间严禁合高频电源或带电扶丝。断液、水柱不包丝或叠丝卡滞都会瞬间烧断或拉断钼丝。','储丝筒往复运丝（约 8–11 m/s）与丝杠同步横移保证单层排丝；导电块引入微秒级脉冲，乳化液完成冷却、消电离与排屑。','先认清机器身上哪块管存丝、哪块管走正、哪块管通电和喷水，再按“装盘→压头→绕整齐→穿闭环→拉直→试跑喷水开电”一步步来。'],
+    sop:['确认高频脉冲电源与运丝电机断电，擦净导轮、导电块与储丝筒。','侧壁双限位留余量，前端插柄压丝固定，先穿导轮与导电块，再单层排丝。','张紧器均匀拉紧消除松弛，拔下摇把，再校直切割区钼丝。','空载往复换向 2–3 次无异常，开乳化液包丝冲屑后再合高频起割。'],
+    notes:['上丝与穿丝期间严禁合高频电源或带电扶丝。断液、水柱不包丝或叠丝卡滞都会瞬间烧断或拉断钼丝。','储丝筒往复运丝（约 8–11 m/s）与丝杠同步横移保证单层排丝；导电块引入微秒级脉冲，乳化液完成冷却、消电离与排屑。','先认清机器身上哪块管存丝、哪块管走正、哪块管通电和喷水，再按“装盘→压头→穿闭环→绕整齐→拉直→试跑喷水开电”一步步来。'],
+    plateLabels:['电极丝','参考精度','排丝要求','安全联锁'],
+    sopLabels:['断电备丝','穿轮排丝','紧丝校直','试跑起割'],
+    basis:'快走丝电火花线切割机（WEDM-HS）标准车间上丝规程',
+    revision:'流程顺序已按“先上丝穿导轮 → 再排丝与张紧”调整；后续可根据车间实机细节持续补充。',
+    breaks:[0,.14,.26,.48,.72,.86], previews:[0,.235,.37,.6,.82,.96],
+    cameras:[[47,25,.95],[29,20,.93],[9,12,.96],[32,27,.94],[-23,19,.94],[15,18,.94]],
+    fault:[3,'平整单层排丝 ✓','叠丝松圈卡断 ✗','叠丝松圈，换向时易挤伤卡断钼丝。停机断电后重新排丝。'],
     video:{bv:'BV1UHFjzGEZg',aid:116005992927581,title:'魅影—线切割机上丝过程讲解',uploader:'魅影菜鸡',
       durationText:'13:12',durationSec:792,pubDate:'2026-02-03',views:3465,favorites:81,likes:39,coins:16,
       url:'https://www.bilibili.com/video/BV1UHFjzGEZg',shortUrl:'https://b23.tv/BXJf15h'},
@@ -4039,10 +4046,78 @@ const instruments = [
     steps:[
       ['装钼丝盘','断开高频和运丝电机电源，清洁丝路，调好左侧双限位。将 Ø0.18 mm 钼丝盘装到前侧托架，锁好阻尼套。','轻拉丝头，放手后丝盘不应继续散圈。'],
       ['丝筒压头','沿 Z 轴移筒至起始端并留换向余量。用前端盖螺钉压住丝头，插入 L 型摇把，手摇预绕 2–3 圈（图示 3 圈）。','确认丝头夹牢，预绕圈不打滑。'],
-      ['单层排丝','确认手摇机构已脱开，按床身前左角上丝按钮。丝筒旋转与 Z 轴丝杠横移同步，从前向后逐圈排丝。','相邻线圈紧密、不交叉，换向前留足余量。'],
       ['导轮穿丝','断电穿丝。沿筒面切线引出，经后下轮、下臂、前下轮和下导电块穿过割缝，再经上导电块、前上轮、上臂和后上轮回到筒的另一端。','钼丝入槽，上下导电块贴靠丝面，回丝端固定。'],
-      ['紧丝校直','按床身前左角上丝按钮，筒柱间张紧轮压丝，自动张紧。近限位按停，确认停稳后沿 +Z 拔出摇把。','⚠ 开机前必拔摇把。对正上下导轮，核对 0.0° 垂直基准。'],
+      ['单层排丝','确认手摇机构已脱开，按床身前左角上丝按钮。丝筒旋转与 Z 轴丝杠横移同步，从前向后逐圈排丝。','相邻线圈紧密、不交叉，换向前留足余量。'],
+      ['紧丝校直','床身前左角上丝按钮绿灯亮，筒柱间张紧轮压丝，自动张紧。近限位按停，确认停稳后沿 +Z 拔出摇把。','⚠ 开机前必拔摇把。对正上下导轮，核对 0.0° 垂直基准。'],
       ['试跑起割','关好防护，空载往复换向 2–3 个周期，确认不撞限位。开乳化液冲屑，水柱包丝后再合高频起割。','断丝急救　① 停高频 → ② 停运丝 → ③ 回原点查断口重穿']
+    ]
+  },
+  {
+    id:'cnc-mill', kind:'machine', short:'数控铣床', name:'VMC-850 立式加工中心', guide:'m-03',
+    keywords:'加工中心 数控铣床 VMC 寻边器 分中棒 对刀 G54 虎钳 刀库 BT40 铣削 BV1es4beYEZ1',
+    task:'用分中棒找正立柱毛坯，建立 G54 工件坐标系',
+    plateLabels:['装夹','主轴接口','寻边示例','工件原点'],
+    plate:['平口虎钳 · 平行垫铁','BT40 · 立式主轴','500 RPM · 按分中棒说明书核定','G54 · 顶面中心'],
+    sopLabels:['清擦装夹','双侧寻边','设定原点','复核试切'],
+    sop:['停机清屑，去毛刺。垫铁等高，夹紧后复查两端贴合。','按探头规格设速。同轴后轻触至甩偏，退开、抬高，再找对边。','同轴两侧触点读数取平均。核对 G54 的 X、Y 和刀长补偿。','移走对刀块，检查夹具净空。关门联锁，先空跑再试切。'],
+    notes:['换刀、装夹前停稳主轴。禁止用手扶正旋转探头，禁止绕过防护门联锁。','同一直径的测头从两侧寻边，半径项在取平均时抵消。单边取零须补偿测头半径。','分中棒下端先收圆，刚一甩开就退。两边读数的中点就是这一轴的中心。'],
+    basis:'立式加工中心（VMC）标准寻边对刀规程',
+    video:{bv:'BV1es4beYEZ1',aid:113129019147611,title:'发那科数控铣床使用分中棒对刀的方法教学',uploader:'上帝叫我人才',
+      durationText:'05:18',durationSec:318,pubDate:'2024-09-13',views:22585,favorites:555,likes:332,coins:47,
+      url:'https://www.bilibili.com/video/BV1es4beYEZ1'},
+    breaks:[0,.16,.30,.52,.66,.82], previews:[.1,.265,.405,.59,.795,.965],
+    cameras:[[-24,24,.86],[-16,12,.82],[-9,10,.65],[-24,40,.8],[-16,11,.76],[-25,23,.82]],
+    fault:[2,'500 RPM 轻触甩偏 ✓','停转硬撞 / 超速甩飞 ✗','⚠ 硬撞可能断棒，超速可能使测头飞出。立即停机检查，禁止继续对刀。'],
+    parts:[
+      ['床身与 X-Y 滑台','铸铁底座承托十字滑台，T 型槽固定虎钳。','核对压板、槽口和全行程净空。'],
+      ['平口虎钳与工件','固定钳口定位，活动钳口将 FSAE 铝合金立柱毛坯夹紧在平行垫铁上。','轻查两根垫铁，防止单边架空。'],
+      ['主轴与寻边器/铣刀','BT40 刀柄由主轴拉紧。分中棒找侧面，立铣刀切削轮廓。','检查拉钉与锥面，按工具规格限速。'],
+      ['刀库与换刀臂','圆盘刀库选刀，双端换刀臂在换刀位交换刀柄。','核对刀号、刀长和换刀区净空。'],
+      ['冷却喷嘴与排屑槽','喷嘴把乳化液送到切削区，切屑随液流进入床身排屑槽。','停机后调整喷嘴，清理滤网。'],
+      ['数控面板与手轮','手轮按选定轴和倍率点动，坐标页显示机床位置与工件偏置。','先核对轴向，再选小倍率接近。'],
+      ['防护罩与安全联锁','透明门隔离飞屑。图中透视显示门内动作。','门锁未确认，禁止启动自动循环。']
+    ],
+    steps:[
+      ['擦钳装夹找平','停机擦净钳口和垫铁，放平毛坯，夹紧后复查基准面。','观察活动钳口合拢，确认毛坯无翘起。'],
+      ['装寻边器设 500 RPM','主轴停稳后装入分中棒，确认夹紧、关门，按示例低速旋转。','500 RPM 仅适用于允许该转速的探头。'],
+      ['碰边偏心甩开分中','从侧面微量接近，测头由偏心转为同轴，突跳时记录位置并退开。抬高越过毛坯，再找对侧。','X、Y 各测两侧，分别取平均值。'],
+      ['写入 G54 工件原点','把两轴中点写入 G54，抬高后移至中心，核对顶面十字标记。','此时只确定 X、Y，Z 仍需对刀。'],
+      ['换铣刀 Z 轴对刀','停转换装立铣刀，轻触已知高度的对刀块。扣除块高，核对刀长补偿。','工件顶面 Z = 0.00，块顶读数应为块高。'],
+      ['安全高度空跑与试切','退刀，移除对刀块。高于夹具空跑轮廓，再关门供液，按工艺参数试切。','核对刀路、余量与首件尺寸。']
+    ]
+  },
+  {
+    id:'lathe', kind:'machine', short:'卧式车床', name:'CA6140 普通/数控车床', guide:'m-06',
+    keywords:'车床 卧式车床 CA6140 数控车床 三爪卡盘 卡盘扳手 尾座 顶尖 刀架 对中心高 车外圆 对刀 BV1nt4y1L7oP',
+    task:'从安全装夹到轴套试切，分清 Z 端面与 X 直径基准',
+    plateLabels:['主轴','夹持','刀尖高度','坐标约定'],
+    plate:['水平轴线 · Z 向右为正','三爪自定心 · 钢制轴套棒料','与顶尖等高 · 偏差 0.0 mm','数车示例 · X 直径编程'],
+    sopLabels:['夹紧拔匙','校中心高','试切对刀','退刀检验'],
+    sop:['停机夹稳棒料，随手拔出卡盘扳手，复查伸出量和干涉。','用尾座顶尖检查刀尖高度，锁紧刀架，退开尾座。','试车端面建立 Z0。试车外圆后沿 Z 退刀，停稳测径。','粗车留量，精车倒角。退刀停转后量轴径和肩距。'],
+    notes:['⚠ 开机前必拔卡盘扳手！严禁戴手套接近旋转件。主轴完全停稳后才能测量、清屑。','端面确定 Z0，轴线确定 X0。按直径编程时，试车表面对应实测直径，不能直接写零。','先让刀尖和顶尖一样高。端面告诉你从哪儿算长度，试切后的直径告诉你离中心多远。'],
+    basis:'卧式车床（CA6140 / 数车）标准装夹对刀规程',
+    video:{bv:'BV1nt4y1L7oP',aid:983798633,title:'零基础学数车 第7课《数控车床对刀操作:Z轴对刀》',uploader:'鹰眼的大舅子',
+      durationText:'06:50',durationSec:410,pubDate:'2022-07-26',views:167499,favorites:2952,likes:2209,coins:481,
+      url:'https://www.bilibili.com/video/BV1nt4y1L7oP'},
+    breaks:[0,.18,.34,.50,.66,.86], previews:[.135,.29,.43,.635,.81,.965],
+    cameras:[[-22,15,.92],[-12,9,.79],[-35,17,.76],[-24,22,.8],[-19,26,.82],[-25,16,.87]],
+    fault:[0,'拔除扳手再开机 ✓','忘拔扳手开机飞出 ✗','⚠ 卡盘扳手会沿切向飞出，可能造成人身伤害。严禁实机演示！'],
+    parts:[
+      ['主轴箱与变速手柄','主轴箱传递转矩，手柄选择转速范围。','按本机说明停机换挡。'],
+      ['三爪卡盘与扳手','三个卡爪同步向心移动，夹持 FSAE 钢制轴套棒料。','⚠ 开机前必拔卡盘扳手！'],
+      ['四方刀架与外圆车刀','方刀架锁紧刀杆，硬质合金刀片切削外圆与端面。','检查刀尖中心高，尽量缩短悬伸。'],
+      ['大中小拖板与刻度盘','大拖板沿床身走 Z，中拖板径向走 X，小拖板可转角进给。','换向时消除丝杠间隙。'],
+      ['尾座与顶尖','尾座沿床身移动，套筒中的活顶尖可支承有中心孔的长轴。','此处用于比对高度，试车前退开。'],
+      ['铸铁床身与丝杠光杠','导轨保证直线运动，丝杠用于车螺纹，光杠传递机动进给。','停稳后用刷子清屑，保护导轨。'],
+      ['急停脚刹与操作面板','脚刹制动主轴，急停用于紧急情况。图示为普车结构，坐标输入仅对应数车。','开机前先熟悉本机停机方式。']
+    ],
+    steps:[
+      ['装夹棒料必拔扳手','停机夹紧棒料，拧紧后三爪同步收拢，立即向上拔出 T 型扳手。','⚠ 开机前必拔卡盘扳手！'],
+      ['车刀对准尾座中心高','主轴保持停止，将刀尖与尾座顶尖并排比高。调整垫片后锁紧，退开尾座。','刀尖高度偏差 0.0 mm。'],
+      ['试切端面设 Z0','清场关好防护，启动主轴。刀尖沿端面径向进给至中心，退出时保留端面位置。','数车以切平的端面为 Z0。'],
+      ['试切外圆测径设 X0','短程纵车，保持 X 沿 Z 退出。主轴停稳后测外径，在数车刀补页输入实测直径。','X0 位于轴线，切削表面对应实测直径。'],
+      ['粗精车阶梯轴肩','粗车沿 Z 进给至肩部，退刀返回。精车去除剩余径向余量。','留出卡爪间隙，避免刀架撞肩。'],
+      ['倒角退刀停机检验','沿端边倒角，退离工件后停转。待主轴完全静止再测量轴径与肩距。','用外径千分尺复查配合段。']
     ]
   }
 ];
@@ -4377,7 +4452,7 @@ function toolRow(i) {
 // 构建全局搜索索引（覆盖 6 大内容池）
 const searchIndex = [
   ['instruments','测量仪器与量具动画实验室','机加工艺',`${instruments.length} 大仪器 · 10:1 量具选型`,'计量 公差 量具选型 10:1'],
-  ...instruments.map(t=>['instruments/'+t.id,t.name,'量具动画',t.task,t.keywords,t.id.replaceAll('-',' ')]),
+  ...instruments.map(t=>['instruments/'+t.id,t.name,t.kind==='machine'?'车间加工':'量具动画',t.task,t.keywords,t.id.replaceAll('-',' ')]),
   ['quiz','静态设计答辩 · 裁判快问快答','答辩自测','8 大系统 · 20 道模拟题 · 错题重做','quiz 快问快答 静态答辩 模拟答辩 错题本 刷题'],
   ['onboarding','新队员 7 天零基础入队通关路线图','学习路线','每天三步，完成自检后打卡','7天 七天 新人 萌新 打卡'],
   ['series','全流程专题合集','视频课堂','车架 · 空动 · 悬架 · 电车 · 制动与轮边 · 机加工艺','全部专题 系列动画 工作室'],
@@ -7272,6 +7347,32 @@ function createCad3DViewer(container,options) {
       el.style.setProperty('--angle',Math.atan2(ay-top,ax-left)+'rad');
     });
   }
+  // 正交投影下只在点击时做三角形深度测试，透明罩后面的机构也能选中。
+  let projection,down;
+  function pick(e) {
+    if(state.process!==false || !projection || !down || Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>4) return;
+    const r=canvas.getBoundingClientRect(), x=2*(e.clientX-r.left)/r.width-1, y=1-2*(e.clientY-r.top)/r.height;
+    let depth=Infinity,part;
+    for(const g of model.groups) if(g.visible) for(const item of g.items) {
+      if(item.material.opacity<.3 || !item.mv) continue;
+      const m=projection.multiply(item.mv),{vertices:v,indices}=item.geo;
+      const corners=item.mesh.corners.map(c=>m.transformPoint(c));
+      if(['x','y'].some((k,i)=>corners.every(p=>p[k]<[x,y][i]) || corners.every(p=>p[k]>[x,y][i]))) continue;
+      const points=[];
+      for(let i=0;i<v.length;i+=6) points.push(m.transformPoint({x:v[i],y:v[i+1],z:v[i+2]}));
+      for(let i=0;i<indices.length*(item.fraction??1)-2;i+=3) {
+        const a=points[indices[i]],b=points[indices[i+1]],c=points[indices[i+2]];
+        const det=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);
+        if(!det) continue;
+        const u=((b.y-c.y)*(x-c.x)+(c.x-b.x)*(y-c.y))/det;
+        const w=((c.y-a.y)*(x-c.x)+(a.x-c.x)*(y-c.y))/det;
+        if(u<0 || w<0 || u+w>1) continue;
+        const z=u*a.z+w*b.z+(1-u-w)*c.z;
+        if(z<depth) { depth=z; part=g.part; }
+      }
+    }
+    if(part!=null) options.onPart(part);
+  }
   function render(now) {
     frame=0;
     const width=canvas.clientWidth,height=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
@@ -7355,6 +7456,31 @@ function createCad3DViewer(container,options) {
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     }
+    // 同一组实体和阴影从动作点局部放大，避免刀尖被标注圆点盖住。
+    const detail=model.detail;
+    if(detail && !explode && width>630 && dist>=.6) {
+      const n=Math.round(Math.min(width*(detail.compact ? .16 : .21),height*.44)*dpr), pad=Math.round(15*dpr);
+      const y=Math.round((h-n)/2);
+      const focus=center.multiply(rotation).transformPoint({x:detail.point[0],y:detail.point[1],z:detail.point[2]});
+      const zoom=2*radius/detail.size;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(pad-1,y-1,n+2,n+2);
+      gl.clearColor(.45,.49,.53,1);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.scissor(pad,y,n,n);
+      gl.viewport(pad,y,n,n);
+      const bg=root.dataset.theme==='dark' ? .14 : .94;
+      gl.clearColor(bg,bg,bg,1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.clearColor(0,0,0,0);
+      matrix(studio.projection,new DOMMatrix().scaleSelf(zoom,zoom,-.8).translateSelf(-focus.x,-focus.y,0));
+      for(const g of model.groups) if(g.visible && !g.skipDetail && detail.parts.includes(g.part)) {
+        for(const item of g.items) if(item.material.opacity===1) shade(item);
+      }
+      gl.disable(gl.SCISSOR_TEST);
+      gl.viewport(0,0,w,h);
+    }
+    projection=proj;
     annotate(proj.multiply(center).multiply(rotation),width,height);
     if(!still && (moving || explode!==goal || camera)) request();
   }
@@ -7372,8 +7498,9 @@ function createCad3DViewer(container,options) {
   listen(canvas,'pointerdown',e=>{
     if(e.button!==0 || drag) return;
     canvas.setPointerCapture(e.pointerId);
-    drag=e;
+    down=drag=e;
   });
+  listen(canvas,'click',pick);
   listen(canvas,'pointermove',e=>{
     if(drag?.pointerId!==e.pointerId) return;
     camera=null;
@@ -7397,12 +7524,59 @@ function createCad3DViewer(container,options) {
 }
 
 
+// 机床教学坐标。图纸、投影标注和实体共用滑台位移、刀尖位置及加工余量。
+function machineMotion(s,mill) {
+  const {progress:p,step:i,fault}=s;
+  const t=(a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a)));
+  const span=(a,b,c,d)=>t(a,b)-t(c,d);
+  if(mill) {
+    // 主轴固定在 X/Y 零位，工件反向运动。过顶后才换边。
+    const side=p<.44 ? -1 : 1, touch=p<.44 ? .39 : .49;
+    const hit=span(touch,touch+.006,touch+.019,touch+.025);
+    const edge=span(.34,.39,.409,.425)+span(.46,.49,.509,.52);
+    const seek=span(.26,.32,.425,.455)-span(.425,.455,.52,.574);
+    const cut=t(.916,.94), lap=(t(.84,.903)+t(.94,1))%1*4;
+    const path=(a,c)=>Math.min(1,Math.max(0,lap-a))-Math.min(1,Math.max(0,lap-c));
+    const u=span(.823,.84,.903,.916)+cut;
+    const probe=p<.695, angle=360*16*t(.23,.522);
+    const kick=fault?9+7*t(.30,.52):hit*3.2;
+    Object.assign(s,{
+      clamp:t(.035,.15),probe,angle,cut,
+      x:-19*seek-5*side*edge+u*(10-20*path(0,2)),
+      z:u*(6-12*path(1,3)),
+      y:46-16*(span(.32,.34,.417,.425)+span(.455,.46,.51,.52))-9*span(.737,.785,.82,.836)-13*cut,
+      offset:-side*kick+(1-edge)*1.1*Math.cos(angle*Math.PI/180),
+      lift:10*(1-t(.16,.23)+span(.663,.694,.70,.735)),
+      block:p>=.735 && p<.835,origin:i===3,hit,
+      cue:[p<.04?'清擦垫铁与钳口':'夹紧立柱毛坯 · 复查找平',p<.23?'装入 BT40 分中棒':'低速旋转 · 500 RPM',
+        fault?'⚠ 断棒 / 测头飞出':hit?'碰边！偏心头甩开':'500 RPM · '+(p<.425?'接近右侧壁':p<.455?'抬高越过毛坯':'复测左侧壁'),
+        'G54 · 顶面中心',p<.735?'停转换立铣刀':p<.785?'轻触对刀块':'扣除块高 · Z = 0.00',
+        cut?'供液试切 · 沿轮廓进给':'抬至安全高度 · 空跑轮廓'][i]
+    });
+  } else {
+    const out=t(.085,.16), flight=.24+.76*t(.07,.17);
+    const face=t(.36,.45), test=t(.515,.565), rough=t(.67,.742), fine=t(.771,.849);
+    const bevel=t(.875,.905), away=t(.906,.95);
+    const first=span(.35,.36,.45,.49), high=span(.18,.25,.305,.34);
+    const feed=span(.5,.515,.59,.62)+span(.66,.67,.742,.758)+span(.761,.771,.849,.863);
+    const x=24-8*t(.305,.35)-8*test+8*t(.565,.59)-25*rough+25*t(.758,.77)-25*fine+25*t(.863,.875)+5*away-bevel;
+    const z=13-13*high-first*(4.5+8.5*face)-feed*(5+1.5*t(.63,.66)+1.3*t(.758,.77))-span(.863,.875,.906,.95)*(8.8-bevel);
+    Object.assign(s,{x,z,high,rough,fine,test,bevel,flight,out,face,height:3*(1-t(.21,.285)),
+      spin:360*(9*t(.34,.59)+12*t(.66,.95)),jaw:3*(1-t(.015,.08)),
+      cue:[fault?'⚠ 扳手飞出 · 禁止实机演示':'⚠ 开机前必拔卡盘扳手！',
+        '刀尖高度偏差 '+(3*(1-t(.21,.285))).toFixed(1)+' mm',
+        '径向车端面 · Z0',p<.59?'短程试车外圆':'停稳测径 · X0 在轴线',
+        p<.742?'粗车 · 留精车余量':p<.771?'退刀返回':'精车 · 成形轴肩',
+        p<.905?'端边倒角':p<.95?'退刀 · 停转主轴':'停稳检验 · 复测轴径与肩距'][i]});
+  }
+}
+
 // 床身运丝与电柜高频分别控制。2D 和 3D 按同一进度压丝、拔柄。
 function edmDriveState(p) {
-  const t=Math.min(1,Math.max(0,(p-.74)/.04));
+  const t=Math.min(1,Math.max(0,(p-.72)/.06));
   return {
-    motor:p>=.28 && p<.52 || p>=.74 && p<.81 || p>=.88,
-    stop:p>=.81 && p<.88,
+    motor:p>=.48 && p<.81 || p>=.86,
+    stop:p>=.81 && p<.86,
     tight:t*t*(3-2*t),
     pull:Math.min(1,Math.max(0,(p-.81)/(.85-.81))),
     pulse:p>=.952
@@ -8055,23 +8229,23 @@ function buildInstrument3D(id) {
     model.update=({process,part,step,fault,progress,playing,live},time)=>{
       const p=process?progress:1, phase=(a,b)=>ramp(p,a,b);
       const {motor,stop,tight,pull,pulse}=edmDriveState(process?p:0);
-      const jam=process && step===2 && fault, running=process && p>=.88, on=pulse;
-      const start=phase(.14,.185), wind=phase(.215,.28), lay=phase(.28,.52);
+      const jam=process && step===3 && fault, running=process && p>=.86, on=pulse;
+      const start=phase(.14,.185), wind=phase(.215,.26), lay=phase(.48,.72);
       const slack=Math.min(1.6,4*(1-tight));
-      const clock=running ? (p-.88)*40+(live?time:0) : 0;
+      const clock=running ? (p-.86)*40+(live?time:0) : 0;
       const travel=!process ? 0 : running ? 12*Math.cos(clock*2*Math.PI) : -14.4*start+2.4*wind+24*lay;
       const angle=process ? -360*(3*wind+32*lay+(travel-12)*Number(running)/.75) : 0;
       carriage.matrix=pose(cx,cy,plane+travel);
       drum.matrix=turns.matrix=prewind.matrix=mess.matrix=pose(cx,cy,plane+travel,0,0,angle);
       clamp.matrix=drum.matrix.translate(0,process?2*(1-phase(.18,.2)):0,0);
-      crank.visible=!process || p>=.18 && p<.88;
+      crank.visible=!process || p>=.18 && p<.86;
       crank.matrix=pose(cx,cy,plane+travel+(process?13*(1-phase(.18,.215))+18*pull:0),0,0,90-360*3*wind);
       stops.forEach((g,i)=>{
         g.matrix=pose(0,0,10+(i?1:-1)*(18+(process?5*(1-phase(.015,.09)):0)));
       });
-      rack.visible=spool.visible=process && p<.52;
+      rack.visible=spool.visible=process && p<.72;
       spool.matrix=pose(-18,22+16*(1-phase(.06,.14)),38,0,0,angle*.65);
-      feed.visible=process && p>=.185 && p<.52;
+      feed.visible=process && p>=.185 && p<.72;
       feed.items[0].fraction=phase(.185,.20);
       turns.items[0].fraction=lay;
       prewind.items[0].fraction=wind;
@@ -8084,23 +8258,25 @@ function buildInstrument3D(id) {
       stopKey.items[1].material=motor?stopOff:stopLight;
       pilot.emissive=motor ? .85 : 0;
       gauge.visible=process && step===4;
-      // 依次通过四轮、回到筒面（72%），最后贴筒绕至固定端（74%）。
-      const tip=split*phase(.52,.697)+(returned-split)*phase(.697,.72)+8*phase(.72,.74);
+      // 依次通过四轮、回到筒面（46%），最后贴筒绕至固定端（48%）。
+      const tip=split*phase(.26,.437)+(returned-split)*phase(.437,.46)+8*phase(.46,.48);
       spans.forEach((g,i)=>g.items[0].fraction=ramp(tip,cuts[i],cuts[i+1]));
       for(const [g,end] of [[spans[1],exit],[spans[2],entry]]) {
         const slope=slack/(tx-path[end][0]);
         g.matrix=pose(0,0,-slope*path[end][0]);
         g.matrix.m13=slope;
       }
-      back.items[0].fraction=phase(.697,.72);
-      wrap.items[0].fraction=phase(.72,.74);
+      back.items[0].fraction=phase(.437,.46);
+      wrap.items[0].fraction=phase(.46,.48);
       wrap.matrix=pose(0,0,travel-12);
       // 回丝的筒端跟随拖板，轮端保持共面。绕丝区内出丝点固定。
       const skew=(travel-12)/(finish[0][0]-rear[0]);
       back.matrix=pose(0,0,-skew*rear[0]);
       back.matrix.m13=skew;
-      bead.visible=process && step===3;
-      bead.matrix=pose(...along(tip,slack));
+      bead.visible=process && step===2;
+      const point=along(tip,slack);
+      if(tip>split) point[2]+=tip>returned ? travel-12 : skew*(point[0]-rear[0]);
+      bead.matrix=pose(...point);
       markers.forEach((g,i)=>{
         g.visible=running;
         if(!running) return;
@@ -8126,8 +8302,9 @@ function buildInstrument3D(id) {
         const [g,pt,name]=[
           [p<.07?stops[0]:spool,p<.07?[-62,6,0]:[0,0,4],p<.07?'侧壁换向限位':'Ø0.18 mm 新钼丝盘'],
           [crank.visible?crank:carriage,crank.visible?[10,0,35]:[0,8,15],p<.2?'移筒 · 端盖压头':'插柄预绕 3 圈'],
+          [bead,O,'闭环电极丝'],
           jam?[carriage,[0,9,12-24*lay],'叠丝松圈 · 卡断风险']:[startKey,O,'上丝按钮 · 运丝启动'],
-          [bead,O,'闭环电极丝'],stop?[stopKey,O,'近限位 · 按停']:[tension,anchors[3],'张紧轮 · 自动张紧'],
+          stop?[stopKey,O,'近限位 · 按停']:[tension,anchors[3],'张紧轮 · 自动张紧'],
           [tank,[29,39,11],on?'冲液 · 脉冲起割':p>.93?'乳化液包丝':'空载往复换向']
         ][step];
         label(g,pt,name);
@@ -8138,7 +8315,282 @@ function buildInstrument3D(id) {
       return running && live && !playing;
     };
   }
-  const create={caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':edm};
+  // 结构视图按部件选中；流程视图跟踪当前动作点。
+  function assembly(vectors,iso) {
+    model.iso=iso;
+    const tool=instruments.find(t=>t.id===id);
+    const unit=i=>group(i,vectors[i]);
+    const focus=(s,parts,actions)=>{
+      const [g,point]=s.process?actions[s.step]:parts[s.part];
+      model.labels=[{group:g,point,text:s.process?s.cue:tool.parts[s.part][0],warning:!!s.fault || s.cue?.includes('⚠')}];
+      for(const a of groups) a.highlight=!s.process && s.part===a.part ? .32 : 0;
+    };
+    return {unit,focus};
+  }
+  const paint=mat(0x206864,.35,.53), yellow=mat(0xffb82c,.35,.37), light=mat(0x32ecad,.15,.28,.75);
+  const glass=mat(0x7ebcdb,.12,.18,.05,.12), chrome=mat(0xe2e7ed,.93,.19);
+  function wheel(g,x,y,z,r,rot=Z) {
+    const m=pose(x,y,z,...rot);
+    add(g,shape('torus',r,.65),chrome,m);
+    add(g,shape('cylinder',1.6,1.6,3,24),iron,m);
+    each(3,(_,a)=>add(g,shape('box',r,.85,.95),steel,m.rotate(0,a,0).translate(r/2,0,0)));
+    add(g,shape('cylinder',.8,.8,3.5,18),black,m.translate(r,1.6,0));
+  }
+  function mill() {
+    const {unit,focus}=assembly([[0,-8,0],[0,8,16],[0,19,2],[-19,9,0],[-8,2,17],[20,1,6],[0,0,32]],[-26,19]);
+    const bed=unit(0),saddle=unit(0),table=unit(0),vice=unit(1),jaw=unit(1),stock=unit(1);
+    const head=unit(2),holder=unit(2),probe=unit(2),tip=unit(2),cutter=unit(2),block=unit(1),zero=unit(1);
+    const magazine=unit(3),arm=unit(3),nozzle=unit(4),jets=unit(4),panel=unit(5),door=unit(6);
+    const channel=unit(4);
+    channel.skipDetail=true;
+    // C 形立柱与床身。两侧留出敞开的排屑槽。
+    box(bed,iron,0,3,-3,88,6,66);
+    box(bed,blue,0,8,-3,84,5,62);
+    box(bed,white,0,47,-24,34,78,20);
+    box(bed,blue,0,86,-23,35,4,23);
+    for(const k of [-1,1]) {
+      box(bed,steel,k*12,50,-13,3,68,2);
+      box(bed,iron,k*20,11,1,4,2,49);
+      box(bed,white,k*42,20,-22,4,26,24);
+      box(channel,black,k*35,10.6,3,10,.6,44);
+      each(12,i=>box(channel,alum,k*35,11,23-i*3.6,10,.6,.7));
+      for(const z of [-29,23]) cyl(bed,black,k*36,0,z,4,2);
+    }
+    each(19,i=>box(bed,black,0,19+i*3.3,-12,20,2.8,i%2?3:5));
+    box(saddle,iron,0,13,0,54,4,28);
+    box(table,black,0,16,0,58,3,27);
+    each(6,i=>box(table,steel,0,18,11.25-i*4.5,58,2,3.65));
+    box(vice,blue,0,20.5,0,36,3,24);
+    for(const k of [-1,1]) {
+      box(vice,steel,8*k,23,0,3,2,16);
+      screw(vice,16*k,22,7,1,O);
+    }
+    for(const [g,z] of [[vice,-10],[jaw,10]]) {
+      box(g,iron,0,26,z,30,8,4);
+      box(g,steel,0,28,z,30.5,5,4);
+      for(const k of [-1,1]) screw(g,10*k,28,z+2,.9);
+    }
+    cyl(jaw,steel,0,24.5,13,2,4,Z,6);
+    box(stock,chrome,0,29,0,24,10,16);
+    box(block,brass,0,35.5,0,9,3,8);
+    for(const k of [-1,1]) {
+      box(zero,light,0,34.25,0,29,.5,.65,[0,45+45*k,0]);
+    }
+    cyl(zero,light,0,39,0,.42,10);
+    ring(zero,light,0,34.5,0,4,3.45,.6);
+    // 主轴端面为局部 +22，探头下半段单独偏摆。
+    box(head,white,0,34,-3,26,22,24);
+    box(head,blue,0,40,9,26,8,1);
+    box(head,black,0,46,-4,17,3,14);
+    each(6,i=>box(head,iron,6,26+i*1.4,9.15,10,.55,.45));
+    digits(head,850,0,40,9.6,4,white);
+    turned(head,iron,0,0,0,[[0,20],[7,20],[9,22],[9,24],[0,24]]);
+    turned(holder,steel,0,0,0,[[0,11],[3.2,11],[4,14],[4,17],[6,17],[6,18],[5,18.5],[6,19],[6,20],[4,20],[3,26],[0,26]]);
+    cyl(probe,steel,0,8.5,0,2,6);
+    cyl(probe,black,0,6,0,2.08,.6);
+    box(probe,yellow,0,8.5,2,.65,3,.18);
+    cyl(tip,chrome,0,2.8,0,2,5.6);
+    cyl(tip,yellow,0,4.5,0,2.1,.9);
+    cyl(cutter,steel,0,6,0,2,12);
+    each(3,(_,a)=>add(cutter,shape('helix',1.94,7,.32,.42),brass,pose(0,3.6,0,0,a)));
+    for(const k of [-1,1]) {
+      pipe(nozzle,blue,[[k*10,24,6],[k*13,19,8],[k*12,14,9],[k*9,11,7]],1.2);
+      pipe(nozzle,brass,[[k*9,11,7],[k*7,9,5]],1.55);
+      pipe(jets,mat(0x59baff,.05,.2,.24,.56),[[k*7,9,5],[k*3,4,2],[k*1.7,1,1]],1.05);
+    }
+    // 刀盘轴沿 Z，刀套沿圆周排列，双臂绕竖直轴交换刀柄。
+    box(magazine,iron,-25,63,-24,23,12,10);
+    cyl(magazine,blue,-34,64,-14,18,10,Z);
+    ring(magazine,steel,-34,64,-8,17.5,11,2,Z);
+    cyl(magazine,iron,-34,64,-7,8,4,Z);
+    each(12,(_,a)=>{
+      const x=-34+14*Math.cos(rad(a)),y=64+14*Math.sin(rad(a));
+      cyl(magazine,black,x,y,-6,2.8,4,Z);
+      cyl(magazine,chrome,x,y,-2,1.6,6,Z);
+    });
+    box(arm,iron,0,0,0,36,2,4);
+    cyl(arm,brass,0,1,0,3,5);
+    for(const k of [-1,1]) ring(arm,brass,16*k,0,0,4.6,3.4,2,O,245,55);
+    pipe(panel,iron,[[14,79,-24],[48,79,-24],[48,79,15],[48,64,15]],1.8);
+    box(panel,yellow,48,49,16,22,34,6);
+    box(panel,black,48,49,19,20,32,.8);
+    box(panel,enamel,48,57,19.6,17,11,.5);
+    digits(panel,500,48,57,20,4,light);
+    each(24,i=>box(panel,i%8?white:blue,40.5+i%8*2.1,49-2*Math.floor(i/8),19.8,1.6,1.35,1));
+    wheel(panel,52,39,21,3);
+    cyl(panel,yellow,42,40,20,2.6,2,Z);
+    cyl(panel,ruby,42,40,22,2,3,Z);
+    cyl(panel,light,46,36,20,1.25,2,Z);
+    for(const k of [-1,1]) {
+      box(door,white,k*40,43,28,3,68,3);
+      box(door,glass,k*21,43,28,39,65,.6);
+      box(door,iron,k*37,43,30,1,14,2);
+      box(door,alum,0,43+33*k,28,82,2,3);
+    }
+    box(door,green,36,73,30,4,4,2);
+    model.update=s=>{
+      if(s.process && s.x==null) machineMotion(s,true);
+      const a=s.process?s:{x:0,y:40,z:0,angle:0,probe:true,offset:1,clamp:1,lift:0};
+      const {x,y,z,lift,angle,cut}=a;
+      saddle.matrix=pose(0,0,z);
+      table.matrix=vice.matrix=block.matrix=zero.matrix=pose(x,0,z);
+      stock.matrix=pose(x,6*(1-a.clamp),z);
+      jaw.matrix=pose(x,0,z+5*(1-a.clamp));
+      head.matrix=nozzle.matrix=jets.matrix=pose(0,y,0);
+      holder.matrix=probe.matrix=cutter.matrix=pose(0,y-lift,0,0,angle+3600*(cut||0));
+      tip.matrix=pose(a.offset,y-lift+(s.fault?5:0),s.fault?8:0,0,angle,s.fault?-40:0);
+      probe.visible=tip.visible=a.probe && (!s.process || s.step>0);
+      holder.visible=probe.visible || !a.probe;
+      cutter.visible=!a.probe;
+      block.visible=!!a.block;
+      zero.visible=!!a.origin;
+      jets.visible=cut>0;
+      tip.items[0].material=s.fault?ruby:a.hit?light:chrome;
+      model.detail=s.process && s.step>=1 ? {point:[s.fault?a.offset/2:0,y+4,0],size:s.fault?42:29,parts:[1,2,4]} : null;
+      const swap=s.process?Math.max(0,Math.min(1,(s.progress-.663)/.072)):0;
+      arm.matrix=pose(-16,63,0,0,90+180*swap);
+      focus(s,[[table,[20,18,11]],[stock,[8,34,8]],[probe,[0,7,0]],[magazine,[-34,78,1]],
+        [nozzle,[8,10,6]],[panel,[48,55,20]],[door,[36,73,30]]],
+        [[jaw,[0,30,12]],[probe,[0,7,0]],[tip,[0,3,0]],[zero,[0,34,0]],[a.probe?tip:cutter,O],[cutter,O]]);
+    };
+  }
+
+  function lathe() {
+    const {unit,focus}=assembly([[-15,5,-5],[-3,16,7],[0,14,16],[0,0,20],[20,6,0],[0,-9,-7],[0,-4,24]],[-18,25]);
+    const head=unit(0),chuck=unit(1),key=unit(1),trail=unit(1),stock=unit(1);
+    const carriage=unit(3),cross=unit(3),post=unit(2),tool=unit(2),tail=unit(4),bed=unit(5),panel=unit(6);
+    // 局部视口移去刀架外壳，露出刀杆与切削刃。
+    post.skipDetail=true;
+    const facing=unit(1);
+    cyl(facing,steel,0,0,0,8.5,1,X,64);
+    // 导轨面 Y=16，主轴线 Y=37，工件端面 X=16。
+    for(const x of [-51,54]) {
+      box(bed,paint,x,1,0,29,22,36);
+      box(bed,black,x,-10,0,31,2,38);
+      box(bed,iron,x,1,18,23,16,1);
+      box(bed,paint,x,1,18.6,21,14,.6);
+      each(5,i=>box(bed,black,x,5-i*1.8,19,15,.5,.6));
+    }
+    box(bed,iron,0,7,0,146,2,41);
+    box(bed,paint,0,11,0,144,6,32);
+    for(const k of [-1,1]) {
+      box(bed,steel,0,15,k*11,142,2,5);
+      box(bed,chrome,0,16,k*11,142,1.5,2,[45,0,0]);
+    }
+    for(const y of [7,12]) cyl(bed,steel,16,y,18,1.1,108,X);
+    add(bed,geo.helix(1.25,105,58,.23),iron,pose(16,12,18,...X));
+    box(bed,paint,70,10,18,4,10,6);
+    box(head,paint,-53,32,0,38,36,35);
+    box(head,iron,-53,50,0,39,2,36);
+    box(head,steel,-53,51.5,0,37,1,34);
+    box(head,white,-53,34,18,34,26,1);
+    box(head,blue,-53,42,18.6,32,8,.4);
+    each(9,i=>box(head,steel,-67+i*3.5,42,19,.45,6,.4));
+    for(const x of [-62,-48]) {
+      ring(head,black,x,29,19,5,3.8,1,Z);
+      cyl(head,steel,x,29,21,3.5,5,Z);
+      pipe(head,iron,[[x,29,23],[x+4,34,26]],1);
+      ball(head,black,x+4,34,26,2);
+    }
+    cyl(head,iron,-33,37,0,14,5,X);
+    // 三个卡爪共用主轴角度，各自沿半径收紧。
+    ring(chuck,steel,0,0,0,16,6,10,X);
+    ring(chuck,iron,5,0,0,14,13,.7,X);
+    ring(chuck,chrome,5,0,0,11,10,.8,X);
+    const jaws=[];
+    each(3,(_,a)=>{
+      const m=pose(0,0,0,a);
+      add(chuck,shape('box',.6,9,5),black,m.translate(5,10.5,0));
+      add(chuck,shape('cylinder',2.3,2.3,1,20),iron,m.translate(0,16,0));
+      add(chuck,shape('cylinder',1.5,1.5,1.3,4),black,m.translate(0,16,0));
+      const jaw=unit(1);
+      box(jaw,iron,7,3.5,0,4,7,4.6);
+      box(jaw,steel,10,2,0,3,4,4.6);
+      each(3,i=>box(jaw,chrome,11.5,i+1,0,.35,.4,4.6));
+      jaws.push(jaw);
+    });
+    cyl(key,iron,0,6,0,1.35,14);
+    cyl(key,chrome,0,12,0,1.05,20,X);
+    for(const k of [-1,1]) ball(key,black,10*k,12,0,1.5);
+    const flightPath=u=>[-26+48*u,55+23*u-30*u*u,5*u];
+    each(15,i=>pipe(trail,ruby,[flightPath(i/15),flightPath((i+.6)/15)],.6));
+    pipe(trail,ruby,[[16,48,5],[22,48,5],[22,54,5]],.8);
+    // 用同轴圆柱的端面位置表示各道切削前锋，保留芯轴与倒角锥面。
+    const layers=[8.5,8,6.5,5.2].map((r,i)=>{
+      const g=unit(1);
+      cyl(g,i<2?steel:chrome,.5,0,0,r,1,X,64);
+      return g;
+    });
+    turned(stock,chrome,0,0,0,[[0,0],[5.2,0],[4.2,1],[0,1]],X);
+    box(carriage,iron,0,19,0,24,5,34);
+    box(carriage,paint,0,11,22,24,18,8);
+    wheel(carriage,-4,11,28,6);
+    cyl(carriage,steel,7,12,27,3,3,Z);
+    pipe(carriage,black,[[7,12,29],[10,17,31]],.9);
+    ball(carriage,red,10,17,31,1.5);
+    box(cross,steel,0,23,0,17,4,33);
+    cyl(cross,iron,0,23,19,3,6,Z);
+    ring(cross,chrome,0,23,21,3.3,2,2,Z);
+    each(28,(_,a)=>box(cross,black,3.3*Math.cos(rad(a)),23+3.3*Math.sin(rad(a)),21,.22,.22,1.4));
+    wheel(cross,0,23,24,4.5);
+    cyl(post,iron,0,26,0,8,2);
+    box(post,alum,0,28,0,21,3,11);
+    cyl(post,steel,12,28,0,2.1,4,X);
+    wheel(post,15,28,0,3,X);
+    box(post,iron,0,34,0,14,9,14);
+    box(post,steel,0,40,0,15,3,15);
+    for(const k of [-5,0,5]) for(const j of [-5,5]) screw(post,k,42,j,1.2,O);
+    cyl(post,black,0,43,0,2.4,4);
+    pipe(post,chrome,[[0,44,0],[7,46,4],[11,46,7]],.85);
+    ball(post,black,11,46,7,1.65);
+    box(tool,blue,2,-2,10,4,4,20);
+    box(tool,steel,5,-2,17,6,4,4);
+    box(tool,yellow,1,-.4,1.5,2.8,1,2.8,[0,15,0]);
+    screw(tool,1,.1,1.6,.5,O);
+    box(tail,iron,22,19,0,24,5,29);
+    box(tail,paint,22,28,0,21,15,17);
+    cyl(tail,paint,22,37,0,8.5,22,X);
+    turned(tail,steel,0,37,0,[[0,0],[3.6,6],[3.6,8],[5,8],[5,12],[0,12]],X);
+    cyl(tail,chrome,35,37,0,2.5,5,X);
+    wheel(tail,38,37,0,7,X);
+    pipe(tail,steel,[[25,39,5],[25,48,9]],.8);
+    ball(tail,black,25,48,9,1.6);
+    box(panel,iron,-53,15,21,36,10,6);
+    box(panel,yellow,-63,15,24,8,8,1);
+    for(const [x,m] of [[-63,ruby],[-53,green],[-45,red]]) cyl(panel,m,x,15,25,2.6,3,Z);
+    box(panel,iron,0,-6,21,83,2,5);
+    box(panel,yellow,0,-5,21,32,1,5);
+    each(8,i=>box(panel,black,-14+4*i,-4.4,21,1.5,.3,5));
+    model.update=s=>{
+      if(s.process && s.x==null) machineMotion(s,false);
+      const a=s.process?s:{x:20,z:10,spin:0,jaw:0,height:0,high:0,rough:0,fine:0,test:0,bevel:0,out:0};
+      const {x,z,spin,jaw,height,high,rough,fine,test,bevel,out,flight}=a;
+      chuck.matrix=pose(-26,37,0,spin);
+      jaws.forEach((g,i)=>g.matrix=chuck.matrix.rotate(120*i,0,0).translate(0,8.5+jaw,0));
+      key.visible=!s.process || s.step===0 && (out<1 || !!s.fault);
+      key.matrix=s.fault?pose(...flightPath(flight),0,0,-310*flight):pose(-26,53+13*out,0,0,90*(jaw/3),0);
+      key.items[0].material=s.fault?ruby:iron;
+      trail.visible=!!s.fault;
+      const ends=[16-Math.max(8*test,25*rough),16-25*rough,16-25*fine,16-bevel];
+      layers.forEach((g,i)=>g.matrix=pose(-22,37,0,spin).scaleSelf(22+ends[i],1,1));
+      const radius=1-(a.face||0);
+      facing.visible=radius>0;
+      facing.matrix=pose(16.5,37,0,spin).scaleSelf(1,radius,radius);
+      stock.visible=bevel>0;
+      stock.matrix=pose(16-bevel,37,0,spin).scaleSelf(bevel||1,1,1);
+      carriage.matrix=pose(x+6,0,0);
+      cross.matrix=pose(x+8,0,z+12);
+      post.matrix=pose(x+10,0,z+16);
+      model.detail=s.process && s.step>0 ? {point:[x,37,z],size:29,parts:[1,2,4],compact:true} : null;
+      tool.matrix=pose(x,37-height,z);
+      tail.matrix=pose(34-10*high,0,0);
+      focus(s,[[head,[-56,34,19]],[chuck,[4,13,0]],[tool,O],[carriage,[-4,11,28]],
+        [tail,[3,37,0]],[bed,[40,12,18]],[panel,[-63,15,25]]],
+        [[key.visible?key:chuck,[0,12,0]],[tool,O],[tool,O],[layers[1],[1,8,0]],[tool,O],[tool,O]]);
+    };
+  }
+
+  const create={'cnc-mill':mill,lathe,caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':edm};
   create[id]();
   return model;
 }
@@ -8504,10 +8956,140 @@ const instrumentDrawings = (() => {
           tag(176,337,'储丝筒 → 导丝轮')+tag(571,337,'下丝架臂 / 下导轮')+
           tag(827,204,'↑ 切割区','edm-red')+tag(461,392,'沿虚线看穿丝方向 · 两端均固定在筒上','edm-blue-text'));
     }
-    return {machine, process:(i,fault)=>i===0 ? spool() : i<3 ? winding(fault,i===1) : threading(i)};
+    const cues=[
+      [0,'断电清机 · 高频 OFF'],[.025,'调整侧壁双限位挡块'],[.075,'装入 Ø0.18 mm 新钼丝盘'],
+      [.14,'沿 Z 轴移筒 · 留出换向余量'],[.185,'前端盖螺钉压住丝头'],[.2,'插入 L 型摇把'],
+      [.215,'手摇预绕'],[.26,'正在穿：储丝筒 → 后下导轮'],
+      [.31,'正在穿：后下导轮 → 下臂'],[.328,'正在穿：下臂 → 前下导轮'],
+      [.347,'正在穿：前下导轮 → 下导电块'],[.36,'正在穿：前下导轮 → 工件切缝'],
+      [.375,'正在穿：工件切缝 → 上导电块'],[.387,'正在穿：上导电块 → 前上导轮'],
+      [.4,'正在穿：前上导轮 → 上臂'],[.423,'正在穿：上臂 → 后上导轮'],
+      [.437,'正在穿：后上导轮 → 储丝筒'],[.46,'四轮闭环 · 固定回丝端'],
+      [.48,'按床身前左角上丝按钮 · 单层排丝'],[.72,'自动张紧 · 筒柱间张紧轮压丝'],
+      [.81,'近限位按停 · ⚠ 开机前必拔摇把'],
+      [.86,'空载往复换向 · 高频 OFF'],[.93,'冲乳化液 · 确认水柱包丝'],
+      [.952,'高频 ON · 脉冲起割'],[1,'上丝完成 · 高频 ON']
+    ];
+    function cue({progress,step,fault},t) {
+      const text=cues.findLast(([at])=>progress>=at)[1];
+      if(step===1 && progress>=.215) return text+' · '+(3*(progress-.215)/.045).toFixed(1)+' / 3 圈';
+      if(step===3) return fault?'叠丝松圈 · 停机重排':text+' · '+Math.round(t*100)+'%';
+      return text;
+    }
+    function seek({progress,step,fault},t,reduced) {
+      const art=$('.il-art');
+      // 2D 图纸按相同进度显出线圈、丝路和液流，保留原有局部动作示意。
+      if(step===3 && !fault) {
+        art.querySelector('.edm-edge').setAttribute('width',45+506*t);
+        art.querySelector('.edm-feed').setAttribute('transform',`translate(${506*(t-1)} 0)`);
+      }
+      if(step===2) art.querySelector('.edm-route').style.strokeDasharray=(100*t)+' 101';
+      const controls=edmDriveState(progress);
+      if(step===2 || step>=4) {
+        art.querySelector('.edm-pressure').setAttribute('transform',`translate(0 ${7*(1-controls.tight)})`);
+        art.querySelector('.edm-crank').style.visibility=controls.pull===1?'hidden':'visible';
+      }
+      if(step===4) {
+        art.querySelector('.edm-loose').style.opacity=1-controls.tight;
+        art.querySelector('circle.edm-green').setAttribute('r',controls.motor?13:8);
+        art.querySelector('circle.edm-red').setAttribute('r',controls.stop?13:8);
+      }
+      if(!reduced) {
+        for(const animation of art.getAnimations({subtree:true})) {
+          animation.pause();
+          animation.currentTime=t*[4000,3000,8800,4000,1600,6200][step];
+        }
+      }
+      if(step===5) {
+        art.querySelector('.edm-jet').style.visibility=progress>.93?'visible':'hidden';
+        art.querySelector('.edm-spark').style.visibility=controls.pulse?'visible':'hidden';
+      }
+    }
+    return {machine,seek,cue,process:(i,fault)=>i===0 ? spool() : i===1 || i===3 ? winding(fault,i===1) : threading(i)};
   }
 
-  return {caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,
+  function machineSheet(tool) {
+    const mill=tool.id==='cnc-mill';
+    const rect=(x,y,w,h,c='steel')=>line(`M${x} ${y}h${w}v${h}h-${w}Z`,c);
+    const hand=(x,y)=>circle(x,y,21,'paper')+circle(x,y,17)+circle(x,y,5,'grip')+
+      repeat(3,i=>line(`M${x} ${y}l${16*Math.cos(rad(i*120))} ${16*Math.sin(rad(i*120))}`));
+    const parts=mill?[
+      ['床身 / X-Y 滑台',152,381,285,322,rect(190,306,522,40)+rect(340,67,215,238)+
+        repeat(14,i=>rect(355,77+i*15,183,8,'grip'))+part('xy',rect(272,284,352,25,'moving')+
+        repeat(8,i=>line(`M${290+i*44} 284v10h-6v6h18v-6h-6v-10`)))],
+      ['虎钳与毛坯',435,381,431,269,part('vice',rect(324,263,250,20)+rect(349,228,28,35)+
+        part('slide',rect(521,228,28,35))+part('blank',rect(377,212,144,51,'moving')+
+        repeat(7,i=>line(`M${379+19*i} 259l18 -18`,'fine'))))],
+      ['主轴 / BT40',447,36,449,90,part('head',rect(372,94,154,29,'paper')+rect(380,99,138,13,'moving')+
+        line('M404 123h90l-10 15h-70Z','steel')+part('holder',line('M421 138h56v12h-6l-7 15h-30l-7-15h-6Z','steel')+
+        part('probe',rect(437,165,24,20)+part('tip',rect(437,185,24,22,'moving')))+
+        part('flute',rect(437,165,24,42)+repeat(3,i=>line(`M437 ${181+i*12}l24 -15`,'edm-blue')))))],
+      ['圆盘刀库',127,36,230,101,circle(240,139,70,'steel')+circle(240,139,33,'paper')+
+        repeat(12,i=>circle(240+51*Math.cos(rad(i*30)),139+51*Math.sin(rad(i*30)),9,'moving'))+
+        line('M240 139L331 179','reference')+circle(331,179,10,'paper')],
+      ['喷嘴 / 排屑槽',710,381,646,318,part('nozzle',line('M513 113l26 20 -36 43 -13 -8 27 -35 -11 -9Z','moving')+
+        part('cool',line('M495 171L462 206M500 174L469 210','edm-blue')))+repeat(7,i=>line(`M${604+i*13} 315l-10 20`))],
+      ['面板与手轮',790,111,742,154,rect(676,133,115,143)+rect(689,146,89,43,'moving')+
+        repeat(10,i=>rect(692+i%5*17,197+13*Math.floor(i/5),12,8,'paper'))+hand(752,246)+circle(704,244,11,'ruby-ball')],
+      ['防护门锁',708,36,630,86,line('M164 306V60H644V306M177 306V72H632V306')+rect(615,82,26,41,'moving')]
+    ]:[
+      ['主轴箱',106,40,166,142,rect(79,128,172,158)+rect(92,143,145,36,'moving')+
+        repeat(9,i=>line(`M${104+i*15} 149v24`))+hand(127,220)+hand(194,220)],
+      ['三爪卡盘',305,40,285,140,rect(251,147,58,108)+part('jaws',part('jawTop',rect(293,154,35,16,'grip'))+part('jawBottom',rect(293,232,35,16,'grip')))+
+        part('key',line('M275 147V99H243V90H315V99H283V147Z','steel'))+
+        part('shaft',rect(317,169,226,64,'moving'))],
+      ['刀架与外圆刀',505,40,546,223,part('tool',line('M544 201l23 7 18 52h-24Z','moving')+
+        line('M544 201l17 6 -12 12Z','solid')+rect(545,248,81,27)+rect(556,238,59,10,'grip'))],
+      ['拖板与刻度盘',482,387,565,307,part('saddle',rect(522,276,120,42,'moving')+hand(558,301)+circle(613,299,14,'paper'))],
+      ['尾座与顶尖',757,40,735,159,part('tail',rect(695,151,103,129)+rect(653,187,42,28)+line('M653 187l-31 14 31 14Z','steel')+
+        rect(798,197,48,8)+hand(847,201))],
+      ['床身与丝杠',752,387,719,322,rect(73,283,760,50)+rect(96,333,122,16)+rect(686,333,123,16)+
+        rect(86,299,733,14,'paper')+repeat(50,i=>line(`M${90+14*i} 313l9 -14`,'fine'))],
+      ['急停与脚刹',164,387,128,267,rect(89,248,141,31)+circle(110,263,10,'ruby-ball')+circle(141,263,9,'edm-green')+rect(272,337,161,11,'grip')]
+    ];
+    const order=mill?[0,6,3,5,1,4,2]:[5,0,1,4,6,3,2];
+    function sheet(process) {
+      return order.map(i=>{
+        const [name,x,y,u,v,items]=parts[i];
+        return process?items:`<g data-edm-part="${i}">${items}${line(`M${x} ${y+(y<200?8:-22)}L${u} ${v}`,'leader')}${label(x,y,pad(i+1)+' '+name,'small')}</g>`;
+      }).join('')+(mill?line('M449 50V294','guide'):line('M216 201H853','guide'));
+    }
+    function process() {
+      return sheet(true)+(mill?
+        part('zero',line('M424 212H474M449 187V237','tolerance')+circle(449,212,10,'edm-green'))+
+        part('block',rect(423,194,52,18,'moving'))+line('M105 286V223m-7 9 7-9 7 9M105 286h57l-9-7m9 7-9 7','edm-blue')+
+        label(105,208,'Z','small')+label(175,290,'X','small'):
+        part('throw',line('M280 100Q428 2 612 130l-24 -2m24 2-8 -23','edm-tilt'))+
+        line('M547 169V111H629m-10 -7 10 7-10 7','edm-blue')+label(664,118,'+Z','small'))+
+        label(mill?174:460,38,tool.short+' · '+(mill?'主轴正视':'刀路展开示意'),'small')+label(460,393,'','readout');
+    }
+    function seek(s) {
+      const {x,y,step,fault,z}=s;
+      write('readout',s.cue);
+      node('readout').setAttribute('class','readout '+(fault?'edm-red':'edm-blue-text'));
+      if(mill) {
+        move('xy',6*x); move('vice',6*x); move('slide',24*(1-s.clamp)); move('blank',0,-18*(1-s.clamp));
+        const dy=5-6*(y-34);
+        move('head',0,dy); move('nozzle',0,dy); move('holder',0,6*s.lift);
+        show('holder',step>0); show('probe',s.probe); show('flute',!s.probe);
+        move('tip',5*s.offset,fault?-12:0);
+        node('tip path').setAttribute('class',fault?'ruby-ball':'moving');
+        show('zero',s.origin); move('zero',6*x); show('block',s.block); show('cool',s.cut>0);
+      } else {
+        move('jawTop',0,-4*s.jaw); move('jawBottom',0,4*s.jaw);
+        move('tail',-38*s.high); move('saddle',5*(x-16));
+        move('tool',5*(x-16),3.75*z+4*s.height);
+        show('key',step===0 && (fault || s.out<1)); show('throw',fault);
+        node('key').setAttribute('transform',fault?`translate(${327*s.flight} ${95*s.flight*s.flight-90*s.flight}) rotate(60 280 117)`:`translate(0 ${-42*s.out})`);
+        node('key path').setAttribute('class',fault?'ruby-ball':'steel');
+        const a=543-5*Math.max(8*s.test,25*s.rough),b=543-125*s.rough,c=543-125*s.fine;
+        node('shaft path').setAttribute('d',`M317 169H${a}v2H${b}v5H${c}v5H${543-4*s.bevel}L543 ${181+4*s.bevel}V${221-4*s.bevel}L${543-4*s.bevel} 221H${c}v5H${b}v5H${a}v2H317Z`);
+      }
+    }
+    return {machine:()=>sheet(false),process,seek,cue:s=>s.cue,motion:s=>machineMotion(s,mill)};
+  }
+
+  return {'cnc-mill':machineSheet,lathe:machineSheet,caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,
     'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':wireEdm};
 })();
 
@@ -8520,15 +9102,17 @@ function gaugeAdvice(index) {
 
 function renderInstrumentsPage(activeId) {
   const t = instruments.find(item=>item.id===activeId) || instruments[0];
-  const edm = t.id==='wire-edm';
-  const plateLabels = edm ? ['电极丝','参考精度','排丝要求','安全联锁'] : ['分度 / 分辨力','示值误差 MPE','总公差初筛','测力要求'];
-  const sopLabels = edm ? ['断电备丝','排丝穿轮','紧丝校直','试跑起割'] : ['清擦对零','夹持测力','读数判定','保养归位'];
+  const machine = t.kind==='machine';
+  const plateLabels = t.plateLabels || ['分度 / 分辨力','示值误差 MPE','总公差初筛','测力要求'];
+  const sopLabels = t.sopLabels || ['清擦对零','夹持测力','读数判定','保养归位'];
+  const tabs=(title,isMachine)=>`<div><b>${title}</b>${instruments.map((item,i)=>(item.kind==='machine')===isMachine ?
+    `<a href="#instruments/${item.id}" ${item===t ? 'aria-current="page"' : ''}><small>${pad(i+1)}</small>${item.short}</a>` : '').join('')}</div>`;
   const [name,min,max,step,start] = t.range || [];
   const guide = machiningGuides.find(g=>g.id===t.guide);
-  return `<div class="wrap page-wrap instrument-lab" data-tool="${t.id}">
+  return `<div class="wrap page-wrap instrument-lab" data-tool="${t.id}" data-kind="${t.kind || 'gauge'}">
     <div class="il-heading"><a href="#machining">← 机加工艺</a>
       <h1>测量仪器与量具动画实验室</h1><button data-jump="gauge-picker">10:1 量具选型 ↓</button></div>
-    <div class="il-tabs">${instruments.map((item,i)=>`<a href="#instruments/${item.id}" ${item===t ? 'aria-current="page"' : ''}><small>${pad(i+1)}</small>${item.short}</a>`).join('')}</div>
+    <div class="il-tabs">${tabs('精密量具 · 7',false)}${tabs('车间加工设备',true)}</div>
     <div class="il-work">
       <section class="il-board">
         <div class="il-head"><h2>${t.name}</h2>
@@ -8538,7 +9122,7 @@ function renderInstrumentsPage(activeId) {
           </div>
           <button class="il-zoom" aria-pressed="false" hidden>放大图纸 ＋</button>
         </div>
-        ${edm ? `<div class="il-switch edm-view-switch"><button data-edm-view="machine" aria-pressed="true">01 整机结构解剖</button><button data-edm-view="process" aria-pressed="false">02 上丝全程动画</button></div>` : ''}
+        ${machine ? `<div class="il-switch edm-view-switch"><button data-edm-view="machine" aria-pressed="true">01 整机结构解剖</button><button data-edm-view="process" aria-pressed="false">02 全程操作动画</button></div>` : ''}
         <div class="il-stage-3d">
           <div class="cad3d-viewport"></div>
           <div class="cad3d-bar">
@@ -8552,12 +9136,12 @@ function renderInstrumentsPage(activeId) {
           </div>
         </div>
         <div class="il-scroll" hidden tabindex="0" aria-label="仪器原理图，放大后可横向滚动">
-          <svg class="instrument-sheet" role="img" viewBox="0 0 920 420" aria-labelledby="il-title il-desc">
+          <svg class="instrument-sheet" role="img" viewBox="0 0 920 ${machine && t.id!=='wire-edm'?440:420}" aria-labelledby="il-title il-desc">
             <title id="il-title">${t.name} · ${t.task}</title><desc id="il-desc">${t.notes[1]}</desc><g class="il-art"></g>
           </svg>
         </div>
         <div class="il-control">
-          ${edm ? edmControls(t) : ''}
+          ${machine ? machineControls(t) : ''}
           ${t.modes ? `<div class="il-switch">${t.modes.map((m,i)=>`<button data-mode="${i}" aria-pressed="${i===0}">${m}</button>`).join('')}</div>` : ''}
           ${t.range ? `<label class="il-range">${name}<input type="range" min="${min}" max="${max}" step="${step}" value="${start}" aria-label="${name}"><b></b></label>` : ''}
           ${t.id==='micrometer' ? '<button class="il-force" aria-pressed="false">模拟过力 · 薄壁件压缩 0.02 mm</button>' : ''}
@@ -8565,14 +9149,14 @@ function renderInstrumentsPage(activeId) {
       </section>
       <aside class="il-plate"><small>${t.task}</small>
         <output aria-live="polite"><strong></strong><span></span></output>
-        <h3>技术铭牌 <small>${edm ? '教学示例 · 以本机为准' : '教学示例 · 20 °C'}</small></h3>
+        <h3>技术铭牌 <small>${machine ? '教学示例 · 以本机为准' : '教学示例 · 20 °C'}</small></h3>
         <dl>${t.plate.map((val,i)=>`<div><dt>${plateLabels[i]}</dt><dd>${val}</dd></div>`).join('')}</dl>
         <a href="#machining/${t.guide}">${guide.title} →</a>
       </aside>
     </div>
     <div class="ex-cards">${t.notes.map((text,i)=>`<div><b>${['操作红线','工程逻辑','大白话'][i]}</b><p>${text}</p></div>`).join('')}</div>
     <section class="il-sop"><h2>车间操作 · SOP</h2><ol>${t.sop.map((s,i)=>`<li><b>${pad(i+1)}　${sopLabels[i]}</b>${s}</li>`).join('')}</ol></section>
-    ${edm ? edmVideo(t.video) : ''}
+    ${machine ? machineVideo(t) : ''}
     <section id="gauge-picker"><h2>10:1 量具选型决策器</h2>
       <p>分辨力 ≤ 总公差 / 10。双边公差先取上下限之差，跳动用允许峰谷差，位置度用公差带直径。</p>
       <div class="il-switch">${gaugeCases.map(([title],i)=>`<button data-case="${i}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
@@ -8582,32 +9166,32 @@ function renderInstrumentsPage(activeId) {
   </div>`;
 }
 
-function edmVideo(v) {
+function machineVideo({video:v,basis,revision}) {
   return `<section class="edm-video-card">
     <div><h2>${v.title}</h2><small>UP主：${v.uploader} · ${v.durationText} · ${v.bv} · 发布 ${v.pubDate}</small></div>
     <a href="${v.url}" target="_blank" rel="noopener">前往 B 站观看原视频 ↗</a>
-    <p>本页流程拆解依据视频主题《${v.title}》及快走丝电火花线切割机（WEDM-HS）标准车间上丝规程整理，不虚构原视频未核实的逐字口播或时间码；实际操作请结合原视频与本机说明书。</p>
+    <p>本页流程拆解依据视频主题《${v.title}》及${basis}整理，不虚构原视频未核实的逐字口播或时间码；实际操作请结合原视频与本机说明书。${revision || ''}</p>
   </section>`;
 }
 
-function edmControls(tool) {
+function machineControls(tool) {
   const choices = (key,items) => items.map(([name],i)=>
     `<button data-edm-${key}="${i}" aria-pressed="${!i}">${pad(i+1)} ${name}</button>`).join('');
   return `<div class="il-switch edm-parts">${choices('part',tool.parts)}</div>
     <div class="edm-process" hidden>
       <div class="edm-timeline">
         <div class="il-switch edm-transport">
-          <button data-edm-nav="auto" aria-pressed="false">播放全程上丝</button>
+          <button data-edm-nav="auto" aria-pressed="false">播放全程</button>
           <button data-edm-speed aria-label="切换 1× / 0.5× 慢放" aria-pressed="false">1×</button>
           <button data-edm-follow aria-pressed="true">跟随镜头</button>
         </div>
         <span class="edm-status"></span>
-        <input type="range" class="edm-scrubber" min="0" max="100" step="0.5" value="0" aria-label="上丝全程进度">
+        <input type="range" class="edm-scrubber" min="0" max="100" step="0.5" value="0" aria-label="全程操作进度">
       </div>
       <div class="il-switch edm-steps">${choices('step',tool.steps)}</div>
       <div class="il-switch edm-quality" hidden>
-        <button data-edm-fault="0" aria-pressed="true">平整单层排丝 ✓</button>
-        <button data-edm-fault="1" aria-pressed="false">叠丝松圈卡断 ✗</button>
+        <button data-edm-fault="0" aria-pressed="true">${tool.fault[1]}</button>
+        <button data-edm-fault="1" aria-pressed="false">${tool.fault[2]}</button>
       </div>
       <div class="il-switch edm-nav">
         <button data-edm-nav="prev">上一步</button><button data-edm-nav="next">下一步</button>
@@ -8615,26 +9199,12 @@ function edmControls(tool) {
     </div>`;
 }
 
-function mountWireEdm(lab,tool,drawing,signal,reduced,syncModel) {
+function mountMachineLab(lab,tool,drawing,signal,reduced,syncModel) {
   const art=$('.il-art'), auto=$('[data-edm-nav="auto"]'), slider=$('.edm-scrubber');
   const speed=$('[data-edm-speed]'), follow=$('[data-edm-follow]'), status=$('.edm-status');
   const selected=key=>+lab.querySelector(`button[data-edm-${key}][aria-pressed=true]`).getAttribute('data-edm-'+key);
   const pressed=b=>b.getAttribute('aria-pressed')==='true';
-  const breaks=[0,.14,.28,.52,.74,.88], previews=[0,.245,.4,.63,.82,.96];
-  const cameras=[[47,25,.95],[29,20,.93],[32,27,.94],[9,12,.96],[-23,19,.94],[15,18,.94]];
-  const cues=[
-    [0,'断电清机 · 高频 OFF'],[.025,'调整侧壁双限位挡块'],[.075,'装入 Ø0.18 mm 新钼丝盘'],
-    [.14,'沿 Z 轴移筒 · 留出换向余量'],[.185,'前端盖螺钉压住丝头'],[.2,'插入 L 型摇把'],
-    [.215,'手摇预绕'],[.28,'按床身前左角上丝按钮 · 单层排丝'],[.52,'正在穿：储丝筒 → 后下导轮'],
-    [.57,'正在穿：后下导轮 → 下臂'],[.588,'正在穿：下臂 → 前下导轮'],
-    [.607,'正在穿：前下导轮 → 下导电块'],[.62,'正在穿：前下导轮 → 工件切缝'],
-    [.635,'正在穿：工件切缝 → 上导电块'],[.647,'正在穿：上导电块 → 前上导轮'],
-    [.66,'正在穿：前上导轮 → 上臂'],[.683,'正在穿：上臂 → 后上导轮'],
-    [.697,'正在穿：后上导轮 → 储丝筒'],[.72,'四轮闭环 · 固定回丝端'],[.74,'自动张紧 · 筒柱间张紧轮压丝'],
-    [.81,'近限位按停 · ⚠ 开机前必拔摇把'],
-    [.88,'空载往复换向 · 高频 OFF'],[.93,'冲乳化液 · 确认水柱包丝'],
-    [.952,'高频 ON · 脉冲起割'],[1,'上丝完成 · 高频 ON']
-  ];
+  const {breaks,previews,cameras}=tool, faultStep=tool.fault[0];
   let process=pressed($('[data-edm-view=process]')), part=selected('part'), fault=selected('fault');
   let progress=+slider.value/100, step, frame=0, last, previous='', live=slider.dataset.live==='true';
   function press(key,value) {
@@ -8643,14 +9213,15 @@ function mountWireEdm(lab,tool,drawing,signal,reduced,syncModel) {
   }
   function draw() {
     step=breaks.findLastIndex(n=>progress>=n);
-    if(step!==2) fault=0;
-    const jam=process && step===2 && fault;
+    if(step!==faultStep || !process) fault=0;
+    const state={process,part,step,fault,progress,playing:!!frame,live:live&&!reduced};
+    if(process) drawing.motion?.(state);
     const key=process?'step'+step+fault:'part'+part;
     if(key!==previous) {
       previous=key;
       $('.edm-parts').hidden=process;
       $('.edm-process').hidden=!process;
-      $('.edm-quality').hidden=step!==2;
+      $('.edm-quality').hidden=step!==faultStep;
       press('view',process?'process':'machine');
       if(process) {
         art.innerHTML=drawing.process(step,fault);
@@ -8664,59 +9235,32 @@ function mountWireEdm(lab,tool,drawing,signal,reduced,syncModel) {
       }
       const index=process?step:part;
       const [name,detail,check,hint]=(process?tool.steps:tool.parts)[index];
-      const note=jam?'叠丝松圈，换向时易挤伤卡断钼丝。停机断电后重新排丝。':check;
+      const note=fault?tool.fault[3]:check;
       $('.il-plate strong').textContent=pad(index+1)+' '+name;
-      $('.il-plate output span').innerHTML=`${detail}<b class="${jam || process && step>=4 ? 'edm-red' : ''}">${note}</b>${hint || ''}`;
+      $('.il-plate output span').innerHTML=`${detail}<b class="${fault || check.includes('⚠') || note.includes('急救') ? 'edm-red' : ''}">${note}</b>${hint || ''}`;
       $('#il-desc').textContent=[name,detail,note,hint].join(' ');
     }
     if(process) {
       const percent=Math.floor(progress*200+1e-7)/2;
       slider.value=percent;
       slider.dataset.live=live;
-      let cue=cues.findLast(([at])=>progress>=at)[1];
-      if(step===1 && progress>=.215) cue+=' · '+(3*(progress-.215)/.065).toFixed(1)+' / 3 圈';
-      if(step===2) cue=jam?'叠丝松圈 · 停机重排':cue+' · '+Math.round((progress-.28)/.24*100)+'%';
+      const t=(progress-breaks[step])/((breaks[step+1]??1)-breaks[step]);
+      const cue=drawing.cue(state,t);
       const text=percent+'% · '+cue;
       if(status.textContent!==text) {
         status.textContent=text;
-        status.classList.toggle('edm-warning',!!jam || cue.includes('⚠'));
+        status.classList.toggle('edm-warning',!!fault || cue.includes('⚠'));
         slider.setAttribute('aria-valuetext',text);
       }
-      // 2D 图纸按相同进度显出线圈、丝路和液流，保留原有局部动作示意。
-      const t=(progress-breaks[step])/((breaks[step+1]??1)-breaks[step]);
-      if(step===2 && !fault) {
-        art.querySelector('.edm-edge').setAttribute('width',45+506*t);
-        art.querySelector('.edm-feed').setAttribute('transform',`translate(${506*(t-1)} 0)`);
-      }
-      if(step===3) art.querySelector('.edm-route').style.strokeDasharray=(100*t)+' 101';
-      const controls=edmDriveState(progress);
-      if(step>=3) {
-        art.querySelector('.edm-pressure').setAttribute('transform',`translate(0 ${7*(1-controls.tight)})`);
-        art.querySelector('.edm-crank').style.visibility=controls.pull===1?'hidden':'visible';
-      }
-      if(step===4) {
-        art.querySelector('.edm-loose').style.opacity=1-controls.tight;
-        art.querySelector('circle.edm-green').setAttribute('r',controls.motor?13:8);
-        art.querySelector('circle.edm-red').setAttribute('r',controls.stop?13:8);
-      }
-      if(!reduced && !$('.il-scroll').hidden) {
-        for(const animation of art.getAnimations({subtree:true})) {
-          animation.pause();
-          animation.currentTime=t*[4000,3000,4000,8800,1600,6200][step];
-        }
-      }
-      if(step===5) {
-        art.querySelector('.edm-jet').style.visibility=progress>.93?'visible':'hidden';
-        art.querySelector('.edm-spark').style.visibility=controls.pulse?'visible':'hidden';
-      }
+      drawing.seek(state,t,reduced);
     }
-    syncModel({process,part,step,fault,progress,playing:!!frame,live:live&&!reduced},
+    syncModel(state,
       frame && pressed(follow)?cameras[step]:null);
   }
   function stop() {
     cancelAnimationFrame(frame);
     frame=0;
-    auto.textContent='播放全程上丝';
+    auto.textContent='播放全程';
     auto.setAttribute('aria-pressed','false');
   }
   function tick(now) {
@@ -8727,7 +9271,7 @@ function mountWireEdm(lab,tool,drawing,signal,reduced,syncModel) {
     draw();
   }
   auto.disabled=reduced;
-  auto.title=reduced?'减弱动态已开启，请拖动时间轴':'从当前位置播放至起割';
+  auto.title=reduced?'减弱动态已开启，请拖动时间轴':'从当前位置播放至结束';
   slider.addEventListener('input',()=>{
     stop();
     live=false;
@@ -8775,7 +9319,7 @@ function mountWireEdm(lab,tool,drawing,signal,reduced,syncModel) {
 function mountInstrumentsLab(signal, reduced) {
   const lab = $('.instrument-lab');
   const tool = instruments.find(t=>t.id===lab.dataset.tool);
-  const drawing = instrumentDrawings[tool.id]();
+  const drawing = instrumentDrawings[tool.id](tool);
   const input = $('.il-range input'), force = $('.il-force');
   const stage=$('.il-stage-3d'), bar=$('.cad3d-bar'), explode=$('[data-explode]');
   let viewer, state;
@@ -8793,7 +9337,7 @@ function mountInstrumentsLab(signal, reduced) {
   }
   function releaseCamera() {
     markView(null);
-    if(tool.id==='wire-edm') {
+    if(tool.kind==='machine') {
       $('[data-edm-follow]').setAttribute('aria-pressed','false');
       state.camera=null;
     }
@@ -8807,6 +9351,7 @@ function mountInstrumentsLab(signal, reduced) {
       viewer=null;
     } else if(!viewer) {
       viewer=createCad3DViewer($('.cad3d-viewport'),{
+        onPart:i=>lab.querySelector(`button[data-edm-part="${i}"]`).click(),
         model:buildInstrument3D(tool.id),name:tool.name,onOrbit:releaseCamera,onLoss:()=>bar.hidden=true
       });
       bar.hidden=!!viewer.unavailable;
@@ -8849,7 +9394,7 @@ function mountInstrumentsLab(signal, reduced) {
     }
     if (force && !pressure) play('.ratchet',Array.from({length:7},(_,i)=>({transform:`translateY(${i%2 ? -5 : 0}px)`})),540);
   }
-  if (tool.id==='wire-edm') mountWireEdm(lab,tool,drawing,signal,reduced,syncModel);
+  if (tool.kind==='machine') mountMachineLab(lab,tool,drawing,signal,reduced,syncModel);
   else {
     $('.il-art').innerHTML = drawing.html;
     update();
