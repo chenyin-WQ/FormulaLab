@@ -125,8 +125,8 @@ function toolRow(i) {
 
 // 构建全局搜索索引（覆盖 6 大内容池）
 const searchIndex = [
-  ['instruments','测量仪器与量具动画实验室','机加工艺','7 大仪器 · 10:1 量具选型','计量 公差 量具选型 10:1'],
-  ...instruments.map(t=>['instruments/'+t.id,t.name,'量具动画',t.task,t.keywords]),
+  ['instruments','测量仪器与量具动画实验室','机加工艺',`${instruments.length} 大仪器 · 10:1 量具选型`,'计量 公差 量具选型 10:1'],
+  ...instruments.map(t=>['instruments/'+t.id,t.name,'量具动画',t.task,t.keywords,t.id.replaceAll('-',' ')]),
   ['quiz','静态设计答辩 · 裁判快问快答','答辩自测','8 大系统 · 20 道模拟题 · 错题重做','quiz 快问快答 静态答辩 模拟答辩 错题本 刷题'],
   ['onboarding','新队员 7 天零基础入队通关路线图','学习路线','每天三步，完成自检后打卡','7天 七天 新人 萌新 打卡'],
   ['series','全流程专题合集','视频课堂','车架 · 空动 · 悬架 · 电车 · 制动与轮边 · 机加工艺','全部专题 系列动画 工作室'],

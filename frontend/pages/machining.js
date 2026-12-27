@@ -12,7 +12,7 @@ function machiningStrip() {
   return `<section class="wrap mach-strip">
     <div class="mach-cover" style="background-image:var(--img-mach-l1)"><b>WORKSHOP　/　01—04</b></div>
     <div><h2>车间·机加工艺</h2><div class="mach-options">${layerKeys.map((k,i) =>
-      `<a href="#machining/${k}">${k} · ${['选工艺','做设计','挑材料','进车间'][i]}</a>`).join('')}<a href="#instruments">量具动画实验室 →</a></div></div>
+      `<a href="#machining/${k}">${k} · ${['选工艺','做设计','挑材料','进车间'][i]}</a>`).join('')}<a href="#instruments">量具动画实验室 · ${instruments.length} 大仪器 →</a></div></div>
     <a class="primary" href="#machining">进入机加工艺模块 →</a></section>`;
 }
 
@@ -67,6 +67,7 @@ document.addEventListener('click', e => {
 });
 
 function machiningDetail(g) {
+  const related = instruments.filter(t=>t.guide===g.id);
   const wf = seriesWorkflows.machining;
   const stages = wf.stages.filter(s=>s.machiningRefs.includes(g.id));
   const first = stages[0];
@@ -83,8 +84,8 @@ function machiningDetail(g) {
       </div>
     </section>
     <article class="mach-detail">
-      ${['m-06','m-07','m-14'].includes(g.id) ? `<div class="mach-options">量具实操
-        ${instruments.filter(t=>t.guide===g.id).map(t=>`<a href="#instruments/${t.id}">${t.short} →</a>`).join('')}</div>` : ''}
+      ${related.length ? `<div class="mach-options">车间实操
+        ${related.map(t=>`<a href="#instruments/${t.id}">${t.short} →</a>`).join('')}</div>` : ''}
       <h2>工程规则</h2><div class="mach-rules">${machTable(['检查对象','判定依据','加工与验证'],g.rules.map(r=>[r.metric,r.value,r.note]))}</div>
       <h2>常见误区</h2><div class="mach-pitfalls">${g.pitfalls.map(p=>`<div><b>别这么做</b>${p.bad}</div><div><b>应该这么做</b>${p.good}</div>`).join('')}</div>
       <h2>车间自检</h2><div class="mach-checklist">${g.checklist.map(t=>`<label><input type="checkbox"> ${t}</label>`).join('')}</div>

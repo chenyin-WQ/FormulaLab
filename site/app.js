@@ -1,6 +1,6 @@
 'use strict';
 const mediaCredits = [{"filename": "vol-01.webp", "slot": "vol-01", "sourceType": "scraped_real", "credit": "图源：Oxford Brookes Racing / Formula Student", "sourceUrl": "https://fluidjobs.com/blog/how-formula-student-innovates-beyond-f1", "dimensions": [760, 428], "bytes": 48856, "pos": "center 45%"}, {"filename": "vol-02.webp", "slot": "vol-02", "sourceType": "scraped_real", "credit": "图源：Bradley University Formula SAE", "sourceUrl": "http://cegt401.bradley.edu/projects/2011-2012/FSAE/2012FSAE/mainpage.html", "dimensions": [760, 428], "bytes": 39576, "pos": "center 55%"}, {"filename": "vol-03.webp", "slot": "vol-03", "sourceType": "scraped_real", "credit": "图源：LiU Formula Student", "sourceUrl": "https://liuformulastudent.se/about", "dimensions": [760, 428], "bytes": 25644, "pos": "center 48%"}, {"filename": "vol-04.webp", "slot": "vol-04", "sourceType": "generated_nano_banana", "credit": "AI 生成示意图（Nano Banana）", "sourceUrl": "", "dimensions": [760, 428], "bytes": 31434, "pos": "center 50%"}, {"filename": "vol-05.webp", "slot": "vol-05", "sourceType": "scraped_real", "credit": "图源：Pexels 34277926", "sourceUrl": "https://www.pexels.com/photo/34277926/", "dimensions": [760, 428], "bytes": 22106, "pos": "center 50%"}, {"filename": "vol-06.webp", "slot": "vol-06", "sourceType": "generated_nano_banana", "credit": "AI 生成示意图（Nano Banana）", "sourceUrl": "", "dimensions": [760, 428], "bytes": 57888, "pos": "center 42%"}, {"filename": "vol-07.webp", "slot": "vol-07", "sourceType": "scraped_real", "credit": "图源：FSAE Hybrid Drivetrain Archive", "sourceUrl": "https://cargocollective.com/jingyisu/SAE-Hybrid-Formula-Team-Drive-train-design", "dimensions": [760, 428], "bytes": 36450, "pos": "center 50%"}, {"filename": "vol-08.webp", "slot": "vol-08", "sourceType": "scraped_real", "credit": "图源：ETH Zürich AMZ Racing / MotorBiscuit", "sourceUrl": "https://www.motorbiscuit.com/first-team-to-set-0-60-mph-record-under-1-second-is-not-who-youd-expect/", "dimensions": [760, 428], "bytes": 15922, "pos": "45% 48%"}, {"filename": "vol-09.webp", "slot": "vol-09", "sourceType": "scraped_real", "credit": "图源：Formlabs Formula Student", "sourceUrl": "https://formlabs.com/blog/tu-berlin-formula-student/", "dimensions": [760, 428], "bytes": 58150, "pos": "center 52%"}, {"filename": "vol-10.webp", "slot": "vol-10", "sourceType": "scraped_real", "credit": "图源：Škoda Motorsport Formula Student", "sourceUrl": "https://www.skoda-motorsport.com/cs/formule-student-kdyz-se-studenti-uci-stavbou-zavodnich-vozu/", "dimensions": [760, 428], "bytes": 36766, "pos": "center 52%"}, {"filename": "mach-l1.webp", "slot": "mach-l1", "sourceType": "scraped_real", "credit": "图源：CNC Rush", "sourceUrl": "https://cncrush.com/the-benefits-of-5-axis-cnc-machining-for-complex-parts/", "dimensions": [800, 450], "bytes": 29058, "pos": "center 46%"}, {"filename": "mach-l2.webp", "slot": "mach-l2", "sourceType": "scraped_real", "credit": "图源：Uneed Precision Manufacturing", "sourceUrl": "https://www.uneedpm.com/cnc-machine-tool-calibration-how-to-avoid-scrap-ensure-machining-precision/", "dimensions": [800, 450], "bytes": 20266, "pos": "center 44%"}, {"filename": "mach-l3.webp", "slot": "mach-l3", "sourceType": "scraped_real", "credit": "图源：CNC Rush", "sourceUrl": "https://cncrush.com/aluminum-anodizing-a-step-by-step-guide/", "dimensions": [800, 450], "bytes": 26512, "pos": "center 50%"}, {"filename": "mach-l4.webp", "slot": "mach-l4", "sourceType": "generated_nano_banana", "credit": "AI 生成示意图（Nano Banana）", "sourceUrl": "", "dimensions": [800, 450], "bytes": 23006, "pos": "center 50%"}, {"filename": "cover-articles.webp", "slot": "cover-articles", "sourceType": "scraped_real", "credit": "图源：CAD Engineering Workstation", "sourceUrl": "https://www.primaverse.com/post/the-role-of-cad-drafting-in-modern-engineering", "dimensions": [960, 540], "bytes": 50110, "pos": "center 45%"}, {"filename": "cover-tools.webp", "slot": "cover-tools", "sourceType": "scraped_real", "credit": "图源：Motorsport Telemetry Wall / koala.sh", "sourceUrl": "https://enginestories.com/sport/how-telemetry-is-used-in-race-strategy/", "dimensions": [960, 540], "bytes": 63550, "pos": "center 42%"}, {"filename": "cover-videos.webp", "slot": "cover-videos", "sourceType": "scraped_real", "credit": "图源：University of Southampton Formula Student", "sourceUrl": "https://www.southampton.ac.uk/engineering/news/2019/07/30-international-formula-student-comp.page", "dimensions": [960, 540], "bytes": 86088, "pos": "center 58%"}, {"filename": "route-1.webp", "slot": "route-1", "sourceType": "scraped_real", "credit": "图源：Elon University Formula Electric", "sourceUrl": "https://www.elon.edu/u/news/2023/11/17/students-build-electric-formula-1-racecar-in-new-elon-engineering-program/", "dimensions": [720, 405], "bytes": 38514, "pos": "center 36%"}, {"filename": "route-2.webp", "slot": "route-2", "sourceType": "scraped_real", "credit": "图源：ULL Formula Student / Diario de Avisos", "sourceUrl": "https://diariodeavisos.elespanol.com/2022/08/ull-formula-student/", "dimensions": [720, 405], "bytes": 64900, "pos": "center 50%"}, {"filename": "route-3.webp", "slot": "route-3", "sourceType": "scraped_real", "credit": "图源：Formula Student Netherlands", "sourceUrl": "https://www.formula-student.nl/job-category/judging-engineering-design/", "dimensions": [720, 405], "bytes": 23024, "pos": "center 35%"}, {"filename": "cover-resources.webp", "slot": "cover-resources", "sourceType": "scraped_real", "credit": "图源：ETH Zürich AMZ Racing", "sourceUrl": "https://mavt.ethz.ch/news-and-events/d-mavt-news/2026/01/amz-reaches-number-1-in-formula-student-world-rankings.html", "dimensions": [960, 540], "bytes": 78624, "pos": "center 42%"}, {"filename": "insp-tilt.webp", "slot": "insp-tilt", "sourceType": "scraped_real", "credit": "图源：ETH Zürich AMZ Racing", "sourceUrl": "https://mavt.ethz.ch/news-and-events/events/focus-rollout/focus-rollout-2024/formula-student-electric.html", "dimensions": [760, 428], "bytes": 38462, "pos": "center 52%"}, {"filename": "insp-brake.webp", "slot": "insp-brake", "sourceType": "scraped_real", "credit": "图源：Ü Motorsport URJC Madrid", "sourceUrl": "https://u-motorsport.urjc.es/?page_id=365", "dimensions": [760, 428], "bytes": 58398, "pos": "45% 56%"}, {"filename": "insp-egress.webp", "slot": "insp-egress", "sourceType": "scraped_real", "credit": "图源：HERE / Formula Student", "sourceUrl": "https://www.here.com/learn/blog/formula-student-beats-pro-racing", "dimensions": [760, 428], "bytes": 56076, "pos": "center 48%"}, {"filename": "insp-scrut.webp", "slot": "insp-scrut", "sourceType": "scraped_real", "credit": "图源：IMechE Formula Student UK", "sourceUrl": "https://www.imeche.org/news/news-article/formula-student-2025-scrutineering-queue", "dimensions": [760, 428], "bytes": 56428, "pos": "center 48%"}];
-const importRules = {"catalogAids": {"BV19BuC6BEHE": 117080271685607, "BV1VH4y1P72u": 1053753220, "BV1VqKw67ERR": 116939426892520, "BV1n7411A7Z6": 90232308, "BV1Mm411Q7HU": 1900754714, "BV1mV4y1o72n": 867868253, "BV157411a7Dc": 87287840, "BV1t7411e7Jr": 84570529, "BV1XTC8zwEfr": 117751226112325, "BV1ua4y1U73i": 663581270, "BV144411D7SX": 63677400, "BV1nod3BuENe": 116539122522896, "BV1atz4B4E8q": 115955762074057, "BV1GG4y1a7u8": 814523924, "BV1NS4y1o7fM": 723267397, "BV1fJ411y7dN": 78816246, "BV19W411578p": 22497603, "BV1EjSszGE7A": 117839591637918, "BV18A4m1L7h7": 1100086114, "BV1EjSszGEjG": 117839591637967, "BV1wrFuzjE9P": 116001781848687, "BV1Tq4y1h7JJ": 593602166, "BV13V41197Xi": 411501558, "BV1jFAeeXEj6": 114025409157124, "BV1YK4y1m7Pq": 930006695, "BV1dJ411k7o8": 78946072, "BV1gQ4y1M79o": 710041084, "BV1JWmhYyEkq": 113470787818073, "BV1rz17YuEhb": 113385375012907, "BV14g3g6iEeu": 116980615026456, "BV1Cj411f7wk": 91064758}, "token": "(?<![A-Za-z0-9_.])(?:(?:https?://)?(?:[\\w-]+\\.)*bilibili\\.com/video/)?(?:(BV[A-Za-z0-9]{10})|av([1-9][0-9]{0,14}))(?![A-Za-z0-9])|(?<![A-Za-z0-9_.])(?:https?://)?b23\\.tv/([A-Za-z0-9_-]+)", "episode": "第[0-9]{1,3}期|(?<![0-9])[0-9]{2,3}(?![0-9])", "stageChapters": {"powertrain": [1, 6, 6, 6, 6, 7], "testing": [8, 10, 10, 10, 2, 10], "machining": [2, 2, 7, 2, 2, 2], "braking": [5, 5, 5, 7, 7, 5], "ev": [8, 8, 8, 8, 8, 8], "chassis": [2, 2, 2, 2, 2, 2, 2, 2], "aero": [9, 9, 9, 9, 9, 9], "suspension": [3, 4, 4, 4, 4, 10]}, "groups": [["广东工业大学 E12|臻电日记", "广东工业大学 E12 · FSEC 2024 赛项全录"], ["八字绕环|高速避障|耐久测试", "国内车队赛道实战"], ["车辆测试和调校|驾驶员和底盘汇报|设计评审|设计冻结|换代风险", "OptimumG 调校与国际设计评审"], ["Fury电气组|Bobb1y灬", "Fury 电气组 2024 全体培训"], ["FSG Academy.*电气车检|EESC-USP.*遥测", "国际车检与遥测实操"], ["开赛车的工程师|飙狂男", "开赛车的工程师"], ["差速器|LSD|轮毂|轮边|轴承|预载", "轮边总成、轮毂与差速器"], ["制动|平衡杆|双回路|主缸|卡钳|四轮抱死", "制动系统设计与安全校核"], ["OptimumG|葉湘倫的秘密", "OptimumG 悬架与轮胎研讨会"], ["赛博算命|战术二狗子", "FSAE 空动【赛博算命】第一季"], ["莞翎", "莞翎车队【01–08】"], ["车架速成|sleepy-beluga", "FSAE 车架速成"], ["从零开始画赛车09|天印泠风", "车队入门与建模"], ["从零开始画赛车", "从零开始画赛车"]], "stages": [["powertrain", 1, "发动机定位|动力总成定位|发动机悬置|电机悬置"], ["powertrain", 4, "冷却散热分析|散热器.*(CFD|多孔介质)|水箱.*边界条件"], ["powertrain", 3, "水箱散热|三工况热负荷|低速绕桩|高速全油门|原地怠速|散热风扇"], ["powertrain", 6, "耐久热平衡|链条.*(张紧|松紧|调节)|链传动"], ["powertrain", 2, "冷却系统|冷却循环|节温器"], ["powertrain", 5, "进气限流|限流阀|发动机进气|排气歧管|排气布局"], ["testing", 1, "测试计划|数采|车辆测试和调校|驾驶员和底盘汇报|传感器布置"], ["testing", 2, "八字绕环|八字环绕|Skidpad|动态赛项"], ["testing", 3, "高速避障|Autocross|圈速分段|G-G 图|G-G图"], ["testing", 4, "耐久测试|耐久赛|22 *km *耐久|Endurance|换车手"], ["testing", 5, "设计答辩|设计评审|设计冻结"], ["testing", 6, "赛季复盘|换代风险|队员留任|E12的征程"], ["machining", 6, "三坐标|千分尺|游标卡尺|首件检验|外协报价"], ["machining", 3, "公差配合|公差与配合|形位公差|GD&T|位置度|H7/[gkp]6"], ["machining", 2, "DFM|可制造性|结构工艺性|刀柄干涉|内圆角"], ["machining", 4, "阳极氧化|6061|7075|4130|热处理"], ["machining", 5, "六点定位|对称退焊|氩弧焊|TIG焊|机床夹具"], ["machining", 1, "机加工|CNC|五轴加工|水刀切割"], ["ev", 2, "安全回路|SDC|IMD|急停|互锁|电气车检|BOTS|E-Stop"], ["ev", 3, "预充电?|(?<![a-z])AIR(?![a-z])"], ["ev", 4, "电池箱|电池介绍|BMS"], ["ev", 5, "APPS|BSPD|VCU"], ["ev", 6, "DBC|(?<![a-z])CAN(?![a-z])|V *字?[型形] *开发|遥测|淋雨测试"], ["ev", 1, "TSAL|HVD|高低压隔离|高压隔离|电车三电|Fury电气组"], ["braking", 6, "四轮抱死|制动车检|急刹测试"], ["braking", 5, "差速器|LSD|预载|传动"], ["braking", 4, "轮边|轮毂|轴承"], ["braking", 3, "卡钳|制动盘|热容|制动底板|踏板盒"], ["braking", 2, "平衡杆|双回路|主缸|制动计算"], ["braking", 1, "制动科普|制动分配|制动力分配|制动系统|制动载荷"], ["aero", 5, "压力中心|气动平衡|CoP|尾翼|后翼|推头|过转"], ["aero", 4, "扩散器|侧箱|底板|喉道|文丘里|散热通道|diffuser"], ["aero", 3, "端板|外洗|前轮尾流|前翼|front wing"], ["aero", 2, "缝隙流|多段翼|翼型|襟翼|slot gap|airfoil|空套01|空套建模|从零开始画赛车09"], ["aero", 6, "CFD|毛线|滑行|风洞|赛道标定|y\\+"], ["aero", 1, "空套|空动|空气动力|赛博算命|规则盒|下压力|风阻|aero"], ["suspension", 6, "ADAMS|最大发挥赛车性能|调校|驾驶|性能工程|胎温"], ["suspension", 4, "阿克曼|主销|悬架转向"], ["braking", 4, "立柱"], ["suspension", 5, "摇臂|杠杆比|阻尼|偏频|推杆|拉杆"], ["suspension", 2, "载荷转移|侧倾中心"], ["suspension", 3, "双叉臂|双横臂|运动学|瞬心|外倾"], ["suspension", 1, "轮胎|摩擦圆|载荷敏感性|车辆动态"], ["suspension", 3, "悬架|悬挂"], ["chassis", 8, "拓扑|车架轻量化|车检闭环"], ["chassis", 7, "极限工况|急转弯|紧急制动|弯曲工况|强度校核"], ["chassis", 6, "扭转刚度|弯曲刚度|刚度标定|抗扭"], ["chassis", 5, "模态|有限元|梁单元|振型|FEA"], ["chassis", 4, "夹具|焊接|焊装|坡口|剖口|车架加工|鱼嘴|车架速成03"], ["chassis", 2, "RAMSIS|座椅|头枕|人机|人体优化|坐姿|从零开始画赛车1[012]"], ["chassis", 3, "线框|硬点|基座标|基坐标|车架建模|CATIA|从零开始画赛车|车架速成0[12]"], ["braking", 6, "车检"], ["chassis", 1, "车架|防滚|保护笼|座舱|桁架|主环|chassis|SES"]], "chapters": [[4, "悬架|悬挂|转向|减振|双横臂"], [5, "制动|刹车|卡钳"], [6, "发动机|进气|排气|燃油"], [7, "传动|差速器|变速|半轴"], [8, "电控|电子|线束|数采|单片机|电池|电机|CAN总线"], [3, "车辆动力学|赛车动力学|轮胎|载荷转移|抓地"], [10, "驾驶|车手|测试|试车|赛道"], [1, "整车|总体|总布置|FSAE|FSCC"]], "seasonStages": [1, 3, 3, 4, 4, 5, 5, 6, 6]};
+const importRules = {"catalogAids": {"BV19BuC6BEHE": 117080271685607, "BV1VH4y1P72u": 1053753220, "BV1VqKw67ERR": 116939426892520, "BV1n7411A7Z6": 90232308, "BV1Mm411Q7HU": 1900754714, "BV1mV4y1o72n": 867868253, "BV157411a7Dc": 87287840, "BV1t7411e7Jr": 84570529, "BV1XTC8zwEfr": 117751226112325, "BV1ua4y1U73i": 663581270, "BV144411D7SX": 63677400, "BV1nod3BuENe": 116539122522896, "BV1atz4B4E8q": 115955762074057, "BV1GG4y1a7u8": 814523924, "BV1NS4y1o7fM": 723267397, "BV1fJ411y7dN": 78816246, "BV19W411578p": 22497603, "BV1EjSszGE7A": 117839591637918, "BV18A4m1L7h7": 1100086114, "BV1EjSszGEjG": 117839591637967, "BV1wrFuzjE9P": 116001781848687, "BV1Tq4y1h7JJ": 593602166, "BV13V41197Xi": 411501558, "BV1jFAeeXEj6": 114025409157124, "BV1YK4y1m7Pq": 930006695, "BV1dJ411k7o8": 78946072, "BV1gQ4y1M79o": 710041084, "BV1JWmhYyEkq": 113470787818073, "BV1rz17YuEhb": 113385375012907, "BV14g3g6iEeu": 116980615026456, "BV1Cj411f7wk": 91064758}, "token": "(?<![A-Za-z0-9_.])(?:(?:https?://)?(?:[\\w-]+\\.)*bilibili\\.com/video/)?(?:(BV[A-Za-z0-9]{10})|av([1-9][0-9]{0,14}))(?![A-Za-z0-9])|(?<![A-Za-z0-9_.])(?:https?://)?b23\\.tv/([A-Za-z0-9_-]+)", "episode": "第[0-9]{1,3}期|(?<![0-9])[0-9]{2,3}(?![0-9])", "stageChapters": {"powertrain": [1, 6, 6, 6, 6, 7], "testing": [8, 10, 10, 10, 2, 10], "machining": [2, 2, 7, 2, 2, 2], "braking": [5, 5, 5, 7, 7, 5], "ev": [8, 8, 8, 8, 8, 8], "chassis": [2, 2, 2, 2, 2, 2, 2, 2], "aero": [9, 9, 9, 9, 9, 9], "suspension": [3, 4, 4, 4, 4, 10]}, "groups": [["广东工业大学 E12|臻电日记", "广东工业大学 E12 · FSEC 2024 赛项全录"], ["八字绕环|高速避障|耐久测试", "国内车队赛道实战"], ["车辆测试和调校|驾驶员和底盘汇报|设计评审|设计冻结|换代风险", "OptimumG 调校与国际设计评审"], ["Fury电气组|Bobb1y灬", "Fury 电气组 2024 全体培训"], ["FSG Academy.*电气车检|EESC-USP.*遥测", "国际车检与遥测实操"], ["开赛车的工程师|飙狂男", "开赛车的工程师"], ["差速器|LSD|轮毂|轮边|轴承|预载", "轮边总成、轮毂与差速器"], ["制动|平衡杆|双回路|主缸|卡钳|四轮抱死", "制动系统设计与安全校核"], ["OptimumG|葉湘倫的秘密", "OptimumG 悬架与轮胎研讨会"], ["赛博算命|战术二狗子", "FSAE 空动【赛博算命】第一季"], ["莞翎", "莞翎车队【01–08】"], ["车架速成|sleepy-beluga", "FSAE 车架速成"], ["从零开始画赛车09|天印泠风", "车队入门与建模"], ["从零开始画赛车", "从零开始画赛车"]], "stages": [["powertrain", 1, "发动机定位|动力总成定位|发动机悬置|电机悬置"], ["powertrain", 4, "冷却散热分析|散热器.*(CFD|多孔介质)|水箱.*边界条件"], ["powertrain", 3, "水箱散热|三工况热负荷|低速绕桩|高速全油门|原地怠速|散热风扇"], ["powertrain", 6, "耐久热平衡|链条.*(张紧|松紧|调节)|链传动"], ["powertrain", 2, "冷却系统|冷却循环|节温器"], ["powertrain", 5, "进气限流|限流阀|发动机进气|排气歧管|排气布局"], ["testing", 1, "测试计划|数采|车辆测试和调校|驾驶员和底盘汇报|传感器布置"], ["testing", 2, "八字绕环|八字环绕|Skidpad|动态赛项"], ["testing", 3, "高速避障|Autocross|圈速分段|G-G 图|G-G图"], ["testing", 4, "耐久测试|耐久赛|22 *km *耐久|Endurance|换车手"], ["testing", 5, "设计答辩|设计评审|设计冻结"], ["testing", 6, "赛季复盘|换代风险|队员留任|E12的征程"], ["machining", 6, "三坐标|千分尺|游标卡尺|首件检验|外协报价"], ["machining", 3, "公差配合|公差与配合|形位公差|GD&T|位置度|H7/[gkp]6"], ["machining", 2, "DFM|可制造性|结构工艺性|刀柄干涉|内圆角"], ["machining", 4, "阳极氧化|6061|7075|4130|热处理"], ["machining", 5, "六点定位|对称退焊|氩弧焊|TIG焊|机床夹具"], ["machining", 1, "机加工|CNC|五轴加工|水刀切割|线切割|上丝|钼丝|WEDM"], ["ev", 2, "安全回路|SDC|IMD|急停|互锁|电气车检|BOTS|E-Stop"], ["ev", 3, "预充电?|(?<![a-z])AIR(?![a-z])"], ["ev", 4, "电池箱|电池介绍|BMS"], ["ev", 5, "APPS|BSPD|VCU"], ["ev", 6, "DBC|(?<![a-z])CAN(?![a-z])|V *字?[型形] *开发|遥测|淋雨测试"], ["ev", 1, "TSAL|HVD|高低压隔离|高压隔离|电车三电|Fury电气组"], ["braking", 6, "四轮抱死|制动车检|急刹测试"], ["braking", 5, "差速器|LSD|预载|传动"], ["braking", 4, "轮边|轮毂|轴承"], ["braking", 3, "卡钳|制动盘|热容|制动底板|踏板盒"], ["braking", 2, "平衡杆|双回路|主缸|制动计算"], ["braking", 1, "制动科普|制动分配|制动力分配|制动系统|制动载荷"], ["aero", 5, "压力中心|气动平衡|CoP|尾翼|后翼|推头|过转"], ["aero", 4, "扩散器|侧箱|底板|喉道|文丘里|散热通道|diffuser"], ["aero", 3, "端板|外洗|前轮尾流|前翼|front wing"], ["aero", 2, "缝隙流|多段翼|翼型|襟翼|slot gap|airfoil|空套01|空套建模|从零开始画赛车09"], ["aero", 6, "CFD|毛线|滑行|风洞|赛道标定|y\\+"], ["aero", 1, "空套|空动|空气动力|赛博算命|规则盒|下压力|风阻|aero"], ["suspension", 6, "ADAMS|最大发挥赛车性能|调校|驾驶|性能工程|胎温"], ["suspension", 4, "阿克曼|主销|悬架转向"], ["braking", 4, "立柱"], ["suspension", 5, "摇臂|杠杆比|阻尼|偏频|推杆|拉杆"], ["suspension", 2, "载荷转移|侧倾中心"], ["suspension", 3, "双叉臂|双横臂|运动学|瞬心|外倾"], ["suspension", 1, "轮胎|摩擦圆|载荷敏感性|车辆动态"], ["suspension", 3, "悬架|悬挂"], ["chassis", 8, "拓扑|车架轻量化|车检闭环"], ["chassis", 7, "极限工况|急转弯|紧急制动|弯曲工况|强度校核"], ["chassis", 6, "扭转刚度|弯曲刚度|刚度标定|抗扭"], ["chassis", 5, "模态|有限元|梁单元|振型|FEA"], ["chassis", 4, "夹具|焊接|焊装|坡口|剖口|车架加工|鱼嘴|车架速成03"], ["chassis", 2, "RAMSIS|座椅|头枕|人机|人体优化|坐姿|从零开始画赛车1[012]"], ["chassis", 3, "线框|硬点|基座标|基坐标|车架建模|CATIA|从零开始画赛车|车架速成0[12]"], ["braking", 6, "车检"], ["chassis", 1, "车架|防滚|保护笼|座舱|桁架|主环|chassis|SES"]], "chapters": [[4, "悬架|悬挂|转向|减振|双横臂"], [5, "制动|刹车|卡钳"], [6, "发动机|进气|排气|燃油"], [7, "传动|差速器|变速|半轴"], [8, "电控|电子|线束|数采|单片机|电池|电机|CAN总线"], [3, "车辆动力学|赛车动力学|轮胎|载荷转移|抓地"], [10, "驾驶|车手|测试|试车|赛道"], [1, "整车|总体|总布置|FSAE|FSCC"]], "seasonStages": [1, 3, 3, 4, 4, 5, 5, 6, 6]};
 const machiningSources = {"hub": {"title": "How to design parts for CNC machining  | Protolabs Network", "url": "https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/", "verifiedDate": "2026-12-26"}, "cnc": {"title": "CNC machining design guide | Protolabs Network (formerly Hubs)", "url": "https://www.hubs.com/guides/cnc-machining/", "verifiedDate": "2026-12-26"}, "mat": {"title": "How do you select the right materials for CNC machining? | Protolabs Network", "url": "https://www.hubs.com/knowledge-base/selecting-right-cnc-material/", "verifiedDate": "2026-12-26"}, "steel": {"title": "AISI 4130 Alloy Steel (UNS G41300)", "url": "https://www.azom.com/article.aspx?ArticleID=6742", "verifiedDate": "2026-12-26"}, "ti": {"title": "Titanium Alloys - Ti6Al4V Grade 5", "url": "https://www.azom.com/article.aspx?ArticleID=1547", "verifiedDate": "2026-12-26"}, "gb": {"title": "42CrMo Steel Equivalent, Chemical Composition, Mechanical Properties", "url": "https://www.theworldmaterial.com/42crmo-steel-equivalent-composition-properties/", "verifiedDate": "2026-12-26"}, "cr": {"title": "40Cr Steel Equivalent, Mechanical Properties & Chemical Composition", "url": "https://www.theworldmaterial.com/40cr-steel/", "verifiedDate": "2026-12-26"}, "bfit": {"title": "7—Fits and Internal Clearance | NSK Global", "url": "https://www.nsk.com/tools-resources/abc-bearings/fits-and-internal-clearance/", "verifiedDate": "2026-12-26"}, "qc": {"title": "CMM (Coordinate Measuring Machine) | KEYENCE America", "url": "https://www.keyence.com/products/3d-measure/cmm/", "verifiedDate": "2026-12-26"}, "shop": {"title": "Lathe - makerhub", "url": "https://maker-hub.georgefox.edu/wiki/Lathe", "verifiedDate": "2026-12-26"}, "iso": {"title": "ISO Preferred Fits Chart (Hole Basis) | NORAMARK", "url": "https://www.noramark.com/resources/charts/preferred-fits-chart/", "verifiedDate": "2026-12-26"}, "ss": {"title": "Stainless Steel - Grade 304 (UNS S30400)", "url": "https://www.azom.com/article.aspx?ArticleID=965", "verifiedDate": "2026-12-26"}};
 // 本文件由原书《大学生方程式赛车设计》（367页扫描版）目录提取，并与 10 大系统导读元数据合并。
 
@@ -3958,7 +3958,7 @@ const machTables = [
 ];
 
 
-// 铭牌依次给出分度或分辨力、示值误差限示例、10:1 初筛下限、测力条件。单位随值标出。
+// 量具铭牌依次给出分度或分辨力、示值误差限示例、10:1 初筛下限、测力条件。单位随值标出。
 const instruments = [
   {
     id:'caliper', short:'游标卡尺', name:'游标卡尺', guide:'m-14',
@@ -4016,6 +4016,34 @@ const instruments = [
     modes:['01 拟合基准面 A','02 拟合轴线 B','03 扫描卡钳孔'],
     sop:['清洁测球和工件，恒温后校验测针。','稳定装夹，核查避让路径，采分散点拟合 A。','多截面拟合 B 和被测孔轴线，按基准约束评定。','安全退针，归档点集、拟合方法和报告。'],
     notes:['先做防撞检查。若 A、B 未锁定绕轴转角，按图纸处理剩余自由度，不得擅自补基准。','位置度看轴线是否落在公差圆柱内。图示为平行轴单截面，实际须检查全长及测量不确定度。','卡尺只给两点间距，不能同时建立基准面和轴线，无法单独验证位置度与同轴度。']
+  },
+  {
+    id:'wire-edm', short:'线切割机', name:'快走丝线切割机 · WEDM-HS', guide:'m-01',
+    task:'先识整机结构，再按 6 步完成上丝与起割',
+    keywords:'线切割 快走丝 WEDM 上丝 穿丝 储丝筒 钼丝 导轮 导电块 紧丝 断丝 乳化液 高频 BV1UHFjzGEZg 魅影',
+    plate:['Ø0.18 mm 钼丝 · 快走丝','约 ±0.015–0.02 mm（多次修切可提升）','单层排丝 · 换向限位留余量','断高频上丝 · 冲液包丝再起割'],
+    sop:['确认高频脉冲电源与运丝电机断电，擦净导轮、导电块与储丝筒。','左限位留余量压丝固定，同步排丝单层绕筒，再依序绕过导轮与导电块。','张紧器均匀拉紧消除松弛，检查上下丝架垂直度以防切割锥度。','空载往复换向 2–3 次无异常，开乳化液包丝冲屑后再合高频起割。'],
+    notes:['上丝与穿丝期间严禁合高频电源或带电扶丝。断液、水柱不包丝或叠丝卡滞都会瞬间烧断或拉断钼丝。','储丝筒往复运丝（约 8–11 m/s）与丝杠同步横移保证单层排丝；导电块引入微秒级脉冲，乳化液完成冷却、消电离与排屑。','先认清机器身上哪块管存丝、哪块管走正、哪块管通电和喷水，再按“装盘→压头→绕整齐→穿闭环→拉直→试跑喷水开电”一步步来。'],
+    video:{bv:'BV1UHFjzGEZg',aid:116005992927581,title:'魅影—线切割机上丝过程讲解',uploader:'魅影菜鸡',
+      durationText:'13:12',durationSec:792,pubDate:'2026-02-03',views:3465,favorites:81,likes:39,coins:16,
+      url:'https://www.bilibili.com/video/BV1UHFjzGEZg',shortUrl:'https://b23.tv/BXJf15h'},
+    parts:[
+      ['储丝筒','双向往复卷绕 Ø0.18 mm 钼丝，丝速约 8–11 m/s。丝杠带动丝筒同步横移，保证单层排丝。','检查排丝间距和两端换向余量。','一圈挨一圈，两头都留空。'],
+      ['上下导轮与导电块','精密导轮定位丝路，硬质合金导电块贴靠钼丝，引入高频脉冲电流。','查导轮跳动和导电块磨痕，起槽及时换位。','轮子管走向，触块管通电。'],
+      ['上下丝架臂','支承上下导轮，维持切割区电极丝刚度与垂直度，减小厚板上下口锥度误差。','检查丝架锁紧和上下导轮对正。','上下对齐，切口才直。'],
+      ['张紧轮与紧丝机构','保持电极丝张力均匀。过松会抖丝留下条纹，过紧则容易在换向时拉断。','按本机要求核对张力和张紧轮行程。','消掉松圈，别把丝绷到极限。'],
+      ['X-Y 十字滑台与工件夹具','驱动工件按 CNC 程序进给。图示工件接正极，钼丝接负极。','复查装夹和进给间隙，内轮廓预留穿丝孔。','台子带着工件走，丝沿轮槽跑。'],
+      ['乳化液箱与同轴喷嘴','乳化液冷却、绝缘消电离并带走切屑。断液或水柱不包丝会瞬间烧丝。','检查液位、滤网和喷嘴对中。','让水柱从四周裹住钼丝。'],
+      ['高频脉冲电源','微秒级脉冲让放电间隙产生火花，非接触蚀除淬硬钢，可加工立柱花键和窄缝耳片。','检查绝缘和联锁，上丝期间严禁合闸。','先让丝跑稳、液流包住丝，再开高频。']
+    ],
+    steps:[
+      ['装钼丝盘','高频和运丝电机断电后，将 Ø0.18 mm 新钼丝盘装上放丝架，锁好阻尼套。','轻拉丝头，放手后丝盘不应继续散圈。'],
+      ['丝筒压头','储丝筒移向左限位，留余量约 10 mm。丝头压入端盖螺钉下，手摇预绕 2–3 圈。','确认丝头夹牢，预绕圈不打滑。'],
+      ['单层排丝','保持放丝阻尼均匀，让储丝筒旋转与丝杠横移同步，沿筒面逐圈铺排。','相邻线圈紧密、不交叉，换向前留足余量。'],
+      ['导轮穿丝','断电穿丝。从储丝筒经导丝轮、下丝架臂和下导轮，穿过工件切割区，再经上导轮和张紧轮回储丝筒。','钼丝入槽，上下导电块贴靠丝面，回丝端固定。'],
+      ['紧丝校直','用紧丝轮均匀张紧，消除松弛。在切割区校直钼丝，对正上下导轮。','直壁切割以 0.0° 垂直为目标，倾斜会让上下口尺寸不同。'],
+      ['试跑起割','关好防护，空载往复换向 2–3 个周期，确认不撞限位。开乳化液冲屑，水柱包丝后再合高频起割。','断丝急救　① 停高频 → ② 停运丝 → ③ 回原点查断口重穿']
+    ]
   }
 ];
 
@@ -4348,8 +4376,8 @@ function toolRow(i) {
 
 // 构建全局搜索索引（覆盖 6 大内容池）
 const searchIndex = [
-  ['instruments','测量仪器与量具动画实验室','机加工艺','7 大仪器 · 10:1 量具选型','计量 公差 量具选型 10:1'],
-  ...instruments.map(t=>['instruments/'+t.id,t.name,'量具动画',t.task,t.keywords]),
+  ['instruments','测量仪器与量具动画实验室','机加工艺',`${instruments.length} 大仪器 · 10:1 量具选型`,'计量 公差 量具选型 10:1'],
+  ...instruments.map(t=>['instruments/'+t.id,t.name,'量具动画',t.task,t.keywords,t.id.replaceAll('-',' ')]),
   ['quiz','静态设计答辩 · 裁判快问快答','答辩自测','8 大系统 · 20 道模拟题 · 错题重做','quiz 快问快答 静态答辩 模拟答辩 错题本 刷题'],
   ['onboarding','新队员 7 天零基础入队通关路线图','学习路线','每天三步，完成自检后打卡','7天 七天 新人 萌新 打卡'],
   ['series','全流程专题合集','视频课堂','车架 · 空动 · 悬架 · 电车 · 制动与轮边 · 机加工艺','全部专题 系列动画 工作室'],
@@ -6852,7 +6880,7 @@ function machiningStrip() {
   return `<section class="wrap mach-strip">
     <div class="mach-cover" style="background-image:var(--img-mach-l1)"><b>WORKSHOP　/　01—04</b></div>
     <div><h2>车间·机加工艺</h2><div class="mach-options">${layerKeys.map((k,i) =>
-      `<a href="#machining/${k}">${k} · ${['选工艺','做设计','挑材料','进车间'][i]}</a>`).join('')}<a href="#instruments">量具动画实验室 →</a></div></div>
+      `<a href="#machining/${k}">${k} · ${['选工艺','做设计','挑材料','进车间'][i]}</a>`).join('')}<a href="#instruments">量具动画实验室 · ${instruments.length} 大仪器 →</a></div></div>
     <a class="primary" href="#machining">进入机加工艺模块 →</a></section>`;
 }
 
@@ -6907,6 +6935,7 @@ document.addEventListener('click', e => {
 });
 
 function machiningDetail(g) {
+  const related = instruments.filter(t=>t.guide===g.id);
   const wf = seriesWorkflows.machining;
   const stages = wf.stages.filter(s=>s.machiningRefs.includes(g.id));
   const first = stages[0];
@@ -6923,8 +6952,8 @@ function machiningDetail(g) {
       </div>
     </section>
     <article class="mach-detail">
-      ${['m-06','m-07','m-14'].includes(g.id) ? `<div class="mach-options">量具实操
-        ${instruments.filter(t=>t.guide===g.id).map(t=>`<a href="#instruments/${t.id}">${t.short} →</a>`).join('')}</div>` : ''}
+      ${related.length ? `<div class="mach-options">车间实操
+        ${related.map(t=>`<a href="#instruments/${t.id}">${t.short} →</a>`).join('')}</div>` : ''}
       <h2>工程规则</h2><div class="mach-rules">${machTable(['检查对象','判定依据','加工与验证'],g.rules.map(r=>[r.metric,r.value,r.note]))}</div>
       <h2>常见误区</h2><div class="mach-pitfalls">${g.pitfalls.map(p=>`<div><b>别这么做</b>${p.bad}</div><div><b>应该这么做</b>${p.good}</div>`).join('')}</div>
       <h2>车间自检</h2><div class="mach-checklist">${g.checklist.map(t=>`<label><input type="checkbox"> ${t}</label>`).join('')}</div>
@@ -7175,8 +7204,117 @@ const instrumentDrawings = (() => {
     }};
   }
 
+  function wireEdm() {
+    const tag = (x,y,s,c='') => label(x,y,s,'small '+c);
+    const wheel = (x,y,r) => circle(x,y,r,'steel')+circle(x,y,r-6,'paper')+circle(x,y,5,'grip');
+    const coils = (x,y,h,n,pitch) => repeat(n,i=>line(`M${x+i*pitch} ${y}l-3 ${h}`,'edm-turn'));
+    const screw = (x,y,n) => line(`M${x} ${y}h${n*12}v12H${x}Z`,'paper')+
+      repeat(n,i=>line(`M${x+5+i*12} ${y}l-5 12`,'fine'));
+    const lock = tag(803,43,'高频 OFF','edm-red')+line('M730 15H876V58H730Z','edm-stop');
+    // 沿各轮外切线走丝。筒面上的闭合段仅表示卷绕，实际两端压在筒上。
+    const loop = 'M292 223L349 287Q355 294 366 294H646A26 26 0 0 0 672 268V116A26 26 0 0 0 646 90H383Q371 90 364 98L292 159Z';
+    const drum = line('M69 174H317V208H69ZM81 155H110V239H81ZM303 155H320V239H303Z','steel')+
+      line('M113 159H299V223H113Z','paper')+coils(130,159,64,32,5)+
+      line('M105 147H121V235H105ZM290 147H306V235H290Z','moving')+
+      line('M65 239H327V252H65ZM85 266H307V279H85Z','steel')+screw(76,253,20)+
+      line('M136 131H275m-10 -7l10 7 -10 7M146 124l-10 7 10 7');
+    const arms = line('M401 78H464V315H401ZM464 103H646V128H464ZM464 254H646V279H464Z','steel')+
+      line('M418 89H447V302H418ZM470 140V242M475 114H613M475 267H613','fine')+
+      repeat(4,i=>circle(432,108+i*60,4,'paper'));
+    const guides = wheel(363,275,19)+wheel(646,268,26)+wheel(646,116,26)+
+      line('M642 142H672V153H642ZM642 231H672V242H642Z','moving');
+    const tension = line('M334 70H365L372 60L379 80L386 60L393 80L400 70H423M383 82V114','fine')+wheel(383,114,24);
+    const table = line('M506 310V211H555V310ZM521 215H612V230H521ZM539 201H617V215H539Z','steel')+
+      line('M565 179H665V206H565ZM679 179H759V206H679Z','moving')+
+      line('M548 171H582V189H561V210H548ZM744 171H777V210H762V189H744Z','steel')+
+      repeat(4,i=>line(`M${581+i*18} 202l17 -19M${685+i*14} 202l14 -19`,'fine'))+
+      line('M516 246H545M516 258H545M516 270H545M516 282H545');
+    const fluid = line('M486 318H726V359H486ZM655 156H689L681 170H663ZM655 228H689L681 214H663Z','moving')+
+      line('M496 337q12 -9 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0M712 318V234H690M712 234V156H689','edm-blue');
+    const cabinet = line('M793 101H879V307H793ZM803 114H869V173H803Z','steel')+
+      line('M809 151h9v-23h12v23h10v-23h12v23h11','edm-blue')+circle(816,193,7,'ruby-ball')+
+      circle(852,193,7,'paper')+repeat(6,i=>line(`M809 ${229+10*i}h54`,'fine'));
+    const bed = line('M47 307H882V322H47ZM70 322H859V359H70ZM89 359H151V370H89ZM777 359H839V370H777Z','steel')+
+      line('M108 340H414M186 327V354M339 327V354','fine');
+
+    function machine() {
+      const hotspot = (i,art,x,y,name,d) => `<g data-edm-part="${i}">${art}${line(d,'leader')}${tag(x,y,pad(i+1)+' '+name)}</g>`;
+      return bed+hotspot(2,arms,496,38,'上下丝架臂','M496 48V69L489 103')+
+        hotspot(5,fluid,607,399,'液箱与同轴喷嘴','M607 378V359')+
+        hotspot(0,drum,135,76,'储丝筒','M135 87V103L110 147')+
+        hotspot(3,tension,316,38,'张紧轮','M316 48V90L359 114')+
+        hotspot(1,guides,678,38,'导轮与导电块','M678 48V65L656 92')+
+        hotspot(4,table,547,163,'滑台夹具','M547 167L522 211')+
+        hotspot(6,cabinet,836,76,'脉冲电源','M836 84V101')+line(loop,'edm-route')+
+        tag(211,400,'往复运丝  /  8–11 m/s','edm-blue-text');
+    }
+
+    function spool() {
+      return lock+label(224,53,'Ø0.18 mm 新钼丝盘')+
+        line('M77 338H404V359H77ZM113 338L191 211H273L357 338Z','steel')+
+        circle(233,203,113,'moving')+circle(233,203,98,'paper')+
+        repeat(8,i=>circle(233,203,59+i*5,'edm-turn'))+
+        part('edm-reel',repeat(6,i=>`<path transform="rotate(${60*i} 233 203)" d="M233 150v25"/>`))+
+        circle(233,203,26,'steel')+line('M221 196L233 189L245 196V210L233 217L221 210Z','grip')+
+        line('M234 108H560Q598 108 598 146V192','focus')+
+        wheel(560,146,38)+line('M585 175l13 18 13 -18','edm-stop')+
+        line('M259 209L413 257H482M233 90V65','leader')+
+        label(618,266,'阻尼套控制放丝张力')+tag(236,394,'放丝架 · 锁紧轴端')+
+        tag(617,326,'轻拉出丝，松手不散圈','edm-green')+tag(676,121,'出丝 ↓');
+    }
+    function winding(fault,prewind) {
+      // 放丝点固定在 x=694。筒每转一圈横移一个图示丝距，最后四圈从右侧逐圈进入排丝区。
+      const lay = !prewind && !fault;
+      const turns = coils(194,124,145,prewind ? 3 : 51,10);
+      const feed = line('M552 75H680Q694 75 694 89V124M685 103L694 113L703 103','edm-blue');
+      const tangled = line('M398 124C411 24 529 225 468 196S427 38 505 146S415 328 466 225S515 97 545 269M388 267L529 124M424 123L510 271','edm-stop');
+      return lock+label(340,45,prewind?'左限位 · 留余量约 10 mm':'丝筒旋转  +  丝杠同步横移')+
+        (prewind ? line('M79 89V307M79 104H144m-10 -7l10 7 -10 7M89 97l-10 7 10 7','leader') : '')+
+        line('M51 307H833V322H51ZM89 164H822V229H89Z','steel')+screw(110,326,56)+
+        part(lay?'edm-carriage':'',
+          line('M145 124H731V269H145Z','paper')+
+          (lay ? `<clipPath id="edm-laid"><rect class="edm-edge" x="145" y="124" width="551" height="145"/></clipPath>
+            <g clip-path="url(#edm-laid)">${turns}</g>` : turns)+
+          line('M144 107H172V286H144ZM718 107H746V286H718Z','moving')+
+          line('M141 286H750V307H141Z','steel')+circle(158,165,9,'grip')+
+          line('M158 165L194 124','focus')+
+          (prewind ? line('M211 269L366 286','focus')+line('M168 170L292 200H343','leader')+
+            label(488,210,'端盖螺钉压紧丝头') : fault ? tangled : '')+
+          part(fault?'':'edm-rotation',line('M798 147A49 49 0 1 1 763 230m0 16v-16h16','edm-blue'))) +
+        (lay ? feed : '')+
+        (prewind ? label(450,389,'手摇预绕 2–3 圈 · 防止打滑') :
+          label(450,389,fault?'叠丝松圈 · 换向时易挤伤卡断钼丝':'✓ 单层紧密 · 无交叉、无松圈',fault?'edm-red':'edm-green'));
+    }
+
+    function threading(step) {
+      const align = step===4, cut = step===5;
+      const jet = part('edm-jet',line('M666 168V216M678 168V216M658 174L651 168M686 174L693 168M658 211L651 217M686 211L693 217','edm-blue'));
+      const spark = part('edm-spark',line('M675 181L678 189L686 186L681 193L687 199L678 197L675 205L673 196L665 199L670 192L666 186L673 189Z','solid'));
+      const caption = cut ? tag(173,43,'① 空载换向 2–3 周期')+tag(474,43,'② 乳化液包丝','edm-blue-text')+tag(765,43,'③ 合高频起割','edm-red') :
+        lock+tag(169,43,align?'紧丝轮消除松弛':'回储丝筒 ← 张紧轮')+tag(556,43,'上丝架臂 / 上导轮');
+      return arms+(cut ? fluid : '')+table+guides+tension+drum+caption+
+        (cut ? jet+line('M120 108V135M291 108V135','edm-stop')+
+          part('edm-stroke',line('M134 108H150L142 122Z','solid')) : '')+
+        line(loop,'edm-route')+line(loop,cut ? 'edm-wire-flow edm-reverse' : 'edm-wire-flow')+
+        (cut ? spark+line('M686 184L752 116H805','leader')+tag(808,101,'放电间隙')+
+          tag(223,390,'确认两端不撞限位','edm-green')+tag(608,394,'先冲液，再放电','edm-blue-text') :
+        align ? line('M672 116L698 268','edm-tilt')+
+          line('M365 125L300 76H220m21 -10l-21 10 21 10','edm-blue')+
+          `<g transform="translate(292 159) rotate(-40.27)">${part('edm-slack',line('M0 0Q47 56 94 0','guide'))}</g>`+
+          line('M810 116V268M810 247H831V268M791 268H884','edm-blue')+
+          line('M810 116L867 268','edm-tilt')+tag(820,96,'校直对照')+
+          tag(817,307,'0.0° 垂直','edm-green')+tag(817,345,'倾斜锥度','edm-red')+
+          label(375,380,'上下轮槽对正 · 丝线垂直于工作台') :
+          tag(829,154,'上导电块')+tag(829,244,'下导电块')+
+          line('M762 147H684l10 -6m-10 6 10 6M762 237H684l10 -6m-10 6 10 6','edm-blue')+
+          tag(176,337,'储丝筒 → 导丝轮')+tag(571,337,'下丝架臂 / 下导轮')+
+          tag(827,204,'↑ 切割区','edm-red')+tag(461,392,'沿虚线看穿丝方向 · 两端均固定在筒上','edm-blue-text'));
+    }
+    return {machine, process:(i,fault)=>i===0 ? spool() : i<3 ? winding(fault,i===1) : threading(i)};
+  }
+
   return {caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,
-    'height-gauge':height,'go-nogo':limits,cmm};
+    'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':wireEdm};
 })();
 
 function gaugeAdvice(index) {
@@ -7188,6 +7326,9 @@ function gaugeAdvice(index) {
 
 function renderInstrumentsPage(activeId) {
   const t = instruments.find(item=>item.id===activeId) || instruments[0];
+  const edm = t.id==='wire-edm';
+  const plateLabels = edm ? ['电极丝','参考精度','排丝要求','安全联锁'] : ['分度 / 分辨力','示值误差 MPE','总公差初筛','测力要求'];
+  const sopLabels = edm ? ['断电备丝','排丝穿轮','紧丝校直','试跑起割'] : ['清擦对零','夹持测力','读数判定','保养归位'];
   const [name,min,max,step,start] = t.range || [];
   const guide = machiningGuides.find(g=>g.id===t.guide);
   return `<div class="wrap page-wrap instrument-lab" data-tool="${t.id}">
@@ -7197,12 +7338,14 @@ function renderInstrumentsPage(activeId) {
     <div class="il-work">
       <section class="il-board">
         <div class="il-head"><h2>${t.name}</h2><button class="il-zoom" aria-pressed="false">放大图纸 ＋</button></div>
-        <div class="il-scroll" tabindex="0" aria-label="测量原理图，放大后可横向滚动">
+        ${edm ? `<div class="il-switch edm-view-switch"><button data-edm-view="machine" aria-pressed="true">01 整机结构解剖</button><button data-edm-view="process" aria-pressed="false">02 上丝与起割 6 步动画</button></div>` : ''}
+        <div class="il-scroll" tabindex="0" aria-label="仪器原理图，放大后可横向滚动">
           <svg class="instrument-sheet" role="img" viewBox="0 0 920 420" aria-labelledby="il-title il-desc">
             <title id="il-title">${t.name} · ${t.task}</title><desc id="il-desc">${t.notes[1]}</desc><g class="il-art"></g>
           </svg>
         </div>
         <div class="il-control">
+          ${edm ? edmControls(t) : ''}
           ${t.modes ? `<div class="il-switch">${t.modes.map((m,i)=>`<button data-mode="${i}" aria-pressed="${i===0}">${m}</button>`).join('')}</div>` : ''}
           ${t.range ? `<label class="il-range">${name}<input type="range" min="${min}" max="${max}" step="${step}" value="${start}" aria-label="${name}"><b></b></label>` : ''}
           ${t.id==='micrometer' ? '<button class="il-force" aria-pressed="false">模拟过力 · 薄壁件压缩 0.02 mm</button>' : ''}
@@ -7210,13 +7353,14 @@ function renderInstrumentsPage(activeId) {
       </section>
       <aside class="il-plate"><small>${t.task}</small>
         <output aria-live="polite"><strong></strong><span></span></output>
-        <h3>技术铭牌 <small>教学示例 · 20 °C</small></h3>
-        <dl>${t.plate.map((val,i)=>`<div><dt>${['分度 / 分辨力','示值误差 MPE','总公差初筛','测力要求'][i]}</dt><dd>${val}</dd></div>`).join('')}</dl>
+        <h3>技术铭牌 <small>${edm ? '教学示例 · 以本机为准' : '教学示例 · 20 °C'}</small></h3>
+        <dl>${t.plate.map((val,i)=>`<div><dt>${plateLabels[i]}</dt><dd>${val}</dd></div>`).join('')}</dl>
         <a href="#machining/${t.guide}">${guide.title} →</a>
       </aside>
     </div>
     <div class="ex-cards">${t.notes.map((text,i)=>`<div><b>${['操作红线','工程逻辑','大白话'][i]}</b><p>${text}</p></div>`).join('')}</div>
-    <section class="il-sop"><h2>车间操作 · SOP</h2><ol>${t.sop.map((s,i)=>`<li><b>${pad(i+1)}　${['清擦对零','夹持测力','读数判定','保养归位'][i]}</b>${s}</li>`).join('')}</ol></section>
+    <section class="il-sop"><h2>车间操作 · SOP</h2><ol>${t.sop.map((s,i)=>`<li><b>${pad(i+1)}　${sopLabels[i]}</b>${s}</li>`).join('')}</ol></section>
+    ${edm ? edmVideo(t.video) : ''}
     <section id="gauge-picker"><h2>10:1 量具选型决策器</h2>
       <p>分辨力 ≤ 总公差 / 10。双边公差先取上下限之差，跳动用允许峰谷差，位置度用公差带直径。</p>
       <div class="il-switch">${gaugeCases.map(([title],i)=>`<button data-case="${i}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
@@ -7226,11 +7370,109 @@ function renderInstrumentsPage(activeId) {
   </div>`;
 }
 
+function edmVideo(v) {
+  return `<section class="edm-video-card">
+    <div><h2>${v.title}</h2><small>UP主：${v.uploader} · ${v.durationText} · ${v.bv} · 发布 ${v.pubDate}</small></div>
+    <a href="${v.url}" target="_blank" rel="noopener">前往 B 站观看原视频 ↗</a>
+    <p>本页流程拆解依据视频主题《${v.title}》及快走丝电火花线切割机（WEDM-HS）标准车间上丝规程整理，不虚构原视频未核实的逐字口播或时间码；实际操作请结合原视频与本机说明书。</p>
+  </section>`;
+}
+
+function edmControls(tool) {
+  const choices = (key,items) => items.map(([name],i)=>
+    `<button data-edm-${key}="${i}" aria-pressed="${!i}">${pad(i+1)} ${name}</button>`).join('');
+  return `<div class="il-switch edm-parts">${choices('part',tool.parts)}</div>
+    <div class="edm-process" hidden>
+      <div class="il-switch edm-steps">${choices('step',tool.steps)}</div>
+      <div class="il-switch edm-quality" hidden>
+        <button data-edm-fault="0" aria-pressed="true">平整单层排丝 ✓</button>
+        <button data-edm-fault="1" aria-pressed="false">叠丝松圈卡断 ✗</button>
+      </div>
+      <div class="il-switch edm-nav">
+        <button data-edm-nav="prev">上一步</button><button data-edm-nav="auto" aria-pressed="false">自动演示</button><button data-edm-nav="next">下一步</button>
+      </div>
+    </div>`;
+}
+
+function mountWireEdm(lab,tool,drawing,signal,reduced) {
+  // 系统动效设置变化会重新挂载。保留当前图和选项，自动演示始终由用户启动。
+  const art = $('.il-art'), auto = $('[data-edm-nav="auto"]');
+  const selected = key => lab.querySelector(`button[data-edm-${key}][aria-pressed=true]`).getAttribute('data-edm-'+key);
+  let view = selected('view'), part = +selected('part'), step = +selected('step'), fault = +selected('fault');
+  let timer;
+  function press(key,value) {
+    const attr = 'data-edm-'+key;
+    for (const el of lab.querySelectorAll('['+attr+']')) el.setAttribute('aria-pressed',el.getAttribute(attr)===String(value));
+  }
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    auto.textContent = '自动演示';
+    auto.setAttribute('aria-pressed','false');
+  }
+  function draw() {
+    const process = view==='process';
+    $('.edm-parts').hidden = process;
+    $('.edm-process').hidden = !process;
+    $('.edm-quality').hidden = step!==2;
+    press('view',view);
+    if (process) {
+      art.innerHTML = drawing.process(step,fault);
+      press('step',step);
+      press('fault',fault);
+      $('[data-edm-nav="prev"]').disabled = step===0;
+      $('[data-edm-nav="next"]').disabled = step===tool.steps.length-1;
+    } else {
+      if (!art.querySelector('[data-edm-part]')) art.innerHTML = drawing.machine();
+      press('part',part);
+    }
+    const index = process ? step : part;
+    const [name,detail,check,hint] = (process ? tool.steps : tool.parts)[index];
+    const jam = process && step===2 && fault;
+    const note = jam ? '叠丝松圈，换向时易挤伤卡断钼丝。停机断电后重新排丝。' : check;
+    $('.il-plate strong').textContent = pad(index+1)+' '+name;
+    $('.il-plate output span').innerHTML = `${detail}<b class="${jam || process && step===5 ? 'edm-red' : ''}">${note}</b>${hint || ''}`;
+    $('#il-desc').textContent = [name,detail,note,hint].join(' ');
+  }
+  function advance() {
+    step++;
+    fault = 0;
+    if (step===tool.steps.length-1) stop();
+    draw();
+  }
+  auto.disabled = reduced;
+  auto.title = reduced ? '减弱动态已开启，请手动切换步骤' : '按顺序演示至起割';
+  lab.addEventListener('click',e=>{
+    const target = e.target.closest('[data-edm-view],[data-edm-part],[data-edm-step],[data-edm-fault],[data-edm-nav]');
+    if (!target) return;
+    const {edmView,edmPart,edmStep,edmFault,edmNav} = target.dataset;
+    if (edmNav==='auto') {
+      if (timer || reduced) return stop();
+      if (step===tool.steps.length-1) step = 0;
+      fault = 0;
+      draw();
+      auto.setAttribute('aria-pressed','true');
+      auto.textContent = '暂停演示';
+      timer = setInterval(advance,4500);
+      return;
+    }
+    stop();
+    if (edmView) view = edmView;
+    if (edmPart!==undefined) part = +edmPart;
+    if (edmStep!==undefined) step = +edmStep;
+    if (edmNav) step += edmNav==='next' ? 1 : -1;
+    if (edmFault!==undefined) fault = +edmFault;
+    if (step!==2) fault = 0;
+    draw();
+  },{signal});
+  signal.addEventListener('abort',stop,{once:true});
+  draw();
+}
+
 function mountInstrumentsLab(signal, reduced) {
   const lab = $('.instrument-lab');
   const tool = instruments.find(t=>t.id===lab.dataset.tool);
   const drawing = instrumentDrawings[tool.id]();
-  $('.il-art').innerHTML = drawing.html;
   const input = $('.il-range input'), force = $('.il-force');
   let mode = Number($('[data-mode][aria-pressed="true"]')?.dataset.mode || 0);
   const play = (selector,frames,duration) => {
@@ -7264,7 +7506,11 @@ function mountInstrumentsLab(signal, reduced) {
     }
     if (force && !pressure) play('.ratchet',Array.from({length:7},(_,i)=>({transform:`translateY(${i%2 ? -5 : 0}px)`})),540);
   }
-  update();
+  if (tool.id==='wire-edm') mountWireEdm(lab,tool,drawing,signal,reduced);
+  else {
+    $('.il-art').innerHTML = drawing.html;
+    update();
+  }
   input?.addEventListener('input',()=>update(),{signal});
   input?.addEventListener('change',()=>update(true),{signal});
   lab.addEventListener('click',e=>{

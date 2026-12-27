@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v27_preview"
+OUT = ROOT / "work/v28_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -105,8 +105,7 @@ def check_palette(page,go):
             return [getComputedStyle(t).fill,path ? getComputedStyle(path).fill : getComputedStyle($('.av-sheet')).backgroundColor];
         })""")
         assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,i,pairs)
-    for key in page.evaluate('instruments.map(t=>t.id)'):
-        go('instruments/'+key)
+    def check_instrument_colors(key):
         pairs = page.locator('.instrument-lab :is(text,button,a,small,dt,dd,b,strong,span,p)').evaluate_all("""els=>els.map(e=>{
             if(e.matches('text')) return [getComputedStyle(e).fill,getComputedStyle(e.ownerSVGElement).backgroundColor];
             let bg=e;
@@ -114,6 +113,14 @@ def check_palette(page,go):
             return [getComputedStyle(e).color,getComputedStyle(bg).backgroundColor];
         })""")
         assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,key,[p for p in pairs if contrast(*p)<4.5])
+    for key in page.evaluate('instruments.map(t=>t.id)'):
+        go('instruments/'+key)
+        check_instrument_colors(key)
+    go('instruments/wire-edm')
+    for selector in ['[data-edm-view=process]','[data-edm-step="1"]','[data-edm-step="2"]',
+                     '[data-edm-fault="1"]','[data-edm-step="3"]','[data-edm-step="4"]','[data-edm-step="5"]']:
+        page.locator(selector).evaluate('b=>b.click()')
+        check_instrument_colors(selector)
     ratios=[]
     for route,selector in [("home",".mini-badge:not(.soft),.bulletin-meta strong"),("chapter/2",".btn-pill.solid"),
                            ("article/2",".primary"),("videos",".bpill.accent")]:
@@ -878,7 +885,7 @@ def check_v18_calc_visuals(page, go, snap):
 
 
 def check_v27_instruments(page, go, snap):
-    ids = ['caliper','micrometer','dial-indicator','bore-gauge','height-gauge','go-nogo','cmm']
+    ids = ['caliper','micrometer','dial-indicator','bore-gauge','height-gauge','go-nogo','cmm','wire-edm']
     page.set_viewport_size(dict(width=1440,height=900))
     def check():
         check_sheet(page,'.instrument-sheet')
@@ -960,6 +967,8 @@ def check_v27_instruments(page, go, snap):
     for n in ('06','07','14'):
         go('machining/m-'+n)
         assert page.locator('.mach-detail a[href^="#instruments/"]').count()
+    go('machining/m-01')
+    assert page.inner_text('.mach-detail a[href="#instruments/wire-edm"]')=='线切割机 →'
     page.set_viewport_size(dict(width=390,height=844))
     go('machining')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -968,7 +977,7 @@ def check_v27_instruments(page, go, snap):
         check()
         assert page.locator('header nav a').count()==6
         assert page.get_attribute('header nav [aria-current]','href')=='#machining'
-        assert page.locator('.il-tabs a').count()==7 and page.locator('.il-sop li').count()==4
+        assert page.locator('.il-tabs a').count()==len(ids) and page.locator('.il-sop li').count()==4
         assert page.locator('.il-plate dd').count()==4 and page.locator('.ex-cards > div').count()==3
         assert page.locator('.il-plate a[href^="#machining/m-"]').count()==1
         if key=='instruments':
@@ -980,7 +989,129 @@ def check_v27_instruments(page, go, snap):
             check()
     page.set_viewport_size(dict(width=1440,height=900))
     go('home')
-    print('v27 passed: 7 instruments, 6 gauge cases, readings, modes, search, links and mobile drawings')
+    print(f'v27 passed: {len(ids)} instruments, 6 gauge cases, readings, modes, search, links and mobile drawings')
+
+
+def check_v28_wire_edm(page, go, snap):
+    route = 'instruments/wire-edm'
+    auto = '[data-edm-nav=auto]'
+    def sheet():
+        check_sheet(page,'.instrument-sheet')
+        assert page.get_attribute('.instrument-sheet','viewBox')=='0 0 920 420'
+        assert page.locator('.instrument-sheet').evaluate('s=>!s.getAnimations({subtree:true}).length')
+    def step(i):
+        return f'[data-edm-step="{i}"]'
+    def active(i):
+        return page.get_attribute(step(i),'aria-pressed')=='true'
+
+    for route_name in ('home','machining'):
+        go(route_name)
+        assert '8 大仪器' in page.locator('main a[href="#instruments"]').all_inner_texts()[-1]
+    go(route)
+    assert page.inner_text('.edm-view-switch [aria-pressed=true]')=='01 整机结构解剖'
+    assert page.get_attribute('.il-plate a','href')=='#machining/m-01'
+    assert page.locator('g[data-edm-part]').count()==page.locator('button[data-edm-part]').count()==7
+    snap('instruments_wire_edm_machine')
+    for i in [1,2,3,4,5,6,0]:
+        key = f'[data-edm-part="{i}"]'
+        previous = page.inner_text('.il-plate output')
+        page.click('g'+key+' text')
+        assert page.inner_text('.il-plate output')!=previous
+        assert page.inner_text('.il-plate strong')==page.inner_text('button'+key)
+        assert page.locator(key+'[aria-pressed=true]').count()==2
+        assert page.locator('g'+key+' text').evaluate("""e=>getComputedStyle(e).fill!==
+            getComputedStyle(document.querySelector('g[data-edm-part][aria-pressed=false] text')).fill""")
+        sheet()
+    for i in range(7):
+        page.locator(f'button[data-edm-part="{i}"]').press('Enter')
+        assert page.locator(f'g[data-edm-part="{i}"][aria-pressed=true]').count()==1
+        assert page.locator('g[data-edm-part][aria-pressed=true]').count()==1
+
+    page.click('[data-edm-view=process]')
+    assert active(0) and page.is_disabled('[data-edm-nav=prev]') and page.is_disabled(auto)
+    assert page.locator('[data-edm-step]').count()==6
+    for i,term in enumerate(['阻尼套','预绕 2–3 圈','丝杠横移','上下导电块','0.0° 垂直','① 停高频 → ② 停运丝 → ③ 回原点查断口重穿']):
+        page.click(step(i))
+        assert active(i) and page.inner_text('.il-plate strong')==page.inner_text(step(i))
+        assert term in page.inner_text('.il-plate output'),term
+        assert page.is_visible('.edm-quality')==(i==2)
+        if i<5:
+            assert '高频 OFF' in page.text_content('.instrument-sheet')
+        sheet()
+        if i==2:
+            assert '平整单层排丝' in page.inner_text('.edm-quality [aria-pressed=true]')
+            page.click('[data-edm-fault="1"]')
+            assert '叠丝松圈卡断' in page.inner_text('.edm-quality [aria-pressed=true]')
+            assert '换向时易挤伤卡断钼丝' in page.text_content('.instrument-sheet')
+            sheet()
+            snap('instruments_wire_edm_fault')
+            page.click('[data-edm-fault="0"]')
+            assert '单层紧密' in page.text_content('.instrument-sheet')
+        if i==3:
+            assert page.locator('path.edm-wire-flow').evaluate("""p=>p.getAttribute('d').endsWith('Z') &&
+                p.getTotalLength()>1000 && getComputedStyle(p).animationName==='none'""")
+            snap('instruments_wire_edm_thread')
+    assert page.is_disabled('[data-edm-nav=next]')
+    page.click('[data-edm-nav=prev]')
+    assert active(4)
+    page.click('[data-edm-nav=next]')
+    assert active(5)
+    page.emulate_media(reduced_motion='no-preference')
+    page.wait_for_selector('html[data-motion=full]')
+    assert page.locator('.edm-spark').evaluate('e=>e.getAnimations().length>0')
+    page.click(step(2))
+    # 每转横移一个丝距，已绕区域的边缘保持在固定放丝点。
+    assert page.locator('.edm-carriage').evaluate("""e=>{
+        const animations=e.getAnimations({subtree:true});
+        const spin=animations.find(a=>a.animationName==='edm-spin').effect.getTiming();
+        const x=node=>new DOMMatrix(getComputedStyle(node).transform).e;
+        return [0,1,2,3,4].every(n=>{
+            for(const a of animations) { a.pause(); a.currentTime=n*spin.duration; }
+            return x(e)===40-10*n && x(e)+x(e.querySelector('.edm-edge'))===0;
+        });
+    }""")
+    page.click(step(3))
+    assert page.locator('.edm-wire-flow').evaluate("e=>getComputedStyle(e).animationName==='edm-flow'")
+    page.click(auto)
+    assert page.get_attribute(auto,'aria-pressed')=='true'
+    page.wait_for_selector(step(4)+'[aria-pressed=true]')
+    page.click(auto)
+    assert page.get_attribute(auto,'aria-pressed')=='false'
+    page.click(auto)
+    page.emulate_media(reduced_motion='reduce')
+    page.wait_for_selector('html[data-motion=reduced]')
+    assert active(4) and page.is_disabled(auto) and page.get_attribute(auto,'aria-pressed')=='false'
+    sheet()
+    card = page.inner_text('.edm-video-card')
+    for term in ('魅影—线切割机上丝过程讲解','魅影菜鸡','13:12','BV1UHFjzGEZg','2026-02-03',
+                 '本页流程拆解依据视频主题','不虚构原视频未核实的逐字口播或时间码','实际操作请结合原视频与本机说明书'):
+        assert term in card,term
+    assert page.locator('.edm-video-card a').evaluate('a=>[a.href,a.target,a.rel]')==[
+        'https://www.bilibili.com/video/BV1UHFjzGEZg','_blank','noopener']
+    for term in ['线切割','上丝','钼丝','导轮','储丝筒','Wire EDM','BV1UHFjzGEZg','魅影']:
+        page.keyboard.press('Control+k')
+        page.fill('#finder input',term)
+        assert page.locator('.matches a[href="#instruments/wire-edm"]').count()==1,term
+        page.keyboard.press('Escape')
+    for term in ['线切割','上丝','钼丝','WEDM']:
+        assert page.evaluate('t=>classifyVideo(t).targetSeries',term)=='machining',term
+
+    for width in (320,360,390,768,980,981,1024,1440):
+        page.set_viewport_size(dict(width=width,height=844))
+        go(route)
+        sheet()
+        if width==390:
+            snap('mobile_wire_edm')
+        page.click('[data-edm-view=process]')
+        for i in range(6):
+            page.locator(step(i)).evaluate('b=>b.click()')
+            sheet()
+            if width==390 and i==3:
+                snap('mobile_wire_edm_thread')
+    page.set_viewport_size(dict(width=1440,height=900))
+    go('home')
+    print('v28 passed: 7 machine parts, 6 threading steps, winding fault, motion, links, search and 8 widths')
+
 
 
 def check_v26_presentation(page, go, snap):
@@ -2143,6 +2274,7 @@ def main():
         check_v25_all_articles(page,go,snap)
         check_v26_presentation(page,go,snap)
         check_v27_instruments(page,go,snap)
+        check_v28_wire_edm(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -2407,7 +2539,7 @@ def main():
             });
         }""")
         assert not bad,bad
-        assert page.evaluate("new Set(qaRoutes).size>=365")
+        assert page.evaluate("new Set(qaRoutes).size>=366")
         print("Routes checked",page.evaluate("qaRoutes.length"))
         go("home")
         for w in [320,360,980,981,390,768,1024,1440]:

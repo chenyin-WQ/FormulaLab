@@ -17,7 +17,7 @@
 .instrument-lab h2 { font-size:21px; }
 .il-heading h1 { flex:1; }
 .il-heading a,.il-heading button,.il-zoom,.il-force,.il-plate a,.il-advice a { color:var(--accent-text); font-weight:700; font-size:14px; }
-.il-tabs { grid-template-columns:repeat(7,minmax(0,1fr)); margin:20px 0; border-block:1px solid var(--rule); }
+.il-tabs { grid-template-columns:repeat(8,minmax(0,1fr)); margin:20px 0; border-block:1px solid var(--rule); }
 .il-tabs a,.il-switch button { padding:12px 5px; font-size:14px; text-align:center; font-weight:700; }
 .il-tabs small { font:600 12px var(--mono); margin-right:10px; }
 .il-tabs a:hover,.il-switch button:hover { color:var(--accent-text); background:var(--surface); }
@@ -63,6 +63,7 @@
 .il-range b { text-align:right; min-width:8ch; color:var(--accent-text); font:700 17px var(--mono); }
 .il-range input { margin:0; min-width:0; flex:1; height:32px; accent-color:var(--accent-solid); cursor:pointer; }
 .il-force { padding:6px 0; }
+.il-force:disabled { opacity:1; color:var(--muted); }
 .il-force[aria-pressed=true] { text-decoration:underline; }
 .il-switch { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .il-switch button { padding:8px; border:1px solid var(--line); }
@@ -87,12 +88,75 @@
 .il-advice a { color:var(--green); font-size:16px; }
 .il-advice > :last-child small { color:var(--red); }
 .il-note { margin:18px 0; }
+
+.instrument-lab [hidden] { display:none; }
+[data-tool=wire-edm] .il-plate strong { font:700 clamp(20px,1.7vw,26px)/1.4 var(--sans); }
+[data-tool=wire-edm] .il-plate output { font-size:15px; }
+[data-tool=wire-edm] .il-plate output b { display:block; margin:10px 0 6px; color:var(--blue); }
+[data-tool=wire-edm] .il-plate dl div { grid-template-columns:5em 1fr; }
+.edm-view-switch,.edm-quality { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.edm-view-switch { gap:0; }
+.edm-view-switch button { border:0; border-bottom:1px solid var(--line); padding:11px 3px; }
+[data-tool=wire-edm] .il-switch button { transition:none; }
+.edm-parts { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.edm-parts button:nth-child(5) { grid-column:span 2; }
+@media (min-width:1200px) {
+  .edm-steps { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .edm-steps button { padding-inline:3px; }
+}
+.edm-nav,.edm-quality { margin-top:8px; }
+.edm-nav button:disabled { color:var(--muted); opacity:1; cursor:default; background:var(--surface); border-style:dashed; }
+.edm-quality [aria-pressed=true]:is(button,:hover) { background:var(--green); color:var(--surface); }
+.edm-quality [data-edm-fault="1"][aria-pressed=true] { background:var(--red); }
+.edm-video-card { display:grid; grid-template-columns:1fr auto; gap:12px 20px; align-items:center; margin-top:24px; padding:20px; background:var(--surface); border:1px solid var(--line); }
+.edm-video-card a { color:var(--accent-text); font-weight:700; }
+.edm-video-card p { grid-column:1/-1; border-top:1px solid var(--line); padding-top:12px; font-size:14px; text-wrap:balance; }
+.edm-video-card small { color:var(--muted); }
+.instrument-sheet [data-edm-part] { cursor:pointer; stroke:var(--muted); }
+.instrument-sheet [data-edm-part] text { pointer-events:bounding-box; }
+.instrument-sheet [data-edm-part]:is(:hover,[aria-pressed=true]) :is(path,circle) { stroke:var(--accent-text); stroke-width:3; }
+.instrument-sheet [data-edm-part]:is(:hover,[aria-pressed=true]) text { fill:var(--accent-text); text-decoration:underline; }
+.instrument-sheet [data-edm-part][aria-pressed=true] .steel { fill:var(--accent-soft); }
+.instrument-sheet .edm-turn { stroke-width:2; stroke:var(--blue); }
+.instrument-sheet .edm-route,.instrument-sheet .edm-wire-flow { stroke:var(--blue); stroke-width:4; pointer-events:none; }
+.instrument-sheet .edm-wire-flow { stroke:var(--surface); stroke-width:2; stroke-dasharray:9 13; }
+.instrument-sheet .edm-stop,.instrument-sheet .edm-tilt { stroke:var(--red); stroke-width:4; }
+.instrument-sheet .edm-tilt { stroke-dasharray:8 5; }
+.instrument-sheet .edm-blue { stroke:var(--blue); stroke-width:4; }
+.instrument-sheet .edm-blue-text { fill:var(--blue); }
+.instrument-sheet .edm-green { fill:var(--green); }
+.instrument-sheet .edm-red { fill:var(--red); }
+[data-tool=wire-edm] .il-plate output b.edm-red { color:var(--red); }
+.edm-spark .solid { fill:var(--red); stroke:var(--red); }
+[data-motion=full] .edm-wire-flow { animation:edm-flow 1s linear infinite; }
+[data-motion=full] .edm-reverse,[data-motion=full] .edm-stroke { animation:edm-flow .6s linear infinite alternate; }
+[data-motion=full] .edm-stroke { animation-name:edm-stroke; }
+[data-motion=full] .edm-reel { transform-origin:233px 203px; animation:edm-spin 4s linear infinite; }
+[data-motion=full] .edm-carriage { animation:edm-slide 4s linear; }
+[data-motion=full] .edm-edge { animation:edm-lay 4s linear; }
+[data-motion=full] .edm-rotation { transform-origin:798px 196px; animation:edm-spin 1s linear 3; }
+[data-motion=full] .edm-carriage .edm-rotation { animation-iteration-count:4; }
+[data-motion=full] .edm-slack { animation:edm-tighten 1.4s ease-out forwards; }
+[data-motion=full] .edm-jet { animation:edm-start .4s 2.4s both; }
+[data-motion=full] .edm-spark { animation:edm-start .4s 3.3s both,edm-glow .42s 3.7s infinite alternate; }
+@keyframes edm-flow { to { stroke-dashoffset:-88; } }
+@keyframes edm-stroke { to { transform:translateX(127px); } }
+@keyframes edm-slide { from { transform:translateX(40px); } }
+@keyframes edm-lay { from { transform:translateX(-40px); } }
+@keyframes edm-spin { to { transform:rotate(1turn); } }
+@keyframes edm-tighten { to { transform:scaleY(0); opacity:0; } }
+@keyframes edm-start { from { opacity:0; } to { opacity:1; } }
+@keyframes edm-glow { from { opacity:.55; } to { opacity:1; } }
 @media (max-width:1000px) {
   .il-work { grid-template-columns:minmax(0,1fr); gap:12px; }
   .il-tabs small { display:none; }
   .il-sop ol { grid-template-columns:1fr 1fr; }
 }
 @media (max-width:720px) {
+  .edm-parts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .edm-video-card { grid-template-columns:1fr; padding:14px; }
+  .edm-video-card h2 { font-size:18px; }
+  .edm-view-switch { grid-template-columns:2fr 3fr; }
   .mach-branches > * { font-size:13px; padding:10px 6px; }
   .il-heading { justify-content:space-between; }
   .il-heading h1 { flex-basis:100%; order:1; }
