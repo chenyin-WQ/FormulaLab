@@ -8800,10 +8800,73 @@ put(shape('box',5.2,.8,8.6),black,0,pressed?1.35:2.25,.8,[pressed?2:12,0,0]);
 put(shape('cylinder',.85,.85,1.8,14),black,0,1.2,-6.4,Z);
 }
 };
+const matsMap={steel,alum,iron,black,white,brass,blue,enamel,red,green,ruby,wire,paint,yellow,light,glass,chrome};
+const M=m=>typeof m==='string'?matsMap[m]:m;
+function emit(g,rows) {
+for(const [k,m,...a] of rows) {
+const ma=M(m);
+if(k==='b') box(g,ma,a[0],a[1],a[2],a[3],a[4],a[5],a[6]||O);
+else if(k==='c') cyl(g,ma,a[0],a[1],a[2],a[3],a[4],a[5]||O,a[6]||32);
+else if(k==='r') ring(g,ma,a[0],a[1],a[2],a[3],a[4],a[5],a[6]||O);
+else if(k==='s') ball(g,ma,a[0],a[1],a[2],a[3]);
+else if(k==='p') pipe(g,ma,a[0],a[1]);
+}
+}
+const cad={
+bed(g,w,h,d,y0=0,body=iron,top=steel) {
+const bw=w*.92,bd=d*.92;
+for(const sx of [-1,1]) for(const sz of [-1,1])
+cyl(g,black,sx*(w*.42),y0+1,sz*(d*.42),3.2,2,O,18);
+box(g,black,0,y0+3.5,0,bw,3,bd);
+box(g,M(body),0,y0+5+(h-7)/2,0,w,h-7,d);
+box(g,M(top),0,y0+h-1,0,w+1.4,2,d+1.4);
+for(const sx of [-1,1]) box(g,black,sx*(w/2+.3),y0+h*.48,0,.8,h*.5,d*.84);
+},
+tTable(g,y,w,d,slots=5) {
+box(g,black,0,y,0,w,2.6,d);
+const step=d/slots;
+each(slots,i=>box(g,steel,0,y+1.4,-d/2+step*(i+.5),w,1.4,step*.72));
+},
+vise(g,x,y,z,open=0,w=22) {
+const d=w*.72;
+box(g,iron,x,y+1.5,z,w,3,d);
+box(g,iron,x,y+5,z-d/2+2.4,w*.9,5,3.2);
+box(g,steel,x,y+5.2,z-d/2+4.2,w*.9,4.2,1);
+box(g,iron,x,y+5,z+open+2.4,w*.9,5,3.2);
+box(g,steel,x,y+5.2,z+open+.6,w*.9,4.2,1);
+cyl(g,chrome,x,y+4.4,z+open+6.2,1.1,6.5,Z,16);
+cyl(g,brass,x,y+4.4,z+open+9.8,1.9,1.8,Z,6);
+},
+guard(g,x,y,z,w,h,d=1.2,rot=O) {
+const m=pose(x,y,z,...rot),put=(s,ma,a,b,c)=>add(g,s,ma,m.translate(a,b,c));
+put(shape('box',w,h,.38),glass,0,0,0);
+for(const sx of [-1,1]) put(shape('box',1.4,h,d),alum,sx*(w/2-.7),0,0);
+put(shape('box',w,1.4,d),alum,0,h/2-.7,0);
+put(shape('box',w,2,d),yellow,0,-h/2+1,0);
+put(shape('box',1,9,1.4),black,w/2-3.4,0,d/2+.7);
+},
+sparks(g,x,y,z,dirX=1,count=10) {
+const spark=mat(0xffaa28,.1,.2,1);
+each(count,i=>{
+const u=i/Math.max(1,count-1)-.5;
+const len=6+(i*3.7%7),ang=u*46;
+pipe(g,spark,[[x,y,z],[x+dirX*len*Math.cos(rad(ang)),y+len*Math.sin(rad(ang))*.55+Math.abs(u)*2.5,z+u*5]],.28);
+});
+},
+arrow(g,pts,m=ruby,r=.65) {
+const ma=M(m);
+pipe(g,ma,pts,r);
+const a=pts.at(-2),b=pts.at(-1);
+if(!a||!b) return;
+const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz)||1;
+const yaw=Math.atan2(dx,dz)*180/Math.PI,pitch=Math.acos(Math.max(-1,Math.min(1,dy/len)))*180/Math.PI;
+add(g,shape('cylinder',0,r*2.6,r*5.4,16),ma,pose(b[0],b[1],b[2],pitch,yaw,0));
+}
+};
 const create={'drill-press':drillPress,'tig-welder':tigWelder,'cnc-mill':mill,lathe,caliper,micrometer,
 'dial-indicator':indicator,'bore-gauge':bore,'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':edm};
-const ctx={geo,groups,model,mat,mats:{steel,alum,iron,black,white,brass,blue,enamel,red,green,ruby,wire,paint,yellow,light,glass,chrome},
-X,Z,O,pose,rad,each,group,label,shape,add,box,cyl,ball,turned,ring,pipe,screw,knurl,arc,digits,wheel,prefab,assembly};
+const ctx={geo,groups,model,mat,mats:matsMap,
+X,Z,O,pose,rad,each,group,label,shape,add,box,cyl,ball,turned,ring,pipe,screw,knurl,arc,digits,wheel,prefab,cad,emit,assembly};
 if(machine3DRegistry[id]) machine3DRegistry[id](ctx);
 else create[id]();
 return model;

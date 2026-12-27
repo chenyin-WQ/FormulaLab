@@ -51,11 +51,11 @@ description: >-
   - 若当波已完成编码：在本地独立跑构建、QA 与视觉验收；全部通过则更新文档、提交并推送。
   - 若当波处于半成品状态或 QA 未通过：立即保存补丁或回退至上一绿点，确保 `main` 分支与离线 HTML **任何时刻打开都是完整可用的成品**。
 
-### 9. Token 物超所值铁律（v2 极简流水线：目标 ~18K/台）
-- **插件化隔离 + 预置骨架**：新增 3D/2D 机床一律写成独立小文件 `frontend/components/machines/<id>.js`（通过 `machine3DRegistry` / `machine2DRegistry` 自动打包，载入顺序位于 `instruments.js` 之后）。由主控先用零 Codex Token 预填全部已核验元数据（`instruments.push(...)`）至骨架文件，Codex 只填 3D/2D `// TODO` 实现，**严禁读取任何 `> 30 KB` 单体文件**（如 `instruments-3d.js`、`pages/instruments.js`、`qa/verify.py`）。
-- **预制件 + 共享蓝图套件**：3D 优先调用 `ctx.prefab.*`（`handwheel`/`buttonBox`/`cncPanel`/`hydraulicCyl`/`bellows`/`clamp`/`footPedal`），2D 优先调用 `machine2DKit.*`（`partsSheet` 等），既提工业质感又砍半输出 Token。
-- **3合1 批量 + 文本化门禁（Codex 零读图）**：模板化扩充一律 `--effort medium` 打包 2–3 台进同一份 `< 4.5 KB` 极简 Spec，限定 4–5 轮结束。Codex 只跑 `python scripts/snap_machine.py`（自动校验体积、WebGL2、视口填充率、居中 bbox、动作差、故障差、2D SVG 零越界与**零文本重叠**、4 主题 AA+、搜索、390px 溢出）且**不读取 PNG 大图**；五视图联系表目检与全量 `qa/verify.py` 统一由主控在外部执行，彻底消除多模态 Token 与双倍 QA 浪费。
-- **先核真机再建模**：新机床开工前由主控在 Spec 中定死核心朝向、关键坐标、API 速查与故障对照，一次画对杜绝返工；`--effort high` 仅用于底层引擎、着色器重构或复杂机械纠偏。
+### 9. Token 物超所值铁律（v3 极速流水线：目标 ~5K–8K/台）
+- **插件化隔离 + 预置完整元数据与 2D 蓝图**：新增机床一律写成独立小文件 `frontend/components/machines/<id>.js`（载入位于 `instruments.js` 之后）。由主控零 Codex Token 预置 **100% 已核验元数据（`instruments.push`）+ 完整动画 2D 蓝图（`machine2DRegistry`）** 至 `scripts/scaffolds/`，Codex 只填 `machine3DRegistry` 的 `// TODO`，**严禁读取任何 `> 30 KB` 单体文件**。
+- **超装配 + 声明式编译器 + 预制件**：3D 优先调用 `ctx.cad`（`bed`/`tTable`/`vise`/`guard`/`sparks`/`arrow`）、`ctx.prefab`（`handwheel`/`buttonBox`/`cncPanel`/`hydraulicCyl`/`bellows`/`clamp`/`footPedal`）与 `ctx.emit(g, rows)`，既大幅抬高工业质感又将输出代码再砍 60%。
+- **3合1 批量 + `--ephemeral --effort low` + 文本门禁（Codex 零读图）**：模板化 3D 扩充一律用 `run_codex.py --effort low`（内建 `--ephemeral` 跳过会话落盘）配合 `< 2.6 KB` 极简 Spec，限定 `2–3` 轮跑通 `python scripts/snap_machine.py`（自动校验体积、WebGL2、填充率、居中 `bbox`、动作差、故障差、2D SVG 零越界与**零文本重叠**、4 主题 AA+、搜索、390px 溢出）。Codex **不读 PNG**；主控在外部逐张目检 `1200×640` 五视图联系表并做零 Token 精修兜底 + 全量 `qa/verify.py`，确保**省 Token 且质量不掉反升**。
+- **先核真机再建模**：新机床开工前由主控在 Spec 中定死核心朝向、关键坐标与故障对照，`--effort high` 仅用于底层引擎、着色器重构或复杂机械纠偏。
 
 ---
 

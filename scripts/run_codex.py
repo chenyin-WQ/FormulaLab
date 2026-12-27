@@ -31,6 +31,7 @@ def main() -> int:
         "-c", f'model_reasoning_effort="{args.effort}"',
         "-s", "workspace-write",
         "--skip-git-repo-check",
+        "--ephemeral",
         "-C", str(ROOT),
         "-o", str(last),
         "-",

@@ -57,13 +57,36 @@ machine2DRegistry['press-brake'] = (tool) => {
       '保压成形 '+Math.round(180-s.bend)+'°','回弹补偿复核','退料测角验收'][i];
   };
   const sheet = (proc) => k.partsSheet([
-    ['C型机身与油缸',96,42,220,90,''],
-    ['滑块与上模',460,42,460,120,''],
-    ['V 槽下模',460,382,460,290,''],
-    ['后挡料',816,210,640,250,''],
-    ['DA53T 面板',816,66,700,130,''],
-    ['脚踏与光幕',120,382,260,320,''],
-    ['铝板耳片',120,210,360,260,'']
-  ], proc, 'WC67Y 液压折弯机 · V 槽折弯示意');
-  return {machine:()=>sheet(false), process:()=>sheet(true), motion, cue:s=>s.cue, seek:(s)=>{ k.write('readout', s.cue); }};
+    ['C型机身与油缸',126,56,282,110,
+      k.rect(256,74,48,274,'steel')+k.rect(616,74,48,274,'steel')+k.rect(256,274,408,74,'steel')+
+      k.rect(314,56,34,68,'moving')+k.rect(572,56,34,68,'moving')+k.rect(325,124,12,26,'paper')+k.rect(583,124,12,26,'paper')],
+    ['滑块与鹅颈上模',460,44,460,152,
+      k.part('ram',k.rect(316,136,288,42,'moving')+k.line('M428 178h64v30h-16v28l-16 24-16-24v-28h-16Z','steel'))],
+    ['下模座与 V 槽',460,392,460,282,
+      k.rect(376,262,168,26,'steel')+k.line('M420 262l40 24 40-24','paper')],
+    ['后挡料定位指',792,262,612,250,
+      k.rect(558,236,72,10,'grip')+k.rect(558,224,14,26,'moving')+k.line('M630 241h46','guide')],
+    ['数控面板 DA53T',792,94,712,130,
+      k.rect(682,102,78,108,'steel')+k.rect(692,114,58,34,'paper')+k.label(721,136,'90°','small')+
+      k.circle(706,184,8,'ruby-ball')+k.circle(736,184,7,'grip')],
+    ['脚踏开关与光幕',126,392,290,342,
+      k.rect(256,348,68,18,'grip')+k.line('M290 348l16-14','moving')+
+      k.line('M308 168v110M612 168v110','reference')],
+    ['铝板耳片与安全',126,222,388,256,
+      k.part('wingL',k.rect(384,255,76,8,'moving')+k.circle(408,259,3,'paper'))+
+      k.part('wingR',k.rect(460,255,76,8,'moving')+k.circle(512,259,3,'paper'))+
+      (proc?k.part('faultHand',k.circle(428,246,16,'ruby-ball')+k.line('M406 232l100 0','edm-tilt')+
+        k.label(460,224,'⚠ 模口禁入 / 孔拉长','small')):'')]
+  ], proc, 'WC67Y 液压折弯机 · V 槽折弯示意',
+    k.line('M308 220h304','guide')+k.label(460,210,'V ≈ 6–8t · 孔边 ≥ 2.5t','micro'));
+  const seek = (s) => {
+    k.write('readout', s.cue);
+    const rd = k.node('readout'); if(rd) rd.setAttribute('class','readout '+(s.fault?'edm-red':'edm-blue-text'));
+    k.move('ram', 0, 26 * s.press);
+    const wl = k.node('wingL'), wr = k.node('wingR');
+    if(wl) { wl.style.transformOrigin='460px 259px'; wl.style.transform=`rotate(${s.bend*.48}deg)`; }
+    if(wr) { wr.style.transformOrigin='460px 259px'; wr.style.transform=`rotate(${-s.bend*.48}deg)`; }
+    k.show('faultHand', !!s.fault);
+  };
+  return {machine:()=>sheet(false), process:()=>sheet(true), motion, cue:s=>s.cue, seek};
 };

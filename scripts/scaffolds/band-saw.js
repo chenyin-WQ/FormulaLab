@@ -52,18 +52,38 @@ machine2DRegistry['band-saw'] = (tool) => {
   const motion = (s) => {
     const p = s.progress, i = s.step;
     const t = (a,b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
-    s.angle = 34 * (1 - t(.48, .85)) + 34 * t(.88, .96);
+    s.angle = -26 * (1 - t(.48, .85)) - 26 * t(.88, .96);
+    s.stopOpen = i >= 2;
     s.cue = [s.fault?'⚠ 粗齿打齿崩刃':'细齿 ≥ 3 齿咬合','托料轻贴定长挡尺','快夹锁紧 · 翻开挡尺',
       '合罩启动 · 接近管顶','液压缓降锯切','停稳抬弓 · 复测长度'][i];
   };
   const sheet = (proc) => k.partsSheet([
-    ['底座与集液盘',110,380,260,310,''],
-    ['虎钳与定长尺',806,290,560,260,''],
-    ['铰接锯弓',110,120,270,175,''],
-    ['双金属锯条',460,380,460,245,''],
-    ['液压缓降缸',110,260,250,235,''],
-    ['冷却泵控制盒',806,380,660,305,''],
-    ['防护罩',460,42,460,130,'']
+    ['铸铁底座与集液盘',126,392,290,318,
+      k.rect(240,272,440,80,'steel')+k.rect(258,284,404,18,'paper')],
+    ['快夹虎钳与定长尺',796,268,582,250,
+      k.rect(366,240,98,32,'grip')+k.rect(476,240,56,32,'grip')+
+      k.part('tube',k.rect(344,230,224,22,'moving')+k.circle(568,241,11,'paper'))+
+      k.part('stopBar',k.line('M588 214v48','reference')+k.rect(584,210,16,8,'grip'))],
+    ['铰接锯弓与双锯轮',126,96,274,172,
+      k.part('bow',k.rect(226,162,380,68,'steel')+k.circle(268,196,34,'paper')+k.circle(564,196,34,'paper')+
+        k.line('M268 162H564M268 230H564','moving'))],
+    ['双金属锯条与导向',460,392,462,228,
+      k.rect(396,214,18,24,'grip')+k.rect(510,214,18,24,'grip')+
+      (proc?k.part('badTeeth',k.line('M422 228l10-12 10 12 10-12 10 12 10-12 10 12','edm-tilt')+
+        k.label(460,356,'⚠ 粗齿跨过薄管壁 · 打齿崩刃','small')):'')],
+    ['液压缓降油缸',126,244,268,248,
+      k.line('M244 272l36-52','guide')+k.rect(246,242,20,30,'moving')],
+    ['冷却泵与控制盒',796,392,654,308,
+      k.rect(624,282,42,46,'paper')+k.circle(645,296,7,'moving')+k.circle(645,314,7,'ruby-ball')],
+    ['锯条防护罩',460,44,462,148,
+      k.rect(236,144,360,18,'guide')]
   ], proc, 'G4028 卧式带锯床 · 选齿与缓降示意');
-  return {machine:()=>sheet(false), process:()=>sheet(true), motion, cue:s=>s.cue, seek:(s)=>{ k.write('readout', s.cue); }};
+  const seek = (s) => {
+    k.write('readout', s.cue);
+    const rd = k.node('readout'); if(rd) rd.setAttribute('class','readout '+(s.fault?'edm-red':'edm-blue-text'));
+    const bow = k.node('bow'); if(bow) { bow.style.transformOrigin='248px 228px'; bow.style.transform=`rotate(${s.angle}deg)`; }
+    const sb = k.node('stopBar'); if(sb) { sb.style.transformOrigin='592px 258px'; sb.style.transform=`rotate(${s.stopOpen?65:0}deg)`; }
+    k.show('badTeeth', !!s.fault);
+  };
+  return {machine:()=>sheet(false), process:()=>sheet(true), motion, cue:s=>s.cue, seek};
 };

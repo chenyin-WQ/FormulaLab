@@ -53,18 +53,41 @@ machine2DRegistry['surface-grinder'] = (tool) => {
     const p = s.progress, i = s.step;
     const t = (a,b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
     s.tableX = Math.sin(t(.68, .86) * Math.PI * 4) * 32;
+    s.drop = t(.50, .68) * 18;
     s.mag = i >= 2 && !s.fault;
+    s.grind = i === 4;
     s.cue = ['查砂轮裂纹与空转','金刚石笔修整砂轮',s.fault?'⚠ 忘开磁吸 · 工件飞出':'通磁吸牢 · 推拉复核',
       '合屏对刀开冷却','往复精磨与光磨','退刀停稳再退磁'][i];
   };
   const sheet = (proc) => k.partsSheet([
-    ['床身与手轮',110,380,260,300,''],
-    ['电磁吸盘',460,380,460,275,''],
-    ['挡块与垫片',796,290,560,248,''],
-    ['砂轮与护罩',460,42,460,145,''],
-    ['金刚石修整',110,160,320,235,''],
-    ['冷却喷嘴',796,120,560,195,''],
-    ['安全护屏',110,60,290,115,'']
+    ['铸铁床身与手轮',126,392,286,312,
+      k.rect(240,276,440,78,'steel')+k.hand(356,316,20)+k.hand(494,316,20)+k.rect(584,66,68,210,'steel')],
+    ['电磁吸盘与通磁灯',460,392,460,268,
+      k.part('table',k.rect(318,248,284,26,'moving')+k.rect(368,224,184,24,'grip')+
+        k.part('magLamp',k.circle(388,236,6,'moving')))],
+    ['挡块与精磨垫片',796,296,530,218,
+      k.part('shim',k.rect(418,208,84,16,'paper')+k.rect(396,214,22,10,'steel')+k.rect(502,214,22,10,'steel'))+
+      (proc?k.part('throwArrow',k.line('M504 214Q590 156 690 184l-18 -8m18 8-14 14','edm-tilt')+k.label(660,152,'⚠ 工件飞出','small')):'')],
+    ['砂轮主轴与护罩',460,44,460,148,
+      k.part('head',k.rect(424,96,170,38,'steel')+k.line('M414 152A48 48 0 0 1 510 152Z','paper')+
+        k.circle(462,158,38,'moving')+k.circle(462,158,10,'grip'))],
+    ['金刚石修整器',126,206,316,216,
+      k.rect(300,204,26,20,'grip')+k.line('M313 204l28-32','reference')],
+    ['冷却喷嘴与火花',796,122,526,184,
+      k.line('M536 168l-36 16','reference')+
+      k.part('sparks',k.line('M462 196l-36-10M462 196l-44 4M462 196l-28-20','edm-tilt'))],
+    ['急停与安全护屏',126,74,292,156,
+      k.rect(282,118,12,126,'guide')+k.circle(618,296,10,'ruby-ball')]
   ], proc, 'M7130 平面磨床 · 往复精磨示意');
-  return {machine:()=>sheet(false), process:()=>sheet(true), motion, cue:s=>s.cue, seek:(s)=>{ k.write('readout', s.cue); }};
+  const seek = (s) => {
+    k.write('readout', s.cue);
+    const rd = k.node('readout'); if(rd) rd.setAttribute('class','readout '+(s.fault?'edm-red':'edm-blue-text'));
+    k.move('table', s.tableX, 0);
+    k.move('shim', s.tableX + (s.fault ? 48 : 0), s.fault ? -20 : 0);
+    k.move('head', 0, s.drop);
+    const ml = k.node('magLamp'); if(ml) ml.setAttribute('class', s.fault?'ruby-ball':'moving');
+    k.show('sparks', !!s.grind);
+    k.show('throwArrow', !!s.fault);
+  };
+  return {machine:()=>sheet(false), process:()=>sheet(true), motion, cue:s=>s.cue, seek};
 };
