@@ -410,6 +410,99 @@ const instrumentDrawings = (() => {
     return {machine,seek,cue,process:(i,fault)=>i===0 ? spool() : i===1 || i===3 ? winding(fault,i===1) : threading(i)};
   }
 
+  function workshopSheet(tool) {
+    const tig=tool.id==='tig-welder';
+    const rect=(x,y,w,h,c='steel')=>line(`M${x} ${y}h${w}v${h}h-${w}Z`,c);
+    const tick=(x,y,n)=>repeat(n,i=>line(`M${x} ${y+i*5}h${i%5?7:14}`,'fine'));
+    const drillBits=[
+      line('M443 194h24v23l-8 8v7l-4 4-4-4v-7l-8-8Z','steel'),
+      rect(449,194,12,39)+line('M449 233l6 3 6-3Z','steel')+repeat(4,i=>line(`M449 ${204+i*9}l12-8`)),
+      rect(444,194,22,37)+line('M444 231l11 5 11-5Z','steel')+repeat(4,i=>line(`M444 ${204+i*9}l22-8`)),
+      rect(442,194,26,42)+repeat(5,i=>line(`M${445+i*5} 202v34`)),
+      rect(449,194,12,20)+line('M435 210h40v6l-20 20-20-20Z','steel')
+    ];
+    const joint=a=>[455+54*Math.cos(rad(a)),211+27*Math.sin(rad(a))];
+    const parts=tig?[
+      ['逆变焊机',115,45,153,173,rect(65,156,155,136)+rect(79,169,127,45,'paper')+
+        label(120,200,'315','meter')+circle(181,191,12,'moving')+repeat(5,i=>line(`M82 ${225+i*7}h118`))+
+        repeat(3,i=>circle(100+40*i,274,8,'grip'))],
+      ['气瓶 / 供气',786,45,794,105,line('M766 315V162Q766 138 790 135V118H816V135Q841 138 841 162V315Z','moving')+
+        rect(766,193,75,10)+rect(766,280,75,10)+line('M805 132V94H728V134')+
+        repeat(2,i=>circle(776+i*49,93,22,'paper')+line(`M${776+i*49} 93l-9-12`))+
+        rect(716,119,24,93,'paper')+rect(717,138,22,19,'moving')+tick(740,125,16)+part('float',circle(728,198,6,'ruby-ball'))],
+      ['焊枪 / 钨极',304,44,390,139,part('torch',line('M455 238v-28','fine')+line('M446 226l-6-35h30l-6 35Z','solid')+
+        rect(437,169,36,23,'grip')+rect(448,134,14,35)+rect(358,169,79,19,'moving')+
+        part('shield',line('M446 226l-14 17h46l-14-17Z','moving'))+part('plasma',circle(455,239,7,'dot')+line('M455 233v9','edm-blue')))],
+      ['送丝角',601,44,593,202,part('rod',line('M455 238l173-46','edm-blue')+line('M481 239h104M522 220q4 9 3 19','guide'))],
+      ['马鞍口 / 夹具',457,390,502,249,rect(275,207,365,66)+line('M401 91H509V211Q455 265 401 211Z','steel')+
+        line('M401 211Q455 157 509 211','guide')+line('M455 73V283M263 240H654','guide')+
+        rect(253,299,419,15)+repeat(2,i=>rect(338+i*216,272,27,27))+
+        part('clamps',repeat(2,i=>rect(342+i*216,202,19,72,'moving')+rect(335+i*216,192,33,10)))+
+        part('seam',repeat(40,i=>circle(...joint(seamAngle((i+.5)/40)),5,'moving')))+
+        part('tacks',[90,270,0,180].map(a=>circle(...joint(a),6,'edm-green')).join(''))],
+      ['地线夹',140,390,289,266,line('M180 275Q188 362 295 268')+part('earth',line('M270 203h43v9h-29v49h29v10h-43Z','moving')+circle(280,244,6,'paper'))],
+      ['脚踏控制',764,390,675,325,line('M100 275Q92 347 206 347H633')+line('M624 348h95v-13l-95-17Z','steel')+repeat(6,i=>line(`M${635+i*12} ${321+i*2}v8`))]
+    ]:[
+      ['带轮箱',254,46,368,91,rect(277,75,259,45,'moving')+rect(300,120,206,33)+
+        circle(324,97,16)+circle(455,97,13)+line('M324 81l131 3M324 113l131-3')+repeat(7,i=>line(`M${335+i*9} 127v19`))],
+      ['夹头 / 刀具',453,46,455,174,part('quill',rect(438,124,34,35)+line('M427 159h56v20l-13 15h-30l-13-15Z','steel')+
+        rect(427,166,56,9,'grip')+part('bit',drillBits[2]))],
+      ['进给手柄 / 深度尺',728,47,594,140,rect(507,123,58,24)+tick(515,127,12)+
+        part('feed',repeat(3,i=>{const a=rad(120*i+10),x=595+65*Math.cos(a),y=136+65*Math.sin(a);
+          return line(`M595 136L${x} ${y}`,'edm-blue')+circle(x,y,11,'grip');})+circle(595,136,16,'steel'))],
+      ['升降台 / 立柱',186,396,318,298,rect(294,115,32,233)+rect(253,338,350,19)+rect(278,298,312,16,'moving')+
+        rect(286,290,49,35)+line('M286 305h-37v21')+circle(249,327,5,'grip')],
+      ['平口钳 / 压板',634,396,549,279,rect(356,282,202,16)+part('clamps',rect(361,250,22,33)+rect(527,250,22,33)+
+        rect(342,274,33,8,'moving')+rect(536,274,33,8,'moving'))+
+        part('tab',rect(383,260,144,18)+part('hole',line('M455 260v1','paper')))+part('punch',line('M455 240v20','edm-blue'))],
+      ['急停 / 启停',120,160,254,154,rect(231,116,52,80)+circle(257,140,15,'ruby-ball')+circle(246,177,8,'edm-green')+circle(268,177,8,'ruby-ball')],
+      ['防护罩',757,230,503,228,line('M405 150V246H505V150','edm-blue')+line('M409 155V242H501V155','fine')]
+    ];
+    const order=tig?[0,1,4,5,6,2,3]:[3,0,4,5,1,2,6];
+    function sheet(process) {
+      return order.map(i=>{
+        const [title,x,y,u,v,body]=parts[i];
+        const dy=y>350?-26:10;
+        return process?body:`<g data-edm-part="${i}">${body}${line(`M${x} ${y+dy}L${u} ${v}`,'leader')}${label(x,y,pad(i+1)+' '+title,'small')}</g>`;
+      }).join('')+(process?label(460,42,tig?'4130 · 马鞍口展开示意':'Z4116 · 主轴剖视示意','small')+
+        label(460,407,'','readout'):'');
+    }
+    function seek(s) {
+      write('readout',s.cue);
+      node('readout').setAttribute('class','readout '+(s.fault || s.cue.includes('⚠')?'edm-red':'edm-blue-text'));
+      move('clamps',0,-16*(1-s.clamp));
+      if(tig) {
+        const [x,y]=joint(s.angle);
+        move('float',0,-50*s.gas);move('earth',-30*(1-s.ground));
+        node('torch').setAttribute('transform',`translate(${x-455} ${y-238-3*s.lift}) rotate(-15 455 238)`);
+        move('rod',x-455+10*(1-s.dip),y-238-3*(1-s.dip));
+        show('rod',s.step>=4);show('shield',s.gas>0);show('plasma',s.arc);
+        for(const [name,n] of [['seam',s.beads],['tacks',s.tacks]]) {
+          [...node(name).children].forEach((e,i)=>{
+            e.style.opacity=Number(i<n);
+            if(name==='seam') e.setAttribute('class',s.fault?'grip':'moving');
+          });
+        }
+      } else {
+        move('quill',0,3*s.feed);
+        show('bit',s.step>=2 || s.fault);
+        node('feed').setAttribute('transform',`rotate(${5*s.feed} 595 136)`);
+        if(node('bit').dataset.bit!==String(s.bit)) {
+          node('bit').innerHTML=drillBits[s.bit];
+          node('bit').dataset.bit=s.bit;
+        }
+        show('punch',s.punch>0);move('punch',0,-14*(1-s.punch));
+        show('clamps',!s.fault);
+        node('tab').setAttribute('transform',`translate(${170*s.fly} ${-47*s.fly}) rotate(${s.fault?s.spin:0} 455 269)`);
+        node('tab path').setAttribute('class',s.fault?'ruby-ball':'steel');
+        const depth=3*(s.fault?6:Math.max(s.spot,s.pilotDepth)),r=s.reamDepth?13:s.drillDepth||s.fault?11:s.pilotDepth?6:3;
+        node('hole path').setAttribute('d',`M${455-r-4*s.bevel} 260l${4*s.bevel} ${4*s.bevel}V${260+depth}h${2*r}V${260+4*s.bevel}l${4*s.bevel} ${-4*s.bevel}`);
+        show('hole',depth>0);
+      }
+    }
+    return {machine:()=>sheet(false),process:()=>sheet(true),seek,cue:s=>s.cue,motion:s=>workshopMotion(s,tig)};
+  }
+
   function machineSheet(tool) {
     const mill=tool.id==='cnc-mill';
     const rect=(x,y,w,h,c='steel')=>line(`M${x} ${y}h${w}v${h}h-${w}Z`,c);
@@ -491,7 +584,8 @@ const instrumentDrawings = (() => {
     return {machine:()=>sheet(false),process,seek,cue:s=>s.cue,motion:s=>machineMotion(s,mill)};
   }
 
-  return {'cnc-mill':machineSheet,lathe:machineSheet,caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,
+  return {'drill-press':workshopSheet,'tig-welder':workshopSheet,'cnc-mill':machineSheet,lathe:machineSheet,
+    caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,
     'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':wireEdm};
 })();
 
@@ -558,6 +652,7 @@ function renderInstrumentsPage(activeId) {
     </div>
     <div class="ex-cards">${t.notes.map((text,i)=>`<div><b>${['操作红线','工程逻辑','大白话'][i]}</b><p>${text}</p></div>`).join('')}</div>
     <section class="il-sop"><h2>车间操作 · SOP</h2><ol>${t.sop.map((s,i)=>`<li><b>${pad(i+1)}　${sopLabels[i]}</b>${s}</li>`).join('')}</ol></section>
+    ${t.prepGuide ? `<p><a href="#machining/${t.prepGuide}">${machiningGuides.find(g=>g.id===t.prepGuide).title} →</a></p>` : ''}
     ${machine ? machineVideo(t) : ''}
     <section id="gauge-picker"><h2>10:1 量具选型决策器</h2>
       <p>分辨力 ≤ 总公差 / 10。双边公差先取上下限之差，跳动用允许峰谷差，位置度用公差带直径。</p>
@@ -694,7 +789,7 @@ function mountMachineLab(lab,tool,drawing,signal,reduced,syncModel) {
       if(frame || reduced) stop();
       else {
         if(progress>=1) progress=0;
-        fault=0;
+        if(tool.id!=='drill-press' && tool.id!=='tig-welder') fault=0;
         live=false;
         last=performance.now();
         frame=requestAnimationFrame(tick);

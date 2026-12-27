@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v32_preview"
+OUT = ROOT / "work/v33_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -35,7 +35,7 @@ def check_package():
     assert len(list((ROOT / "assets").rglob("*.webp"))) == 34
     payload = HTML.read_text("utf8")
     assert BOOK.is_file() and BOOK.as_uri() in payload
-    assert HTML.stat().st_size <= 4_185_000 and payload.count("data:image/webp;base64,") == 34
+    assert HTML.stat().st_size < 4_250_000 and payload.count("data:image/webp;base64,") == 34
     assert len(list((ROOT/"site").glob("*.webp"))) == 34
     assert not re.search(r"\bfetch\s*\(|^\s*(?:import|export)\s",payload,re.M)
     with zipfile.ZipFile(ROOT / "方程式工坊-静态网站.zip") as archive:
@@ -139,7 +139,7 @@ def check_palette(page,go):
     page.click('[data-edm-speed]')
     page.click('[data-edm-follow]')
     check_instrument_colors('timeline slow, manual camera')
-    for machine,step in [('cnc-mill',2),('lathe',0)]:
+    for machine,step in [('cnc-mill',2),('lathe',0),('drill-press',1),('tig-welder',2)]:
         go('instruments/'+machine)
         page.click('[data-edm-view=process]')
         page.click(f'[data-edm-step="{step}"]')
@@ -921,7 +921,8 @@ def open_drawing(page,go,route):
 
 
 def check_v27_instruments(page, go, snap):
-    ids = ['caliper','micrometer','dial-indicator','bore-gauge','height-gauge','go-nogo','cmm','wire-edm','cnc-mill','lathe']
+    ids = ['caliper','micrometer','dial-indicator','bore-gauge','height-gauge','go-nogo','cmm',
+           'wire-edm','cnc-mill','lathe','drill-press','tig-welder']
     page.set_viewport_size(dict(width=1440,height=900))
     def check():
         check_sheet(page,'.instrument-sheet')
@@ -1045,7 +1046,7 @@ def check_v28_wire_edm(page, go, snap):
 
     for route_name in ('home','machining'):
         go(route_name)
-        assert '10 大仪器' in page.locator('main a[href="#instruments"]').all_inner_texts()[-1]
+        assert '12 大仪器' in page.locator('main a[href="#instruments"]').all_inner_texts()[-1]
     open_drawing(page,go,route)
     assert page.inner_text('.edm-view-switch [aria-pressed=true]')=='01 整机结构解剖'
     assert page.get_attribute('.il-plate a','href')=='#machining/m-01'
@@ -1414,12 +1415,13 @@ def sample_cad(page, reference=None):
       const gl=c.getContext('webgl2'), w=c.width,h=c.height, pixels=new Uint8Array(w*h*4);
       gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
       // GPU 多重采样的个别边缘通道可能相差一个色阶。比较真实缓冲，保留可定位的误差量。
-      let changed=0,delta=0;
+      let changed=0,delta=0,peak=0;
       if(reference==='save') c.reference=pixels;
       if(reference==='compare') for(let i=0;i<pixels.length;i+=4) {
         let diff=0;
         for(let j=i;j<i+4;j++) diff+=Math.abs(c.reference[j]-pixels[j]);
         if(diff) changed++;
+        peak=Math.max(peak,diff);
         delta+=diff;
       }
       const colors=new Set();
@@ -1434,7 +1436,7 @@ def sample_cad(page, reference=None):
         if(b>175 && b>1.6*r && b>1.18*g) blue++;
         if(r>215 && g>115 && b<110) fire++;
       }
-      return {hash,red,blue,fire,count,changed,delta,colors:colors.size,sd:Math.sqrt(sq/count-(sum/count)**2),
+      return {hash,red,blue,fire,count,changed,delta,peak,colors:colors.size,sd:Math.sqrt(sq/count-(sum/count)**2),
               coverage:count/(w*h),error:gl.getError(),dpr:w/c.clientWidth};
     }""",reference)
     assert stats['error']==0 and stats['coverage']>.015 and stats['colors']>100 and stats['sd']>12,stats
@@ -1447,6 +1449,18 @@ def sample_cad(page, reference=None):
           b.right<=o.left || b.left>=o.right || b.bottom<=o.top || b.top>=o.bottom));
     }""")
     return stats
+
+
+def pick_cad_part(page, index):
+    # 从当前标注还原画布锚点，先切到其他部件，再点实体验证拾取。
+    pos=page.locator('.cad3d-labels span').evaluate('''e=>{
+        const r=e.getBoundingClientRect(),c=document.querySelector('.cad3d-canvas').getBoundingClientRect();
+        const angle=parseFloat(e.style.getPropertyValue('--angle')),d=parseFloat(e.style.getPropertyValue('--length'));
+        return {x:r.left+r.width/2+d*Math.cos(angle)-c.left,y:r.top+r.height/2+d*Math.sin(angle)-c.top};
+    }''')
+    page.click(f'button[data-edm-part="{(index+1)%7}"]')
+    page.locator('.cad3d-canvas').click(position=pos)
+    assert page.get_attribute(f'button[data-edm-part="{index}"]','aria-pressed')=='true',(page.url,index,pos)
 
 
 def check_v32_cnc_lathe(page, go, snap):
@@ -1495,15 +1509,7 @@ def check_v32_cnc_lathe(page, go, snap):
             page.click(f'button[data-edm-part="{i}"]')
             sample_cad(page)
             assert page.inner_text('.cad3d-labels') in page.inner_text('.il-plate strong')
-        # 在另一部件选中时点回实体投影锚点，验证真正的三维拾取。
-        pos=page.locator('.cad3d-labels span').evaluate('''e=>{
-            const r=e.getBoundingClientRect(),c=document.querySelector('.cad3d-canvas').getBoundingClientRect();
-            const angle=parseFloat(e.style.getPropertyValue('--angle')),d=parseFloat(e.style.getPropertyValue('--length'));
-            return {x:r.left+r.width/2+d*Math.cos(angle)-c.left,y:r.top+r.height/2+d*Math.sin(angle)-c.top};
-        }''')
-        page.click('button[data-edm-part="0"]')
-        page.locator('.cad3d-canvas').click(position=pos)
-        assert page.get_attribute('button[data-edm-part="6"]','aria-pressed')=='true'
+        pick_cad_part(page,6)
         page.click('[data-il-view="2d"]')
         for i in range(7):
             page.click(f'g[data-edm-part="{i}"] text')
@@ -1563,6 +1569,134 @@ def check_v32_cnc_lathe(page, go, snap):
     print('v32 passed: CNC and lathe parts, diagrams, motion, faults, cards, search, links and 8 widths')
 
 
+def check_v33_drill_tig(page, go, snap):
+    def seek(p):
+        page.locator('.edm-scrubber').evaluate("""(s,p)=>{
+            s.value=p; s.dispatchEvent(new Event('input',{bubbles:true}));
+        }""",p)
+        step=sum(p>=n for n in breaks)
+        assert page.get_attribute(f'[data-edm-step="{step}"]','aria-pressed')=='true'
+        assert page.is_visible('.edm-quality')==(step==fault)
+        assert page.inner_text('.edm-status').startswith(f'{p}% · ')
+        assert page.text_content('.readout') in page.inner_text('.edm-status')
+
+    def capture(name):
+        page.locator('.il-board').evaluate("e=>scrollTo({top:e.getBoundingClientRect().top+scrollY-78,behavior:'instant'})")
+        snap('v33_'+name,False)
+
+    for key,guide,bv,title,author,duration,term,breaks,fault,preview in [
+        ('drill-press','m-04','BV11t411D7tJ','钳工-钻孔','篱下旁观者','05:57','Z4116',[16,34,50,70,86],1,29.5),
+        ('tig-welder','m-11','BV1eS4y1p78d','焊工科目二-氩弧焊操作要点','鲁班大课堂','13:52','滞后停气',[16,30,48,62,86],2,43.5)
+    ]:
+        tig=key=='tig-welder'
+        name='tig' if tig else 'drill'
+        route='instruments/'+key
+        page.set_viewport_size(dict(width=1440,height=1000))
+        go('machining/'+guide)
+        page.click(f'.mach-detail a[href="#{route}"]')
+        page.wait_for_selector(f'[data-tool="{key}"]')
+        assert page.get_attribute('.il-plate a','href')=='#machining/'+guide
+        card=page.inner_text('.edm-video-card')
+        for text in [bv,title,author,duration,'依据视频主题','不虚构原视频未核实的逐字口播或时间码',
+                     '4130 钢管车架 TIG 氩弧焊标准工艺' if tig else '立式台钻精孔加工及车间安全规程']:
+            assert text in card,text
+        assert page.locator('.edm-video-card a').evaluate('a=>[a.href,a.target,a.rel]')==[
+            'https://www.bilibili.com/video/'+bv,'_blank','noopener']
+        for query in (term,bv,'马鞍口' if tig else '禁戴手套'):
+            page.keyboard.press('Control+k')
+            page.fill('#finder input',query)
+            assert page.locator(f'.matches a[href="#{route}"]').count()==1,query
+            page.keyboard.press('Escape')
+        assert page.locator('.edm-parts button').count()==7 and page.locator('.edm-steps button').count()==6
+        iso=sample_cad(page)
+        capture(name+'_iso')
+        page.click('[data-explode]')
+        assert sample_cad(page)['hash']!=iso['hash']
+        page.click('[data-explode]')
+        for i in range(7):
+            page.click(f'button[data-edm-part="{i}"]')
+            sample_cad(page)
+            assert page.inner_text('.cad3d-labels') in page.inner_text('.il-plate strong')
+            pick_cad_part(page,i)
+        gl=page.locator('.cad3d-canvas').evaluate_handle("c=>c.getContext('webgl2')")
+        page.click('[data-il-view="2d"]')
+        assert gl.evaluate('gl=>gl.isContextLost()')
+        assert page.get_attribute('.instrument-sheet','viewBox')=='0 0 920 440'
+        for i in range(7):
+            page.click(f'g[data-edm-part="{i}"] text.small')
+            assert page.get_attribute(f'button[data-edm-part="{i}"]','aria-pressed')=='true'
+            check_sheet(page,'.instrument-sheet')
+        page.click('[data-edm-view=process]')
+        for i in range(6):
+            page.click(f'[data-edm-step="{i}"]')
+            check_sheet(page,'.instrument-sheet')
+            assert page.inner_text('.il-plate strong')==page.inner_text(f'[data-edm-step="{i}"]')
+        seek(preview)
+        page.click('[data-edm-fault="1"]')
+        assert '⚠' in page.inner_text('.edm-status')
+        check_sheet(page,'.instrument-sheet')
+        page.click('[data-il-view="3d"]')
+        assert page.is_disabled('[data-edm-nav=auto]')
+        assert '⚠' in page.inner_text('.cad3d-labels')
+        page.click('[data-edm-fault="0"]')
+        for p in [0,*[v for n in breaks for v in (n-.5,n)],100]:
+            seek(p)
+            sample_cad(page)
+        for a,b in ([(4,13),(17,28),(31,43),(49,59),(65,81),(90,100)] if tig else
+                    [(18,30),(35,43),(54,55.5),(61,67),(71,79),(92,99)]):
+            seek(a)
+            sample_cad(page,'save')
+            seek(b)
+            delta=sample_cad(page,'compare')
+            assert delta['changed']>50 and delta['hash']==sample_cad(page)['hash'],(key,a,b,delta)
+        seek(preview)
+        good=sample_cad(page,'save')
+        page.click('[data-edm-fault="1"]')
+        bad=sample_cad(page,'compare')
+        assert bad['changed']>100 and bad['hash']!=good['hash'],(good,bad)
+        assert '⚠' in page.inner_text('.cad3d-labels')
+        assert ('气孔' if tig else '甩飞') in page.inner_text('.il-plate output')
+        capture(name+'_fault')
+        page.click('[data-edm-fault="0"]')
+        reset=sample_cad(page,'compare')
+        # 同时限制单像素和全帧的 RGBA 误差，避免抗锯齿舍入掩盖残留的故障颜色。
+        assert reset['peak']<=4 and reset['delta']<=64,reset
+        print(key,'fault changed pixels',bad['changed'],'reset',reset['changed'],reset['delta'])
+        if tig:
+            seek(61.5)
+            assert page.locator('.tacks circle').evaluate_all('es=>es.every(e=>e.style.opacity==="1")')
+            seek(80.5)
+            assert page.locator('.seam circle').evaluate_all('es=>es.filter(e=>e.style.opacity==="1").length')==30
+            sample_cad(page)
+            capture('tig_welding')
+            for p,shield,arc in [(85.5,'1','1'),(86,'1','0'),(95.5,'1','0'),(100,'0','0')]:
+                seek(p)
+                assert page.evaluate('[ $(".shield").style.opacity,$(".plasma").style.opacity ]')==[shield,arc]
+        else:
+            seek(0)
+            assert '⚠ 严禁戴手套防卷入' in page.inner_text('.edm-status')
+            seek(79)
+            sample_cad(page)
+            capture('drill_ream')
+        for width in (320,360,390,768,980,981,1024,1440):
+            page.set_viewport_size(dict(width=width,height=844))
+            seek(preview)
+            page.click('[data-edm-fault="1"]')
+            sample_cad(page)
+            assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth &&
+                [...document.querySelectorAll('.il-tabs a,.edm-process button,.edm-timeline')].every(e=>e.scrollWidth<=e.clientWidth+1)"""),(key,width)
+            page.click('[data-edm-fault="0"]')
+            if width==390 and tig:
+                seek(80.5)
+                sample_cad(page)
+                capture('mobile_tig')
+        page.click('.il-plate a')
+        page.wait_for_function('hash=>location.hash===hash',arg='#machining/'+guide)
+        page.wait_for_selector('.mach-detail')
+    page.set_viewport_size(dict(width=1440,height=900))
+    go('home')
+    print('v33 passed: drill press and TIG, diagrams, WebGL, faults, search, videos, links and 8 widths')
+
 def check_v29_3d_models(page,go,snap):
     page.set_viewport_size(dict(width=1440,height=900))
     canvas='.cad3d-canvas'
@@ -1580,7 +1714,7 @@ def check_v29_3d_models(page,go,snap):
         return sample()
 
     ids=page.evaluate('instruments.map(t=>t.id)')
-    assert len(ids)==10
+    assert len(ids)==12
     for key in ids:
         go('instruments/'+key)
         assert page.inner_text('.il-view-switch [aria-pressed=true]')=='3D 实体模型'
@@ -1602,7 +1736,7 @@ def check_v29_3d_models(page,go,snap):
             change('.il-force',frame)
         elif key=='bore-gauge':
             assert len({adjust(v)['hash'] for v in [-12,0,12]})==3
-        elif key not in ('wire-edm','cnc-mill','lathe'):
+        elif key not in ('wire-edm','cnc-mill','lathe','drill-press','tig-welder'):
             if key=='dial-indicator':
                 assert adjust(0)['hash']!=adjust(180)['hash']
                 frame=sample()
@@ -1676,7 +1810,7 @@ def check_v29_3d_models(page,go,snap):
     finally:
         page.evaluate('HTMLCanvasElement.prototype.getContext=savedContext;delete window.savedContext')
     go('home')
-    print('v29 passed: 10 shaded WebGL2 models, controls, wire states, motion, release and fallback')
+    print(f'v29 passed: {len(ids)} shaded WebGL2 models, controls, wire states, motion, release and fallback')
 
 
 
@@ -2845,6 +2979,7 @@ def main():
         check_v30_dk7735_edm(page,go,snap)
         check_v31_dk7735_layout(page,go,snap)
         check_v32_cnc_lathe(page,go,snap)
+        check_v33_drill_tig(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -3109,7 +3244,7 @@ def main():
             });
         }""")
         assert not bad,bad
-        assert page.evaluate("new Set(qaRoutes).size>=368")
+        assert page.evaluate("new Set(qaRoutes).size>=370")
         print("Routes checked",page.evaluate("qaRoutes.length"))
         go("home")
         for w in [320,360,980,981,390,768,1024,1440]:

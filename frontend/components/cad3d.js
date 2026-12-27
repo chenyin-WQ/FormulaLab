@@ -400,22 +400,24 @@ function createCad3DViewer(container,options) {
     matrix(studio.projection,proj);
     matrix(studio.lightVP,light);
     gl.uniform1f(studio.dark,root.dataset.theme==='dark'?1:0);
-    function shade(item) {
+    function shade(item,view=item.mv) {
       const {color,metal=.4,rough=.4,emissive=0,opacity=1}=item.material;
-      matrix(studio.modelView,item.mv);
+      matrix(studio.modelView,view);
       gl.uniform3fv(studio.color,color);
       gl.uniform4f(studio.material,metal,rough,emissive,opacity);
       gl.uniform1f(studio.highlight,item.highlight);
       draw(item);
     }
-    solid.forEach(shade);
-    if(glass.length) {
+    solid.forEach(item=>shade(item));
+    function translucent(items) {
+      if(!items.length) return;
       gl.enable(gl.BLEND);
       gl.depthMask(false);
-      glass.sort((a,b)=>a.mv.m43-b.mv.m43).forEach(shade);
+      items.sort((a,b)=>a.mv.m43-b.mv.m43).forEach(item=>shade(item));
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     }
+    translucent(glass);
     // 同一组实体和阴影从动作点局部放大，避免刀尖被标注圆点盖住。
     const detail=model.detail;
     if(detail && !explode && width>630 && dist>=.6) {
@@ -433,10 +435,22 @@ function createCad3DViewer(container,options) {
       gl.clearColor(bg,bg,bg,1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.clearColor(0,0,0,0);
-      matrix(studio.projection,new DOMMatrix().scaleSelf(zoom,zoom,-.8).translateSelf(-focus.x,-focus.y,0));
+      // 局部视角随焊缝转动，光照仍使用整机的阴影贴图。
+      const local=new DOMMatrix().translateSelf(-focus.x,-focus.y,detail.view?-focus.z:0);
+      const inset=detail.view?new DOMMatrix().rotateSelf(detail.view[1],0,0).rotateSelf(0,detail.view[0],0)
+        .multiplySelf(rotation.inverse()).multiplySelf(local):null;
+      if(inset) matrix(studio.lightVP,light.multiply(inset.inverse()));
+      const closeup=new DOMMatrix().scaleSelf(zoom,zoom,-.8);
+      matrix(studio.projection,inset?closeup:closeup.multiply(local));
+      const transparent=[];
       for(const g of model.groups) if(g.visible && !g.skipDetail && detail.parts.includes(g.part)) {
-        for(const item of g.items) if(item.material.opacity===1) shade(item);
+        for(const item of g.items) {
+          const mv=inset?inset.multiply(item.mv):item.mv;
+          if(item.material.opacity===1) shade(item,mv);
+          else if(detail.glass) transparent.push({...item,mv});
+        }
       }
+      translucent(transparent);
       gl.disable(gl.SCISSOR_TEST);
       gl.viewport(0,0,w,h);
     }

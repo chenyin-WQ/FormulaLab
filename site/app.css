@@ -3290,7 +3290,7 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
 .edm-video-card a { color:var(--accent-text); font-weight:700; }
 .edm-video-card p { grid-column:1/-1; border-top:1px solid var(--line); padding-top:12px; font-size:14px; text-wrap:balance; }
 .edm-video-card small { color:var(--muted); }
-.instrument-sheet [data-edm-part] :is(.flute,.cool) { display:none; }
+.instrument-sheet [data-edm-part] :is(.flute,.cool,.shield,.plasma,.seam,.tacks,.hole,.punch) { display:none; }
 .instrument-sheet [data-edm-part] { cursor:pointer; stroke:var(--muted); }
 .instrument-sheet [data-edm-part] text { pointer-events:bounding-box; }
 .instrument-sheet [data-edm-part]:is(:hover,[aria-pressed=true]) :is(path,circle) { stroke:var(--accent-text); stroke-width:3; }

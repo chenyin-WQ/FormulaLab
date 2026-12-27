@@ -4119,6 +4119,76 @@ const instruments = [
       ['粗精车阶梯轴肩','粗车沿 Z 进给至肩部，退刀返回。精车去除剩余径向余量。','留出卡爪间隙，避免刀架撞肩。'],
       ['倒角退刀停机检验','沿端边倒角，退离工件后停转。待主轴完全静止再测量轴径与肩距。','用外径千分尺复查配合段。']
     ]
+  },
+  {
+    id:'drill-press', kind:'machine', short:'立式台钻', name:'Z4116 立式台钻 · 精孔加工', guide:'m-04',
+    keywords:'台钻 钻床 Z4116 钻孔 铰孔 中心钻 麻花钻 倒角 禁戴手套 压板 平口钳 BV11t411D7tJ',
+    task:'给钢制吊耳板钻铰定位孔，观察钻通瞬间的夹紧作用',
+    plateLabels:['工件','定位','孔径目标','孔口处理'],
+    plate:['FSAE 吊耳板 · Tab','平口钳固定在 T 槽台面','H7 · 按图纸公称直径查限差','90° 锪钻 · 按图倒角'],
+    sopLabels:['停机防护','打点夹紧','钻底孔','精铰检验'],
+    sop:['护目、束发、收紧袖口。摘掉手套，确认急停与防护罩有效。','划线打样冲眼，夹牢工件并固定虎钳。孔底留空，锁紧工作台。','停稳换刀并取下夹头钥匙。先点窝，再分级钻孔，接近钻通时减小进给。','留量低速铰孔，退刀停稳换锪钻。倒角后停机，用刷子清屑，按图检验孔径与孔位。'],
+    notes:['⚠ 严禁戴手套防卷入。禁止手扶薄板、用手清屑或抓停夹头。异常时立即停机。','钻通时切削刃可能突然咬住孔口，扭矩会带着薄板转动。钳口夹住板，压板把载荷传给工作台。','先打个小窝给钻头带路。底孔给铰刀留一层薄余量，最后量过孔才知道是否合格。'],
+    basis:'立式台钻精孔加工及车间安全规程',
+    video:{bv:'BV11t411D7tJ',aid:37343074,title:'钳工-钻孔',uploader:'篱下旁观者',
+      durationText:'05:57',durationSec:357,pubDate:'2018-12-03',views:25511,favorites:390,likes:173,coins:34,
+      url:'https://www.bilibili.com/video/BV11t411D7tJ'},
+    breaks:[0,.16,.34,.50,.70,.86],previews:[.08,.295,.425,.655,.79,.965],
+    cameras:[[-31,17,1],[-28,32,.9],[-16,12,.8],[-27,19,.78],[-20,20,.8],[-30,28,.92]],
+    fault:[1,'虎钳压板锁死 ✓','手扶薄板钻通甩飞 ✗','⚠ 钻通时薄板被咬住，可能旋转甩飞。立即急停，切勿伸手拦挡或实机模仿。'],
+    parts:[
+      ['皮带轮箱与调速档位','机头内的阶梯带轮改变主轴转速。','调档前停机隔离电源，复位箱盖后再开机。'],
+      ['钻夹头与刀具','三爪夹持刀柄。点窝、扩孔、精铰和倒角各用对应刀具。','刀柄夹正，取下夹头钥匙。'],
+      ['三柄进给手柄与深度尺','转动手柄，套筒带动主轴沿立柱方向进给。','用深度尺核对行程，避免钻到钳体。'],
+      ['升降工作台与立柱锁紧','工作台沿镀铬立柱升降，T 槽用于固定夹具。','调整后锁紧抱箍，复查钻头下方净空。'],
+      ['平口钳与压板夹具','平口钳约束吊耳板，黄铜压板将钳座锁在工作台上。','检查两侧压紧点，禁止徒手扶板。'],
+      ['急停启停按钮盒','绿色启动，红色停止，蘑菇头用于急停。','先确认本机按钮功能和急停位置。'],
+      ['防护罩与禁戴手套红线','透明罩隔离飞屑，旋转件仍有缠绕风险。','⚠ 严禁戴手套防卷入。束发、护目、收紧袖口。']
+    ],
+    steps:[
+      ['禁戴手套安全自检','停机检查夹头钥匙、护罩和急停。戴好护目镜，束好长发，收紧袖口。','⚠ 严禁戴手套防卷入'],
+      ['样冲定心压板锁死','按划线交点打样冲眼，夹紧吊耳板，再把虎钳压紧在工作台上。','确认孔底有退刀空间，禁止手扶薄板。'],
+      ['中心钻点窝引正','停稳装短中心钻，合罩后轻进给，在样冲眼处切出浅锥窝。','锥窝引导下一把钻头，避免起钻走偏。'],
+      ['麻花钻分级扩孔排屑','先钻导孔，停稳换大一级麻花钻。分次进给，提刀排屑，钻通前减小进给。','按铰刀和材料选底孔余量，停机后用刷子清屑。'],
+      ['低速铰孔达到 H7','停稳换多刃铰刀，按工艺润滑，低速均匀进给，保持正转退刀。','H7 是孔径公差目标。铰孔难以纠正孔位偏差，须分别检验。'],
+      ['90° 锪钻倒角退刀','停稳换锪钻，轻触孔口去毛刺，按图控制倒角大小，退刀停机。','待主轴停稳，清屑后用相应塞规或内径量具检验。']
+    ]
+  },
+  {
+    id:'tig-welder',kind:'machine',short:'TIG 氩弧焊',name:'WSME-315 TIG 氩弧焊工位',guide:'m-11',
+    keywords:'氩弧焊 TIG 4130 车架 焊接 马鞍口 钨极 氩气 流量计 鱼鳞纹 焊枪 送丝 滞后停气 BV1eS4y1p78d',
+    task:'在 4130 车架节点上观察气体保护、点固顺序与送丝节奏',
+    plateLabels:['接头','保护气示例','与切线夹角','滞后停气'],
+    plate:['4130 铬钼钢管 · 马鞍口','氩气 · 8–12 L/min','推焊 75° · 送丝 15°','3–5 秒 · 按焊接工艺规程调整'],
+    sopLabels:['清洁试装','定位防护','点固施焊','收弧检查'],
+    sop:['按焊接工艺规程核对材料、焊丝和热管理要求。清油、去氧化层，检查全周间隙。','夹稳管件，接好回路线。固定气瓶，检漏，开启排烟，戴焊帽和焊接手套，隔离弧光。','核对气流和极性，先在试件上验证。对称点固，分段施焊，保持短弧，焊丝热端留在保护区。','衰减电流、填满弧坑，原位保气。按规程冷却，检查缺陷和变形，按要求检验后放行。'],
+    notes:['焊前清除可燃物，气瓶直立固定。使用合适遮光等级的焊帽、阻燃防护服和手套。保障通风，防止氩气积聚缺氧。','保护气要覆盖钨极、熔池和刚凝固的焊道。断气或横风会引入空气，造成氧化和气孔。','看熔池前缘，一次送一点丝。最后填平弧坑，熄弧后焊枪多留一会儿，让热金属在氩气里冷却。'],
+    basis:'4130 钢管车架 TIG 氩弧焊标准工艺',
+    revision:'图示参数仅作教学示例，实焊遵循经评定的焊接工艺规程（WPS）。',
+    prepGuide:'m-09',
+    video:{bv:'BV1eS4y1p78d',aid:727958247,title:'焊工科目二-氩弧焊操作要点',uploader:'鲁班大课堂',
+      durationText:'13:52',durationSec:832,pubDate:'2022-06-29',views:54424,favorites:936,likes:512,coins:85,
+      url:'https://www.bilibili.com/video/BV1eS4y1p78d'},
+    breaks:[0,.16,.30,.48,.62,.86],previews:[.1,.26,.435,.575,.805,.915],
+    cameras:[[-21,28,1],[-20,20,.96],[-18,24,1],[-28,33,.96],[-12,28,.9],[-21,27,.95]],
+    fault:[2,'氩气充足 · 银亮鱼鳞纹 ✓','忘开氩气/过风 · 发黑气孔烧钨极 ✗','⚠ 缺气后果预览。焊道氧化发黑、出现气孔，钨极烧损。停焊，检查供气、漏点和横风。'],
+    parts:[
+      ['WSME-315 逆变焊机','面板设定电流与气体时序，输出连接焊枪和工件。','核对本机接线与 WPS，显示值仅作示意。'],
+      ['氩气瓶与双表流量计','双表显示压力，透明流量管中的浮子显示供气流量。','气瓶直立固定，通气时读流量，检查接头泄漏。'],
+      ['氩弧焊枪与瓷嘴钨极','粉红瓷嘴引导氩气包围尖磨钨极与熔池。','钨极碰池应停焊，按规程处理污染。'],
+      ['填充焊丝与送丝角','焊丝从熔池前缘低角度点入，送丝后略微回抽。','避免碰钨，热端留在气罩内。'],
+      ['4130 马鞍口与夹具','支管鱼嘴贴合主管曲面，夹具限制点固时的位移。','检查全周贴合和车架基准尺寸。'],
+      ['地线夹与导电回路','工件夹接在清洁裸露的金属上，使电流沿回路线返回焊机。','工件回路线与设备保护接地各有用途，不能互相替代。'],
+      ['脚踏电流控制与防护','脚踏控制起弧、焊接电流和收弧。','戴好焊帽和手套，检查排烟与遮光屏，再操作踏板。']
+    ],
+    steps:[
+      ['4130 管口清油查间隙','去油并打磨至露出金属本色，清除残留物。试合鱼嘴，沿相贯线检查间隙。','马鞍口间隙 ≤ 0.5 mm 为本例目标，实件按 WPS。'],
+      ['夹具锁紧并夹地线','按车架基准定位，夹具两侧压紧。将回路线夹接在靠近焊口的洁净主管上。','核对管件角度、回路接触和焊枪可达性。'],
+      ['开氩气调 8–12 L/min','气瓶固定并检漏后，在试气状态读取浮子。检查瓷嘴至焊口之间有无横风。','示例流量随瓷嘴和现场条件调整。下方可预览保护失效的后果。'],
+      ['十字对称四点点固','沿马鞍口先点一对相对点，再点另一对，缩短单侧受热时间。','每对点固后复核间隙与角度。'],
+      ['75° 推焊与 15° 送丝','沿迎面半圈匀速推焊，在熔池前缘周期点送焊丝。角度以局部焊道切线为基准。','观察弧长、熔合和保护范围。鱼鳞纹外观不能证明焊透。'],
+      ['滞后停气 3–5 秒防缩孔','逐渐减小电流并补丝填平弧坑，降低缩孔风险。熄弧后保持枪位，让氩气继续保护热端。','本例保气 4 秒。滞后停气用于防氧化，不能替代填坑。']
+    ]
   }
 ];
 
@@ -7440,22 +7510,24 @@ function createCad3DViewer(container,options) {
     matrix(studio.projection,proj);
     matrix(studio.lightVP,light);
     gl.uniform1f(studio.dark,root.dataset.theme==='dark'?1:0);
-    function shade(item) {
+    function shade(item,view=item.mv) {
       const {color,metal=.4,rough=.4,emissive=0,opacity=1}=item.material;
-      matrix(studio.modelView,item.mv);
+      matrix(studio.modelView,view);
       gl.uniform3fv(studio.color,color);
       gl.uniform4f(studio.material,metal,rough,emissive,opacity);
       gl.uniform1f(studio.highlight,item.highlight);
       draw(item);
     }
-    solid.forEach(shade);
-    if(glass.length) {
+    solid.forEach(item=>shade(item));
+    function translucent(items) {
+      if(!items.length) return;
       gl.enable(gl.BLEND);
       gl.depthMask(false);
-      glass.sort((a,b)=>a.mv.m43-b.mv.m43).forEach(shade);
+      items.sort((a,b)=>a.mv.m43-b.mv.m43).forEach(item=>shade(item));
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     }
+    translucent(glass);
     // 同一组实体和阴影从动作点局部放大，避免刀尖被标注圆点盖住。
     const detail=model.detail;
     if(detail && !explode && width>630 && dist>=.6) {
@@ -7473,10 +7545,22 @@ function createCad3DViewer(container,options) {
       gl.clearColor(bg,bg,bg,1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.clearColor(0,0,0,0);
-      matrix(studio.projection,new DOMMatrix().scaleSelf(zoom,zoom,-.8).translateSelf(-focus.x,-focus.y,0));
+      // 局部视角随焊缝转动，光照仍使用整机的阴影贴图。
+      const local=new DOMMatrix().translateSelf(-focus.x,-focus.y,detail.view?-focus.z:0);
+      const inset=detail.view?new DOMMatrix().rotateSelf(detail.view[1],0,0).rotateSelf(0,detail.view[0],0)
+        .multiplySelf(rotation.inverse()).multiplySelf(local):null;
+      if(inset) matrix(studio.lightVP,light.multiply(inset.inverse()));
+      const closeup=new DOMMatrix().scaleSelf(zoom,zoom,-.8);
+      matrix(studio.projection,inset?closeup:closeup.multiply(local));
+      const transparent=[];
       for(const g of model.groups) if(g.visible && !g.skipDetail && detail.parts.includes(g.part)) {
-        for(const item of g.items) if(item.material.opacity===1) shade(item);
+        for(const item of g.items) {
+          const mv=inset?inset.multiply(item.mv):item.mv;
+          if(item.material.opacity===1) shade(item,mv);
+          else if(detail.glass) transparent.push({...item,mv});
+        }
       }
+      translucent(transparent);
       gl.disable(gl.SCISSOR_TEST);
       gl.viewport(0,0,w,h);
     }
@@ -7569,6 +7653,59 @@ function machineMotion(s,mill) {
         p<.742?'粗车 · 留精车余量':p<.771?'退刀返回':'精车 · 成形轴肩',
         p<.905?'端边倒角':p<.95?'退刀 · 停转主轴':'停稳检验 · 复测轴径与肩距'][i]});
   }
+}
+
+// 将迎面半圈的累计弧长映射为支管极角，枪位、送丝和焊纹共用同一张表。
+const seamAngle=(()=>{
+  const lengths=[0];
+  let last=10;
+  for(let i=1;i<=180;i++) {
+    const y=Math.sqrt(100-(7*Math.sin(i*Math.PI/180))**2);
+    lengths.push(lengths[i-1]+Math.hypot(7*Math.PI/180,y-last));
+    last=y;
+  }
+  return lap=>{
+    const d=lap*lengths[180],i=Math.max(1,lengths.findIndex(v=>v>=d));
+    return 181-i-(d-lengths[i-1])/(lengths[i]-lengths[i-1]);
+  };
+})();
+
+// 以板面为零，正深度向下。刀尖可以退回，已切除的材料不能随之还原。
+function workshopMotion(s,tig) {
+  const {progress:p,step:i,fault}=s;
+  const t=(a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a)));
+  const span=(a,b,c,d)=>t(a,b)-t(c,d);
+  if(!tig) {
+    const cycle=t(.16,.34),fly=fault?t(.18,.34):0;
+    const pilot=span(.505,.54,.54,.555)*11+span(.555,.582,.582,.598)*15;
+    const drill=span(.605,.633,.633,.648)*12+span(.648,.676,.676,.697)*15;
+    const ream=span(.707,.789,.798,.854),bevel=span(.87,.925,.937,.982);
+    const feed=fault?15:9.5*span(.35,.424,.434,.493)+pilot+drill+15*ream+11*bevel;
+    const bit=fault?2:i<3?0:i===3?(p<.6?1:2):i-1;
+    const depth=(a,b,c,d)=>Math.max(3*t(a,b),6*t(c,d));
+    Object.assign(s,{bit,feed,fly,clamp:fault?0:t(.215,.307),punch:span(.16,.196,.201,.22),
+      spin:360*(fault?14*cycle:8*t(.346,.495)+6*t(.502,.596)+5*t(.604,.698)+2*t(.704,.852)+3*t(.869,.98)),
+      spot:t(.19,.2)*.3+1.2*t(.412,.424),pilotDepth:depth(.53,.54,.57,.582),
+      drillDepth:depth(.624,.633,.664,.676),reamDepth:6*t(.751,.789),bevel:t(.916,.925),
+      chip:i===3 && feed>4,
+      cue:['⚠ 严禁戴手套防卷入',fault?'⚠ 薄板甩飞 · 禁止手扶':p<.216?'样冲定位':'夹紧吊耳 · 锁死压板',
+        '中心钻 · 浅锥窝',p<.6?'导孔 · 啄钻排屑':'扩孔 · 留铰削余量',
+        '多刃铰刀 · H7 待检',p<.938?'90° 锪钻 · 孔口倒角':p<.983?'抬刀退出':'主轴停稳 · 检验孔径'][i]});
+    return;
+  }
+  // 对称点固后示范迎面半圈。用相贯线弧长采样，而非按投影横坐标推进。
+  const lap=t(.62,.86),index=t(.48,.62)*4,k=Math.min(3,Math.floor(index)),phase=index-k;
+  const stops=[90,270,0,180,180],mix=Math.min(1,phase*2);
+  const angle=i<3?90:i===3?stops[k]+(stops[k+1]-stops[k])*Math.max(0,2*phase-1):seamAngle(lap);
+  const gas=fault?0:t(.30,.408)*(1-t(.955,.96)),arc=i===4 || i===3 && phase<.5;
+  const dip=(1-Math.cos(lap*40*Math.PI))/2;
+  Object.assign(s,{angle,lap,gas,arc,dip,clean:t(0,.15),clamp:t(.16,.24),ground:t(.222,.295),
+    lift:10*(1-t(.30,.46)+t(.968,1))+(i===3?5*Math.sin(Math.PI*Math.max(0,phase*2-1)):0),
+    tacks:i<3?0:i===3?k+Number(mix>.4):4,beads:fault?20:Math.floor(lap*40+.00001),
+    cue:['马鞍口间隙 ≤ 0.5 mm',p<.239?'夹具对称压紧':'夹牢回路线',
+      fault?'⚠ 断气 · 氧化气孔 / 烧钨极':'氩气 '+(10*gas).toFixed(1)+' L/min',
+      '对称点固 · '+(k+1)+' / 4','75° 推焊 · 15° 点送',
+      p<.96?'熄弧保气 · '+((.96-p)*40).toFixed(1)+' s':'停气 · 检查弧坑'][i]});
 }
 
 // 床身运丝与电柜高频分别控制。2D 和 3D 按同一进度压丝、拔柄。
@@ -8336,6 +8473,281 @@ function buildInstrument3D(id) {
     each(3,(_,a)=>add(g,shape('box',r,.85,.95),steel,m.rotate(0,a,0).translate(r/2,0,0)));
     add(g,shape('cylinder',.8,.8,3.5,18),black,m.translate(r,1.6,0));
   }
+  function drillPress() {
+    const {unit,focus}=assembly([[0,16,-5],[0,4,16],[21,5,0],[0,-12,0],[0,1,13],[-18,5,0],[-18,0,20]],[-33,18]);
+    const head=unit(0),spindle=unit(1),hub=unit(2),stand=unit(3),vise=unit(4),pads=unit(4);
+    const tab=unit(4),guard=unit(6),buttons=unit(5),punch=unit(4),trail=unit(4),chip=unit(1);
+    const enamel=mat(0x306285,.36,.52),edge=mat(0x8ab4c9,.21,.24,.1,.26);
+    // 底座、带 T 槽的升降台和后立柱。主轴中心线 x=0,z=10。
+    box(stand,iron,0,2,-3,52,4,65);
+    box(stand,enamel,0,5,-3,49,3,62);
+    cyl(stand,iron,0,9,-23,10,7);
+    cyl(stand,chrome,0,51,-23,5.2,86);
+    cyl(stand,enamel,0,23,-23,7,13);
+    box(stand,enamel,0,22,-9,13,7,24);
+    cyl(stand,steel,9,24,-23,1.5,7,X);
+    cyl(stand,black,13,20,-23,1,10);
+    ball(stand,red,13,15,-23,1.7);
+    box(stand,iron,0,25,9,54,5,38);
+    each(5,i=>box(stand,steel,0,28,-6.2+7.6*i,54,1.5,6.1));
+    for(const x of [-17,-6,6,17]) box(stand,black,x,6.52,7,1.6,.1,32);
+    // 夹具两边支承，板下留空。分层孔壁和锥面保留各刀切除的体积。
+    box(vise,blue,0,30,10,42,2.5,26);
+    for(const k of [-1,1]) {
+      box(vise,iron,10*k,33,10,8,4,15);
+      box(vise,enamel,0,34,10+k*10,31,6,5);
+      box(vise,steel,0,37,10+k*8.5,31,4,2);
+      box(pads,brass,21*k,32.25,10,10,2,6);
+      cyl(pads,steel,22*k,33.5,10,1.7,3,O,6);
+      box(pads,iron,24*k,30,10,4,2.5,6);
+    }
+    cyl(vise,steel,0,34,24,2.1,5,Z,6);
+    cyl(vise,chrome,0,34,27,.65,16,X);
+    for(const x of [-8,8]) ball(vise,black,x,34,27,1.2);
+    // 吊耳轮廓中心留方窗，用四组斜切棱柱过渡到圆形通孔。
+    for(const k of [-1,1]) {
+      box(tab,steel,9.75*k,0,0,10.5,6,15);
+      box(tab,steel,0,0,6*k,9,6,3);
+    }
+    each(4,(_,a)=>{
+      // 沿内圆逐扇填充，内壁半径 3.5，孔口倒角单独成形。
+      each(8,j=>{
+        const corner=b=>[3.5*Math.cos(rad(b)),3.5*Math.sin(rad(b))];
+        const u=-45+j*11.25,v=u+11.25;
+        add(tab,shape('prism',[corner(u),[4.5,4.5*Math.tan(rad(u))],[4.5,4.5*Math.tan(rad(v))],corner(v)],6),steel,pose(0,0,0,90,a));
+      });
+    });
+    turned(tab,steel,0,0,0,[[3,-3],[3.5,-3],[3.5,3],[3,2.5],[3,-3]]);
+    const layers=[unit(4),unit(4),unit(4),unit(4)];
+    const dimple=unit(4);
+    cyl(layers[0],steel,0,.5,0,1.5,1);
+    turned(dimple,alum,0,0,0,[[1.5,0],[0,-1]]);
+    ring(layers[1],steel,0,.5,0,2.65,1.5,1);
+    ring(layers[2],steel,0,.5,0,3,2.65,1);
+    turned(layers[3],steel,0,0,0,[[3,0],[3.5,.5],[3,.5],[3,0]]);
+    cyl(punch,iron,0,0,0,.85,7);
+    turned(punch,chrome,0,-3.5,0,[[0,-1.6],[.85,0]]);
+    pipe(trail,ruby,Array.from({length:37},(_,i)=>[19*Math.cos(i*.15),44,10+19*Math.sin(i*.15)]),.55);
+    add(trail,shape('prism',[[0,0],[6,1],[1,4]],1),ruby,pose(13,44,-5,90));
+    // 铸造机头、外置电机及圆头皮带轮箱。
+    box(head,enamel,0,85,-4,25,17,44);
+    cyl(head,enamel,0,85,12,12.5,17);
+    cyl(head,iron,0,82,-31,10,23);
+    each(15,(_,a)=>add(head,shape('box',1.2,17,2),alum,pose(0,82,-31,0,a).translate(0,0,10)));
+    for(const [y,r,h,m] of [[94,14,2,black],[98,14,6,enamel],[101.5,13,1,alum]]) {
+      box(head,m,0,y,-10,r*2,h,44);
+      for(const z of [-32,12]) cyl(head,m,0,y,z,r,h);
+    }
+    each(5,i=>box(head,black,-8+i*4,102.1,-29,2,.3,10));
+    box(head,black,0,86,24,13,5,1);
+    digits(head,4116,0,86,24.55,3.3,white);
+    box(buttons,iron,-13,82,16,10,17,9);
+    box(buttons,white,-13,82,20.6,9,16,.7);
+    cyl(buttons,yellow,-13,86,21,3.7,1,Z);
+    cyl(buttons,ruby,-13,86,23,2.8,3,Z);
+    for(const k of [-1,1]) cyl(buttons,k<0?green:red,-13+k*2.15,78,21.6,1.65,2,Z);
+    box(guard,alum,-10,64,15,1.5,26,2);
+    ring(guard,edge,0,59,10,12,11.7,25,O,145,18);
+    ring(guard,yellow,0,71,10,12.3,11.5,1.3,O,145,18);
+    ring(guard,iron,0,46.5,10,12.1,11.7,.6,O,145,18);
+    box(guard,yellow,-7,66,20,5,5,.6);
+    cyl(guard,red,-7,66,20.4,1.9,.4,Z);
+    box(guard,white,-7,66,20.65,3,.55,.2,[0,0,-45]);
+    box(head,alum,12.6,83,-5,1,15,4);
+    each(11,i=>box(head,black,13.2,77+1.2*i,-5,.3,.25,i%5?1.5:3));
+    cyl(hub,iron,0,0,0,4.5,7,X);
+    each(3,(_,a)=>{
+      const m=pose(3,0,0,a+12);
+      add(hub,shape('cylinder',.85,.85,17),chrome,m.translate(0,10,0));
+      add(hub,shape('sphere',2.5),black,m.translate(0,19,0));
+      add(hub,shape('cylinder',2,2,3),red,m.translate(0,17,0));
+    });
+    // 以刀尖为局部原点，套筒、三爪和刀具沿同一轴运动。
+    cyl(spindle,chrome,0,32,0,4.8,17);
+    turned(spindle,iron,0,0,0,[[0,15],[4,15],[6.3,19],[6.3,24],[5,25],[0,25]]);
+    cyl(spindle,steel,0,22,0,6.45,3);
+    each(24,(_,a)=>add(spindle,shape('box',.42,2.8,.4),iron,pose(0,22,0,0,a).translate(0,0,6.43)));
+    each(3,(_,a)=>add(spindle,shape('box',2.2,4,1.6),chrome,pose(0,14,0,0,a).translate(0,0,2.7)));
+    const bits=Array.from({length:5},()=>unit(1));
+    turned(bits[0],chrome,0,0,0,[[0,0],[.8,.6],[.8,1.8],[2.5,3.5],[2.5,16]]);
+    for(const [b,r] of [[bits[1],1.5],[bits[2],2.65]]) {
+      turned(b,alum,0,0,0,[[0,0],[r,1],[r,16]]);
+      for(const a of [0,180]) add(b,shape('helix',r-.21,10,1.25,.32,28),iron,pose(0,6,0,0,a));
+    }
+    cyl(bits[3],iron,0,7.5,0,2.72,15);
+    each(8,(_,a)=>add(bits[3],shape('box',.72,11,.46),chrome,pose(0,5.5,0,0,a).translate(0,0,2.76)));
+    turned(bits[4],chrome,0,0,0,[[0,0],[5,5],[5,7],[2,7],[2,16]]);
+    each(3,(_,a)=>add(bits[4],shape('box',.8,6,.55),iron,pose(0,0,0,0,a).rotate(45,0,0).translate(0,3.7,0)));
+    add(chip,shape('helix',1.2,7,2.6,.28),chrome,pose(0,0,0,0,0,-58));
+    model.update=s=>{
+      const a=s.process?s:{feed:0,spin:0,clamp:1,fly:0,bit:2,punch:0,spot:0,pilotDepth:0,drillDepth:0,reamDepth:0,bevel:0};
+      const {feed,spin,clamp,fly,bit}=a,y=49-feed-(bit===4?1:0);
+      hub.matrix=pose(16,84,9,feed*5);
+      pads.matrix=pose(0,5*(1-clamp),0);
+      vise.visible=pads.visible=!s.fault;
+      tab.matrix=pose(24*fly,38+10*fly,10+9*fly,fly*24,spin*(s.fault?1:0),fly*23);
+      trail.visible=!!s.fault;
+      tab.items.forEach(item=>item.material=s.fault?ruby:steel);
+      dimple.visible=!s.fault && a.spot>0 && !a.pilotDepth;
+      dimple.matrix=tab.matrix.translate(0,3,0).scale(1,a.spot||1,1);
+      layers.forEach((g,j)=>{
+        const cut=[Math.max(a.spot,a.pilotDepth),a.drillDepth,a.reamDepth,a.bevel][j];
+        g.visible=!s.fault && (j===3?cut<1:cut<6);
+        g.matrix=tab.matrix.translate(0,j===3?2.5:-3,0).scale(1,j===3?1-cut:6-cut,1);
+      });
+      punch.visible=!!a.punch && !s.fault;
+      punch.matrix=pose(0,50-4*a.punch,10);
+      spindle.matrix=pose(0,y,10,0,spin);
+      bits.forEach((g,j)=>{g.visible=j===bit && (!s.process || s.step>=2 || !!s.fault);g.matrix=spindle.matrix;});
+      chip.visible=!!a.chip;
+      chip.matrix=pose(4,43+Math.sin(rad(spin)),10,0,spin);
+      model.detail=s.process && s.step>0?{point:[0,43,10],size:s.fault?49:24,parts:[1,4]}:null;
+      focus(s,[[head,[0,99,25]],[spindle,[0,10,1]],[hub,[3,0,0]],[stand,[7,24,-22]],
+        [pads,[22,33,10]],[buttons,[-13,86,25]],[guard,[-7,66,21]]],
+        [[guard,[-7,66,21]],[tab,[8,3,0]],[spindle,O],[spindle,O],[spindle,O],[spindle,O]]);
+    };
+  }
+
+  function tigWelder() {
+    const {unit,focus}=assembly([[-22,4,0],[21,7,-6],[0,17,11],[22,1,16],[0,-8,0],[-12,8,17],[-6,0,24]],[-18,24]);
+    const power=unit(0),tank=unit(1),float=unit(1),torch=unit(2),handle=unit(2),gas=unit(2),arc=unit(2),filler=unit(3);
+    const table=unit(4),joint=unit(4),clamps=unit(4),brush=unit(4),earth=unit(5),pedal=unit(6);
+    const bottle=mat(0x147458,.38,.43),pink=mat(0xf39698,.08,.48),copper=mat(0xd18454,.8,.3);
+    const silver=mat(0xe4edf4,.81,.22,.08),soot=mat(0x292421,.22,.84),ceramic=mat(0xeffaff,.12,.2,4);
+    const plasma=mat(0x145aff,.05,.2,1.8,.29),shield=mat(0x4acfec,.09,.3,.32,.15);
+    // 钢台面和定位孔。踏板独立于夹具，回路线接在主管裸露段。
+    box(table,iron,-6,17,0,120,4,64);
+    box(table,alum,-6,19,0,120,1.4,64);
+    for(const x of [-61,48]) for(const z of [-27,27]) {
+      box(table,iron,x,7.5,z,5,15,5);
+      cyl(table,black,x,.7,z,4,1.4);
+    }
+    each(11,i=>{for(const z of [-26,-17,17,26]) cyl(table,black,45-10*i,19.72,z,1.1,.1,O,16);});
+    box(table,yellow,-6,17,32.1,118,1,.3);
+    for(const x of [-19,20]) {
+      box(table,blue,x,22,2,7,4.5,30);
+      for(const z of [-10,14]) {
+        cyl(table,chrome,x,33,z,1.1,21);
+        cyl(clamps,brass,x,43,z,2.1,3,O,6);
+      }
+      box(clamps,enamel,x,41,2,6,2.2,29);
+      box(clamps,steel,x,40,2,5,1,7);
+    }
+    ring(joint,steel,0,30,2,10,8.65,79,X);
+    // 主管沿 X，支管沿 Y。鱼嘴下缘按主管圆方程逐顶点裁切，内外壁一起贴合。
+    const saddle=geo.lathe([[5.9,0],[7,0],[7,34],[5.9,34],[5.9,0]],80);
+    for(let i=0;i<saddle.vertices.length;i+=6) {
+      const v=saddle.vertices;
+      if(v[i+1]===0) v[i+1]=Math.sqrt(100-v[i+2]**2);
+    }
+    add(joint,saddle,steel,pose(0,30,2));
+    const root=a=>pose(0,30,2,0,-a).translate(7,Math.sqrt(100-(7*Math.sin(rad(a)))**2),0);
+    const weld=a=>{
+      const z=7*Math.sin(rad(a)),slope=z*Math.cos(rad(a))/Math.sqrt(100-z*z);
+      return root(a).rotate(Math.atan(slope)*180/Math.PI,0,0).rotate(0,0,-43);
+    };
+    const tacks=[90,270,0,180].map(a=>{
+      const g=unit(4);g.matrix=weld(a);ball(g,silver,0,.1,0,1.48);return g;
+    });
+    const bead=unit(4),pores=unit(4);
+    each(40,i=>{
+      const m=weld(seamAngle((i+.5)/40));
+      add(bead,shape('sphere',1,8,14),silver,m.rotate(17,0,0).scale(1.8,1.04,.77));
+      if(i%3===1) add(pores,shape('sphere',.35),black,m.translate(.32,1.04,0));
+    });
+    cyl(brush,brass,0,0,0,2,2);
+    cyl(brush,iron,0,4,0,.9,7);
+    // 左侧逆变电源，独立端子、散热百叶与提手。
+    box(power,black,-51,34,-10,26,28,35);
+    box(power,blue,-51,35,-10,27,25,32);
+    box(power,iron,-51,34,7.6,24,26,1);
+    box(power,black,-54,42,8.3,13,6,.6);
+    digits(power,315,-54,42,8.7,4,light);
+    cyl(power,alum,-44,42,9,2.7,3,Z);
+    box(power,white,-44,43.2,10.6,.55,2,.2);
+    each(6,i=>box(power,black,-51,31+i*1.25,8.3,20,.68,.65));
+    for(const x of [-58,-51,-44]) {
+      cyl(power,x===-51?brass:red,x,25,9,2.3,2,Z);
+      cyl(power,black,x,25,10,1.65,2,Z);
+    }
+    for(const x of [-60,-42]) box(power,black,x,50,-11,2,6,4);
+    box(power,black,-51,53,-11,20,2.5,4);
+    pipe(power,black,[[-44,25,11],[-44,22,19],[-35,21,23],[-30,22,12],[-30,26,8]],1.1);
+    pipe(power,black,[[-58,25,11],[-60,21,19],[-64,19,33],[-63,7,39],[-56,2,40],[-39,2,39],[-31,2,36]],.86);
+    box(pedal,black,-26,2,38,15,3,17);
+    box(pedal,alum,-26,5,38,14,2,17,[14,0,0]);
+    each(6,i=>box(pedal,iron,-26,7.6-i*.57,32.5+i*2.3,12,.6,1,[14,0,0]));
+    box(earth,brass,-31,40,2,6,3,18);
+    box(earth,brass,-31,29,12,6,4,19,[64,0,0]);
+    cyl(earth,steel,-31,37,9,2,7,X);
+    box(earth,black,-31,26,12,6,3,10,[64,0,0]);
+    // 侧置气瓶、固定带、双表和玻璃转子流量计。
+    turned(tank,bottle,67,0,-12,[[0,0],[8,0],[10,2],[10,61],[9.5,65],[8,68],[5,70],[3,71],[3,74],[0,74]]);
+    for(const y of [6,46]) ring(tank,iron,67,y,-12,10.35,9.9,2);
+    box(tank,iron,55,26,-12,3,49,4);
+    box(tank,iron,56,46,-12,6,2,4);
+    cyl(tank,brass,67,76,-12,2.7,6);
+    cyl(tank,black,67,80,-12,4,2);
+    cyl(tank,brass,64,76,-6,2.1,10,Z);
+    cyl(tank,brass,57,76,-2,1.5,20,X);
+    for(const x of [57,68]) {
+      cyl(tank,brass,x,80,-1,5.1,3,Z);
+      cyl(tank,white,x,80,.65,4.4,.65,Z);
+      box(tank,black,x-.65,81,1.1,.48,3.2,.25,[0,0,34]);
+      each(9,i=>add(tank,shape('box',.32,.78,.25),iron,pose(x,80,1.12,0,0,120-30*i).translate(0,3.6,0)));
+    }
+    cyl(tank,brass,48,72,-2,2.4,9);
+    cyl(tank,glass,48,78,-2,2.2,14);
+    box(tank,green,48,81,-4,4,3,.6);
+    each(7,i=>box(tank,iron,49.8,74+i*1.5,-.5,1.1,.25,.6));
+    ball(float,ruby,48,74,-2,1.32);
+    pipe(tank,black,[[48,69,-2],[48,60,-6],[47,35,-20],[39,23,-27],[-25,23,-30],[-48,28,-26]],.85);
+    // 枪与丝绕相贯线的局部切线布置，枪轴后倾 15°，焊丝从前缘低角度送入。
+    turned(torch,pink,0,0,0,[[1.7,5.7],[2.4,5.7],[3.2,11],[2.5,13],[1.7,13],[1.7,5.7]]);
+    cyl(torch,iron,0,16,0,3.5,7);
+    cyl(torch,black,0,23,0,1.7,8);
+    cyl(torch,red,0,13.8,0,3.6,1.2);
+    handle.skipDetail=true;
+    pipe(handle,black,[[0,16,0],[0,17,5],[0,18,11],[0,18,22]],2.5);
+    cyl(handle,blue,0,18,16,2.8,13,Z);
+    turned(torch,chrome,0,0,0,[[0,2.7],[.47,3.9],[.47,8]]);
+    turned(gas,shield,0,0,0,[[0,.1],[5.6,.1],[2.25,5.8],[0,5.8]]);
+    turned(arc,ceramic,0,0,0,[[0,0],[1.55,0],[.48,2.9],[0,2.9]]);
+    ball(arc,plasma,0,1.45,0,2.1);
+    ball(arc,mat(0x1688ff,.08,.3,1,.13),0,1.45,0,3.7);
+    cyl(filler,copper,0,16,0,.47,32);
+    ball(filler,brass,0,0,0,.55);
+    model.update=s=>{
+      const a=s.process?s:{angle:90,clean:1,clamp:1,ground:1,lift:2,gas:0,dip:0,beads:0,tacks:0};
+      const {angle,gas:flow,lift,arc:on,dip,beads}=a;
+      const m=weld(angle);
+      clamps.matrix=pose(0,6*(1-a.clamp),0);
+      earth.matrix=pose(-3*(1-a.ground),7*(1-a.ground),0);
+      float.matrix=pose(0,7*flow,0);
+      brush.visible=s.process && s.step===0 && a.clean<1;
+      brush.matrix=weld(180*(1-a.clean)).translate(0,1,0).rotate(0,a.clean*1080,0);
+      torch.matrix=handle.matrix=gas.matrix=arc.matrix=m.rotate(15,0,0).translate(0,lift,0);
+      torch.items.at(-1).material=s.fault?soot:chrome;
+      filler.matrix=m.rotate(-75,0,0).translate(0,1.85-1.52*dip+lift,0);
+      filler.visible=!s.process || s.step>=4;
+      gas.visible=flow>0;
+      arc.visible=!!on;
+      pedal.matrix=pose(0,on?-1:0,0);
+      tacks.forEach((g,i)=>g.visible=i<a.tacks);
+      bead.visible=beads>0;
+      bead.items.forEach((item,i)=>{item.fraction=Number(i<beads);item.material=s.fault?soot:silver;});
+      pores.visible=!!s.fault;
+      pores.items.forEach((item,i)=>item.fraction=Number(3*i+1<beads));
+      const point=root(angle).transformPoint(new DOMPoint());
+      model.detail=s.process?{point:[point.x,point.y+2,point.z],size:19,parts:[2,3,4],
+        compact:true,glass:true,view:[angle-38,2]}:null;
+      focus(s,[[power,[-54,42,9]],[tank,[57,80,1]],[torch,[0,6,0]],[filler,[0,11,0]],
+        [joint,[0,38,9]],[earth,[-31,40,9]],[pedal,[-26,5,38]]],
+        [[joint,[0,38,9]],[earth,[-31,40,9]],s.fault?[joint,[0,38,9]]:[float,[48,74,-2]],
+         [torch,[0,7,0]],[torch,[0,9,0]],[torch,[0,7,0]]]);
+    };
+  }
+
   function mill() {
     const {unit,focus}=assembly([[0,-8,0],[0,8,16],[0,19,2],[-19,9,0],[-8,2,17],[20,1,6],[0,0,32]],[-26,19]);
     const bed=unit(0),saddle=unit(0),table=unit(0),vice=unit(1),jaw=unit(1),stock=unit(1);
@@ -8590,7 +9002,8 @@ function buildInstrument3D(id) {
     };
   }
 
-  const create={'cnc-mill':mill,lathe,caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':edm};
+  const create={'drill-press':drillPress,'tig-welder':tigWelder,'cnc-mill':mill,lathe,caliper,micrometer,
+    'dial-indicator':indicator,'bore-gauge':bore,'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':edm};
   create[id]();
   return model;
 }
@@ -9008,6 +9421,99 @@ const instrumentDrawings = (() => {
     return {machine,seek,cue,process:(i,fault)=>i===0 ? spool() : i===1 || i===3 ? winding(fault,i===1) : threading(i)};
   }
 
+  function workshopSheet(tool) {
+    const tig=tool.id==='tig-welder';
+    const rect=(x,y,w,h,c='steel')=>line(`M${x} ${y}h${w}v${h}h-${w}Z`,c);
+    const tick=(x,y,n)=>repeat(n,i=>line(`M${x} ${y+i*5}h${i%5?7:14}`,'fine'));
+    const drillBits=[
+      line('M443 194h24v23l-8 8v7l-4 4-4-4v-7l-8-8Z','steel'),
+      rect(449,194,12,39)+line('M449 233l6 3 6-3Z','steel')+repeat(4,i=>line(`M449 ${204+i*9}l12-8`)),
+      rect(444,194,22,37)+line('M444 231l11 5 11-5Z','steel')+repeat(4,i=>line(`M444 ${204+i*9}l22-8`)),
+      rect(442,194,26,42)+repeat(5,i=>line(`M${445+i*5} 202v34`)),
+      rect(449,194,12,20)+line('M435 210h40v6l-20 20-20-20Z','steel')
+    ];
+    const joint=a=>[455+54*Math.cos(rad(a)),211+27*Math.sin(rad(a))];
+    const parts=tig?[
+      ['逆变焊机',115,45,153,173,rect(65,156,155,136)+rect(79,169,127,45,'paper')+
+        label(120,200,'315','meter')+circle(181,191,12,'moving')+repeat(5,i=>line(`M82 ${225+i*7}h118`))+
+        repeat(3,i=>circle(100+40*i,274,8,'grip'))],
+      ['气瓶 / 供气',786,45,794,105,line('M766 315V162Q766 138 790 135V118H816V135Q841 138 841 162V315Z','moving')+
+        rect(766,193,75,10)+rect(766,280,75,10)+line('M805 132V94H728V134')+
+        repeat(2,i=>circle(776+i*49,93,22,'paper')+line(`M${776+i*49} 93l-9-12`))+
+        rect(716,119,24,93,'paper')+rect(717,138,22,19,'moving')+tick(740,125,16)+part('float',circle(728,198,6,'ruby-ball'))],
+      ['焊枪 / 钨极',304,44,390,139,part('torch',line('M455 238v-28','fine')+line('M446 226l-6-35h30l-6 35Z','solid')+
+        rect(437,169,36,23,'grip')+rect(448,134,14,35)+rect(358,169,79,19,'moving')+
+        part('shield',line('M446 226l-14 17h46l-14-17Z','moving'))+part('plasma',circle(455,239,7,'dot')+line('M455 233v9','edm-blue')))],
+      ['送丝角',601,44,593,202,part('rod',line('M455 238l173-46','edm-blue')+line('M481 239h104M522 220q4 9 3 19','guide'))],
+      ['马鞍口 / 夹具',457,390,502,249,rect(275,207,365,66)+line('M401 91H509V211Q455 265 401 211Z','steel')+
+        line('M401 211Q455 157 509 211','guide')+line('M455 73V283M263 240H654','guide')+
+        rect(253,299,419,15)+repeat(2,i=>rect(338+i*216,272,27,27))+
+        part('clamps',repeat(2,i=>rect(342+i*216,202,19,72,'moving')+rect(335+i*216,192,33,10)))+
+        part('seam',repeat(40,i=>circle(...joint(seamAngle((i+.5)/40)),5,'moving')))+
+        part('tacks',[90,270,0,180].map(a=>circle(...joint(a),6,'edm-green')).join(''))],
+      ['地线夹',140,390,289,266,line('M180 275Q188 362 295 268')+part('earth',line('M270 203h43v9h-29v49h29v10h-43Z','moving')+circle(280,244,6,'paper'))],
+      ['脚踏控制',764,390,675,325,line('M100 275Q92 347 206 347H633')+line('M624 348h95v-13l-95-17Z','steel')+repeat(6,i=>line(`M${635+i*12} ${321+i*2}v8`))]
+    ]:[
+      ['带轮箱',254,46,368,91,rect(277,75,259,45,'moving')+rect(300,120,206,33)+
+        circle(324,97,16)+circle(455,97,13)+line('M324 81l131 3M324 113l131-3')+repeat(7,i=>line(`M${335+i*9} 127v19`))],
+      ['夹头 / 刀具',453,46,455,174,part('quill',rect(438,124,34,35)+line('M427 159h56v20l-13 15h-30l-13-15Z','steel')+
+        rect(427,166,56,9,'grip')+part('bit',drillBits[2]))],
+      ['进给手柄 / 深度尺',728,47,594,140,rect(507,123,58,24)+tick(515,127,12)+
+        part('feed',repeat(3,i=>{const a=rad(120*i+10),x=595+65*Math.cos(a),y=136+65*Math.sin(a);
+          return line(`M595 136L${x} ${y}`,'edm-blue')+circle(x,y,11,'grip');})+circle(595,136,16,'steel'))],
+      ['升降台 / 立柱',186,396,318,298,rect(294,115,32,233)+rect(253,338,350,19)+rect(278,298,312,16,'moving')+
+        rect(286,290,49,35)+line('M286 305h-37v21')+circle(249,327,5,'grip')],
+      ['平口钳 / 压板',634,396,549,279,rect(356,282,202,16)+part('clamps',rect(361,250,22,33)+rect(527,250,22,33)+
+        rect(342,274,33,8,'moving')+rect(536,274,33,8,'moving'))+
+        part('tab',rect(383,260,144,18)+part('hole',line('M455 260v1','paper')))+part('punch',line('M455 240v20','edm-blue'))],
+      ['急停 / 启停',120,160,254,154,rect(231,116,52,80)+circle(257,140,15,'ruby-ball')+circle(246,177,8,'edm-green')+circle(268,177,8,'ruby-ball')],
+      ['防护罩',757,230,503,228,line('M405 150V246H505V150','edm-blue')+line('M409 155V242H501V155','fine')]
+    ];
+    const order=tig?[0,1,4,5,6,2,3]:[3,0,4,5,1,2,6];
+    function sheet(process) {
+      return order.map(i=>{
+        const [title,x,y,u,v,body]=parts[i];
+        const dy=y>350?-26:10;
+        return process?body:`<g data-edm-part="${i}">${body}${line(`M${x} ${y+dy}L${u} ${v}`,'leader')}${label(x,y,pad(i+1)+' '+title,'small')}</g>`;
+      }).join('')+(process?label(460,42,tig?'4130 · 马鞍口展开示意':'Z4116 · 主轴剖视示意','small')+
+        label(460,407,'','readout'):'');
+    }
+    function seek(s) {
+      write('readout',s.cue);
+      node('readout').setAttribute('class','readout '+(s.fault || s.cue.includes('⚠')?'edm-red':'edm-blue-text'));
+      move('clamps',0,-16*(1-s.clamp));
+      if(tig) {
+        const [x,y]=joint(s.angle);
+        move('float',0,-50*s.gas);move('earth',-30*(1-s.ground));
+        node('torch').setAttribute('transform',`translate(${x-455} ${y-238-3*s.lift}) rotate(-15 455 238)`);
+        move('rod',x-455+10*(1-s.dip),y-238-3*(1-s.dip));
+        show('rod',s.step>=4);show('shield',s.gas>0);show('plasma',s.arc);
+        for(const [name,n] of [['seam',s.beads],['tacks',s.tacks]]) {
+          [...node(name).children].forEach((e,i)=>{
+            e.style.opacity=Number(i<n);
+            if(name==='seam') e.setAttribute('class',s.fault?'grip':'moving');
+          });
+        }
+      } else {
+        move('quill',0,3*s.feed);
+        show('bit',s.step>=2 || s.fault);
+        node('feed').setAttribute('transform',`rotate(${5*s.feed} 595 136)`);
+        if(node('bit').dataset.bit!==String(s.bit)) {
+          node('bit').innerHTML=drillBits[s.bit];
+          node('bit').dataset.bit=s.bit;
+        }
+        show('punch',s.punch>0);move('punch',0,-14*(1-s.punch));
+        show('clamps',!s.fault);
+        node('tab').setAttribute('transform',`translate(${170*s.fly} ${-47*s.fly}) rotate(${s.fault?s.spin:0} 455 269)`);
+        node('tab path').setAttribute('class',s.fault?'ruby-ball':'steel');
+        const depth=3*(s.fault?6:Math.max(s.spot,s.pilotDepth)),r=s.reamDepth?13:s.drillDepth||s.fault?11:s.pilotDepth?6:3;
+        node('hole path').setAttribute('d',`M${455-r-4*s.bevel} 260l${4*s.bevel} ${4*s.bevel}V${260+depth}h${2*r}V${260+4*s.bevel}l${4*s.bevel} ${-4*s.bevel}`);
+        show('hole',depth>0);
+      }
+    }
+    return {machine:()=>sheet(false),process:()=>sheet(true),seek,cue:s=>s.cue,motion:s=>workshopMotion(s,tig)};
+  }
+
   function machineSheet(tool) {
     const mill=tool.id==='cnc-mill';
     const rect=(x,y,w,h,c='steel')=>line(`M${x} ${y}h${w}v${h}h-${w}Z`,c);
@@ -9089,7 +9595,8 @@ const instrumentDrawings = (() => {
     return {machine:()=>sheet(false),process,seek,cue:s=>s.cue,motion:s=>machineMotion(s,mill)};
   }
 
-  return {'cnc-mill':machineSheet,lathe:machineSheet,caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,
+  return {'drill-press':workshopSheet,'tig-welder':workshopSheet,'cnc-mill':machineSheet,lathe:machineSheet,
+    caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,
     'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':wireEdm};
 })();
 
@@ -9156,6 +9663,7 @@ function renderInstrumentsPage(activeId) {
     </div>
     <div class="ex-cards">${t.notes.map((text,i)=>`<div><b>${['操作红线','工程逻辑','大白话'][i]}</b><p>${text}</p></div>`).join('')}</div>
     <section class="il-sop"><h2>车间操作 · SOP</h2><ol>${t.sop.map((s,i)=>`<li><b>${pad(i+1)}　${sopLabels[i]}</b>${s}</li>`).join('')}</ol></section>
+    ${t.prepGuide ? `<p><a href="#machining/${t.prepGuide}">${machiningGuides.find(g=>g.id===t.prepGuide).title} →</a></p>` : ''}
     ${machine ? machineVideo(t) : ''}
     <section id="gauge-picker"><h2>10:1 量具选型决策器</h2>
       <p>分辨力 ≤ 总公差 / 10。双边公差先取上下限之差，跳动用允许峰谷差，位置度用公差带直径。</p>
@@ -9292,7 +9800,7 @@ function mountMachineLab(lab,tool,drawing,signal,reduced,syncModel) {
       if(frame || reduced) stop();
       else {
         if(progress>=1) progress=0;
-        fault=0;
+        if(tool.id!=='drill-press' && tool.id!=='tig-welder') fault=0;
         live=false;
         last=performance.now();
         frame=requestAnimationFrame(tick);

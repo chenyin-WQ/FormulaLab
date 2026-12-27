@@ -152,8 +152,8 @@ def main():
     bundle_css, bundle_js, tpl, zip_path = build_static_site()
     out = build_offline_single_file(bundle_css, bundle_js, tpl)
     size = out.stat().st_size
-    if size > 4_185_000:
-        raise ValueError(f"Offline HTML exceeds v32 budget: {size:,} bytes")
+    if size >= 4_250_000:
+        raise ValueError(f"Offline HTML must be below 4,250,000 bytes: {size:,} bytes")
     print(f"Built static site: {SITE}")
     print(f"Built zip archive: {zip_path} ({zip_path.stat().st_size / 1024:.1f} KB)")
     print(f"Built offline HTML: {out} ({size:,} bytes)")
