@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v26_preview"
+OUT = ROOT / "work/v27_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -105,6 +105,15 @@ def check_palette(page,go):
             return [getComputedStyle(t).fill,path ? getComputedStyle(path).fill : getComputedStyle($('.av-sheet')).backgroundColor];
         })""")
         assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,i,pairs)
+    for key in page.evaluate('instruments.map(t=>t.id)'):
+        go('instruments/'+key)
+        pairs = page.locator('.instrument-lab :is(text,button,a,small,dt,dd,b,strong,span,p)').evaluate_all("""els=>els.map(e=>{
+            if(e.matches('text')) return [getComputedStyle(e).fill,getComputedStyle(e.ownerSVGElement).backgroundColor];
+            let bg=e;
+            while(getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)') bg=bg.parentElement;
+            return [getComputedStyle(e).color,getComputedStyle(bg).backgroundColor];
+        })""")
+        assert pairs and min(contrast(*pair) for pair in pairs)>=4.5,(theme,key,[p for p in pairs if contrast(*p)<4.5])
     ratios=[]
     for route,selector in [("home",".mini-badge:not(.soft),.bulletin-meta strong"),("chapter/2",".btn-pill.solid"),
                            ("article/2",".primary"),("videos",".bpill.accent")]:
@@ -866,6 +875,112 @@ def check_v18_calc_visuals(page, go, snap):
     assert not page.locator("[data-calc-visual]").count()
     go("home")
     print("v18 calculator visuals passed, 8 diagrams, input focus, limits, reset and stage links")
+
+
+def check_v27_instruments(page, go, snap):
+    ids = ['caliper','micrometer','dial-indicator','bore-gauge','height-gauge','go-nogo','cmm']
+    page.set_viewport_size(dict(width=1440,height=900))
+    def check():
+        check_sheet(page,'.instrument-sheet')
+        assert not re.search(r'undefined|NaN|\[object Object\]',page.inner_html('main'))
+        assert page.locator('.instrument-sheet').evaluate('e=>!e.getAnimations({subtree:true}).length')
+    def adjust(value):
+        page.locator('.il-range input').evaluate("""(e,v)=>{
+          e.value=v; e.dispatchEvent(new Event('input',{bubbles:true}))
+        }""",value)
+        check()
+        return page.inner_text('.il-plate strong')
+    def choose(i,expected):
+        page.click(f'.il-control [data-mode="{i}"]')
+        assert page.get_attribute(f'[data-mode="{i}"]','aria-pressed')=='true'
+        assert expected in page.inner_text('.il-plate output'),expected
+        check()
+
+    go('instruments')
+    assert page.locator('.il-tabs a').evaluate_all('els=>els.map(a=>a.hash)')==['#instruments/'+s for s in ids]
+    assert page.locator('[data-case]').count()==6
+    assert page.get_attribute('.il-range input','step')=='0.02'
+    assert adjust(0)=='0.00 mm' and adjust(45)=='45.00 mm'
+    assert adjust(12.98)=='12.98 mm'
+    assert page.text_content('.align')=='第 49 格重合'
+    page.locator('.il-range input').press('ArrowRight')
+    assert '13 + 0 × 0.02 = 13.00 mm' in page.inner_text('.il-plate output')
+    assert adjust(18.36)=='18.36 mm'
+    assert '18 + 18 × 0.02 = 18.36 mm' in page.inner_text('.il-plate output')
+    assert page.locator('.match').evaluate('e=>e.getCTM().e>0 && e.style.transform.includes("252px")')
+    snap('instruments_caliper')
+    go('instruments/micrometer')
+    assert page.get_attribute('.il-range input','step')=='0.01'
+    assert adjust(0)=='0.00 mm' and page.is_disabled('.il-force')
+    assert adjust(25)=='25.00 mm'
+    for value,half,k in [(12.49,0,49),(12.50,0.5,0),(12.78,0.5,28)]:
+        assert adjust(value)==f'{value:.2f} mm'
+        assert f'12 + {half} + {k} × 0.01' in page.inner_text('.il-plate output')
+        assert page.text_content('.ring-2')==f'{k:02}'
+    page.click('.il-force')
+    assert page.inner_text('.il-plate strong')=='12.76 mm'
+    page.click('.il-force')
+    snap('instruments_micrometer')
+    go('instruments/dial-indicator')
+    for i,label in enumerate(['TIR 0.03','TIR 0.14','cos 30° ≈ 0.12']):
+        choose(i,label)
+    adjust(0)
+    assert '0.98 mm' in page.text_content('.dial-value')
+    before = page.get_attribute('.counter','style')
+    adjust(180)
+    assert '1.12 mm' in page.text_content('.dial-value') and before!=page.get_attribute('.counter','style')
+    go('instruments/bore-gauge')
+    assert adjust(-12)==adjust(12)=='42.95 mm'
+    assert adjust(0)=='42.01 mm' and '拐点' in page.text_content('.tilt')
+    snap('instruments_bore_inflection')
+    for key,labels in [('height-gauge',['平台','39.00','20.67']),('go-nogo',['PASS','REWORK','SCRAP']),
+                       ('cmm',['基准面 A','轴线 B','Ø0.040 mm'])]:
+        go('instruments/'+key)
+        for i,label in enumerate(labels):
+            choose(i,label)
+    assert page.locator('.zone').evaluate("e=>getComputedStyle(e).opacity==='1'")
+    snap('instruments_cmm')
+    for i,(target,limit) in enumerate(zip([0,0,1,3,2,6],[0.1,0.02,0.004,0.0025,0.005,0.003])):
+        page.click(f'[data-case="{i}"]')
+        assert f'= {limit} mm' in page.inner_text('.il-advice')
+        assert page.get_attribute('.il-advice a','href')=='#instruments/'+ids[target]
+        assert page.evaluate('i=>gaugeCases[i][3]<=gaugeCases[i][1]/10',i)
+        if i==3:
+            assert '0.02 mm 游标卡尺' in page.inner_text('.il-advice')
+    go('instruments/invalid')
+    assert page.get_attribute('.instrument-lab','data-tool')=='caliper'
+    for term,index in [('游标卡尺',0),('千分尺',1),('余弦误差',2),('三坐标',6)]:
+        page.keyboard.press('Control+k')
+        page.fill('#finder input',term)
+        assert page.locator(f'.matches a[href="#instruments/{ids[index]}"]').count(),term
+        page.keyboard.press('Escape')
+    for route in ['home','machining','series/machining/3','series/machining/6']:
+        go(route)
+        assert page.locator('main a[href="#instruments"]').count(),route
+    for n in ('06','07','14'):
+        go('machining/m-'+n)
+        assert page.locator('.mach-detail a[href^="#instruments/"]').count()
+    page.set_viewport_size(dict(width=390,height=844))
+    go('machining')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    for key in ['instruments']+['instruments/'+i for i in ids]:
+        go(key)
+        check()
+        assert page.locator('header nav a').count()==6
+        assert page.get_attribute('header nav [aria-current]','href')=='#machining'
+        assert page.locator('.il-tabs a').count()==7 and page.locator('.il-sop li').count()==4
+        assert page.locator('.il-plate dd').count()==4 and page.locator('.ex-cards > div').count()==3
+        assert page.locator('.il-plate a[href^="#machining/m-"]').count()==1
+        if key=='instruments':
+            snap('mobile_instruments')
+            page.click('.il-zoom')
+            assert page.locator('.il-scroll').evaluate('e=>e.scrollWidth>e.clientWidth && document.documentElement.scrollWidth<=innerWidth')
+        for button in page.locator('.il-control [data-mode]').all():
+            button.click()
+            check()
+    page.set_viewport_size(dict(width=1440,height=900))
+    go('home')
+    print('v27 passed: 7 instruments, 6 gauge cases, readings, modes, search, links and mobile drawings')
 
 
 def check_v26_presentation(page, go, snap):
@@ -2027,6 +2142,7 @@ def main():
         check_v20_scrutineering(page,go,snap)
         check_v25_all_articles(page,go,snap)
         check_v26_presentation(page,go,snap)
+        check_v27_instruments(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
@@ -2256,6 +2372,7 @@ def main():
                 'series/suspension', ...Array.from({length:6},(_,i)=>'series/suspension/'+(i+1)),
                 'import','series/aero', ...Array.from({length:6},(_,i)=>'series/aero/'+(i+1)),
                 'series/chassis', ...Array.from({length:8},(_,i)=>'series/chassis/'+(i+1)),
+                'instruments', ...instruments.map(t=>'instruments/'+t.id),
                 'machining', ...machiningGuides.map(g=>'machining/'+g.id),
                 ...layerKeys.map(k=>'machining/'+k), ...machTables.map((_,i)=>'machining/table'+i),'home','articles','library','tools','videos','resources','saved',
                 ...articles.map((_,i)=>'article/'+i), ...guides.map((_,i)=>'chapter/'+(i+1)),
@@ -2290,7 +2407,7 @@ def main():
             });
         }""")
         assert not bad,bad
-        assert page.evaluate("new Set(qaRoutes).size>=357")
+        assert page.evaluate("new Set(qaRoutes).size>=365")
         print("Routes checked",page.evaluate("qaRoutes.length"))
         go("home")
         for w in [320,360,980,981,390,768,1024,1440]:

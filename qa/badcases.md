@@ -211,3 +211,9 @@
 
 - 为 `article/0`（整车设计优先级金字塔）、`article/2`（双胎载荷转移抓地力损失曲线）、`article/3`（复用双叉臂瞬心 IC 三姿态）、`article/7`（尾翼下压力 vs `12 kg` 自重回本临界速度 `32.2 km/h` 滑块图）、`article/8`（胎面内/中/外三点温度 4 模式交互诊断切换）嵌入零外网蓝图 SVG 图解与专题/计算器直达按钮。
 - Codex CLI 在 v21 最后一步 QA 时触达第 1 轮 5h 额度上限（下次重置 `06:26 AM`）；本地独立跑通 `python qa/verify.py` 退出 0：355 条路由、八档视口零横向溢出、四主题 AA 对比度通过、`60.0 fps` 风洞、浏览器零外网请求、顶部 6 导航与 34 张 WebP、三份受保护数据 SHA-256 不变、离线 HTML `3,857.5 KB`。截图见 `work/v21_preview/`。
+
+## v27 · 机加工测量仪器与量具动画实验室 `#instruments` + 高星 Skill 融合（2026-12-27）
+
+- 实时通过 GitHub CLI 检索核验并提炼 4 个高星上游仓库的 5 份 `SKILL.md`：`tt-a1i/archify`（114,412★）、`cathrynlavery/diagram-design`（84,199★）、`emilkowalski/skills`（68,436★）、`K-Dense-AI/scientific-agent-skills`（61,826★），沉淀新 Skill **`fsae-metrology-instrument-animator`**（已同步至 `skills/`、`.agents/skills/` 与全局目录）。
+- 新增独立互动栏目 **`#instruments`**（7 大真数学驱动 SVG 动画仪器：游标卡尺 / 外径千分尺 / 百分表 / 内径百分表 / 高度尺 / 通止规 / 三坐标 CMM）+ **`10:1` 量具选型决策器（6 大 FSAE 公差场景）**，与 `#machining`（`m-06/m-07/m-14`）、`#series/machining`（Stage 03/06）及 `Ctrl+K` 搜索全面互链。
+- Codex 在完成编码与动画实测后触达额度上限（重置 `11:30 AM`）；本地独立运行 `python scripts/build.py` 与 `python qa/verify.py` 全部退出 0：**365 条路由**、八档视口零横向溢出、四主题 AA 对比度通过、`60.0 fps` 风洞、浏览器零外网请求、顶部 6 项导航与 34 张 WebP、三份受保护数据 SHA-256 不变、离线 HTML `3,944.3 KB`。截图见 `work/v27_preview/`。

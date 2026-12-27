@@ -12,7 +12,7 @@ function machiningStrip() {
   return `<section class="wrap mach-strip">
     <div class="mach-cover" style="background-image:var(--img-mach-l1)"><b>WORKSHOP　/　01—04</b></div>
     <div><h2>车间·机加工艺</h2><div class="mach-options">${layerKeys.map((k,i) =>
-      `<a href="#machining/${k}">${k} · ${['选工艺','做设计','挑材料','进车间'][i]}</a>`).join('')}</div></div>
+      `<a href="#machining/${k}">${k} · ${['选工艺','做设计','挑材料','进车间'][i]}</a>`).join('')}<a href="#instruments">量具动画实验室 →</a></div></div>
     <a class="primary" href="#machining">进入机加工艺模块 →</a></section>`;
 }
 
@@ -37,6 +37,8 @@ function renderMachining(route) {
   return `<div class="wrap page-wrap mach">
     ${moduleBanner('mach-l1','WORKSHOP　/　FSAE','机加工艺',`4 层　/　${machiningGuides.length} 篇指南　/　3 张速查表　/　<span style="white-space:nowrap">${Object.keys(machiningSources).length} 个核验来源</span>`,
       '<button class="btn-pill solid" data-jump="mach-tables">工程速查表 ↓</button>')}
+    <div class="mach-branches"><button data-jump="mach-list">机加工艺指南 · ${machiningGuides.length} 篇 ↓</button>
+      <a href="#instruments">测量仪器与量具动画实验室 · ${instruments.length} 大仪器 →</a></div>
     <div class="mach-options"><a href="#series/machining">制造全流程 · 6 阶段动画与视频 →</a></div>
     <div class="mach-layers">${layerKeys.map(k=>`<button data-layer="${k}" aria-pressed="${k===layer}">
       <span class="mach-cover" style="background-image:var(--img-${layerCover(k)})"><b>${k}　/　${machiningGuides.filter(g=>g.layer===k).length} 篇</b></span>
@@ -81,6 +83,8 @@ function machiningDetail(g) {
       </div>
     </section>
     <article class="mach-detail">
+      ${['m-06','m-07','m-14'].includes(g.id) ? `<div class="mach-options">量具实操
+        ${instruments.filter(t=>t.guide===g.id).map(t=>`<a href="#instruments/${t.id}">${t.short} →</a>`).join('')}</div>` : ''}
       <h2>工程规则</h2><div class="mach-rules">${machTable(['检查对象','判定依据','加工与验证'],g.rules.map(r=>[r.metric,r.value,r.note]))}</div>
       <h2>常见误区</h2><div class="mach-pitfalls">${g.pitfalls.map(p=>`<div><b>别这么做</b>${p.bad}</div><div><b>应该这么做</b>${p.good}</div>`).join('')}</div>
       <h2>车间自检</h2><div class="mach-checklist">${g.checklist.map(t=>`<label><input type="checkbox"> ${t}</label>`).join('')}</div>

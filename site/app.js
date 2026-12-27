@@ -3958,6 +3958,78 @@ const machTables = [
 ];
 
 
+// 铭牌依次给出分度或分辨力、示值误差限示例、10:1 初筛下限、测力条件。单位随值标出。
+const instruments = [
+  {
+    id:'caliper', short:'游标卡尺', name:'游标卡尺', guide:'m-14',
+    task:'读出隔套外径', keywords:'游标卡尺 主尺 副尺 内径爪 外径爪 深度尺 台阶面 量具',
+    plate:['0.02 mm · 50 分度','±0.03 mm（短量程外测）','≥ 0.20 mm','指尖轻推，测面贴合即停'],
+    range:['动爪开度',0,45,0.02,18.36,'mm'],
+    sop:['停机取件，擦净两爪，合拢查零。','用外径爪根部轻夹，尺身垂直于轴线。','先看游标零线左侧整毫米，再找重合线。','退开量爪，擦净并松锁入盒。'],
+    notes:['禁止带转测量或用量爪划线。毛刺会划伤测面。','游标 50 格占主尺 49 mm，每格相差 0.02 mm。零线对齐时按第 0 格读。','大爪夹外径，小爪撑内孔，尾杆探深度，背面量台阶。']
+  },
+  {
+    id:'micrometer', short:'千分尺', name:'外径千分尺', guide:'m-06',
+    task:'核对轮毂轴肩', keywords:'外径千分尺 测微螺杆 棘轮测力 微分筒 变形 半格',
+    plate:['0.01 mm · 0–25 mm','±0.002 mm（外测）','≥ 0.10 mm','棘轮约 5–10 N，依型号'],
+    range:['螺杆开度',0,25,0.01,12.78,'mm'],
+    sop:['擦净测砧和螺杆端面，恒温后核零。','扶隔热垫，转棘轮轻触轴肩，按说明书停手。','沿基线查最后露出的半格，再读微分筒。','退开螺杆，测面留隙，松锁防潮。'],
+    notes:['勿拧紧微分筒硬夹。薄壁件压扁会使外径读数偏小。','螺距 0.5 mm，一圈 50 格。漏读下排半格会少报 0.50 mm。','棘轮打滑就是提醒你停手。试试过力模式，看同一薄壁件少读多少。']
+  },
+  {
+    id:'dial-indicator', short:'百分表', name:'百分表 / 杠杆百分表', guide:'m-14',
+    task:'检查制动盘端面跳动', keywords:'杠杆表 百分表 跳动 TIR 余弦误差 端面 偏摆',
+    plate:['0.01 mm · 100 格/圈','±0.015 mm（表头示例）','≥ 0.10 mm','轻预压，直杆示例 ≤ 1.5 N'],
+    modes:['正常 · 0.03 mm','偏摆超差 · 0.14 mm','杠杆倾斜 30°'],
+    range:['手转制动盘',0,360,1,180,'°'],
+    sop:['停机防启动，擦净安装面，固定表座。','测头轻预压，直杆沿端面法线，杠杆尽量平行盘面。','手转一圈，同一半径记最大与最小值。','先退测头再拆表座，卸载归盒。'],
+    notes:['严禁开动力带表旋转。倾角修正只适用于图示杠杆表几何。','TIR 是一圈的峰谷差。图示杠杆偏离盘面 θ，真实值 = 读数 × cos θ。直杆表应重新找正。','盯住同一条圆周。指针来回扫过多少格，比停在哪一格更重要。']
+  },
+  {
+    id:'bore-gauge', short:'内径百分表', name:'内径百分表 / 缸径规', guide:'m-06',
+    task:'找立柱轴承孔的拐点', keywords:'内径百分表 缸径规 拐点 摆动 弦长 H7 轴承孔',
+    plate:['0.01 mm · 比较测量','±0.015 mm（系统示例）','≥ 0.10 mm','定心桥贴合，靠弹簧测力'],
+    range:['轴向摆角',-12,12,0.5,-6,'°'],
+    sop:['擦净孔壁，用 Ø42 标准环规设零，核对示值方向。','沿孔径定心，轻压活动测头，避免碰撞孔口。','沿轴向摆过零角，取换算孔径最小值。换深度和方向复测。','斜退测头，复核零位，擦净环规入盒。'],
+    notes:['这只 0.01 mm 表只示范找拐点。H7 放行需更细的比较仪和经验证的测量方案。','定心后，轴向倾斜使跨距变长。横截面偏心则量到短弦。实际指针方向取决于表头。','像让一根斜放的杆慢慢摆正。读数从降转升的地方，才是这一截面的孔径。']
+  },
+  {
+    id:'height-gauge', short:'高度尺', name:'高度尺与大理石检验平台', guide:'m-07',
+    task:'测量销轴中心高', keywords:'高度尺 大理石平台 检验平台 V 型块 00 级 台阶高差',
+    plate:['0.01–0.02 mm · 图示 0.01','±0.03 mm（短行程）','≥ 0.10 / 0.20 mm','轻触，避免划针压弯'],
+    modes:['01 擦净平台归零','02 V 型块架稳基准','03 测孔心 / 台阶高差'],
+    sop:['擦净 00 级平台和底座，测头接触平台置零。','V 型块支稳标定销，复查无摇晃。','测销顶，扣半径得中心高。两台阶分别轻触取差。','抬起测头后移开，清洁平台并加盖。'],
+    notes:['切屑会抬高基准。禁止在平台敲击、拖拽工件或用划针刮平台。','示例用无间隙的 Ø20 mm 芯轴代表孔轴线。真实孔心要验证芯轴配合与姿态。','先把桌面当零，再量到圆顶，减掉半个直径就回到圆心。']
+  },
+  {
+    id:'go-nogo', short:'通止规', name:'光面塞规与螺纹通止规', guide:'m-07',
+    task:'判别通孔是否越界', keywords:'通止规 塞规 光面 螺纹 Go No-Go 报废',
+    plate:['极限判定 · 无分度','无示值，查规径公差与磨损限','按极限量规设计选规','手感轻推或轻旋，禁止加力'],
+    modes:['合格 · PASS','偏小 · REWORK','偏大 · SCRAP'],
+    sop:['核对规号、有效期与磨损状态，清洁孔口。','光面通端对正轻推，螺纹规用手轻旋。','按检验规程依次试通端与止端，记录结果。','轻退、清洁、防锈，分规格归盒。'],
+    notes:['严禁砸入或借扳手强拧。异常先隔离复核，返修或报废须经评审。','图示光面孔。螺纹通端应旋过有效全长，止端允许旋入量按适用标准和图纸判断。','通端查孔够不够大，止端查它有没有过大。量规只能回答过不过，不能报出直径。']
+  },
+  {
+    id:'cmm', short:'三坐标', name:'三坐标测量机 CMM', guide:'m-07',
+    task:'评定立柱卡钳孔位置度', keywords:'CMM 三坐标 GD&T 位置度 同轴度 基准 红宝石',
+    plate:['0.001 mm · 示例显示步距','长度误差限约 0.001–0.003 mm（短程示例）','≥ 0.010 mm · 仅初筛','按测头配置标定触测力'],
+    modes:['01 拟合基准面 A','02 拟合轴线 B','03 扫描卡钳孔'],
+    sop:['清洁测球和工件，恒温后校验测针。','稳定装夹，核查避让路径，采分散点拟合 A。','多截面拟合 B 和被测孔轴线，按基准约束评定。','安全退针，归档点集、拟合方法和报告。'],
+    notes:['先做防撞检查。若 A、B 未锁定绕轴转角，按图纸处理剩余自由度，不得擅自补基准。','位置度看轴线是否落在公差圆柱内。图示为平行轴单截面，实际须检查全长及测量不确定度。','卡尺只给两点间距，不能同时建立基准面和轴线，无法单独验证位置度与同轴度。']
+  }
+];
+
+// 总公差与推荐分辨力用 mm。链接展示同类原理，型号未必与动画相同。
+const gaugeCases = [
+  ['±0.5 mm 焊接下料',1,'caliper',0.02,'游标卡尺（量程覆盖短料）','1 mm 钢尺刻线太粗。长料还要另选足量程的量具。'],
+  ['±0.1 mm 常规铣削',0.2,'caliper',0.02,'游标卡尺','0.05 mm 粗分度卡尺超出门槛，临界尺寸还应复测。'],
+  ['±0.02 mm 精密轴肩',0.04,'micrometer',0.001,'数显外径千分尺','图示 0.01 mm 机械尺不够细，选用同原理的更高分辨力型号。'],
+  ['Ø42 H7 轴承孔 (+0.025)',0.025,'bore-gauge',0.001,'精密内径比较仪 + 校准环规','0.02 mm 游标卡尺只有 1.25 格覆盖公差带，图示 0.01 mm 缸径规也不够。'],
+  ['盘面跳动 ≤0.05 mm',0.05,'dial-indicator',0.001,'千分表 + 刚性表座','图示 0.01 mm 百分表只有 5 格，表座挠曲还会影响峰谷差。'],
+  ['位置度 Ø0.03 | A | B',0.03,'cmm',0.001,'三坐标测量机 CMM','卡尺无法重建基准和孔轴线。还须确认测量策略和任务不确定度。']
+];
+
+
 // 全球高价值大学生方程式赛车与工程权威网站库（25 个 HTTP 200 实测核验入口）
 // 审计文件：scripts/resource-curator/sites_audit.json · 核验日期：2026-12-26
 const siteCategories = [
@@ -4276,6 +4348,8 @@ function toolRow(i) {
 
 // 构建全局搜索索引（覆盖 6 大内容池）
 const searchIndex = [
+  ['instruments','测量仪器与量具动画实验室','机加工艺','7 大仪器 · 10:1 量具选型','计量 公差 量具选型 10:1'],
+  ...instruments.map(t=>['instruments/'+t.id,t.name,'量具动画',t.task,t.keywords]),
   ['quiz','静态设计答辩 · 裁判快问快答','答辩自测','8 大系统 · 20 道模拟题 · 错题重做','quiz 快问快答 静态答辩 模拟答辩 错题本 刷题'],
   ['onboarding','新队员 7 天零基础入队通关路线图','学习路线','每天三步，完成自检后打卡','7天 七天 新人 萌新 打卡'],
   ['series','全流程专题合集','视频课堂','车架 · 空动 · 悬架 · 电车 · 制动与轮边 · 机加工艺','全部专题 系列动画 工作室'],
@@ -6296,6 +6370,7 @@ function seriesStage(wf, index, mode = 0) {
     <section class="stage-videos"><h3>本阶段配套视频</h3>
       ${wf.videos.filter(v => v.stage === s.id).map(v => seriesVideo(v)).join('')}
       <div class="stage-refs">
+        ${wf.slug==='machining' && [3,6].includes(s.id) ? '<a href="#instruments">量具动画实验室 · 读数与选型 →</a>' : ''}
         ${(s.machiningRefs || []).map(id=>`<a href="#machining/${id}">指南 · ${machiningGuides.find(g=>g.id===id).title}</a>`).join('')}
         ${wf.slug==='machining' && s.id===5 ? '<a href="#watch/7">车架焊接夹具搭建</a><a href="#series/chassis/4">钢管坡口展开与焊接视频</a>' : ''}
         ${s.bookRefs.map(([key,label]) => `<a href="#chapter/${key}">原书 ${key.split('/')[1]} · ${label}</a>`).join('')}
@@ -6777,7 +6852,7 @@ function machiningStrip() {
   return `<section class="wrap mach-strip">
     <div class="mach-cover" style="background-image:var(--img-mach-l1)"><b>WORKSHOP　/　01—04</b></div>
     <div><h2>车间·机加工艺</h2><div class="mach-options">${layerKeys.map((k,i) =>
-      `<a href="#machining/${k}">${k} · ${['选工艺','做设计','挑材料','进车间'][i]}</a>`).join('')}</div></div>
+      `<a href="#machining/${k}">${k} · ${['选工艺','做设计','挑材料','进车间'][i]}</a>`).join('')}<a href="#instruments">量具动画实验室 →</a></div></div>
     <a class="primary" href="#machining">进入机加工艺模块 →</a></section>`;
 }
 
@@ -6802,6 +6877,8 @@ function renderMachining(route) {
   return `<div class="wrap page-wrap mach">
     ${moduleBanner('mach-l1','WORKSHOP　/　FSAE','机加工艺',`4 层　/　${machiningGuides.length} 篇指南　/　3 张速查表　/　<span style="white-space:nowrap">${Object.keys(machiningSources).length} 个核验来源</span>`,
       '<button class="btn-pill solid" data-jump="mach-tables">工程速查表 ↓</button>')}
+    <div class="mach-branches"><button data-jump="mach-list">机加工艺指南 · ${machiningGuides.length} 篇 ↓</button>
+      <a href="#instruments">测量仪器与量具动画实验室 · ${instruments.length} 大仪器 →</a></div>
     <div class="mach-options"><a href="#series/machining">制造全流程 · 6 阶段动画与视频 →</a></div>
     <div class="mach-layers">${layerKeys.map(k=>`<button data-layer="${k}" aria-pressed="${k===layer}">
       <span class="mach-cover" style="background-image:var(--img-${layerCover(k)})"><b>${k}　/　${machiningGuides.filter(g=>g.layer===k).length} 篇</b></span>
@@ -6846,12 +6923,368 @@ function machiningDetail(g) {
       </div>
     </section>
     <article class="mach-detail">
+      ${['m-06','m-07','m-14'].includes(g.id) ? `<div class="mach-options">量具实操
+        ${instruments.filter(t=>t.guide===g.id).map(t=>`<a href="#instruments/${t.id}">${t.short} →</a>`).join('')}</div>` : ''}
       <h2>工程规则</h2><div class="mach-rules">${machTable(['检查对象','判定依据','加工与验证'],g.rules.map(r=>[r.metric,r.value,r.note]))}</div>
       <h2>常见误区</h2><div class="mach-pitfalls">${g.pitfalls.map(p=>`<div><b>别这么做</b>${p.bad}</div><div><b>应该这么做</b>${p.good}</div>`).join('')}</div>
       <h2>车间自检</h2><div class="mach-checklist">${g.checklist.map(t=>`<label><input type="checkbox"> ${t}</label>`).join('')}</div>
       <a class="primary" href="#chapter/${g.linkedChapter}">原书 · ${chapterName(g.linkedChapter)} →</a>
       <h2>参考来源</h2>${machRefs(g.sources)}
     </article></div>`;
+}
+
+
+// 图纸保留静态几何。交互只移动机构和刻线，数值与位置来自同一组读数。
+const instrumentDrawings = (() => {
+  const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+  const line = (d,c='') => `<path d="${d}" class="${c}"/>`;
+  const circle = (x,y,r,c='') => `<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+  const label = (x,y,value,c='') => `<text x="${x}" y="${y}" class="${c}">${value}</text>`;
+  const part = (name,html) => `<g class="${name}">${html}</g>`;
+  const node = name => $('.instrument-sheet .'+name);
+  const move = (name,x,y=0) => node(name).style.transform = `translate(${x}px,${y}px)`;
+  const write = (name,value) => node(name).textContent = value;
+  const spin = (name,angle) => node(name).style.transform = `rotate(${angle}deg)`;
+  const show = (name,on) => node(name).style.opacity = on ? 1 : 0;
+  const rad = angle => angle*Math.PI/180;
+  const mm = n => n.toFixed(2)+' mm';
+
+  function caliper() {
+    const html = line('M112 85H664V136H112Z','steel') +
+      repeat(111,i=>line(`M${112+i*4.8} 85v${i%5 ? 10 : 20}`,'fine')) +
+      line('M112 45L93 62V85H74V151L96 218H112Z','steel') +
+      part('depth',line('M420 111H664V120H420Z','moving')) +
+      part('jaw',line('M112 45L131 62V81H198V151H150L128 218H112Z','moving') +
+        line('M116 109H193M157 80V67H180V80')+circle(174,130,10,'paper')+
+        repeat(16,i=>line(`M${117+i*5} 109v${i%5 ? -9 : -17}`,'fine'))) +
+      line('M67 40H87L103 54M66 175H88M757 76V107H664','leader') +
+      part('step-leader',line('M198 142V175H510','leader'))+
+      label(64,32,'内径爪')+label(65,247,'外径爪')+label(507,202,'台阶面')+label(757,55,'深度尺')+
+      line('M38 264H882V399H38Z','paper')+
+      label(86,303,'主尺','small')+label(86,377,'游标','small')+
+      line('M143 330H866','fine')+
+      repeat(51,i=>line(`M${150+14*i} 329v${i%5 ? -16 : -28}`,'fine')+
+        (i%5 ? '' : label(150+14*i,292,'0','major-'+i+' small'))) +
+      line('M150 299V330','reference')+
+      part('vernier',repeat(51,i=>line(`M${150+14*49*i/50} 333v${i%5 ? 15 : 27}`,'fine')+
+        (i%5 ? '' : label(150+14*49*i/50,387,i,'small'))))+
+      part('match',line('M150 301V360','focus')+line('M142 297L150 306L158 297Z','solid'))+
+      label(393,242,'放大读数窗  /  50 格 = 49 mm','small')+
+      label(764,242,'','align accent');
+    return {html, update(v) {
+      const ticks = Math.round(v*50), whole = Math.floor(ticks/50), k = ticks%50;
+      move('jaw',v*4.8);
+      node('step-leader').style.transformOrigin = '510px 175px';
+      node('step-leader').style.transform = `scaleX(${1-v*4.8/312})`;
+      move('depth',v*4.8);
+      move('vernier',k*14/50);
+      move('match',k*14);
+      for (let i=0;i<=50;i+=5) write('major-'+i,whole+i);
+      write('align',`第 ${k} 格重合`);
+      return [mm(v),`主尺 ${whole} + ${k} × 0.02 = ${mm(v)}`];
+    }};
+  }
+
+  function micrometer() {
+    const html = line('M49 98H91V168C91 244 269 244 269 165V98H313V165C313 304 49 304 49 165Z','steel')+
+      line('M104 218Q180 256 258 218L270 249Q180 295 92 249Z','grip')+
+      line('M90 103H120V131H90Z','steel')+
+      part('spindle',line('M120 105H345V129H120Z','moving'))+
+      line('M294 85H505V149H294Z','steel')+line('M326 70H355V161H326Z','paper')+
+      line('M356 117H505')+repeat(51,i=>line(`M${360+i*2.9} 117v${i%2 ? 17 : -19}`,'fine'))+
+      part('drum',line('M360 80L416 65H496V169H416L360 154Z','moving')+
+        repeat(9,i=>line(`M${424+i*8} 67V167`,'fine'))+
+        line('M496 95H511V139H496Z','steel')+
+        part('ratchet',line('M511 85H567V149H511Z','grip')+repeat(6,i=>line(`M${516+i*9} 90V144`,'knurl')))+
+        part('drumTicks',repeat(11,i=>line(`M362 ${87+i*6}h${i%5 ? 19 : 36}`,'fine'))))+
+      label(139,46,'测砧与测微螺杆')+line('M118 55V98','leader')+
+      label(441,46,'固定套筒')+label(765,46,'棘轮测力','accent')+
+      label(645,216,'咔哒三声停手 · 约 5–10 N','accent')+
+      label(645,254,'','pressure small')+
+      line('M37 296H883V402H37Z','paper')+
+      label(123,335,'套筒','small')+label(123,378,'半格 ↓','small')+
+      line('M208 350H590','reference')+
+      repeat(7,i=>line(`M${250+50*i} 350v${i%2 ? 28 : -23}`,'fine'))+
+      label(440,322,'','base small')+label(344,394,'下排 0.5','micro')+
+      part('edge',line('M450 302H575V398H450Z','moving')+
+        repeat(5,i=>line(`M450 ${310+i*20}h${i===2 ? 48 : 24}`,i===2 ? 'focus':'fine')+
+          (i%2 ? '' : label(540,317+i*20,'0','ring-'+i+' micro'))))+
+      label(788,335,'微分筒 · 50 格','small')+label(788,380,'','division accent');
+    return {html, update(v,mode,force) {
+      const ticks = Math.round(v*100) - (force ? 2 : 0);
+      const whole = Math.floor(ticks/100), half = ticks%100>=50, k = ticks%50, value = ticks/100;
+      move('spindle',value*5.8);
+      move('drum',value*5.8);
+      move('drumTicks',0,(k%5>2 ? k%5-5 : k%5)*6);
+      move('edge',ticks%100);
+      write('base',whole);
+      for (let i=0;i<5;i+=2) write('ring-'+i,pad((k+52-i)%50));
+      write('division',`第 ${k} 格`);
+      write('pressure',force ? '薄壁件受压 · 假设缩小 0.02 mm' : '恒力接触 · 避免过压');
+      return [mm(value),`${whole} + ${half ? '0.5' : '0'} + ${k} × 0.01 = ${mm(value)}`];
+    }};
+  }
+
+  // 两种表共用 100 格长针与 10 圈计数盘。局部原点就是各自的转轴。
+  function dial() {
+    return `<g transform="translate(695 194)">`+circle(0,0,157,'steel')+circle(0,0,146,'paper')+
+      repeat(100,i=>`<path transform="rotate(${i*3.6})" d="M0 -144v${i%5 ? 11 : 21}" class="fine"/>`)+
+      repeat(10,i=>label(106*Math.sin(rad(i*36)),7-106*Math.cos(rad(i*36)),i*10,'small'))+
+      label(0,-46,'0.01 mm','small')+
+      `<g transform="translate(0 54)">`+circle(0,0,29,'steel')+
+      repeat(10,i=>`<path transform="rotate(${i*36})" d="M0 -28v7"/>`)+
+      part('counter',line('M0 4V-22','reference'))+'</g>'+
+      part('needle',line('M-4 24L0 -136L4 24Z','solid'))+circle(0,0,9,'solid')+'</g>'+
+      label(695,395,'','dial-value accent');
+  }
+  function point(ticks) {
+    spin('needle',ticks*3.6);
+    spin('counter',ticks*0.36);
+  }
+
+  function indicator() {
+    const html = label(243,40,'制动盘 · 手转一圈')+
+      `<g transform="translate(218 212)">`+part('rotor',
+        circle(0,0,137,'steel')+circle(0,0,119)+circle(0,0,83)+circle(0,0,43,'paper')+
+        repeat(6,i=>circle(63*Math.cos(rad(i*60)),63*Math.sin(rad(i*60)),10,'paper'))+
+        repeat(18,i=>circle(102*Math.cos(rad(i*20)),102*Math.sin(rad(i*20)),4,'grip'))+
+        line('M0 -86V-136','focus'))+'</g>'+
+      line('M411 78V346','guide')+
+      part('face',line('M411 78H432V346H411Z','steel'))+
+      part('tip',circle(440,212,8,'solid')+part('lever',line('M440 212V114','reference'))+
+        part('plunger',line('M444 212H513','reference')))+
+      label(249,392,'','phase')+dial();
+    return {html, update(angle,mode) {
+      const tilt = mode===2, span = [3,14,14][mode];
+      const delta = Math.round(span*(1-Math.cos(rad(angle)))/2);
+      spin('rotor',angle);
+      move('face',delta*2); move('tip',delta*2);
+      show('plunger',!tilt); show('lever',tilt);
+      node('lever').setAttribute('transform','rotate(30 440 212)');
+      point(98+delta);
+      write('phase',`${angle}° · ${tilt ? '杠杆偏转 30°' : '直杆法向接触'}`);
+      write('dial-value',`当前 ${mm((98+delta)/100)}`);
+      const tir = span/100;
+      return ['TIR '+mm(tir),`整圈 Max − Min = ${(0.98+tir).toFixed(2)} − 0.98 = ${mm(tir)}。`+
+        (tilt ? `真实值 = 读数 × cos 30° ≈ ${mm(tir*Math.cos(rad(30)))}` :
+          `按 0.05 mm 示例限值，${mode ? '超差' : '未超限'}。侧视位移放大。`)];
+    }};
+  }
+
+  function bore() {
+    const html = label(262,39,'立柱轴承孔 · 轴向剖面')+
+      line('M45 122H112V347H45ZM412 122H479V347H412Z','steel')+
+      repeat(8,i=>line(`M45 ${152+i*26}l30 -30M449 ${152+i*26}l30 -30`,'fine'))+
+      line('M262 63V365M112 242H412','guide')+
+      `<g transform="translate(262 242)">`+part('rock',
+        line('M-11 -172H11V10H-11Z','steel')+line('M-25 -174H25V-109H-25Z','grip')+
+        repeat(5,i=>line(`M-22 ${-166+i*11}h44`,'knurl'))+
+        part('bridge',line('M-150 0H150','reference'))+
+        part('left-ball',circle(0,0,8,'solid'))+part('right-ball',circle(0,0,8,'solid'))+
+        line('M-89 -14H89V14H-89Z','moving')+circle(0,0,8,'paper'))+'</g>'+
+      label(262,309,'','tilt accent')+label(262,394,'Ø42 H7  /  0 ~ +0.025 mm')+dial();
+    return {html, update(angle) {
+      const scale = 1/Math.cos(rad(angle)), ticks = Math.round(4201*scale);
+      spin('rock',angle);
+      node('bridge').style.transform = `scaleX(${scale})`;
+      move('left-ball',-150*scale); move('right-ball',150*scale);
+      point(ticks-4200);
+      write('tilt',angle ? angle+'° · 斜跨孔壁' : '0° · 最小值拐点');
+      write('dial-value',`相对 Ø42  +${mm((ticks-4200)/100)}`);
+      return [mm(ticks/100),`42.01 ÷ cos(${angle}°) ≈ ${mm(ticks/100)}。`+
+        (angle ? '摆向 0°，观察指针回转。' : '拐点命中，真实孔径示例为 42.01 mm。')];
+    }};
+  }
+
+  function height() {
+    const html = line('M42 348H876V380H42Z','grip')+
+      line('M90 314H286V348H90ZM148 36H213V314H148Z','steel')+
+      repeat(51,i=>line(`M148 ${45+i*5}h${i%5 ? 13 : 29}`,'fine'))+
+      part('fixture',line('M356 238H400L471 309L542 238H586V347H356Z','steel')+
+        circle(471,224,60,'paper')+line('M380 224H562M471 153V300','guide')+
+        label(471,231,'Ø20','small')+label(471,339,'V 型块','small'))+
+      part('slider travel',line('M127 265H237V324H127Z','moving')+
+        line('M237 306H482L471 348L457 320H237Z','moving')+
+        label(182,303,'','height small'))+
+      label(450,46,'沿立柱升降')+label(737,141,'','height-caption')+
+      label(737,202,'','height-result accent')+
+      label(737,315,'00 级检验平台')+label(460,409,'基准面  /  0.00 mm','small');
+    return {html, update(_,mode) {
+      const h = [0,39,30.67][mode];
+      show('fixture',mode>0);
+      move('slider',0,-h*6);
+      write('height',h.toFixed(2));
+      write('height-caption',['平台归零','抬针让位','销顶 − 半径'][mode]);
+      write('height-result',['0.00 mm','V 型块支稳','中心高 20.67'][mode]);
+      return [mm(h),['擦净平台和底座，轻触基准面归零。','测头抬至 39.00 mm 留出间隙，装稳芯轴。','中心高 = 30.67 − 20.00 ÷ 2 = 20.67 mm。台阶高差取两次读数之差。'][mode]];
+    }};
+  }
+
+  function limits() {
+    const html = label(448,44,'光面孔剖视 · 两端分别试入')+
+      ['通端  GO','止端  NO-GO'].map((name,i)=>{
+        const y = 147+i*165;
+        return `<g transform="translate(0 ${y})">`+
+          part('plug-'+i,line('M40 -24H226V24H40Z','grip')+
+            repeat(14,j=>line(`M${50+j*12} -21l-8 42`,'knurl'))+
+            line(`M207 -${i?36:28}H384L390 -20V20L384 ${i?36:28}H207Z`,i?'steel':'moving'))+
+          part('upper-'+i,line('M397 -36H568V0H397Z','steel'))+
+          part('lower-'+i,line('M397 0H568V36H397Z','steel'))+
+          label(132,-53,name,'small')+label(737,8,'','test-'+i+' accent')+'</g>';
+      }).join('');
+    return {html, update(_,mode) {
+      const gap = [32,24,41][mode];
+      for (let i=0;i<2;i++) {
+        const pass = gap>(i ? 36 : 28);
+        move('upper-'+i,0,-gap); move('lower-'+i,0,gap);
+        move('plug-'+i,pass ? 194 : 7);
+        write('test-'+i,pass ? '穿过孔口' : '止于入口');
+      }
+      return [['PASS','REWORK','SCRAP'][mode],['通端通过，止端止于入口。光面孔判定合格。','通端卡住，孔偏小。确认余量与图纸后再安排铰修。','止端也能进入，孔偏大。隔离并提交报废评审。'][mode]];
+    }};
+  }
+
+  function cmm() {
+    // 平面三点、轴承孔双截面投影、卡钳孔周向采点。坐标是图上触点，非机床程序。
+    const ring = (x,y,r,n) => Array.from({length:n},(_,i)=>[x+r*Math.cos(rad(i*360/n)),y+r*Math.sin(rad(i*360/n))]);
+    const paths = [[[95,130],[438,103],[137,310]],ring(231,221,92,8),ring(442,293,34,12)];
+    const dx = 0.012, dy = 0.016, radius = 0.025;
+    const x = 714+100*dx/radius, y = 216-100*dy/radius;
+    const html = label(257,39,'立柱俯视 · 红宝石测球')+
+      line('M63 111L118 83L447 66Q497 68 496 121V302L449 355H120L63 294Z','steel')+
+      circle(231,221,92,'paper')+circle(442,293,34,'paper')+
+      line('M111 221H351M231 102V337M391 293H493M442 242V344','guide')+
+      paths.map((pts,i)=>part('points-'+i,pts.map(([x,y])=>circle(x,y,5,'dot')).join(''))).join('')+
+      label(231,231,'B')+label(383,151,'面 A')+label(258,399,'','sequence small')+
+      part('ruby',line('M0 -10V-41','reference')+circle(0,0,11,'ruby-ball')+circle(-3,-3,3,'paper'))+
+      label(714,55,'Ø0.05 | A | B')+circle(714,216,119,'paper')+
+      line('M569 216H859M714 75V353','guide')+
+      part('zone',circle(714,216,100,'tolerance')+
+        line(`M714 216L${x} ${y}`,'reference')+circle(x,y,8,'solid'))+
+      label(714,384,'','zone-label accent');
+    return {html, update(_,mode) {
+      paths.forEach((pts,i)=>show('points-'+i,i<=mode));
+      show('zone',mode===2);
+      const pts = paths[mode];
+      move('ruby',...pts.at(-1));
+      write('sequence',['分散取点 · 约束平面','双截面采圆 · 轴向投影','沿孔壁采点 · 拟合孔心'][mode]);
+      write('zone-label',['先建立基准面','确定轴线原点','位置度 Ø0.040'][mode]);
+      return [['基准面 A','轴线 B','Ø'+(2*Math.hypot(dx,dy)).toFixed(3)+' mm'][mode],
+        ['分散触测三个不共线点，建立平面 A。实测宜增加采点。','在主轴承孔两个深度采圆，拟合轴线 B。图中两圈投影重合。','2 × √(0.012² + 0.016²) = 0.040 mm ≤ Ø0.05 mm，示例截面在带内。'][mode],
+        pts.map(([x,y])=>({transform:`translate(${x}px,${y}px)`}))];
+    }};
+  }
+
+  return {caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,
+    'height-gauge':height,'go-nogo':limits,cmm};
+})();
+
+function gaugeAdvice(index) {
+  const [,width,id,resolution,name,risk] = gaugeCases[index];
+  return `<div><small>总公差 ÷ 10</small><strong>${width} ÷ 10 = ${+(width/10).toFixed(4)} mm</strong></div>
+    <div><small>推荐 · 分辨力 ${resolution} mm</small><a href="#instruments/${id}">${name} · 看原理 →</a></div>
+    <div><small>高风险选法</small><p>${risk}</p></div>`;
+}
+
+function renderInstrumentsPage(activeId) {
+  const t = instruments.find(item=>item.id===activeId) || instruments[0];
+  const [name,min,max,step,start] = t.range || [];
+  const guide = machiningGuides.find(g=>g.id===t.guide);
+  return `<div class="wrap page-wrap instrument-lab" data-tool="${t.id}">
+    <div class="il-heading"><a href="#machining">← 机加工艺</a>
+      <h1>测量仪器与量具动画实验室</h1><button data-jump="gauge-picker">10:1 量具选型 ↓</button></div>
+    <div class="il-tabs">${instruments.map((item,i)=>`<a href="#instruments/${item.id}" ${item===t ? 'aria-current="page"' : ''}><small>${pad(i+1)}</small>${item.short}</a>`).join('')}</div>
+    <div class="il-work">
+      <section class="il-board">
+        <div class="il-head"><h2>${t.name}</h2><button class="il-zoom" aria-pressed="false">放大图纸 ＋</button></div>
+        <div class="il-scroll" tabindex="0" aria-label="测量原理图，放大后可横向滚动">
+          <svg class="instrument-sheet" role="img" viewBox="0 0 920 420" aria-labelledby="il-title il-desc">
+            <title id="il-title">${t.name} · ${t.task}</title><desc id="il-desc">${t.notes[1]}</desc><g class="il-art"></g>
+          </svg>
+        </div>
+        <div class="il-control">
+          ${t.modes ? `<div class="il-switch">${t.modes.map((m,i)=>`<button data-mode="${i}" aria-pressed="${i===0}">${m}</button>`).join('')}</div>` : ''}
+          ${t.range ? `<label class="il-range">${name}<input type="range" min="${min}" max="${max}" step="${step}" value="${start}" aria-label="${name}"><b></b></label>` : ''}
+          ${t.id==='micrometer' ? '<button class="il-force" aria-pressed="false">模拟过力 · 薄壁件压缩 0.02 mm</button>' : ''}
+        </div>
+      </section>
+      <aside class="il-plate"><small>${t.task}</small>
+        <output aria-live="polite"><strong></strong><span></span></output>
+        <h3>技术铭牌 <small>教学示例 · 20 °C</small></h3>
+        <dl>${t.plate.map((val,i)=>`<div><dt>${['分度 / 分辨力','示值误差 MPE','总公差初筛','测力要求'][i]}</dt><dd>${val}</dd></div>`).join('')}</dl>
+        <a href="#machining/${t.guide}">${guide.title} →</a>
+      </aside>
+    </div>
+    <div class="ex-cards">${t.notes.map((text,i)=>`<div><b>${['操作红线','工程逻辑','大白话'][i]}</b><p>${text}</p></div>`).join('')}</div>
+    <section class="il-sop"><h2>车间操作 · SOP</h2><ol>${t.sop.map((s,i)=>`<li><b>${pad(i+1)}　${['清擦对零','夹持测力','读数判定','保养归位'][i]}</b>${s}</li>`).join('')}</ol></section>
+    <section id="gauge-picker"><h2>10:1 量具选型决策器</h2>
+      <p>分辨力 ≤ 总公差 / 10。双边公差先取上下限之差，跳动用允许峰谷差，位置度用公差带直径。</p>
+      <div class="il-switch">${gaugeCases.map(([title],i)=>`<button data-case="${i}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
+      <div class="il-advice" aria-live="polite">${gaugeAdvice(0)}</div>
+    </section>
+    <p class="il-note">本实验室按 ISO 13385、ISO 3611、ISO 286 等 ISO / GB 概念教学。分度、分辨力、最大允许误差（MPE）、测力及 20 °C 参考温度均为教学参考，图中位移可放大。10:1 仅作初筛，正式验收须依据图纸、量具校准证书及最新适用国标或国际标准，评估测量不确定度。</p>
+  </div>`;
+}
+
+function mountInstrumentsLab(signal, reduced) {
+  const lab = $('.instrument-lab');
+  const tool = instruments.find(t=>t.id===lab.dataset.tool);
+  const drawing = instrumentDrawings[tool.id]();
+  $('.il-art').innerHTML = drawing.html;
+  const input = $('.il-range input'), force = $('.il-force');
+  let mode = Number($('[data-mode][aria-pressed="true"]')?.dataset.mode || 0);
+  const play = (selector,frames,duration) => {
+    const target = lab.querySelector(selector);
+    target.getAnimations().forEach(a=>a.cancel());
+    target.animate(frames,{duration,easing:'ease-out'});
+  };
+  function update(animate=false) {
+    const v = Number(input?.value || 0);
+    if (input) {
+      const value = v.toFixed(tool.range[5]==='mm' ? 2 : Number(!Number.isInteger(v)))+' '+tool.range[5];
+      $('.il-range b').textContent = value;
+      input.setAttribute('aria-valuetext',value);
+    }
+    if (force) {
+      force.disabled = v<0.02;
+      if (force.disabled) force.setAttribute('aria-pressed','false');
+    }
+    const pressure = force?.getAttribute('aria-pressed')==='true';
+    const [reading,formula,frames] = drawing.update(v,mode,pressure);
+    $('.il-plate strong').textContent = reading;
+    if (tool.id==='go-nogo') lab.dataset.verdict = reading;
+    $('.il-plate output span').textContent = formula;
+    if (!animate || reduced) return;
+    if (frames) play('.ruby',frames,frames.length*120);
+    if (tool.id==='go-nogo') {
+      for (const i of [0,1]) {
+        const target = '.plug-'+i;
+        play(target,[{transform:'translateX(-24px)'},{transform:$(target).style.transform}],480);
+      }
+    }
+    if (force && !pressure) play('.ratchet',Array.from({length:7},(_,i)=>({transform:`translateY(${i%2 ? -5 : 0}px)`})),540);
+  }
+  update();
+  input?.addEventListener('input',()=>update(),{signal});
+  input?.addEventListener('change',()=>update(true),{signal});
+  lab.addEventListener('click',e=>{
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.matches('[data-case],[data-mode]')) {
+      for (const sibling of b.parentElement.children) sibling.setAttribute('aria-pressed',sibling===b);
+      if (b.hasAttribute('data-case')) $('.il-advice').innerHTML = gaugeAdvice(+b.dataset.case);
+      else { mode = +b.dataset.mode; update(true); }
+    } else if (b===force || b.matches('.il-zoom')) {
+      const on = b.getAttribute('aria-pressed')!=='true';
+      b.setAttribute('aria-pressed',on);
+      if (b===force) update(true);
+      else {
+        $('.il-scroll').classList.toggle('enlarged',on);
+        b.textContent = on ? '恢复全图 −' : '放大图纸 ＋';
+      }
+    }
+  },{signal});
+  signal.addEventListener('abort',()=>lab.getAnimations({subtree:true}).forEach(a=>a.cancel()),{once:true});
 }
 
 
@@ -8552,6 +8985,7 @@ const motion = (() => {
     if ($(".explainer")) mountExplainer(signal, reduced());
     if ($('.watch-mini-diagram')) mountMiniDiagrams(signal, reduced());
     if ($('.series-studio')) mountSeriesStudio(signal, reduced());
+    if ($('.instrument-lab')) mountInstrumentsLab(signal, reduced());
     if ($('#importInput')) mountImporter(signal);
     const hero = $('.studio-hero');
     if (hero) {
@@ -8820,6 +9254,9 @@ function render() {
     const guide = machiningGuides.find(g => g.id === num);
     main.innerHTML = guide ? machiningDetail(guide) : renderMachining(num);
     if (/^table[0-2]$/.test(num)) focusSel = '#mach-tables';
+  } else if (key === 'instruments') {
+    main.innerHTML = renderInstrumentsPage(num);
+    tab = 'machining';
   } else if (key === 'articles') {
     main.innerHTML = renderArticles();
     tab = 'articles';

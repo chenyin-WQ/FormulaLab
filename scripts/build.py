@@ -26,6 +26,7 @@ CSS_FILES = [
     "frontend/styles/onboarding.css",
     "frontend/styles/quiz.css",
     "frontend/styles/scrutineering.css",
+    "frontend/styles/instruments.css",
 ]
 
 JS_FILES = [
@@ -40,6 +41,7 @@ JS_FILES = [
     "calculators/charts/charts.js",
     "frontend/patches/media-pdf.js",
     "content/machining/machining.js",
+    "content/machining/instruments.js",
     "content/resources/sites.js",
     "frontend/components/ui.js",
     "frontend/components/calc-visuals.js",
@@ -50,6 +52,7 @@ JS_FILES = [
     "frontend/pages/series.js",
     "frontend/pages/importer.js",
     "frontend/pages/machining.js",
+    "frontend/pages/instruments.js",
     "frontend/components/bulletins.js",
     "frontend/pages/home.js",
     "frontend/pages/articles.js",

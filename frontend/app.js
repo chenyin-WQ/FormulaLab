@@ -27,6 +27,9 @@ function render() {
     const guide = machiningGuides.find(g => g.id === num);
     main.innerHTML = guide ? machiningDetail(guide) : renderMachining(num);
     if (/^table[0-2]$/.test(num)) focusSel = '#mach-tables';
+  } else if (key === 'instruments') {
+    main.innerHTML = renderInstrumentsPage(num);
+    tab = 'machining';
   } else if (key === 'articles') {
     main.innerHTML = renderArticles();
     tab = 'articles';

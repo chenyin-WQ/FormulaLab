@@ -31,6 +31,7 @@ const motion = (() => {
     if ($(".explainer")) mountExplainer(signal, reduced());
     if ($('.watch-mini-diagram')) mountMiniDiagrams(signal, reduced());
     if ($('.series-studio')) mountSeriesStudio(signal, reduced());
+    if ($('.instrument-lab')) mountInstrumentsLab(signal, reduced());
     if ($('#importInput')) mountImporter(signal);
     const hero = $('.studio-hero');
     if (hero) {

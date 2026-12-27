@@ -204,6 +204,7 @@ function seriesStage(wf, index, mode = 0) {
     <section class="stage-videos"><h3>本阶段配套视频</h3>
       ${wf.videos.filter(v => v.stage === s.id).map(v => seriesVideo(v)).join('')}
       <div class="stage-refs">
+        ${wf.slug==='machining' && [3,6].includes(s.id) ? '<a href="#instruments">量具动画实验室 · 读数与选型 →</a>' : ''}
         ${(s.machiningRefs || []).map(id=>`<a href="#machining/${id}">指南 · ${machiningGuides.find(g=>g.id===id).title}</a>`).join('')}
         ${wf.slug==='machining' && s.id===5 ? '<a href="#watch/7">车架焊接夹具搭建</a><a href="#series/chassis/4">钢管坡口展开与焊接视频</a>' : ''}
         ${s.bookRefs.map(([key,label]) => `<a href="#chapter/${key}">原书 ${key.split('/')[1]} · ${label}</a>`).join('')}
