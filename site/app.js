@@ -7494,6 +7494,7 @@ pull:Math.min(1,Math.max(0,(p-.81)/(.85-.81))),
 pulse:p>=.952
 };
 }
+const machine3DRegistry = {};
 function buildInstrument3D(id) {
 const geo=cad3d.geo, groups=[], cache=new Map(), model={groups,labels:[]};
 const rad=a=>a*Math.PI/180, each=(n,fn)=>{for(let i=0;i<n;i++) fn(i,i*360/n);};
@@ -8734,7 +8735,10 @@ focus(s,[[head,[-56,34,19]],[chuck,[4,13,0]],[tool,O],[carriage,[-4,11,28]],
 }
 const create={'drill-press':drillPress,'tig-welder':tigWelder,'cnc-mill':mill,lathe,caliper,micrometer,
 'dial-indicator':indicator,'bore-gauge':bore,'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':edm};
-create[id]();
+const ctx={geo,groups,model,mat,mats:{steel,alum,iron,black,white,brass,blue,enamel,red,green,ruby,wire,paint,yellow,light,glass,chrome},
+X,Z,O,pose,rad,each,group,label,shape,add,box,cyl,ball,turned,ring,pipe,screw,knurl,arc,digits,assembly};
+if(machine3DRegistry[id]) machine3DRegistry[id](ctx);
+else create[id]();
 return model;
 }
 const instrumentDrawings = (() => {
@@ -9304,6 +9308,7 @@ return {'drill-press':workshopSheet,'tig-welder':workshopSheet,'cnc-mill':machin
 caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,
 'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':wireEdm};
 })();
+const machine2DRegistry = {};
 function gaugeAdvice(index) {
 const [,width,id,resolution,name,risk] = gaugeCases[index];
 return `<div><small>总公差 ÷ 10</small><strong>${width} ÷ 10 = ${+(width/10).toFixed(4)} mm</strong></div>
@@ -9526,7 +9531,7 @@ draw();
 function mountInstrumentsLab(signal, reduced) {
 const lab = $('.instrument-lab');
 const tool = instruments.find(t=>t.id===lab.dataset.tool);
-const drawing = instrumentDrawings[tool.id](tool);
+const drawing = (machine2DRegistry[tool.id] || instrumentDrawings[tool.id])(tool);
 const input = $('.il-range input'), force = $('.il-force');
 const stage=$('.il-stage-3d'), bar=$('.cad3d-bar'), explode=$('[data-explode]');
 let viewer, state;

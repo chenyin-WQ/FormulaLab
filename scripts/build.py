@@ -135,7 +135,13 @@ def build_static_site():
         shutil.copy2(ASSETS / img, SITE / img)
 
     bundle_css = "\n\n".join((ROOT / f).read_text("utf-8-sig") for f in CSS_FILES)
-    bundle_js = "\n\n".join((ROOT / f).read_text("utf-8-sig") for f in JS_FILES)
+    plugin_js = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "frontend/components/machines").glob("*.js"))]
+    js_files = []
+    for f in JS_FILES:
+        js_files.append(f)
+        if f == "frontend/components/instruments-3d.js":
+            js_files.extend(plugin_js)
+    bundle_js = "\n\n".join((ROOT / f).read_text("utf-8-sig") for f in js_files)
     refs = {r["id"]: dict(title=r["title"], url=r["url"], verifiedDate=r["fetchedDate"])
             for r in AUDIT if r["http"] == 200}
     rules = json.loads((ROOT / "content/videos/import-rules.json").read_text("utf8"))

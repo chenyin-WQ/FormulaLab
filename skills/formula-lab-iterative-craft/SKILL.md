@@ -4,11 +4,11 @@ description: >-
   Formula Lab 多轮迭代开发与 Codex 额度分级规范。在规划新一轮迭代、拆分波次、分配 Codex 思考强度（high/medium/low）、编写实施规范、执行验收推送或遇到额度熔断时触发。Use when planning multi-wave Formula Lab iterations, allocating Codex reasoning effort, enforcing visual/QA ship gates, and handling quota limits cleanly.
 ---
 
-# Formula Lab 多轮迭代 8 条原则
+# Formula Lab 多轮迭代 9 条原则
 
 本规范沉淀自 Formula Lab `v1`–`v14` 实战，目标是在有限算力与额度下持续交付**高质、美观、真实、零半成品**的工程学习平台。若涉及具体 B 站系列视频合集与 SVG 蓝图字段，配合 `fsae-video-series-studio` 技能使用。
 
-## 8 条核心原则
+## 9 条核心原则
 
 ### 1. 高质有用（以“30 秒看懂 + 3 分钟能用”为唯一标尺）
 - **问题驱动，不做装饰**：每项新增功能或图解先回答“解决哪个新手/工程师真实痛点”，不堆砌纯文字百科。
@@ -50,6 +50,12 @@ description: >-
 - 一旦 Codex 触发额度或速率上限，立刻停止启动新波次：
   - 若当波已完成编码：在本地独立跑构建、QA 与视觉验收；全部通过则更新文档、提交并推送。
   - 若当波处于半成品状态或 QA 未通过：立即保存补丁或回退至上一绿点，确保 `main` 分支与离线 HTML **任何时刻打开都是完整可用的成品**。
+
+### 9. Token 物超所值铁律（模块化隔离、禁读巨文件、低耗验收）
+- **插件化隔离**：新增 3D/2D 机床一律写成独立小文件 `frontend/components/machines/<id>.js`（通过 `machine3DRegistry` / `machine2DRegistry` 自动打包），**严禁 Codex 全文读取 `> 30 KB` 的单体文件**（如 `instruments-3d.js`、`qa/verify.py`）。
+- **标准化 10 秒快检**：Codex 侧统一运行 `python scripts/snap_machine.py --ids ... --out ... --prefix ...` 一行构建 + 验收 + 截图，**严禁反复手写临时 Playwright 脚本或探测 `uv`/`pip`**；全量 `qa/verify.py` 由主控侧在收尾时独立运行一次，杜绝双倍算力消耗。
+- **算力精准匹配**：已有共享引擎与母版后的常规机床/专题扩展一律用 **`--effort medium`**，单波最多 **2 台**复杂 3D 设备；**`--effort high`** 仅用于底层引擎、着色器重构或复杂机械纠偏。
+- **先核真机再建模**：新机床开工前由主控侧在 Spec 中定死核心朝向、关键部件位置、API 速查与故障对照，一次画对杜绝多轮返工。
 
 ---
 

@@ -110,6 +110,8 @@ function edmDriveState(p) {
   };
 }
 
+const machine3DRegistry = {};
+
 // 尺寸为教学模型单位。组变换只改局部关节或导轨，不重建网格。
 function buildInstrument3D(id) {
   const geo=cad3d.geo, groups=[], cache=new Map(), model={groups,labels:[]};
@@ -1394,6 +1396,9 @@ function buildInstrument3D(id) {
 
   const create={'drill-press':drillPress,'tig-welder':tigWelder,'cnc-mill':mill,lathe,caliper,micrometer,
     'dial-indicator':indicator,'bore-gauge':bore,'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':edm};
-  create[id]();
+  const ctx={geo,groups,model,mat,mats:{steel,alum,iron,black,white,brass,blue,enamel,red,green,ruby,wire,paint,yellow,light,glass,chrome},
+    X,Z,O,pose,rad,each,group,label,shape,add,box,cyl,ball,turned,ring,pipe,screw,knurl,arc,digits,assembly};
+  if(machine3DRegistry[id]) machine3DRegistry[id](ctx);
+  else create[id]();
   return model;
 }

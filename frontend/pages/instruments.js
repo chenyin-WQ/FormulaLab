@@ -589,6 +589,8 @@ const instrumentDrawings = (() => {
     'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':wireEdm};
 })();
 
+const machine2DRegistry = {};
+
 function gaugeAdvice(index) {
   const [,width,id,resolution,name,risk] = gaugeCases[index];
   return `<div><small>总公差 ÷ 10</small><strong>${width} ÷ 10 = ${+(width/10).toFixed(4)} mm</strong></div>
@@ -816,7 +818,7 @@ function mountMachineLab(lab,tool,drawing,signal,reduced,syncModel) {
 function mountInstrumentsLab(signal, reduced) {
   const lab = $('.instrument-lab');
   const tool = instruments.find(t=>t.id===lab.dataset.tool);
-  const drawing = instrumentDrawings[tool.id](tool);
+  const drawing = (machine2DRegistry[tool.id] || instrumentDrawings[tool.id])(tool);
   const input = $('.il-range input'), force = $('.il-force');
   const stage=$('.il-stage-3d'), bar=$('.cad3d-bar'), explode=$('[data-explode]');
   let viewer, state;
