@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v30_preview"
+OUT = ROOT / "work/v31_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -125,6 +125,12 @@ def check_palette(page,go):
         page.click('[data-explode]')
         check_instrument_colors(key+' exploded')
     go('instruments/wire-edm')
+    page.click('[data-il-view="2d"]')
+    for i in (3,6):
+        page.click(f'button[data-edm-part="{i}"]')
+        check_sheet(page,'.instrument-sheet')
+        check_instrument_colors('DK7735 drawing '+str(i))
+    page.click('[data-il-view="3d"]')
     for selector in ['[data-edm-view=process]','[data-edm-step="1"]','[data-edm-step="2"]',
                      '[data-edm-fault="1"]','[data-edm-step="3"]','[data-edm-step="4"]','[data-edm-step="5"]']:
         page.locator(selector).evaluate('b=>b.click()')
@@ -1040,8 +1046,8 @@ def check_v28_wire_edm(page, go, snap):
         assert page.inner_text('.il-plate output')!=previous
         assert page.inner_text('.il-plate strong')==page.inner_text('button'+key)
         assert page.locator(key+'[aria-pressed=true]').count()==2
-        assert page.locator('g'+key+' text').evaluate("""e=>getComputedStyle(e).fill!==
-            getComputedStyle(document.querySelector('g[data-edm-part][aria-pressed=false] text')).fill""")
+        assert page.locator('g'+key+' text').evaluate_all("""els=>els.every(e=>getComputedStyle(e).fill!==
+            getComputedStyle(document.querySelector('g[data-edm-part][aria-pressed=false] text')).fill)""")
         sheet()
     for i in range(7):
         page.locator(f'button[data-edm-part="{i}"]').press('Enter')
@@ -1286,6 +1292,101 @@ def check_v30_dk7735_edm(page, go, snap):
     page.set_viewport_size(dict(width=1440,height=900))
     go('home')
     print('v30 DK7735 passed, (changed pixels, blue gain) for winding and threading:',differences)
+
+
+def check_v31_dk7735_layout(page, go, snap):
+    page.set_viewport_size(dict(width=1440,height=960))
+    go('instruments/wire-edm')
+    page.wait_for_selector('.cad3d-labels span')
+
+    def capture(name):
+        page.locator('.il-board').evaluate("e=>scrollTo({top:e.getBoundingClientRect().top+scrollY-84,behavior:'instant'})")
+        snap('v31_'+name,False)
+
+    def seek(percent):
+        page.locator('.edm-scrubber').evaluate("""(s,p)=>{
+            s.value=p; s.dispatchEvent(new Event('input',{bubbles:true}));
+            return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        }""",percent)
+        assert page.inner_text('.edm-status').startswith(f'{percent}% · ')
+
+    keywords=page.evaluate("instruments.find(t=>t.id==='wire-edm').keywords.split(' ')")
+    assert {'上丝按钮','运丝按钮','张紧轮','紧丝轮','维度','DK7735'} <= set(keywords)
+    for i,title,terms,name in [
+        (3,'04 张紧轮与紧丝机构',['储丝筒与立柱之间的走丝走廊','垂直轴 V 槽','后下导轮'],'tensioner'),
+        (6,'07 上丝按钮与高频电源',['床身前左角','上丝/运丝按钮盒','绿开、红停','右侧独立高频脉冲电源柜'],'buttons')]:
+        page.click(f'button[data-edm-part="{i}"]')
+        assert page.inner_text('.il-plate strong')==title
+        detail=page.inner_text('.il-plate output')
+        assert all(term in detail for term in terms),detail
+        capture('edm_part_'+name)
+
+    # 检查投影锚点对应的实体及按压、发光与拔柄动作。
+    assert page.evaluate("""()=>{
+        const m=buildInstrument3D('wire-edm');
+        function at(p) {
+            m.update({process:true,progress:p,step:[.14,.28,.52,.74,.88].filter(n=>p>=n).length},0);
+            return m.labels[0].group;
+        }
+        const green=at(.4), down=green.matrix.m43;
+        const red=at(.85), crank=m.labels[1].group, out=crank.matrix.m43;
+        const roller=at(.78), active=roller.matrix, up=red.matrix.m43;
+        if(green.part!==6 || red.part!==6 || green.matrix.m41>=red.matrix.m41 ||
+           red.matrix.m41>=-36 || green.matrix.m43<45 || out-crank.matrix.m43<15 ||
+           roller.part!==3 || active.m41<=-36 || active.m41>=-9 || active.m42>=13) return false;
+        const lit=g=>g.items.some(i=>i.material.emissive>0);
+        for(const p of [0,.14,.275,.28,.4,.515,.52,.735,.74,.78,.805,.81,.85,.875,.88,.95,.952,1]) {
+            at(p);
+            const run=p>=.28 && p<.52 || p>=.74 && p<.81 || p>=.88;
+            if(lit(green)!==run || lit(red)===run || (green.matrix.m43<down+.1)!==run ||
+               (red.matrix.m43<up-.1)!==(p>=.81 && p<.88) || (p>=.88 && crank.visible)) return false;
+            if(p<=.74 && roller.matrix.m43-active.m43<3) return false;
+        }
+        // 根据轮缘、槽底与管面法线还原竖轴轮和丝心的接触点。
+        const groove=roller.items.find(item=>{
+            const v=item.geo.vertices, r=[0,0,0];
+            for(let i=0;i<v.length;i+=6) {
+                const k=1+Math.sign(v[i+1]);
+                r[k]=Math.max(r[k],Math.hypot(v[i],v[i+2]));
+            }
+            return Math.abs(r[1]-2.85)<1e-6 && r[1]<Math.min(r[0],r[2]);
+        });
+        if(!groove || Math.abs(active.multiply(groove.matrix).m22)<.999) return false;
+        at(.74);
+        const spans=m.groups.filter(g=>g.part===1 && Math.abs(g.matrix.m13)>.01);
+        at(.78);
+        return spans.length===2 && spans.every(g=>Math.abs(g.matrix.m13)<1e-6) &&
+            spans.some(g=>{
+                const v=g.items[0].geo.vertices;
+                return Math.hypot(v[0]-.42*v[3]-active.m41,v[1]-.42*v[4]-active.m42,
+                    v[2]-.42*v[5]+2.85+.42-active.m43)<1e-5;
+            });
+    }""")
+    page.click('[data-edm-view=process]')
+    for percent,cue,caption,name in [
+        (40,'按床身前左角上丝按钮 · 单层排丝','上丝按钮 · 运丝启动','winding_btn'),
+        (78,'自动张紧 · 筒柱间张紧轮压丝','张紧轮 · 自动张紧','tension_active'),
+        (85,'近限位按停 · ⚠ 开机前必拔摇把','⚠ 开机前必拔摇把','crank_out')]:
+        seek(percent)
+        assert cue in page.inner_text('.edm-status') and caption in page.inner_text('.cad3d-labels')
+        assert '床身前左角上丝按钮' in page.inner_text('.il-plate output')
+        capture('edm_'+name)
+    page.click('[data-edm-view=machine]')
+    page.click('[data-il-view="2d"]')
+    check_sheet(page,'.instrument-sheet')
+    for text in ('张紧轮','上丝按钮盒（绿开 / 红停）','高频电源柜'):
+        assert text in page.text_content('.instrument-sheet')
+    capture('edm_2d_check')
+    page.set_viewport_size(dict(width=390,height=844))
+    page.click('[data-il-view="3d"]')
+    page.click('[data-edm-view=process]')
+    for percent in (40,81,85,78):
+        seek(percent)
+        assert page.evaluate('Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth')
+    capture('mobile_edm')
+    page.set_viewport_size(dict(width=1440,height=900))
+    go('home')
+    print('v31 DK7735 passed: tensioner contact, local start/stop, crank withdrawal, 2D and mobile')
 
 
 def check_v29_3d_models(page,go,snap):
@@ -2601,6 +2702,7 @@ def main():
         check_v28_wire_edm(page,go,snap)
         check_v29_3d_models(page,go,snap)
         check_v30_dk7735_edm(page,go,snap)
+        check_v31_dk7735_layout(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three

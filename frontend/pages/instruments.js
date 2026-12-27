@@ -261,7 +261,14 @@ const instrumentDrawings = (() => {
       repeat(4,i=>circle(432,108+i*60,4,'paper'));
     const guides = wheel(363,275,19)+wheel(363,109,19)+wheel(646,268,26)+wheel(646,116,26)+
       line('M642 142H672V153H642ZM642 231H672V242H642Z','moving');
-    const tension = line('M262 106V75L255 69L269 62L255 55L269 49H297V83','fine')+wheel(297,83,16);
+    // 正视图中竖轴轮显示为带 V 槽的侧面，槽心落在出丝段上。
+    const tension = line('M275 306V296H329V306Z','steel')+
+      part('edm-pressure',line('M296 295V258H308V295Z','grip')+
+        line('M289 239H315V263H289ZM279 273H325V280L318 286L325 292V297H279V292L286 286L279 280Z','steel')+
+        repeat(5,i=>line(`M${293+4*i} 242v18`,'fine'))+line('M281 280H324M281 292H324','fine'));
+    const buttons = line('M30 305H142V353H30ZM36 311H136V347H36Z','steel')+
+      circle(60,329,15,'paper')+circle(112,329,15,'paper')+
+      circle(60,329,11,'edm-green')+circle(112,329,11,'edm-red')+circle(86,318,4,'grip');
     const table = line('M506 310V211H555V310ZM521 215H612V230H521ZM539 201H617V215H539Z','steel')+
       line('M565 179H665V206H565ZM679 179H759V206H679Z','moving')+
       line('M548 171H582V189H561V210H548ZM744 171H777V210H762V189H744Z','steel')+
@@ -280,12 +287,14 @@ const instrumentDrawings = (() => {
       return bed+hotspot(2,arms,496,38,'上下丝架臂 +X','M496 48V69L489 103')+
         hotspot(5,fluid,607,399,'液箱与同轴喷嘴','M607 378V359')+
         hotspot(0,drum,125,77,'储丝筒 · Z ⊙','M125 86L155 119')+
-        hotspot(3,tension,311,31,'张紧轮','M311 39L297 67')+
+        hotspot(3,tension,319,214,'张紧轮','M319 221L305 239')+
         hotspot(1,guides,678,38,'导轮与导电块','M678 48V65L656 92')+
         hotspot(4,table,547,163,'滑台夹具','M547 167L522 211')+
-        hotspot(6,cabinet,836,76,'脉冲电源','M836 84V101')+line(loop,'edm-route')+
+        hotspot(6,cabinet+buttons+line('M86 353V376H132V382','leader')+
+          tag(141,401,'上丝按钮盒（绿开 / 红停）'),827,76,'高频电源柜','M836 84V101')+line(loop,'edm-route')+
         tag(133,33,'Z 轴 ⟂ X 臂 · 90°','edm-blue-text')+
-        tag(75,123,'侧壁双限位')+tag(303,224,'前插摇把')+tag(204,400,'后端驱动电机 · 沿 Z 轴往复','edm-blue-text');
+        tag(75,123,'侧壁双限位')+tag(312,155,'前插摇把')+line('M306 163L237 217','leader')+
+        tag(306,43,'后端驱动电机','edm-blue-text');
     }
 
     function spool() {
@@ -330,20 +339,20 @@ const instrumentDrawings = (() => {
       const jet = part('edm-jet',line('M666 168V216M678 168V216M658 174L651 168M686 174L693 168M658 211L651 217M686 211L693 217','edm-blue'));
       const spark = part('edm-spark',line('M675 181L678 189L686 186L681 193L687 199L678 197L675 205L673 196L665 199L670 192L666 186L673 189Z','solid'));
       const caption = cut ? tag(173,43,'① 空载换向 2–3 周期')+tag(474,43,'② 乳化液包丝','edm-blue-text')+tag(765,43,'③ 合高频起割','edm-red') :
-        lock+tag(169,43,align?'紧丝轮消除松弛':'回储丝筒 ← 张紧轮')+tag(556,43,'上丝架臂 / 上导轮');
+        lock+tag(169,43,align?'张紧轮压紧出丝段':'后上导轮 → 储丝筒')+tag(556,43,'上丝架臂 / 上导轮');
       return arms+(cut ? fluid : '')+table+guides+tension+drum+caption+
+        tag(307,210,'张紧轮')+line('M307 217L302 239','leader')+
         (cut ? jet+line('M119 82V109M246 82V109','edm-stop')+
           part('edm-stroke',line('M119 82H135L127 96Z','solid')) : '')+
         `<path d="${loop}" class="edm-route" pathLength="100"/>`+line(loop,cut ? 'edm-wire-flow edm-reverse' : 'edm-wire-flow')+
         (cut ? spark+line('M686 184L752 116H805','leader')+tag(808,101,'放电间隙')+
           tag(223,390,'确认两端不撞限位','edm-green')+tag(608,394,'先冲液，再放电','edm-blue-text') :
         align ? line('M672 116L698 268','edm-tilt')+
-          line('M297 61V46','edm-blue')+
-          `<g transform="translate(187 115) rotate(-8)">${part('edm-slack',line('M0 0Q84 56 168 0','guide'))}</g>`+
+          part('edm-loose',line('M180 268Q272 321 362 294','guide'))+
           line('M810 116V268M810 247H831V268M791 268H884','edm-blue')+
           line('M810 116L867 268','edm-tilt')+tag(820,96,'校直对照')+
           tag(817,307,'0.0° 垂直','edm-green')+tag(817,345,'倾斜锥度','edm-red')+
-          label(375,380,'拔下摇把 · 上下轮槽对正 · 丝线垂直于工作台') :
+          buttons+label(463,380,'近限位按停 · 拔下摇把 · 对正上下轮槽') :
           tag(829,154,'上导电块')+tag(829,244,'下导电块')+
           line('M762 147H684l10 -6m-10 6 10 6M762 237H684l10 -6m-10 6 10 6','edm-blue')+
           tag(176,337,'储丝筒 → 导丝轮')+tag(571,337,'下丝架臂 / 下导轮')+
@@ -466,17 +475,17 @@ function mountWireEdm(lab,tool,drawing,signal,reduced,syncModel) {
   const selected=key=>+lab.querySelector(`button[data-edm-${key}][aria-pressed=true]`).getAttribute('data-edm-'+key);
   const pressed=b=>b.getAttribute('aria-pressed')==='true';
   const breaks=[0,.14,.28,.52,.74,.88], previews=[0,.245,.4,.63,.82,.96];
-  const cameras=[[47,25,.95],[29,20,.93],[51,27,.94],[9,12,.96],[25,16,.96],[15,18,.94]];
+  const cameras=[[47,25,.95],[29,20,.93],[32,27,.94],[9,12,.96],[-23,19,.94],[15,18,.94]];
   const cues=[
     [0,'断电清机 · 高频 OFF'],[.025,'调整侧壁双限位挡块'],[.075,'装入 Ø0.18 mm 新钼丝盘'],
     [.14,'沿 Z 轴移筒 · 留出换向余量'],[.185,'前端盖螺钉压住丝头'],[.2,'插入 L 型摇把'],
-    [.215,'手摇预绕'],[.28,'单层排丝'],[.52,'正在穿：储丝筒 → 后下导轮'],
+    [.215,'手摇预绕'],[.28,'按床身前左角上丝按钮 · 单层排丝'],[.52,'正在穿：储丝筒 → 后下导轮'],
     [.57,'正在穿：后下导轮 → 下臂'],[.588,'正在穿：下臂 → 前下导轮'],
     [.607,'正在穿：前下导轮 → 下导电块'],[.62,'正在穿：前下导轮 → 工件切缝'],
     [.635,'正在穿：工件切缝 → 上导电块'],[.647,'正在穿：上导电块 → 前上导轮'],
     [.66,'正在穿：前上导轮 → 上臂'],[.683,'正在穿：上臂 → 后上导轮'],
-    [.697,'正在穿：后上导轮 → 储丝筒'],[.72,'四轮闭环 · 固定回丝端'],[.74,'压紧张紧轮 · 消除松弛'],
-    [.79,'⚠ 开机前必拔摇把'],[.85,'校直切缝 · 核对 0.0° 垂直基准'],
+    [.697,'正在穿：后上导轮 → 储丝筒'],[.72,'四轮闭环 · 固定回丝端'],[.74,'自动张紧 · 筒柱间张紧轮压丝'],
+    [.81,'近限位按停 · ⚠ 开机前必拔摇把'],
     [.88,'空载往复换向 · 高频 OFF'],[.93,'冲乳化液 · 确认水柱包丝'],
     [.952,'高频 ON · 脉冲起割'],[1,'上丝完成 · 高频 ON']
   ];
@@ -524,7 +533,7 @@ function mountWireEdm(lab,tool,drawing,signal,reduced,syncModel) {
       const text=percent+'% · '+cue;
       if(status.textContent!==text) {
         status.textContent=text;
-        status.classList.toggle('edm-warning',!!jam || cue.startsWith('⚠'));
+        status.classList.toggle('edm-warning',!!jam || cue.includes('⚠'));
         slider.setAttribute('aria-valuetext',text);
       }
       // 2D 图纸按相同进度显出线圈、丝路和液流，保留原有局部动作示意。
@@ -534,7 +543,16 @@ function mountWireEdm(lab,tool,drawing,signal,reduced,syncModel) {
         art.querySelector('.edm-feed').setAttribute('transform',`translate(${506*(t-1)} 0)`);
       }
       if(step===3) art.querySelector('.edm-route').style.strokeDasharray=(100*t)+' 101';
-      if(step>=4) art.querySelector('.edm-crank').style.visibility=progress>=.85?'hidden':'visible';
+      const controls=edmDriveState(progress);
+      if(step>=3) {
+        art.querySelector('.edm-pressure').setAttribute('transform',`translate(0 ${7*(1-controls.tight)})`);
+        art.querySelector('.edm-crank').style.visibility=controls.pull===1?'hidden':'visible';
+      }
+      if(step===4) {
+        art.querySelector('.edm-loose').style.opacity=1-controls.tight;
+        art.querySelector('circle.edm-green').setAttribute('r',controls.motor?13:8);
+        art.querySelector('circle.edm-red').setAttribute('r',controls.stop?13:8);
+      }
       if(!reduced && !$('.il-scroll').hidden) {
         for(const animation of art.getAnimations({subtree:true})) {
           animation.pause();
@@ -543,7 +561,7 @@ function mountWireEdm(lab,tool,drawing,signal,reduced,syncModel) {
       }
       if(step===5) {
         art.querySelector('.edm-jet').style.visibility=progress>.93?'visible':'hidden';
-        art.querySelector('.edm-spark').style.visibility=progress>=.952?'visible':'hidden';
+        art.querySelector('.edm-spark').style.visibility=controls.pulse?'visible':'hidden';
       }
     }
     syncModel({process,part,step,fault,progress,playing:!!frame,live:live&&!reduced},
