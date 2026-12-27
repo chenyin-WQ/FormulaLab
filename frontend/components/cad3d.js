@@ -92,17 +92,18 @@ const cad3d = (() => {
     layout(location=0) in vec3 position;
     layout(location=1) in vec3 normal;
     uniform mat4 modelView, projection, lightVP;
-    out vec3 N, P, shadowPos;
+    out vec3 N, P, shadowPos, vLocal;
     void main(){
       vec4 p=modelView*vec4(position,1.);
       gl_Position=projection*p;
       N=transpose(inverse(mat3(modelView)))*normal;
       P=p.xyz;
+      vLocal=position;
       shadowPos=(lightVP*p).xyz*.5+.5;
     }`;
   const fragment=`#version 300 es
     precision highp float;
-    in vec3 N, P, shadowPos;
+    in vec3 N, P, shadowPos, vLocal;
     uniform vec3 color;
     uniform vec4 material;
     uniform float highlight, dark;
@@ -111,20 +112,34 @@ const cad3d = (() => {
     vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
     void main(){
       float metal=material.x, rough=material.y;
+      if(metal<0.){
+        float d=dot(vLocal.xz,vLocal.xz);
+        pixel=vec4(.04,.045,.055,.29*(1.-smoothstep(.02,1.,d)));
+        return;
+      }
+      float grain=fract(52.982*fract(dot(vLocal,vec3(29.831,71.753,37.719))))-.5;
+      float brush=metal>.72 ? sin(63.*vLocal.y+grain*.8)*.045+grain*.07 : 0.;
+      rough=clamp(rough+brush,.12,1.);
       vec3 n=normalize(gl_FrontFacing?N:-N), v=normalize(vec3(-P.xy*.18,1.));
       vec3 l=normalize(vec3(-1.2,1.8,1.5)), rim=normalize(vec3(1.5,.9,-1.2));
-      float diff=max(dot(n,l),0.), edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
+      float diff=max(dot(n,l),0.), nv=clamp(dot(n,v),.001,1.), edge=pow(1.-nv,3.);
       float shadow=0.;
       for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++)
         shadow+=texture(shadows,shadowPos+vec3(vec2(x,y)/1024.,-.0012-.0018*(1.-diff)))/9.;
       vec3 base=pow(color,vec3(2.2)), r=reflect(-v,n);
       vec3 sky=mix(vec3(.17,.18,.22),vec3(.65,.72,.82),.5+.5*n.y)*(1.-.18*dark);
-      float strip=exp(-pow(abs(r.y+.27*r.x-.42)/(.13+.34*rough),2.))
-                 +.65*exp(-pow(abs(r.x-.65)/(.08+.23*rough),2.));
-      float gloss=pow(max(dot(reflect(-l,n),v),0.),mix(120.,8.,rough));
+      if(metal>=.22 && metal<=.58 && rough>.45) base*=1.+grain*.34;
+      float strip=exp(-pow(abs(r.y+.18*r.x-.54+brush*.34)/(.105+.32*rough),2.))
+                 +.63*exp(-pow(abs(r.x-.67)/(.065+.23*rough),2.));
+      float room=.035+smoothstep(.035,.23+.22*rough,abs(r.y+.09))*
+        (mix(.23,.53,smoothstep(-.6,.65,r.y))+strip*1.85*(1.-rough))*(1.+brush);
+      vec3 h=normalize(l+v), F0=mix(vec3(.04),base,metal);
+      vec3 F=F0+(1.-F0)*pow(1.-clamp(dot(h,v),0.,1.),5.);
+      float a2=pow(rough,4.), nh=max(dot(n,h),0.), k=(rough+1.)*(rough+1.)/8.;
+      float den=nh*nh*(a2-1.)+1.;
+      float ggx=a2*diff/(12.56637*den*den*mix(nv,1.,k)*mix(diff,1.,k));
       vec3 light=sky+vec3(1.1,1.,.87)*diff*(.19+.81*shadow)+vec3(.55,.74,1.)*max(dot(n,rim),0.);
-      vec3 spec=mix(vec3(.045),base,metal);
-      vec3 c=base*light*(.79-.44*metal)+spec*(.11+strip*(1.-rough)*1.14+gloss*1.7)*(.48+.52*shadow);
+      vec3 c=base*light*(.87-.75*metal)+F0*room*(.36+.64*shadow)+F*ggx*shadow;
       c+=vec3(.45,.66,.91)*edge*(.14+.33*metal)+base*material.z;
       c+=highlight*vec3(1.,.35,.055)*(.18+.45*edge+.15*diff);
       vec3 x=aces(c);
@@ -214,6 +229,7 @@ function createCad3DViewer(container,options) {
     return mesh;
   }
   let studio,shadow;
+  const ground={material:{color:[0,0,0],metal:-1,opacity:.42},highlight:0};
   try {
     studio=shaderProgram(cad3d.vertex,cad3d.fragment);
     shadow=shaderProgram(`#version 300 es
@@ -232,6 +248,7 @@ function createCad3DViewer(container,options) {
     gl.drawBuffers([gl.NONE]);
     gl.readBuffer(gl.NONE);
     if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw Error('阴影缓冲不可用');
+    ground.mesh=upload(cad3d.geo.box(2,.001,2));
     for(const group of model.groups) for(const item of group.items) {
       item.mesh=upload(item.geo);
       item.bounds=item.mesh.corners.map(p=>item.matrix.transformPoint(p));
@@ -249,10 +266,12 @@ function createCad3DViewer(container,options) {
     if(item.material.doubleSide) gl.disable(gl.CULL_FACE);
     else gl.enable(gl.CULL_FACE);
     gl.bindVertexArray(item.mesh.vao);
-    gl.drawElements(gl.TRIANGLES,item.mesh.count,gl.UNSIGNED_INT,0);
+    const {count}=item.mesh, fraction=item.fraction;
+    gl.drawElements(gl.TRIANGLES,fraction==null ? count :
+      Math.max(0,Math.floor((count*Math.min(1,fraction))/3)*3),gl.UNSIGNED_INT,0);
   }
   const iso=model.iso||[-25,21];
-  let [yaw,pitch]=iso, dist=1, explode=0, goal=0, drag, state={}, last=0;
+  let [yaw,pitch]=iso, dist=1, explode=0, goal=0, drag, state={}, last=0, camera;
   const minDist=.35,maxDist=2.8;
   const reduced=()=>root.dataset.motion==='reduced';
   function request() {
@@ -261,9 +280,11 @@ function createCad3DViewer(container,options) {
   function annotate(vp,width,height) {
     const occupied=[];
     while(labels.childElementCount>model.labels.length) labels.lastChild.remove();
-    model.labels.forEach(({group,point,text},i)=>{
+    model.labels.forEach(({group,point,text,warning,tip},i)=>{
       const [x,y,z]=point, p=vp.multiply(group.world).transformPoint({x,y,z});
       const el=labels.children[i] || labels.appendChild(document.createElement('span'));
+      el.classList.toggle('edm-warning',!!warning);
+      el.classList.toggle('cad-tip',!!tip);
       el.hidden=p.w<=0 || !group.visible;
       if(el.hidden) return;
       if(el.textContent!==text) {
@@ -293,13 +314,22 @@ function createCad3DViewer(container,options) {
     const w=Math.round(width*dpr),h=Math.round(height*dpr);
     if(canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
     const still=reduced();
-    explode+=(goal-explode)*(still?1:1-Math.exp(-Math.min(50,now-last)/85));
+    const dt=Math.min(80,now-last);
+    explode+=(goal-explode)*(still?1:1-Math.exp(-dt/85));
+    if(camera) {
+      const [a,b,d]=camera, t=still?1:1-Math.exp(-dt/270);
+      yaw+=((a-yaw+540)%360-180)*t;
+      pitch+=(b-pitch)*t;
+      dist+=(d-dist)*t;
+      if(Math.abs((a-yaw+540)%360-180)+Math.abs(b-pitch)+Math.abs(d-dist)*100<.02) camera=null;
+    }
     last=now;
     if(Math.abs(goal-explode)<.002) explode=goal;
     const moving=model.update(state,still?0:now/1000);
     const rotation=new DOMMatrix().rotateSelf(pitch,0,0).rotateSelf(0,yaw,0);
     const solid=[],glass=[];
     let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
+    let left=Infinity,right=-Infinity,minY=Infinity,back=Infinity,front=-Infinity;
     for(const g of model.groups) {
       if(!g.visible) continue;
       g.world=new DOMMatrix().translateSelf(...g.explodeVec.map(v=>v*explode)).multiplySelf(g.matrix);
@@ -310,6 +340,9 @@ function createCad3DViewer(container,options) {
         (item.material.opacity<1?glass:solid).push(item);
         if(g.skipFit) continue;
         for(const corner of item.bounds) {
+          const p=g.world.transformPoint(corner);
+          left=Math.min(left,p.x); right=Math.max(right,p.x); minY=Math.min(minY,p.y);
+          back=Math.min(back,p.z); front=Math.max(front,p.z);
           const {x,y,z}=mv.transformPoint(corner);
           x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y);
           z0=Math.min(z0,z); z1=Math.max(z1,z);
@@ -323,6 +356,9 @@ function createCad3DViewer(container,options) {
     const proj=new DOMMatrix().scaleSelf(2*scale*radius/width,2*scale*radius/height,-.8);
     const light=new DOMMatrix().scaleSelf(1,1,-1).rotateSelf(43,0,0).rotateSelf(0,38.66,0);
     for(const item of [...solid,...glass]) item.mv=center.multiply(item.mv);
+    ground.mv=center.multiply(rotation).translateSelf((left+right)/2,minY-.15,(back+front)/2)
+      .scaleSelf((right-left)*.61,1,Math.max((front-back)*.69,(right-left)*.13));
+    if(pitch>0) glass.push(ground);
     gl.bindFramebuffer(gl.FRAMEBUFFER,target);
     gl.viewport(0,0,1024,1024);
     gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -355,14 +391,19 @@ function createCad3DViewer(container,options) {
       gl.disable(gl.BLEND);
     }
     annotate(proj.multiply(center).multiply(rotation),width,height);
-    if(!still && (moving || explode!==goal)) request();
+    if(!still && (moving || explode!==goal || camera)) request();
+  }
+  function setCamera(a,b,d=1) {
+    camera=a==null ? null : [a%360,clamp(b,-78,78),clamp(d,minDist,maxDist)];
+    request();
   }
   function setView(view) {
+    camera=null;
     [yaw,pitch]=({iso,front:[0,0],top:[0,78]})[view]||iso;
     dist=1;
     request();
   }
-  function zoom(factor) { dist=clamp(dist*factor,minDist,maxDist); request(); }
+  function zoom(factor) { camera=null; options.onOrbit?.(); dist=clamp(dist*factor,minDist,maxDist); request(); }
   listen(canvas,'pointerdown',e=>{
     if(e.button!==0 || drag) return;
     canvas.setPointerCapture(e.pointerId);
@@ -370,6 +411,7 @@ function createCad3DViewer(container,options) {
   });
   listen(canvas,'pointermove',e=>{
     if(drag?.pointerId!==e.pointerId) return;
+    camera=null;
     yaw=(yaw+(e.clientX-drag.clientX)*.48)%360;
     pitch=clamp(pitch+(e.clientY-drag.clientY)*.48,-78,78);
     drag=e;
@@ -386,5 +428,5 @@ function createCad3DViewer(container,options) {
   resize.observe(canvas);
   theme=new MutationObserver(request);
   theme.observe(root,{attributes:true,attributeFilter:['data-theme','data-motion']});
-  return {destroy,setView,zoom,setExplode(value){goal=clamp(value,0,1); request();},update(next){state=next; request();}};
+  return {destroy,setView,setCamera,zoom,setExplode(value){goal=clamp(value,0,1); request();},update(next){state=next; request();}};
 }

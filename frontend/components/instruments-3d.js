@@ -366,103 +366,145 @@ function buildInstrument3D(id) {
   }
 
   function edm() {
-    model.iso=[-22,20];
-    const vec=[[-11,0,4],[6,6,14],[-2,13,-9],[-12,12,9],[9,1,12],[2,-12,0],[17,0,-6]];
-    const unit=(i,m)=>group(i,vec[i],m);
-    const bed=group(0,[0,-4,-3]), drive=unit(0), drum=unit(0), turns=unit(0), mess=unit(0), clamp=unit(0);
+    model.iso=[26,20];
+    const iron=mat(0x2e333b,.36,.58), paint=mat(0x3f4752,.42,.44), steel=mat(0x9da7b2,.80,.32);
+    const chrome=mat(0xd8dfe6,.94,.16), brass=mat(0xcca042,.88,.26), amber=mat(0xc99a2e,.20,.42);
+    const rubber=mat(0x181b20,.08,.72), wire=mat(0x62beff,.88,.18,.28), lamp=mat(0x1ace79,.18,.27,.72);
+    const vec=[[-15,2,7],[4,4,17],[0,15,-11],[-10,17,11],[10,0,11],[4,-13,1],[19,0,-9]];
+    const unit=i=>group(i,vec[i]);
+    const bed=group(-1,[0,-5,-4]), drive=unit(0), carriage=unit(0), drum=unit(0), crank=group(0,[-15,2,22]);
+    const turns=unit(0), mess=unit(0), clamp=unit(0), prewind=unit(0), feed=unit(0), spool=unit(0), rack=unit(0);
     const wheels=unit(1), arms=unit(2), tension=unit(3), table=unit(4), tank=unit(5), cabinet=unit(6);
-    const spool=unit(0), prewind=unit(0), feed=unit(0), lock=unit(6), run=unit(6), jets=unit(5), sparks=unit(4), gauge=unit(1);
-    const parts=[drum,wheels,arms,tension,table,tank,cabinet];
-    const anchors=[[0,9,0],[24,50,14],[0,45,0],[-10,50,13],[22,32,17],[29,39,11],[54,45,6]];
-    // 床身与进给机构。两端轴承座随丝筒沿水平导轨往复。
-    box(bed,iron,-9,0,0,103,9,42);
-    box(bed,alum,-9,4.6,0,104,1.2,43);
-    for(const x of [-53,34]) for(const z of [-15,15]) cyl(bed,black,x,-6,z,3.4,3);
-    for(const x of [-46,-25,-4]) {
-      box(bed,enamel,x,0,21.2,19,6,.8);
-      for(const dx of [-8,8]) screw(bed,x+dx,0,21.7,.65);
+    const lock=unit(6), run=unit(6), sparks=unit(4), gauge=unit(1);
+    const parts=[carriage,wheels,arms,tension,table,tank,cabinet];
+    const anchors=[[0,9,0],[24,50,14],[8,50,3],[6,59,11],[22,32,17],[29,39,11],[54,45,6]];
+    // X 向悬臂与 Z 向拖板正交。筒中心 x=-36、y=26，导轮槽面 z=11。
+    const cx=-36, cy=26, plane=11;
+    box(bed,iron,-8,0,0,102,9,42);
+    box(bed,paint,-36,0,6,44,9,82);
+    box(bed,steel,-36,4.6,6,44,1,82);
+    for(const [x,z] of [[-52,-29],[-52,41],[-20,41],[35,15],[35,-15]]) {
+      cyl(bed,rubber,x,-6,z,3.4,3);
+      cyl(bed,steel,x,-4.8,z,3.6,.7);
     }
-    for(const z of [4,18]) {
-      box(drive,blue,-35,6.5,z,49,2.8,3.4);
-      cyl(drive,steel,-35,8.6,z,1.2,50,X);
+    box(bed,paint,-36,0,47,38,6,1);
+    for(const x of [-52,-20]) screw(bed,x,0,48);
+    for(const x of [-45,-27]) {
+      box(drive,iron,x,6,6,4,2,78);
+      cyl(drive,chrome,x,8,6,1.28,78,Z);
     }
-    cyl(drive,iron,-35,7.5,11,1.3,50,X);
-    add(drive,geo.helix(1.31,48,32,.24),steel,pose(-35,7.5,11,...X));
-    box(drive,enamel,-43,12,-7,23,12,13);
-    cyl(drive,iron,-45,17,-8,6,20,X);
-    for(let i=0;i<9;i++) cyl(drive,alum,-52+i*1.8,17,-8,6.4,.48,X);
-    const carriage=unit(0);
-    box(carriage,iron,0,-14,0,39,3,19);
+    cyl(drive,steel,cx,7,6,1.4,78,Z);
+    add(drive,geo.helix(1.46,76,50,.24),chrome,pose(cx,7,6,...Z));
+    box(carriage,paint,0,-15,0,27,3.5,42);
     for(const s of [-1,1]) {
-      box(carriage,enamel,s*18,-7,0,3,13,12);
-      cyl(carriage,blue,s*18,0,0,6,3.3,X);
-      cyl(carriage,steel,s*19,0,0,3.5,2.7,X);
-      cyl(drum,alum,s*15.8,0,0,10.6,1.6,X,64);
-      cyl(drum,iron,s*16.7,0,0,8.8,.4,X);
-      each(6,(_,a)=>cyl(drum,brass,s*17,7.4*Math.cos(rad(a)),7.4*Math.sin(rad(a)),.74,.75,X,6));
+      const z=s*18.8;
+      add(carriage,shape('prism',[[-11,-13.5],[11,-13.5],[11,-8],[7,5],[4,8],[-4,8],[-7,5],[-11,-8]],3.8),iron,pose(0,0,z));
+      cyl(carriage,paint,0,0,z,6.3,4.2,Z);
+      cyl(carriage,chrome,0,0,z,4.6,4.6,Z);
+      cyl(carriage,black,0,0,z,3.6,5,Z);
+      for(const x of [-7,7]) screw(carriage,x,-9,z+2,.95);
+      cyl(drum,steel,0,0,s*15.5,10.4,1.2,Z,72);
+      cyl(drum,chrome,0,0,s*16.3,8.6,.55,Z,64);
+      each(6,(_,a)=>screw(drum,7.4*Math.cos(rad(a)),7.4*Math.sin(rad(a)),s*16.66,.76));
     }
-    cyl(drum,steel,0,0,0,9.3,30,X,64);
-    add(turns,geo.helix(9.5,29,40,.27,32),wire,pose(0,0,0,...X));
-    add(prewind,geo.helix(9.5,2.2,3,.32,32),wire,pose(13.4,0,0,...X));
-    box(clamp,brass,15.3,7.5,7.5,2.4,3,3,[45,0,0]);
-    screw(clamp,15.3,8.4,8.8,1.1,[45,0,0]);
+    cyl(drum,chrome,0,0,0,9.3,30,Z,96);
+    cyl(drum,chrome,0,0,0,3.1,44,Z);
+    cyl(drum,rubber,0,0,22,2.05,.12,Z,6);
+    // 后端同轴电机、前端警示贴与六角插柄。
+    cyl(carriage,iron,0,0,-29,6.9,15,Z);
+    each(18,(_,a)=>box(carriage,paint,7*Math.cos(rad(a)),7*Math.sin(rad(a)),-29,1.25,.66,12,[0,0,a]));
+    for(const z of [-36,-22]) cyl(carriage,steel,0,0,z,7.45,1.25,Z);
+    cyl(carriage,paint,0,0,-37,6.4,1.5,Z);
+    add(carriage,shape('prism',[[-4,0],[4,0],[0,6.7]],.25),mat(0xffc323,.14,.38,.24),pose(0,-12,20.9));
+    box(carriage,black,0,-8.3,21.1,.81,2.6,.25);
+    ball(carriage,black,0,-10.5,21.2,.53);
+    cyl(crank,chrome,0,0,25,1.55,8,Z,6);
+    box(crank,chrome,5,0,29,10,2.3,2);
+    for(const x of [0,10]) cyl(crank,chrome,x,0,29,1.65,2.4,Z);
+    cyl(crank,chrome,10,0,34,1.12,10,Z);
+    cyl(crank,rubber,10,0,35,1.65,7,Z);
+    // -X 裙板上的换向滑杆、挡块和微动开关。
+    cyl(drive,chrome,-60,3,6,1,72,Z);
+    for(const z of [-29,41]) box(drive,paint,-59,2,z,5,6,3);
+    box(drive,amber,-59.5,0,10,2,9,16);
+    for(const z of [6,14]) {
+      cyl(drive,rubber,-61,0,z,2.45,1.6,X);
+      cyl(drive,lamp,-62,0,z,1.65,1.4,X);
+    }
+    const stops=[-1,1].map(s=>{
+      const g=unit(0);
+      box(g,steel,-60,4,0,4,12,3.6);
+      knurl(g,chrome,-63,8,0,1.75,3.2,14);
+      return g;
+    });
+    // 预绕和单层排丝从前向后生长；局部 +Y 经 -90° 绕 X 转向 -Z。
+    const coil=(g,z,length,n)=>add(g,geo.helix(9.54,length,n,.255,40),wire,pose(0,0,z,-90,0,90));
+    coil(prewind,13.2,2.4,3);
+    coil(turns,0,24,32);
+    box(clamp,brass,0,9.6,15.5,3,1.3,2.1);
+    screw(clamp,0,10.4,15.5,1,O);
     const snarl=[];
     each(421,i=>{
       const a=i*.174,r=10.2+4.7*Math.sin(a*.72)**2;
-      snarl.push([4+6.9*Math.sin(a*.31)+2.8*Math.sin(a*1.59),r*Math.cos(a),r*Math.sin(a)]);
+      snarl.push([r*Math.cos(a),r*Math.sin(a),3+6.9*Math.sin(a*.31)+2.8*Math.sin(a*1.59)]);
     });
-    pipe(mess,ruby,snarl,.56);
-    box(spool,iron,-48,7,25,15,3,9);
-    box(spool,enamel,-48,15,23,4,16,3);
-    cyl(spool,brass,-48,18,29,1.8,15,Z);
-    cyl(spool,alum,-48,18,29,6,8,Z);
-    for(const z of [25,33]) {
-      cyl(spool,blue,-48,18,z,8.3,1,Z);
-      cyl(spool,steel,-48,18,z,3,1.4,Z);
+    pipe(mess,ruby,snarl,.55);
+    box(rack,paint,-18,8,33,8,7,9);
+    box(rack,iron,-18,16,32,3,15,3);
+    cyl(rack,chrome,-18,22,37,1.6,14,Z);
+    cyl(spool,steel,0,0,0,5.6,7,Z);
+    for(const z of [-3.6,3.6]) {
+      cyl(spool,paint,0,0,z,7,1,Z);
+      cyl(spool,brass,0,0,z,2.8,1.6,Z,6);
     }
-    cyl(spool,brass,-48,18,35,2.3,2,Z,6);
-    pipe(feed,wire,[[-48,24,29],[-41,32,27],[-29,33,18],[-25,32.5,17]],.3);
-    // 立柱、上下悬臂和轮座。轮槽中心共面于 z=11。
-    box(arms,blue,-2,31,-7,13,52,14);
-    box(arms,enamel,-2,57,-7,14,3,15);
-    for(const x of [-6,2]) box(arms,steel,x,31,.3,1.8,47,.9);
+    pipe(feed,wire,[[-18,27.6,38],[-17,34,31],[-22,36,16],[-30,35.54,11],[cx,35.54,11]],.3);
+    // 两根悬臂沿 +X，四颗独立 V 槽轮中心严格共面。
+    box(arms,iron,-3,31,-7,14,53,14);
+    box(arms,paint,-3,58,-7,15,3,15);
+    for(const x of [-7,1]) box(arms,chrome,x,31,.3,1.8,47,.9);
     for(const y of [13,50]) {
-      box(arms,iron,-2,y,1,15,13,3);
-      box(arms,enamel,12,y,3,33,8,7);
-      box(arms,steel,12,y+3.2,6.6,30,.75,.4);
-      box(arms,blue,24,y,6,10,11,4);
-      for(const x of [1,15]) screw(arms,x,y,6.7,.93);
+      box(arms,iron,-3,y,1,15,13,3);
+      box(arms,paint,8,y,4,40,8,7);
+      box(arms,steel,8,y+3.2,7.6,36,.75,.4);
+      for(const x of [-9,24]) {
+        box(arms,iron,x,y,7,10,11,3);
+        wheel(wheels,x,y);
+      }
+      for(const x of [1,15]) screw(arms,x,y,7.8,.93);
     }
     function wheel(g,x,y) {
-      turned(g,steel,x,y,11,[[0,-2],[5.15,-2],[5.15,-.9],[4.55,0],[5.15,.9],[5.15,2],[0,2]],Z,56);
+      turned(g,chrome,x,y,plane,[[0,-2],[5.38,-2],[5.38,-.9],[4.62,0],[5.38,.9],[5.38,2],[0,2]],Z,56);
       cyl(g,iron,x,y,13,3.75,.3,Z);
       ring(g,brass,x,y,13.3,3.25,2.5,.4,Z);
       screw(g,x,y,13.6,1.8);
     }
-    wheel(wheels,24,13);
-    wheel(wheels,24,50);
-    wheel(wheels,-10,13);
-    box(arms,blue,-9,13,6,9,8,5);
     for(const y of [19,44]) {
       box(wheels,white,25.5,y,10,4.8,3,5);
       box(wheels,brass,28.25,y,11,1,3.2,3);
       screw(wheels,25.5,y,12.6,.87);
     }
-    box(tension,iron,-9,59,4,22,2,5);
-    cyl(tension,steel,-9,59,7,1,22,X);
-    add(tension,geo.helix(1.6,10,8,.32),brass,pose(-13,59,7,...X));
-    box(tension,blue,-7,54,7,3.2,13,3,[0,0,-31]);
-    screw(tension,-4,58.5,9,1.5);
-    wheel(tension,-10,50);
-    // X-Y 滑台在丝路后方，开槽夹具伸出，工件前缘留出割缝。
-    box(table,iron,21,13,-8,34,15,19);
-    for(const x of [10,32]) box(table,steel,x,21,-8,4,2,22);
-    box(table,enamel,21,23,-7,36,3,24);
-    for(const z of [-13,1]) box(table,steel,21,25,z,37,2,3);
+    box(arms,paint,-2,60,4,6,5,9);
+    box(tension,iron,3,60,7,15,2,3);
+    cyl(tension,chrome,9,63,7,1,12);
+    add(tension,geo.helix(1.65,7,7,.33),brass,pose(9,64,7));
+    cyl(tension,steel,9,69,7,2.3,1.8,O,8);
+    wheel(tension,9,60);
+    // 十字滑台，前缘多褶橡胶护罩与带下切槽的精密台面。
+    box(table,iron,21,13,-11,34,15,16);
+    for(const x of [10,32]) box(table,chrome,x,21,-8,4,2,22);
+    box(table,paint,21,23,-7,36,3,24);
+    for(const z of [-13,1]) box(table,chrome,21,25,z,37,2,3);
     box(table,iron,21,27,-5,38,3,22);
-    for(const x of [11,19,27,35]) box(table,alum,x,28.6,-5,5,.6,22);
+    each(16,i=>{
+      const x=4.5+i*2.15;
+      for(const s of [-1,1]) box(table,rubber,x+s*.52,17.2,.4,1.62,7.2,.95,[0,s*47,0]);
+    });
+    for(const x of [6,13.5,21,28.5,36]) {
+      box(table,steel,x,28.6,-5,4,.8,22);
+      box(table,steel,x,29.35,-5,6.3,.82,22);
+    }
     for(const x of [12,36]) {
-      box(table,blue,x,29,9,7,3,18);
+      box(table,paint,x,29,9,7,3,18);
       box(table,brass,x,33.4,9,4,1.7,12);
       cyl(table,steel,x,33,6,1,6);
       cyl(table,iron,x,35,6,1.75,1.5,O,6);
@@ -473,19 +515,22 @@ function buildInstrument3D(id) {
     ring(table,steel,18.2,31.5,13,5.5,2.7,2);
     box(table,alum,21.4,31.5,13,3,2,8);
     // 乳化液箱、回液管和相向锥口。
-    box(tank,blue,20,0,23.8,39,9,7);
+    box(tank,paint,20,0,23.8,39,9,7);
     box(tank,alum,20,4.7,23.8,40,1,7.6);
     box(tank,black,26,0,27.4,18,4,.4);
     box(tank,wire,26,-.45,27.7,16,1.9,.3);
     cyl(tank,brass,7,5.5,24,2.5,1.5);
+    const jets=[];
     for(const s of [-1,1]) {
+      const jet=unit(5);
+      jets.push(jet);
       const y=31.5+s*8;
       turned(tank,brass,29,y,11,[[.6,-2],[1.5,-2],[3,1],[3,2],[.6,2],[.6,-2]],s===1?O:[180,0,0]);
-      pipe(tank,blue,[[29,y,9],[29,y,5],[32,y,3],[33,y+s*3,1],[33,y+s*6,-4]],.87);
-      cyl(jets,mat(0x208cee,.05,.16,.35,.54),29,31.5+s*3.4,11,1.63,5.7);
+      pipe(tank,rubber,[[29,y,9],[29,y,5],[32,y,3],[33,y+s*3,1],[33,y+s*6,-4]],.87);
+      cyl(jet,mat(0x208cee,.05,.16,.35,.54),29,31.5+s*3.4,11,1.63,5.7);
       for(let i=0;i<5;i++) {
         const a=i*2.4;
-        pipe(jets,wire,[[29+Math.cos(a),y-s*2,11+Math.sin(a)],[29+1.6*Math.cos(a),31.5+s*1.2,11+1.6*Math.sin(a)]],.1);
+        pipe(jet,wire,[[29+Math.cos(a),y-s*2,11+Math.sin(a)],[29+1.6*Math.cos(a),31.5+s*1.2,11+1.6*Math.sin(a)]],.1);
       }
     }
     each(17,(i,a)=>{
@@ -497,8 +542,8 @@ function buildInstrument3D(id) {
     // 高频柜与内嵌示波屏。
     box(cabinet,iron,55,-4,-5,21,6,23);
     box(cabinet,alum,55,25,-5,20,54,22);
-    box(cabinet,white,55,17,6,18,34,.8);
-    box(cabinet,blue,55,43,6,19,17,1);
+    box(cabinet,steel,55,17,6,18,34,.8);
+    box(cabinet,paint,55,43,6,19,17,1);
     box(cabinet,black,55,44,6.6,15,10,.35);
     for(const x of [46.7,63.3]) box(cabinet,iron,x,44,7,1,12,1);
     const trace=[];
@@ -510,60 +555,128 @@ function buildInstrument3D(id) {
     for(let i=0;i<6;i++) box(cabinet,iron,55,4+i*1.4,6.6,13,.56,.4);
     for(const x of [49,55,61]) cyl(cabinet,iron,x,29,7,2,1.4,Z);
     cyl(lock,ruby,49,29,8,1.54,1,Z);
-    cyl(run,green,55,29,8,1.6,1,Z);
-    cyl(cabinet,brass,61,29,8,1.45,1.6,Z);
+    cyl(run,lamp,55,29,8,1.6,1,Z);
+    cyl(cabinet,amber,61,29,8,2.5,1.2,Z);
+    cyl(cabinet,red,61,29,9.5,2,2.2,Z);
     box(cabinet,iron,62,19,7,1.5,6,1.5);
-    // 两种张紧位置各预制一条连续扫掠线。回筒段绕 X 轴，导轮段绕 Z 轴。
-    const routes=[];
-    for(const lift of [0,2]) {
-      const route=unit(1), path=[[-27,15.4,11],...arc(-10,13,11,4.86,235,270,8),
-        ...arc(24,13,11,4.86,270,360,14),...arc(24,50,11,4.86,0,90,14),
-        ...arc(-10,50+lift,11,4.86,90,137,10),[-27,34.6,11]];
-      for(let i=1;i<=24;i++) path.push([-27,25+9.6*Math.cos(i*Math.PI/24),11+9.6*Math.sin(i*Math.PI/24)]);
-      path[path.length-1]=path[0];
-      pipe(route,mat(0x0078f8,.38,.18,.52),path,.39);
-      routes.push(route);
+    // 外公切线。每段按弧长分配采样点，网格索引、引导珠和运丝标记共用同一路径。
+    const tangent=(y,sign)=>{
+      const dx=-9-cx, dy=y-cy;
+      return (Math.atan2(dy,dx)+sign*Math.acos((9.54-5)/Math.hypot(dx,dy)))*180/Math.PI;
+    };
+    const low=tangent(13,-1), high=tangent(50,1);
+    const path=arc(cx,cy,plane,9.54,90,360+low,18);
+    const lerp=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+    function straight(end) {
+      // 筒面到后下轮放慢，留出识别第一处切线的时间。
+      const start=path.at(-1), count=Math.ceil(Math.hypot(...start.map((x,i)=>x-end[i]))/.75);
+      for(let i=1;i<=count;i++) path.push(lerp(start,end,i/count));
     }
-    cyl(gauge,green,33,31.5,18,.37,23);
-    cyl(gauge,red,35,31.5,18,.29,23,[0,0,-7]);
-    box(gauge,steel,34,20,18,8,1,3);
-    for(const g of [turns,mess,clamp,prewind,sparks,drum]) g.skipFit=true;
-    model.update=({process,part,step,fault},time)=>{
-      const cutting=process && step===5, winding=process && step===2, jam=winding && fault;
-      const tight=process && step>=4, threaded=!process || step>=3;
-      const travel=process && step===1?-4:(cutting || winding && !jam)?4*Math.sin(time*1.25):0;
-      carriage.matrix=pose(-35+travel,25,11);
-      const angle=winding || cutting ? -travel*360*40/29 : 0;
-      drum.matrix=turns.matrix=clamp.matrix=prewind.matrix=mess.matrix=pose(-35+travel,25,11,angle);
-      tension.matrix=pose(0,tight?2:0);
-      spool.visible=process && step<3;
-      prewind.visible=process && step===1;
-      feed.visible=prewind.visible || winding;
-      turns.visible=!process || step>=2;
+    function around(x,y,a,b) {
+      const [first,...rest]=arc(x,y,plane,5,a,b,Math.ceil((b-a)/8));
+      straight(first);
+      path.push(...rest);
+    }
+    around(-9,13,low,-90);
+    around(24,13,-90,0);
+    around(24,50,0,90);
+    around(-9,50,90,high);
+    const split=path.length-1, rear=path[split];
+    const finish=arc(cx,cy,plane+24,9.54,high,90,8);
+    straight(finish[0]);
+    const returned=path.length-1, route=unit(1), back=unit(1), wrap=unit(1), bead=unit(1);
+    pipe(route,wire,path.slice(0,split+1),.42);
+    pipe(back,wire,path.slice(split),.42);
+    pipe(wrap,wire,finish,.42);
+    path.push(...finish.slice(1));
+    ball(bead,mat(0xffc84c,.15,.25,1.8),0,0,0,1.65);
+    ball(bead,mat(0xffb12b,.1,.4,1,.35),0,0,0,2.8);
+    const markers=Array.from({length:14},()=>{
+      const g=unit(1);
+      ball(g,mat(0xa1eaff,.1,.35,1),0,0,0,.62);
+      return g;
+    });
+    function along(i) {
+      const j=Math.floor(i);
+      return lerp(path[j],path[j+1]||path[j],i-j);
+    }
+    cyl(gauge,lamp,32,31.5,16,.32,25);
+    cyl(gauge,ruby,34,31.5,16,.27,25,[0,0,-7]);
+    box(gauge,steel,33,19,16,8,1,3);
+    for(const g of [turns,mess,clamp,prewind,sparks,drum,bead,feed,route,back,wrap,...markers]) g.skipFit=true;
+    const ramp=(p,a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a)));
+    model.update=({process,part,step,fault,progress,playing,live},time)=>{
+      const p=process?progress:1, phase=(a,b)=>ramp(p,a,b);
+      const jam=process && step===2 && fault, running=process && p>=.88, on=running && p>=.952;
+      const start=phase(.14,.185), wind=phase(.215,.28), lay=phase(.28,.52);
+      const pull=phase(.79,.85), tight=phase(.74,.79);
+      const clock=running ? (p-.88)*40+(live?time:0) : 0;
+      const travel=!process ? 0 : running ? 12*Math.cos(clock*2*Math.PI) : -14.4*start+2.4*wind+24*lay;
+      const angle=process ? -360*(3*wind+32*lay+(travel-12)*Number(running)/.75) : 0;
+      carriage.matrix=pose(cx,cy,plane+travel);
+      drum.matrix=turns.matrix=prewind.matrix=mess.matrix=pose(cx,cy,plane+travel,0,0,angle);
+      clamp.matrix=drum.matrix.translate(0,process?2*(1-phase(.18,.2)):0,0);
+      crank.visible=!process || p>=.18 && p<.88;
+      crank.matrix=drum.matrix.translate(0,0,process?13*(1-phase(.18,.215))+18*pull:0);
+      stops.forEach((g,i)=>{
+        g.matrix=pose(0,0,10+(i?1:-1)*(18+(process?5*(1-phase(.015,.09)):0)));
+      });
+      rack.visible=spool.visible=process && p<.52;
+      spool.matrix=pose(-18,22+16*(1-phase(.06,.14)),38,0,0,angle*.65);
+      feed.visible=process && p>=.185 && p<.52;
+      feed.items[0].fraction=phase(.185,.20);
+      turns.items[0].fraction=lay;
+      prewind.items[0].fraction=wind;
       mess.visible=!!jam;
-      lock.visible=!cutting;
-      run.visible=jets.visible=sparks.visible=cutting;
-      sparks.matrix=pose(29,33,11,0,0,10*Math.sin(time*11)).scaleSelf(.95+.21*Math.cos(time*17));
+      tension.matrix=pose(0,4*(1-tight),0);
       gauge.visible=process && step===4;
-      routes[0].visible=threaded && !tight;
-      routes[1].visible=tight;
-      for(const g of groups) g.highlight=!process && g.part===part ? (g===bed ? .22 : .87) : 0;
-      clamp.highlight=prewind.visible?2:clamp.highlight;
-      spool.highlight=spool.visible ? .6 : 0;
-      tension.highlight=gauge.visible?1:tension.highlight;
+      // 依次通过四轮、回到筒面（72%），最后贴筒绕至固定端（74%）。
+      const tip=split*phase(.52,.697)+(returned-split)*phase(.697,.72)+8*phase(.72,.74);
+      route.items[0].fraction=Math.min(1,tip/split);
+      back.items[0].fraction=phase(.697,.72);
+      wrap.items[0].fraction=phase(.72,.74);
+      wrap.matrix=pose(0,0,travel-12);
+      // 回丝的筒端跟随拖板，轮端保持共面。绕丝区内出丝点固定。
+      const skew=(travel-12)/(finish[0][0]-rear[0]);
+      back.matrix=pose(0,0,-skew*rear[0]);
+      back.matrix.m13=skew;
+      bead.visible=process && step===3;
+      bead.matrix=pose(...along(tip));
+      markers.forEach((g,i)=>{
+        g.visible=running;
+        if(!running) return;
+        const t=(i/markers.length+(12-travel)*.22)%1*returned, point=along(t);
+        if(t>split) point[2]+=skew*(point[0]-rear[0]);
+        g.matrix=pose(...point);
+      });
+      lock.visible=!on;
+      run.visible=sparks.visible=on;
+      jets.forEach((g,i)=>{
+        const y=31.5+(i?6:-6);
+        g.visible=running && p>.93;
+        g.matrix=pose(0,y,0).scaleSelf(1,Math.max(.001,phase(.93,.948)),1).translateSelf(0,-y,0);
+      });
+      sparks.matrix=pose(29,33,11,0,0,16*Math.sin(clock*32)).scaleSelf(.92+.24*Math.cos(clock*46));
+      for(const g of groups) g.highlight=!process && g.part===part ? (part===0 ? .09 : .25) : 0;
+      for(const g of stops) if(process && step===0) g.highlight=.96;
+      if(process && step===1) clamp.highlight=1.2;
+      if(gauge.visible) tension.highlight=.72;
       model.labels=[];
       if(!process) label(parts[part],anchors[part],instruments.find(t=>t.id===id).parts[part][0]);
       else {
-        const [g,p,name]=[
-          [spool,[-48,18,34],'新钼丝盘'],[carriage,[15,8,8],'左限位 · 端盖压头'],
-          [carriage,[4,10,2],jam?'叠丝松圈 · 卡断风险':'单层排丝'],
-          [wheels,[29,46,11],'闭环电极丝'],[tension,anchors[3],'张紧轮 · 校直 0.0°'],
-          [table,[29,37,11],'冲液 · 脉冲起割']
+        const [g,pt,name]=[
+          [p<.07?stops[0]:spool,p<.07?[-62,6,0]:[0,0,4],p<.07?'侧壁换向限位':'Ø0.18 mm 新钼丝盘'],
+          [crank.visible?crank:carriage,crank.visible?[10,0,35]:[0,8,15],p<.2?'移筒 · 端盖压头':'插柄预绕 3 圈'],
+          [carriage,[0,9,12-24*lay],jam?'叠丝松圈 · 卡断风险':'单层排丝'],
+          [bead,O,'闭环电极丝'],[gauge,[32,31,16],'垂直基准 0.0°'],
+          [tank,[29,39,11],on?'冲液 · 脉冲起割':p>.93?'乳化液包丝':'空载往复换向']
         ][step];
-        label(g,p,name);
-        if(!cutting) label(cabinet,[49,29,8],'高频 OFF');
+        label(g,pt,name);
+        if(g===bead) model.labels[0].tip=true;
+        if(gauge.visible) model.labels.push({group:crank,point:[10,0,35],text:'⚠ 开机前必拔摇把',warning:true});
+        else label(cabinet,[on?55:49,29,8],on?'高频 ON':'高频 OFF');
       }
-      return cutting || winding && !jam;
+      return running && live && !playing;
     };
   }
   const create={caliper,micrometer,'dial-indicator':indicator,'bore-gauge':bore,'height-gauge':height,'go-nogo':limits,cmm,'wire-edm':edm};

@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v29_preview"
+OUT = ROOT / "work/v30_preview"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -130,6 +130,9 @@ def check_palette(page,go):
         page.locator(selector).evaluate('b=>b.click()')
         page.wait_for_selector('.cad3d-labels span')
         check_instrument_colors(selector)
+    page.click('[data-edm-speed]')
+    page.click('[data-edm-follow]')
+    check_instrument_colors('timeline slow, manual camera')
     ratios=[]
     for route,selector in [("home",".mini-badge:not(.soft),.bulletin-meta strong"),("chapter/2",".btn-pill.solid"),
                            ("article/2",".primary"),("videos",".bpill.accent")]:
@@ -319,6 +322,7 @@ def check_motion(page, go):
         return 90000/(end-start);
     }""")
     print(f"Hero rAF sample, 90 intervals at 1440px: {fps:.1f} fps")
+    assert round(fps,1)>=60.0,fps
     page.mouse.move(1120,180)
     page.wait_for_timeout(130)
     assert canvas() != frame
@@ -1129,6 +1133,159 @@ def check_v28_wire_edm(page, go, snap):
     go('home')
     print('v28 passed: 7 machine parts, 6 threading steps, winding fault, motion, links, search and 8 widths')
 
+
+
+def check_v30_dk7735_edm(page, go, snap):
+    page.set_viewport_size(dict(width=1440,height=960))
+    route='instruments/wire-edm'
+    slider=page.locator('.edm-scrubber')
+    auto, speed, follow='[data-edm-nav=auto]', '[data-edm-speed]', '[data-edm-follow]'
+    def pressed(selector):
+        return page.get_attribute(selector,'aria-pressed')=='true'
+    def capture(name):
+        page.locator('.il-board').evaluate("e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-84,behavior:'instant'})")
+        snap('v30_'+name,False)
+    def seek(percent):
+        slider.evaluate("""(s,p)=>{s.value=p; s.dispatchEvent(new Event('input',{bubbles:true}))}""",percent)
+        page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+        step=sum(percent>=v for v in [14,28,52,74,88])
+        assert pressed(f'[data-edm-step="{step}"]'),percent
+        status=page.inner_text('.edm-status')
+        assert status.startswith(f'{percent}% · ') and status==slider.get_attribute('aria-valuetext'),status
+        return status
+    def pixels(percent):
+        seek(percent)
+        # 固定相机，直接比较 WebGL 颜色缓冲。额外统计新出现的蓝色电极丝像素。
+        return page.locator('.cad3d-canvas').evaluate("""c=>{
+          const gl=c.getContext('webgl2'),p=new Uint8Array(c.width*c.height*4),old=c.previousFrame;
+          gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,p);
+          c.previousFrame=p;
+          let changed=0,blue=0;
+          for(let i=0;i<p.length;i+=4) {
+            if(old && Math.abs(old[i]-p[i])+Math.abs(old[i+1]-p[i+1])+Math.abs(old[i+2]-p[i+2])>55) changed++;
+            if(p[i+2]>175 && p[i+2]>1.45*p[i] && p[i+2]>1.1*p[i+1]) blue++;
+          }
+          return [changed,blue,gl.getError()];
+        }""")
+    for key in ('caliper','micrometer'):
+        go('instruments/'+key)
+        page.wait_for_selector('.cad3d-labels span')
+        capture(key+'_metal')
+    go(route)
+    page.wait_for_selector('.cad3d-labels span')
+    # 检查实际模型变换，避免用相机运动或整幅平移冒充排丝。
+    assert page.evaluate("""()=>{
+      const m=buildInstrument3D('wire-edm');
+      const at=progress=>m.update({process:true,step:2,progress},0);
+      at(.4);
+      const winding=m.groups.find(g=>g.part===0 && g.items.some(i=>Math.abs(i.fraction-.5)<1e-6));
+      const coil=winding.items[0], geo=coil.geo, mid=winding.matrix;
+      const axis=mid.multiply(coil.matrix).transformPoint({x:0,y:1,z:0,w:0});
+      // 旋转体局部 Y 是轴线。取左右轮缘与中央槽底半径，识别 V 槽轮。
+      const centers=m.groups.filter(g=>g.part===1).flatMap(g=>g.items)
+        .filter(i=>{
+          if(Math.abs(i.matrix.m23)<.99999) return false;
+          const v=i.geo.vertices, radii=[0,0,0];
+          for(let j=0;j<v.length;j+=6) {
+            const k=1+Math.sign(v[j+1]);
+            radii[k]=Math.max(radii[k],Math.hypot(v[j],v[j+2]));
+          }
+          return radii[1]>0 && radii[1]<Math.min(radii[0],radii[2]);
+        })
+        .map(i=>i.matrix);
+      at(.48);
+      return Math.abs(axis.z)>.99999 && Math.abs(axis.x)<1e-6 && Math.abs(axis.y)<1e-6 &&
+        winding.matrix.m43>mid.m43 && winding.matrix.m41===mid.m41 && winding.matrix.m42===mid.m42 &&
+        coil.geo===geo && coil.fraction>.8 && centers.length===4 &&
+        new Set(centers.map(p=>p.m43)).size===1 && new Set(centers.map(p=>p.m41)).size===2 &&
+        new Set(centers.map(p=>p.m42)).size===2;
+    }""")
+    capture('edm_machine_iso')
+    page.click('[data-explode]')
+    capture('edm_exploded')
+    page.click('[data-explode]')
+    page.click('[data-il-view="2d"]')
+    check_sheet(page,'.instrument-sheet')
+    sheet=page.text_content('.instrument-sheet')
+    assert all(s in sheet for s in ['90°','Z 轴','前插摇把','后端驱动电机','侧壁双限位'])
+    page.click('[data-edm-view=process]')
+    for percent in (82,85,96):
+        seek(percent)
+        assert page.is_visible('.edm-crank')==(percent<85)
+        check_sheet(page,'.instrument-sheet')
+    page.click('[data-il-view="3d"]')
+    assert pressed(follow) and page.is_disabled(auto)
+    assert slider.evaluate('s=>[s.min,s.max,s.step]')==['0','100','0.5']
+    for percent in [0,13.5,14,21.5,27.5,28,51.5,52,57,63,69,73.5,74,87.5,88,93,95,95.5,100]:
+        cue=seek(percent)
+        if percent==63: assert '前下导轮 → 工件切缝' in cue
+        if percent in (88,93,95): assert '高频 OFF' in page.inner_text('.cad3d-labels')
+        if percent>=95.5: assert '高频 ON' in page.inner_text('.cad3d-labels')
+    slider.press('Home')
+    assert slider.input_value()=='0'
+    slider.press('ArrowRight')
+    assert slider.input_value()=='0.5'
+    slider.press('End')
+    assert slider.input_value()=='100'
+    slider.blur()
+    differences=[]
+    for a,b in [(32,48),(56,70)]:
+        _,before,error=pixels(a)
+        changed,after,error2=pixels(b)
+        differences.append((changed,after-before))
+        assert not error and not error2 and changed>250 and after>before+80,(a,b,changed,before,after)
+        assert pixels(b)[0]==0
+    for percent,name in [(40,'winding_mid'),(42,'fault_3d'),(63,'threading_mid'),(72,'threading_full'),
+                         (82,'tension_crank'),(96,'cutting_3d')]:
+        seek(percent)
+        if percent==42: page.click('[data-edm-fault="1"]')
+        if percent==63: assert page.is_visible('.cad3d-labels .cad-tip')
+        if percent==82: assert '开机前必拔摇把' in page.inner_text('.cad3d-labels')
+        capture('edm_'+name)
+    page.emulate_media(reduced_motion='no-preference')
+    page.wait_for_selector('html[data-motion=full]')
+    seek(100)
+    page.click(speed)
+    assert pressed(speed) and '0.5×' in page.inner_text(speed)
+    page.click(follow)
+    assert not pressed(follow)
+    page.click(follow)
+    page.click(auto)
+    assert pressed(auto) and page.inner_text(auto)=='暂停播放'
+    page.wait_for_function("()=>+$('.edm-scrubber').value>0 && +$('.edm-scrubber').value<10")
+    rect=page.locator('.cad3d-canvas').bounding_box()
+    x,y=rect['x']+rect['width']/2,rect['y']+rect['height']/2
+    page.mouse.move(x,y)
+    page.mouse.down()
+    page.mouse.move(x+80,y-35,steps=4)
+    page.mouse.up()
+    assert not pressed(follow) and pressed(auto)
+    page.click(auto)
+    paused=slider.input_value()
+    page.wait_for_timeout(180)
+    assert not pressed(auto) and slider.input_value()==paused
+    page.click(speed)
+    assert not pressed(speed) and page.inner_text(speed)=='1×'
+    seek(99.5)
+    page.click(auto)
+    page.wait_for_selector(auto+'[aria-pressed=false]')
+    assert slider.input_value()=='100'
+    page.emulate_media(reduced_motion='reduce')
+    page.wait_for_selector('html[data-motion=reduced]')
+    page.set_viewport_size(dict(width=390,height=844))
+    go(route)
+    page.click('[data-edm-view=process]')
+    seek(63)
+    capture('mobile_edm')
+    for width in [320,360,390,768,980,981,1024,1440]:
+        page.set_viewport_size(dict(width=width,height=844))
+        for percent in [0,21,42,63,82,96]:
+            seek(percent)
+            assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth &&
+              [...document.querySelectorAll('.edm-process button,.edm-timeline')].every(e=>e.scrollWidth<=e.clientWidth+1)"""),(width,percent)
+    page.set_viewport_size(dict(width=1440,height=900))
+    go('home')
+    print('v30 DK7735 passed, (changed pixels, blue gain) for winding and threading:',differences)
 
 
 def check_v29_3d_models(page,go,snap):
@@ -2443,6 +2600,7 @@ def main():
         check_v27_instruments(page,go,snap)
         check_v28_wire_edm(page,go,snap)
         check_v29_3d_models(page,go,snap)
+        check_v30_dk7735_edm(page,go,snap)
         card_ids = "els=>els.map(el=>el.dataset.bv)"
         top_three = [v["bv"] for v in videos[:3]]
         assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three

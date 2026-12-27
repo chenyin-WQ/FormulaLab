@@ -3266,6 +3266,18 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
   .edm-steps button { padding-inline:3px; }
 }
 .edm-nav,.edm-quality { margin-top:8px; }
+.edm-nav { grid-template-columns:1fr 1fr; }
+.edm-timeline { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; align-items:center; margin-bottom:8px; }
+.edm-transport { grid-template-columns:1.35fr 1fr 1fr; }
+.edm-transport button { white-space:nowrap; }
+.edm-transport button:disabled { opacity:1; color:var(--muted); background:var(--surface); cursor:default; }
+.edm-scrubber { grid-column:1/-1; width:100%; min-width:0; margin:0; height:26px; cursor:pointer; accent-color:var(--accent-solid); }
+.edm-status { font-size:14px; font-weight:700; color:var(--blue); }
+.edm-status.edm-warning,.cad3d-labels .edm-warning b { color:var(--red); }
+@media(max-width:1180px) {
+  .edm-timeline { grid-template-columns:minmax(0,1fr); }
+  .edm-status { font-size:13px; }
+}
 .edm-nav button:disabled { color:var(--muted); opacity:1; cursor:default; background:var(--surface); border-style:dashed; }
 .edm-quality [aria-pressed=true]:is(button,:hover) { background:var(--green); color:var(--surface); }
 .edm-quality [data-edm-fault="1"][aria-pressed=true] { background:var(--red); }
@@ -3363,6 +3375,10 @@ html[data-motion="reduced"] .workflow-svg * { animation:none!important; transiti
 .cad3d-labels span::after {
   transform:translateX(var(--length)) translate(-50%,-50%); width:7px; height:7px;
   border-radius:50%; box-shadow:0 0 0 2px var(--surface);
+}
+.cad3d-labels .cad-tip::after {
+  width:10px; height:10px; background:#ffdf63; border:1px solid #754400;
+  box-shadow:0 0 0 3px #ffcb3877,0 0 10px 4px #ffbd2b80;
 }
 .cad3d-bar { display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:8px 14px; border-top:1px solid var(--line); }
 .cad3d-bar button { font-size:13px; font-weight:700; padding:5px 10px; border:1px solid var(--line); }
