@@ -6936,6 +6936,10 @@ return mesh;
 function box(w,h,d) {
 return prism([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],d);
 }
+function chamferBox(w,h,d,c=Math.min(w,h)*.12) {
+const a=w/2,b=h/2,e=Math.min(c,a*.42,b*.42);
+return prism([[-a+e,-b],[a-e,-b],[a,-b+e],[a,b-e],[a-e,b],[-a+e,b],[-a,b-e],[-a,-b+e]],d);
+}
 function lathe(profile,segs=24,sweep=tau,start=0) {
 const mesh={vertices:[],indices:[]};
 for(let i=1;i<profile.length;i++) {
@@ -7015,24 +7019,40 @@ const fragment=`#version 300 es
       float metal=material.x, rough=material.y;
       if(metal<0.){
         float d=dot(vLocal.xz,vLocal.xz);
-        pixel=vec4(.04,.045,.055,.33*(1.-smoothstep(.01,1.,d)));
+        float inSh=float(all(greaterThan(shadowPos.xy,vec2(.002))) && all(lessThan(shadowPos.xy,vec2(.998))));
+        float fsh=0.;
+        for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++)
+          fsh+=texture(shadows,shadowPos+vec3(vec2(x,y)*1.6/2048.,-.0012))/9.;
+        float castSh=inSh*(1.-fsh)*.25*(1.-smoothstep(.18,.96,d));
+        float aoSh=.24*(1.-smoothstep(.01,.64,d));
+        vec2 gcoord=vLocal.xz*7.;
+        vec2 gdist=abs(fract(gcoord-.5)-.5)/max(fwidth(gcoord),vec2(1e-4));
+        float gridLine=(1.-min(min(gdist.x,gdist.y),1.))*(1.-smoothstep(.08,.92,d));
+        float gAlpha=gridLine*(dark>.5?.14:.09);
+        float sAlpha=clamp(aoSh+castSh,0.,.42);
+        vec3 gCol=dark>.5?vec3(.58,.66,.78):vec3(.22,.27,.34);
+        float outA=max(sAlpha,gAlpha);
+        vec3 outC=mix(vec3(.04,.045,.055),gCol,clamp(gAlpha/max(outA,1e-4),0.,1.));
+        pixel=vec4(outC,outA);
         return;
       }
       float grain=fract(52.982*fract(dot(vLocal,vec3(29.831,71.753,37.719))))-.5;
-      float brush=metal>.72 ? sin(63.*vLocal.y+grain*.8)*.045+grain*.07 : 0.;
+      float brush=metal>.72 ? sin(63.*vLocal.y+grain*.8)*.04+sin(19.*vLocal.y)*.018+grain*.065 : 0.;
       rough=clamp(rough+brush,.12,1.);
       vec3 n=normalize(gl_FrontFacing?N:-N), v=normalize(vec3(-P.xy*.18,1.));
+      if(metal>=.22 && metal<=.58 && rough>.42) n=normalize(n+vec3(grain,-grain*.5,grain*.7)*.042);
       vec3 l=normalize(vec3(-1.2,1.8,1.5)), rim=normalize(vec3(1.5,.9,-1.2));
       float diff=max(dot(n,l),0.), nv=clamp(dot(n,v),.001,1.), edge=pow(1.-nv,3.);
       float shadow=0.;
       for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++)
-        shadow+=texture(shadows,shadowPos+vec3(vec2(x,y)/1024.,-.0012-.0018*(1.-diff)))/9.;
+        shadow+=texture(shadows,shadowPos+vec3(vec2(x,y)*1.45/2048.,-.0012-.0018*(1.-diff)))/9.;
       vec3 base=pow(color,vec3(2.2)), r=reflect(-v,n);
       float ao=.84+.16*smoothstep(-.75,.65,n.y);
       vec3 sky=mix(vec3(.17,.18,.22),vec3(.65,.72,.82),.5+.5*n.y)*(1.-.18*dark)*ao;
       if(metal>=.22 && metal<=.58 && rough>.45) base*=1.+grain*.34;
       float strip=exp(-pow(abs(r.y+.18*r.x-.54+brush*.34)/(.105+.32*rough),2.))
-                 +.63*exp(-pow(abs(r.x-.67)/(.065+.23*rough),2.));
+                 +.68*exp(-pow(abs(r.x-.67)/(.065+.23*rough),2.))
+                 +.45*exp(-pow(abs(r.x+.72)/(.075+.26*rough),2.));
       float room=.035+smoothstep(.035,.23+.22*rough,abs(r.y+.09))*
         (mix(.23,.53,smoothstep(-.6,.65,r.y))+strip*(metal>.85?2.15:1.85)*(1.-rough))*(1.+brush);
       vec3 warm=base.r>base.b+.22?vec3(1.06,.98,.88):vec3(1.);
@@ -7043,12 +7063,14 @@ const fragment=`#version 300 es
       float ggx=a2*diff/(12.56637*den*den*mix(nv,1.,k)*mix(diff,1.,k));
       vec3 light=sky+vec3(1.1,1.,.87)*diff*(.19+.81*shadow)+vec3(.55,.74,1.)*max(dot(n,rim),0.);
       vec3 c=base*light*(.87-.75*metal)+F0*warm*room*(.45+.55*ao)*(.36+.64*shadow)+F*ggx*shadow;
-      c+=vec3(.45,.66,.91)*edge*(.14+.33*metal)+base*material.z;
+      float edgeGlint=clamp(length(fwidth(n))*.38,0.,1.)*(.25+.75*metal);
+      c+=vec3(.45,.66,.91)*edge*(.14+.33*metal)+vec3(.78,.86,.96)*edgeGlint*.16+base*material.z;
+      if(material.w<.5) c+=vec3(.62,.82,.96)*edge*.55;
       c+=highlight*vec3(1.,.35,.055)*(.18+.45*edge+.15*diff);
       vec3 x=aces(c);
       pixel=vec4(mix(12.92*x,1.055*pow(x,vec3(1./2.4))-.055,step(vec3(.0031308),x)),material.w);
     }`;
-return {geo:{box,prism,cylinder,lathe,sphere,torus,tube,helix,quad},vertex,fragment};
+return {geo:{box,chamferBox,prism,cylinder,lathe,sphere,torus,tube,helix,quad},vertex,fragment};
 })();
 function createCad3DViewer(container,options) {
 const canvas=document.createElement('canvas'), labels=document.createElement('div');
@@ -7140,7 +7162,7 @@ shadow=shaderProgram(`#version 300 es
       void main(){gl_Position=mvp*vec4(position,1.);}`, '#version 300 es\nprecision highp float; void main(){}');
 depth=gl.createTexture();
 gl.bindTexture(gl.TEXTURE_2D,depth);
-gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,1024,1024);
+gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,2048,2048);
 for(const [key,value] of [[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],
 [gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])
 gl.texParameteri(gl.TEXTURE_2D,key,value);
@@ -7283,10 +7305,10 @@ const proj=new DOMMatrix().scaleSelf(2*scale*radius/width,2*scale*radius/height,
 const light=new DOMMatrix().scaleSelf(1,1,-1).rotateSelf(43,0,0).rotateSelf(0,38.66,0);
 for(const item of [...solid,...glass]) item.mv=center.multiply(item.mv);
 ground.mv=center.multiply(rotation).translateSelf((left+right)/2,minY-.15,(back+front)/2)
-.scaleSelf((right-left)*.61,1,Math.max((front-back)*.69,(right-left)*.13));
+.scaleSelf((right-left)*.85,1,Math.max((front-back)*.92,(right-left)*.18));
 if(pitch>0) glass.push(ground);
 gl.bindFramebuffer(gl.FRAMEBUFFER,target);
-gl.viewport(0,0,1024,1024);
+gl.viewport(0,0,2048,2048);
 gl.clear(gl.DEPTH_BUFFER_BIT);
 gl.useProgram(shadow.p);
 for(const item of solid) {
@@ -7320,13 +7342,13 @@ gl.disable(gl.BLEND);
 translucent(glass);
 const detail=model.detail;
 if(detail && !explode && width>630 && dist>=.6) {
-const n=Math.round(Math.min(width*(detail.compact ? .16 : .21),height*.44)*dpr), pad=Math.round(15*dpr);
+const n=Math.round(Math.min(width*(detail.compact ? .19 : .23),height*.46)*dpr), pad=Math.round(15*dpr);
 const y=Math.round((h-n)/2);
 const focus=center.multiply(rotation).transformPoint({x:detail.point[0],y:detail.point[1],z:detail.point[2]});
 const zoom=2*radius/detail.size;
 gl.enable(gl.SCISSOR_TEST);
-gl.scissor(pad-1,y-1,n+2,n+2);
-gl.clearColor(.45,.49,.53,1);
+gl.scissor(pad-2,y-2,n+4,n+4);
+gl.clearColor(root.dataset.theme==='dark'?.38:.18,root.dataset.theme==='dark'?.44:.31,root.dataset.theme==='dark'?.52:.48,1);
 gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 gl.scissor(pad,y,n,n);
 gl.viewport(pad,y,n,n);
@@ -8744,7 +8766,7 @@ add(g,shape('torus',2.15,.2),chrome,m.translate(0,1.52,0));
 },
 buttonBox(g,x,y,z,rot=O,onGreen=true,onRed=false) {
 const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,r=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...r));
-put(shape('box',6.4,10.6,3.8),iron,0,0,0);
+put(shape('chamferBox',6.4,10.6,3.8,.75),iron,0,0,0);
 put(shape('box',5.6,9.8,.5),steel,0,0,1.95);
 for(const a of [-2.2,2.2]) for(const b of [-4.2,4.2]) put(shape('cylinder',.35,.35,.3,10),black,a,b,2.28,Z);
 put(shape('cylinder',1.35,1.35,.6,20),black,0,2.2,2.3,Z);
@@ -8756,7 +8778,7 @@ put(shape('sphere',.68),onGreen?light:onRed?ruby:yellow,0,-3.1,2.5);
 },
 cncPanel(g,x,y,z,val=90,rot=O) {
 const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,r=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...r));
-put(shape('box',18,26,5.2),yellow,0,0,0);
+put(shape('chamferBox',18,26,5.2,1.6),yellow,0,0,0);
 put(shape('box',16.4,24.4,.8),black,0,0,2.6);
 put(shape('box',13.8,8.8,.5),enamel,0,6.2,3.1);
 const tmp={items:[]};
@@ -8798,6 +8820,24 @@ put(shape('box',.7,6.2,10.2),yellow,3.85,3.5,0);
 put(shape('box',8.4,.7,10.2),yellow,0,6.6,0);
 put(shape('box',5.2,.8,8.6),black,0,pressed?1.35:2.25,.8,[pressed?2:12,0,0]);
 put(shape('cylinder',.85,.85,1.8,14),black,0,1.2,-6.4,Z);
+},
+beacon(g,x,y,z,active='green') {
+cyl(g,steel,x,y+5,z,.75,10,O,14);
+cyl(g,black,x,y+10.5,z,2.1,1.2,O,20);
+const tiers=[['green',0x28e070,12.8],['amber',0xffb82c,16],['red',0xf2283c,19.2]];
+for(const [k,hex,ty] of tiers) {
+const on=active===k;
+cyl(g,mat(hex,.12,.22,on?.95:0,on?1:.55),x,y+ty,z,1.9,2.8,O,20);
+cyl(g,black,x,y+ty+1.55,z,2.0,.45,O,20);
+}
+},
+gauge(g,x,y,z,r=3.2,rot=Z) {
+const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,rr=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...rr));
+put(shape('cylinder',r,r,r*.55,28),brass,0,0,0);
+put(shape('cylinder',r*.86,r*.86,.18,28),white,0,r*.24,0);
+put(shape('torus',r*.94,.24),chrome,0,r*.26,0);
+put(shape('box',.24,.18,r*.65),black,r*.12,r*.35,-r*.16,[0,35,0]);
+put(shape('cylinder',.4,.4,.25,14),red,0,r*.36,0);
 }
 };
 const matsMap={steel,alum,iron,black,white,brass,blue,enamel,red,green,ruby,wire,paint,yellow,light,glass,chrome};
@@ -8806,6 +8846,7 @@ function emit(g,rows) {
 for(const [k,m,...a] of rows) {
 const ma=M(m);
 if(k==='b') box(g,ma,a[0],a[1],a[2],a[3],a[4],a[5],a[6]||O);
+else if(k==='cb') add(g,shape('chamferBox',a[3],a[4],a[5],a[6]||Math.min(a[3],a[4])*.12),ma,pose(a[0],a[1],a[2],...(a[7]||O)));
 else if(k==='c') cyl(g,ma,a[0],a[1],a[2],a[3],a[4],a[5]||O,a[6]||32);
 else if(k==='r') ring(g,ma,a[0],a[1],a[2],a[3],a[4],a[5],a[6]||O);
 else if(k==='s') ball(g,ma,a[0],a[1],a[2],a[3]);
@@ -8815,11 +8856,13 @@ else if(k==='p') pipe(g,ma,a[0],a[1]);
 const cad={
 bed(g,w,h,d,y0=0,body=iron,top=steel) {
 const bw=w*.92,bd=d*.92;
-for(const sx of [-1,1]) for(const sz of [-1,1])
+for(const sx of [-1,1]) for(const sz of [-1,1]) {
 cyl(g,black,sx*(w*.42),y0+1,sz*(d*.42),3.2,2,O,18);
+screw(g,sx*(w*.45),y0+h-.1,sz*(d*.43),.95,O);
+}
 box(g,black,0,y0+3.5,0,bw,3,bd);
-box(g,M(body),0,y0+5+(h-7)/2,0,w,h-7,d);
-box(g,M(top),0,y0+h-1,0,w+1.4,2,d+1.4);
+add(g,shape('chamferBox',w,h-7,d,Math.min(h-7,2.4)*.55),M(body),pose(0,y0+5+(h-7)/2,0));
+add(g,shape('chamferBox',w+1.4,2,d+1.4,.55),M(top),pose(0,y0+h-1,0));
 for(const sx of [-1,1]) box(g,black,sx*(w/2+.3),y0+h*.48,0,.8,h*.5,d*.84);
 },
 tTable(g,y,w,d,slots=5) {

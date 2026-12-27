@@ -171,9 +171,9 @@ def main():
             page.locator(".il-board").evaluate("e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-84,behavior:'instant'})")
 
             mesh_count = page.evaluate("id => buildInstrument3D(id).groups.reduce((s,g)=>s+g.items.length,0)", mid)
-            assert mesh_count >= 28, f"{mid}: 3D mesh too simple ({mesh_count} < 28)"
+            assert mesh_count >= 55, f"{mid}: 3D mesh too simple ({mesh_count} < 55)"
             s0 = pixel_stats(page)
-            assert s0["colors"] >= 45, f"{mid}: WebGL2 shading too flat ({s0['colors']} < 45 colors)"
+            assert s0["colors"] >= 70, f"{mid}: WebGL2 shading too flat ({s0['colors']} < 70 colors)"
             assert 0.08 <= s0["fill"] <= 0.88, f"{mid}: bad 3D framing fill={s0['fill']:.2f}"
             bb = s0["bbox"]
             assert bb and bb["x0"] < 0.45 and bb["x1"] > 0.55 and bb["y0"] < 0.45 and bb["y1"] > 0.55, f"{mid}: 3D model off-center bbox={bb}"

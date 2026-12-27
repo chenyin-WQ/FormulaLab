@@ -1403,7 +1403,7 @@ function buildInstrument3D(id) {
     },
     buttonBox(g,x,y,z,rot=O,onGreen=true,onRed=false) {
       const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,r=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...r));
-      put(shape('box',6.4,10.6,3.8),iron,0,0,0);
+      put(shape('chamferBox',6.4,10.6,3.8,.75),iron,0,0,0);
       put(shape('box',5.6,9.8,.5),steel,0,0,1.95);
       for(const a of [-2.2,2.2]) for(const b of [-4.2,4.2]) put(shape('cylinder',.35,.35,.3,10),black,a,b,2.28,Z);
       put(shape('cylinder',1.35,1.35,.6,20),black,0,2.2,2.3,Z);
@@ -1415,7 +1415,7 @@ function buildInstrument3D(id) {
     },
     cncPanel(g,x,y,z,val=90,rot=O) {
       const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,r=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...r));
-      put(shape('box',18,26,5.2),yellow,0,0,0);
+      put(shape('chamferBox',18,26,5.2,1.6),yellow,0,0,0);
       put(shape('box',16.4,24.4,.8),black,0,0,2.6);
       put(shape('box',13.8,8.8,.5),enamel,0,6.2,3.1);
       const tmp={items:[]};
@@ -1457,6 +1457,24 @@ function buildInstrument3D(id) {
       put(shape('box',8.4,.7,10.2),yellow,0,6.6,0);
       put(shape('box',5.2,.8,8.6),black,0,pressed?1.35:2.25,.8,[pressed?2:12,0,0]);
       put(shape('cylinder',.85,.85,1.8,14),black,0,1.2,-6.4,Z);
+    },
+    beacon(g,x,y,z,active='green') {
+      cyl(g,steel,x,y+5,z,.75,10,O,14);
+      cyl(g,black,x,y+10.5,z,2.1,1.2,O,20);
+      const tiers=[['green',0x28e070,12.8],['amber',0xffb82c,16],['red',0xf2283c,19.2]];
+      for(const [k,hex,ty] of tiers) {
+        const on=active===k;
+        cyl(g,mat(hex,.12,.22,on?.95:0,on?1:.55),x,y+ty,z,1.9,2.8,O,20);
+        cyl(g,black,x,y+ty+1.55,z,2.0,.45,O,20);
+      }
+    },
+    gauge(g,x,y,z,r=3.2,rot=Z) {
+      const m=pose(x,y,z,...rot), put=(s,ma,a,b,c,rr=O)=>add(g,s,ma,m.translate(a,b,c).rotate(...rr));
+      put(shape('cylinder',r,r,r*.55,28),brass,0,0,0);
+      put(shape('cylinder',r*.86,r*.86,.18,28),white,0,r*.24,0);
+      put(shape('torus',r*.94,.24),chrome,0,r*.26,0);
+      put(shape('box',.24,.18,r*.65),black,r*.12,r*.35,-r*.16,[0,35,0]);
+      put(shape('cylinder',.4,.4,.25,14),red,0,r*.36,0);
     }
   };
   const matsMap={steel,alum,iron,black,white,brass,blue,enamel,red,green,ruby,wire,paint,yellow,light,glass,chrome};
@@ -1465,6 +1483,7 @@ function buildInstrument3D(id) {
     for(const [k,m,...a] of rows) {
       const ma=M(m);
       if(k==='b') box(g,ma,a[0],a[1],a[2],a[3],a[4],a[5],a[6]||O);
+      else if(k==='cb') add(g,shape('chamferBox',a[3],a[4],a[5],a[6]||Math.min(a[3],a[4])*.12),ma,pose(a[0],a[1],a[2],...(a[7]||O)));
       else if(k==='c') cyl(g,ma,a[0],a[1],a[2],a[3],a[4],a[5]||O,a[6]||32);
       else if(k==='r') ring(g,ma,a[0],a[1],a[2],a[3],a[4],a[5],a[6]||O);
       else if(k==='s') ball(g,ma,a[0],a[1],a[2],a[3]);
@@ -1474,11 +1493,13 @@ function buildInstrument3D(id) {
   const cad={
     bed(g,w,h,d,y0=0,body=iron,top=steel) {
       const bw=w*.92,bd=d*.92;
-      for(const sx of [-1,1]) for(const sz of [-1,1])
+      for(const sx of [-1,1]) for(const sz of [-1,1]) {
         cyl(g,black,sx*(w*.42),y0+1,sz*(d*.42),3.2,2,O,18);
+        screw(g,sx*(w*.45),y0+h-.1,sz*(d*.43),.95,O);
+      }
       box(g,black,0,y0+3.5,0,bw,3,bd);
-      box(g,M(body),0,y0+5+(h-7)/2,0,w,h-7,d);
-      box(g,M(top),0,y0+h-1,0,w+1.4,2,d+1.4);
+      add(g,shape('chamferBox',w,h-7,d,Math.min(h-7,2.4)*.55),M(body),pose(0,y0+5+(h-7)/2,0));
+      add(g,shape('chamferBox',w+1.4,2,d+1.4,.55),M(top),pose(0,y0+h-1,0));
       for(const sx of [-1,1]) box(g,black,sx*(w/2+.3),y0+h*.48,0,.8,h*.5,d*.84);
     },
     tTable(g,y,w,d,slots=5) {
