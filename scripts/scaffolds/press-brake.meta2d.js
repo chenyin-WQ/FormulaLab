@@ -2,7 +2,7 @@ instruments.push({
   id:'press-brake',kind:'machine',short:'液压折弯机',name:'WC67Y 数控液压折弯机',guide:'m-01',
   keywords:'折弯机 液压折弯 钣金 DA53T K因子 折弯系数 V槽 下模 鹅颈上模 后挡料 折弯耳片 BV1uKRHYDEVG',
   task:'观察铝板耳片在 V 槽内从 180° 折弯至 90° 的定位、避手安全与孔边变形',
-  plateLabels:['典型板料','V 槽选型示例','最小孔边距离','折弯角度示例'],
+  plateLabels:['典型板料','V槽选型','最小孔距','折弯角度'],
   plate:['5052 / 6061 铝板 · 2–4 mm','V ≈ 6–8 × 板厚','距折弯线 ≥ 2.5t','90°（含 1°–3° 回弹补偿）'],
   sopLabels:['核对板厚模具','后挡料定位','保压折弯安全','退料复测角度'],
   sop:['核对板厚、折弯长度与材质，确认上下模完好无崩口，V 槽开口与板厚匹配且对中。','输入折弯角与展开尺寸，让后挡料退回或靠齐基准，试靠确认两侧定位指贴平毛坯边。','启动双手按钮或脚踏，双手远离模口与夹料区，盯紧折弯线与光幕，平稳下行保压成形。','回程抬刀后缓慢托出工件，待稳妥后用角度尺和卡尺复核折弯角、边长与孔距。'],
@@ -34,17 +34,6 @@ instruments.push({
     ['退料测角验收','滑块回程至安全高度后取出耳片，用角度尺测量实际角度并检查孔形。','记录补偿值供同批后续件复用。']
   ]
 });
-
-machine3DRegistry['press-brake'] = (ctx) => {
-  const {unit, focus} = ctx.assembly([[0,0,-6],[0,14,0],[0,-8,0],[0,0,-16],[18,4,8],[0,-6,16],[0,4,12]], [-28, 16]);
-  // TODO: build C-frame, twin prefab.hydraulicCyl, ram+gooseneck punch, V-die, backgauge,
-  // prefab.cncPanel(val=90), prefab.footPedal, folding 2-piece aluminum bracket with hole & fault hazard.
-  // model.detail = {point:[0,31,4],size:26,parts:[1,2,6],compact:true};
-  ctx.model.update = (s) => {
-    focus(s, [[unit(0),[0,20,0]],[unit(1),[0,45,0]],[unit(2),[0,28,4]],[unit(3),[0,30,-16]],[unit(4),[44,52,16]],[unit(5),[12,2,32]],[unit(6),[0,32,4]]],
-      [[unit(2),[0,30,4]],[unit(3),[0,30,-16]],[unit(6),[0,32,4]],[unit(1),[0,36,4]],[unit(4),[44,52,16]],[unit(6),[0,32,4]]]);
-  };
-};
 
 machine2DRegistry['press-brake'] = (tool) => {
   const k = machine2DKit;
@@ -78,7 +67,7 @@ machine2DRegistry['press-brake'] = (tool) => {
       (proc?k.part('faultHand',k.circle(428,246,16,'ruby-ball')+k.line('M406 232l100 0','edm-tilt')+
         k.label(460,224,'⚠ 模口禁入 / 孔拉长','small')):'')]
   ], proc, 'WC67Y 液压折弯机 · V 槽折弯示意',
-    k.line('M308 220h304','guide')+k.label(460,210,'V ≈ 6–8t · 孔边 ≥ 2.5t','micro'));
+    k.line('M308 320h304','guide')+k.label(460,368,'V ≈ 6–8t · 孔边 ≥ 2.5t','micro'));
   const seek = (s) => {
     k.write('readout', s.cue);
     const rd = k.node('readout'); if(rd) rd.setAttribute('class','readout '+(s.fault?'edm-red':'edm-blue-text'));

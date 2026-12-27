@@ -51,10 +51,10 @@ description: >-
   - 若当波已完成编码：在本地独立跑构建、QA 与视觉验收；全部通过则更新文档、提交并推送。
   - 若当波处于半成品状态或 QA 未通过：立即保存补丁或回退至上一绿点，确保 `main` 分支与离线 HTML **任何时刻打开都是完整可用的成品**。
 
-### 9. Token 物超所值铁律（v3 极速流水线：目标 ~5K–8K/台）
-- **插件化隔离 + 预置完整元数据与 2D 蓝图**：新增机床一律写成独立小文件 `frontend/components/machines/<id>.js`（载入位于 `instruments.js` 之后）。由主控零 Codex Token 预置 **100% 已核验元数据（`instruments.push`）+ 完整动画 2D 蓝图（`machine2DRegistry`）** 至 `scripts/scaffolds/`，Codex 只填 `machine3DRegistry` 的 `// TODO`，**严禁读取任何 `> 30 KB` 单体文件**。
-- **超装配 + 声明式编译器 + 预制件**：3D 优先调用 `ctx.cad`（`bed`/`tTable`/`vise`/`guard`/`sparks`/`arrow`）、`ctx.prefab`（`handwheel`/`buttonBox`/`cncPanel`/`hydraulicCyl`/`bellows`/`clamp`/`footPedal`）与 `ctx.emit(g, rows)`，既大幅抬高工业质感又将输出代码再砍 60%。
-- **3合1 批量 + `--ephemeral --effort low` + 文本门禁（Codex 零读图）**：模板化 3D 扩充一律用 `run_codex.py --effort low`（内建 `--ephemeral` 跳过会话落盘）配合 `< 2.6 KB` 极简 Spec，限定 `2–3` 轮跑通 `python scripts/snap_machine.py`（自动校验体积、WebGL2、填充率、居中 `bbox`、动作差、故障差、2D SVG 零越界与**零文本重叠**、4 主题 AA+、搜索、390px 溢出）。Codex **不读 PNG**；主控在外部逐张目检 `1200×640` 五视图联系表并做零 Token 精修兜底 + 全量 `qa/verify.py`，确保**省 Token 且质量不掉反升**。
+### 9. Token 物超所值铁律（v4 零读文件拆分 + 强质量门禁：目标 ~3.5K–5.3K/台）
+- **零读文件拆分**：新增机床拆为两文件——由主控零 Codex Token 预置并实测通过的 `<id>.meta2d.js`（完整元数据 + 动画 2D 蓝图，存于 `scripts/scaffolds/`）与由 Codex **纯新建、零读入**的 `<id>.3d.js`（仅 `machine3DRegistry`）。**严禁 Codex 读取任何 `.meta2d.js` 或 `> 30 KB` 单体文件**。
+- **超装配 + 声明式编译器 + 预制件**：3D 优先调用 `ctx.cad`（`bed`/`tTable`/`vise`/`guard`/`sparks`/`arrow`）、`ctx.prefab`（`handwheel`/`buttonBox`/`cncPanel`/`hydraulicCyl`/`bellows`/`clamp`/`footPedal`）与 `ctx.emit(g, rows)`，既大幅抬高工业质感又极限压缩输出 Token。
+- **2 轮执行 + `--ephemeral --effort low` + 硬质量门禁**：模板化 3D 扩充一律 `run_codex.py --effort low`（内建 `--ephemeral`）配合 `< 2.3 KB` 零读 Spec，2 轮跑通 `python scripts/snap_machine.py`（硬卡死 **`meshes >= 28`、`colors >= 45`、`fill 0.08–0.88`、居中 `bbox`、`front_vs_iso > 20`、`act_vs_iso > 25`、`fault_px > 15`、`svg_clean` 零重叠、4 主题 AA+、搜索、390px 零溢出**）。Codex **零读图**；主控在外部逐张目检 `1200×640` 五视图联系表并做零 Token 精修兜底 + 全量 `qa/verify.py`，确保**省 Token 且质量不掉反升**。
 - **先核真机再建模**：新机床开工前由主控在 Spec 中定死核心朝向、关键坐标与故障对照，`--effort high` 仅用于底层引擎、着色器重构或复杂机械纠偏。
 
 ---

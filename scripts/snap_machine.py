@@ -170,12 +170,22 @@ def main():
             page.wait_for_timeout(140)
             page.locator(".il-board").evaluate("e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-84,behavior:'instant'})")
 
+            mesh_count = page.evaluate("id => buildInstrument3D(id).groups.reduce((s,g)=>s+g.items.length,0)", mid)
+            assert mesh_count >= 28, f"{mid}: 3D mesh too simple ({mesh_count} < 28)"
             s0 = pixel_stats(page)
-            assert s0["colors"] >= 12, f"{mid}: WebGL2 canvas looks flat/blank ({s0['colors']} colors)"
+            assert s0["colors"] >= 45, f"{mid}: WebGL2 shading too flat ({s0['colors']} < 45 colors)"
             assert 0.08 <= s0["fill"] <= 0.88, f"{mid}: bad 3D framing fill={s0['fill']:.2f}"
             bb = s0["bbox"]
             assert bb and bb["x0"] < 0.45 and bb["x1"] > 0.55 and bb["y0"] < 0.45 and bb["y1"] > 0.55, f"{mid}: 3D model off-center bbox={bb}"
             page.screenshot(path=out / f"{args.prefix}_{mid}_iso.png")
+
+            page.click('[data-cad-view="front"]')
+            page.wait_for_timeout(80)
+            s_front = pixel_stats(page)
+            front_diff = diff_pixels(s0["sig"], s_front["sig"])
+            assert front_diff > 20, f"{mid}: front view nearly identical to iso ({front_diff} px)"
+            page.click('[data-cad-view="iso"]')
+            page.wait_for_timeout(80)
 
             # Drag orbit + explode check
             box = page.locator(".cad3d-canvas").bounding_box()
@@ -247,7 +257,7 @@ def main():
             act_diff = diff_pixels(s0["sig"], s_act["sig"])
             assert act_diff > 25, f"{mid}: process action barely moved vs iso ({act_diff} px)"
             sheet_path = make_sheet(out, args.prefix, mid)
-            print(f"OK {mid}: colors={s0['colors']}, fill={s0['fill']:.2f}, bbox=({bb['x0']:.2f},{bb['y0']:.2f})-({bb['x1']:.2f},{bb['y1']:.2f}), fault_px={chg}, act_vs_iso={act_diff}, svg_clean, 4 themes AA+, 390px zero overflow, sheet={sheet_path.name}")
+            print(f"OK {mid}: meshes={mesh_count}, colors={s0['colors']}, fill={s0['fill']:.2f}, bbox=({bb['x0']:.2f},{bb['y0']:.2f})-({bb['x1']:.2f},{bb['y1']:.2f}), front_px={front_diff}, fault_px={chg}, act_vs_iso={act_diff}, svg_clean, 4 themes AA+, 390px zero overflow, sheet={sheet_path.name}")
 
         browser.close()
     assert not errors, f"Console/page errors: {errors}"

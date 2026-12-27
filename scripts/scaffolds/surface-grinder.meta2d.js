@@ -2,7 +2,7 @@ instruments.push({
   id:'surface-grinder',kind:'machine',short:'平面磨床',name:'M7130 卧轴矩台平面磨床',guide:'m-06',
   keywords:'平面磨床 M7130 磨床 砂轮 金刚石修整 电磁吸盘 挡块 火花 精磨垫片 平面度 BV1KS4y1q7co',
   task:'观察电磁吸盘防滑固定、金刚石修整砂轮及往复精磨淬硬垫片的火花状态',
-  plateLabels:['典型精度','电磁吸盘','砂轮修整','单次进刀示例'],
+  plateLabels:['典型精度','电磁吸盘','砂轮修整','单次进刀'],
   plate:['平面度 / 平行度 ≈ 0.005–0.01 mm','通磁后推拉复核 + 挡块防滑','金刚石笔微量走刀修平','粗磨 0.01–0.02 / 精磨 0.005 mm'],
   sopLabels:['检砂轮空转','修整砂轮面','吸盘吸牢防滑','精磨停稳退磁'],
   sop:['轻敲听音或按规程检查砂轮无裂纹，合好防护罩空转确认平衡无异常振动。','在工作台固定磁座金刚石修整笔，低进给沿轴向修平砂轮并倒去锐边。','擦净吸盘与垫片底面，四周加钢挡块，按下通磁开关后双手用力推拉复核吸牢。','合上护屏对刀，开启冷却液往复精磨至无火花光磨，退刀停转后再退磁取件。'],
@@ -35,18 +35,6 @@ instruments.push({
   ]
 });
 
-machine3DRegistry['surface-grinder'] = (ctx) => {
-  const {unit, focus} = ctx.assembly([[0,-8,0],[0,0,12],[0,6,14],[0,14,-4],[-16,6,10],[18,4,4],[0,8,20]], [-26, 20]);
-  // TODO: build cast-iron bed, reciprocating table, prefab.bellows, prefab.handwheel x2,
-  // prefab.buttonBox, electromagnetic chuck (green/red status lamp), stops & hardened shim,
-  // rear column + wheelhead + guard + spinning alumina wheel + diamond dresser + sparks + fault launch arrow.
-  // model.detail = {point:[0,37,2],size:24,parts:[1,2,3,4],compact:true};
-  ctx.model.update = (s) => {
-    focus(s, [[unit(0),[0,18,16]],[unit(1),[0,33,2]],[unit(2),[0,36,2]],[unit(3),[0,46,-4]],[unit(4),[-18,38,8]],[unit(5),[18,44,4]],[unit(6),[0,38,18]]],
-      [[unit(3),[0,46,-4]],[unit(4),[-18,38,8]],[unit(1),[0,34,2]],[unit(5),[18,44,4]],[unit(2),[0,37,2]],[unit(1),[0,33,2]]]);
-  };
-};
-
 machine2DRegistry['surface-grinder'] = (tool) => {
   const k = machine2DKit;
   const motion = (s) => {
@@ -74,7 +62,7 @@ machine2DRegistry['surface-grinder'] = (tool) => {
     ['金刚石修整器',126,206,316,216,
       k.rect(300,204,26,20,'grip')+k.line('M313 204l28-32','reference')],
     ['冷却喷嘴与火花',796,122,526,184,
-      k.line('M536 168l-36 16','reference')+
+      k.line('M584 156h-32l-48 24','reference')+
       k.part('sparks',k.line('M462 196l-36-10M462 196l-44 4M462 196l-28-20','edm-tilt'))],
     ['急停与安全护屏',126,74,292,156,
       k.rect(282,118,12,126,'guide')+k.circle(618,296,10,'ruby-ball')]

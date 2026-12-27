@@ -2,7 +2,7 @@ instruments.push({
   id:'band-saw',kind:'machine',short:'卧式带锯床',name:'G4028 卧式金属带锯床',guide:'m-01',
   keywords:'带锯床 卧式带锯床 G4028 锯条 下料 选齿 打齿 4130钢管 液压下降 定长挡尺 BV13e4y1Q7Bp',
   task:'观察 4130 薄壁钢管下料时的选齿咬合、快夹定长与液压缓降锯切',
-  plateLabels:['齿距选型','典型下料材料','推荐咬合齿数','冷却方式'],
+  plateLabels:['齿距选型','下料材料','咬合齿数','冷却方式'],
   plate:['细齿 10/14 TPI（薄壁管）','4130 铬钼钢管 · 实心铝棒','任何时刻 ≥ 3 齿同时咬合','乳化冷却液连续冲刷'],
   sopLabels:['选齿张紧检查','托料定长挡尺','锁钳让尺开锯','缓降抬弓验长'],
   sop:['按壁厚选细齿双金属锯条，确认齿尖朝向进料侧且锯条张紧适中、无裂纹掉齿。','将 4130 管材平稳放上托料架，轻轻顶靠定长挡尺，留出锯口宽度余量。','锁死快夹虎钳后翻开定长挡尺防夹卡，合上护罩开冷却液并确认安全距离。','打开液压节流阀缓降锯切，切透自动停机抬弓后再松钳取出并复测下料长度。'],
@@ -35,24 +35,12 @@ instruments.push({
   ]
 });
 
-machine3DRegistry['band-saw'] = (ctx) => {
-  const {unit, focus} = ctx.assembly([[0,-8,0],[0,0,14],[0,14,-4],[0,6,10],[-14,8,-10],[18,4,8],[0,10,16]], [-24, 20]);
-  // TODO: build blue-grey cast base + coolant tray, front quick-cam vise + 4130 steel tube + flip-away length stop,
-  // rear-left hinged tilting cast-iron saw bow (34deg -> 0deg) + dual wheels + continuous bi-metal blade + carbide guides +
-  // translucent guard, angled prefab.hydraulicCyl, side coolant pump + prefab.buttonBox.
-  // model.detail = {point:[6,28,2],size:22,parts:[1,2,3],compact:true};
-  ctx.model.update = (s) => {
-    focus(s, [[unit(0),[0,12,0]],[unit(1),[0,24,6]],[unit(2),[-4,40,-2]],[unit(3),[6,28,2]],[unit(4),[-18,22,-10]],[unit(5),[26,18,8]],[unit(6),[10,36,8]]],
-      [[unit(3),[6,28,2]],[unit(1),[18,24,2]],[unit(1),[0,24,6]],[unit(6),[10,36,8]],[unit(4),[-18,22,-10]],[unit(2),[-4,40,-2]]]);
-  };
-};
-
 machine2DRegistry['band-saw'] = (tool) => {
   const k = machine2DKit;
   const motion = (s) => {
     const p = s.progress, i = s.step;
     const t = (a,b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
-    s.angle = -26 * (1 - t(.48, .85)) - 26 * t(.88, .96);
+    s.angle = -20 * (1 - t(.48, .85)) - 20 * t(.88, .96);
     s.stopOpen = i >= 2;
     s.cue = [s.fault?'⚠ 粗齿打齿崩刃':'细齿 ≥ 3 齿咬合','托料轻贴定长挡尺','快夹锁紧 · 翻开挡尺',
       '合罩启动 · 接近管顶','液压缓降锯切','停稳抬弓 · 复测长度'][i];
@@ -65,7 +53,8 @@ machine2DRegistry['band-saw'] = (tool) => {
       k.part('tube',k.rect(344,230,224,22,'moving')+k.circle(568,241,11,'paper'))+
       k.part('stopBar',k.line('M588 214v48','reference')+k.rect(584,210,16,8,'grip'))],
     ['铰接锯弓与双锯轮',126,96,274,172,
-      k.part('bow',k.rect(226,162,380,68,'steel')+k.circle(268,196,34,'paper')+k.circle(564,196,34,'paper')+
+      k.part('bow',k.rect(226,162,380,68,'steel')+k.rect(236,144,360,16,'guide')+
+        k.circle(268,196,34,'paper')+k.circle(564,196,34,'paper')+
         k.line('M268 162H564M268 230H564','moving'))],
     ['双金属锯条与导向',460,392,462,228,
       k.rect(396,214,18,24,'grip')+k.rect(510,214,18,24,'grip')+
@@ -75,8 +64,7 @@ machine2DRegistry['band-saw'] = (tool) => {
       k.line('M244 272l36-52','guide')+k.rect(246,242,20,30,'moving')],
     ['冷却泵与控制盒',796,392,654,308,
       k.rect(624,282,42,46,'paper')+k.circle(645,296,7,'moving')+k.circle(645,314,7,'ruby-ball')],
-    ['锯条防护罩',460,44,462,148,
-      k.rect(236,144,360,18,'guide')]
+    ['锯条防护罩',460,44,462,148,'']
   ], proc, 'G4028 卧式带锯床 · 选齿与缓降示意');
   const seek = (s) => {
     k.write('readout', s.cue);

@@ -11650,6 +11650,10 @@ setMenu(false);
 setTheme(storeGet('theme', 'light'));
 setAccent(storeGet('accent', 'cinnabar'));
 bindLocalPdfInput();
+const seenInst = new Set(searchIndex.filter(x => x[0].startsWith('instruments/')).map(x => x[0]));
+searchIndex[0][3] = `${instruments.length} 大仪器 · 10:1 量具选型`;
+for (const t of instruments) if (!seenInst.has('instruments/' + t.id))
+searchIndex.push(['instruments/' + t.id, t.name, t.kind === 'machine' ? '车间加工' : '量具动画', t.task, t.keywords, t.id.replaceAll('-', ' ')]);
 }
 function render() {
 setMenu(false);
