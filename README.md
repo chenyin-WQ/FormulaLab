@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v59
+# 方程式工坊 · Formula Lab v60
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v60 · 复材夹层 SES 三点弯与真空袋工艺专项工作台 `composites.html`
+
+- 新增专项工程工作台 [复材夹层实战 `composites.html`](./site/composites.html)（保持主 12 项 `.lab-bar` 零膨胀），内置 **单体壳侧防撞夹层（T700 + 20 mm 铝蜂窝）** 与 **空动主翼/端板夹层（T300 + 10 mm PMI）** 两套预设，串起 5 关：`三点弯 EI 等效 → 对称铺层与防翘曲检查 → 芯材剪切校核 → 真空袋负压与树脂配比 → 三点弯/预埋拉拔试件双人签核（JSON/CSV + fl_lab_relay_v1.composites）`。
+- `M6.1.1`、`#home` 路线 02、`#study` 与 `Ctrl+K` 直达；新增 [qa/composites60.py](./qa/composites60.py) 并入 `qa/run_all.py`（19/19 套件一次全绿）。主离线单文件现 **`4,459,874` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v59 · `#study` 十二大工程实验室本机实时进度总览卡
 

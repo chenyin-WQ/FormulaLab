@@ -10922,6 +10922,7 @@ return `
  <a href="#series"><span>${Object.keys(seriesWorkflows).length} 大专题 · 查看学习进度</span>${icon('arrow-right', 14)}</a>
  <a href="#series/chassis"><span>专题：车架设计全流程（${seriesWorkflows.chassis.videos.length} 视频 · 8 阶段动画）</span>${icon('arrow-right', 14)}</a>
  <a href="#calc/2"><span>工具：悬架偏频 + 经验标尺</span>${icon('arrow-right', 14)}</a>
+ <a href="composites.html" target="_blank" rel="noopener"><span>专项 · 复材夹层 SES 与工艺 ↗</span>${icon('arrow-right', 14)}</a>
  </div>
  </div>
  <div class="route-card">
@@ -12649,7 +12650,7 @@ const tasks42=[
 ];
 const dest42=k=>k.includes('.html')?`href="${k}" target="_blank" rel="noopener"`:`href="#${k}"`;
 function path42(){
-return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a><a href="evpack.html" target="_blank" rel="noopener">实训 · 电车三电与高压安全回路 ↗</a><a href="aero.html" target="_blank" rel="noopener">实训 · 空气动力学与规则包络 ↗</a><a href="brake.html" target="_blank" rel="noopener">实训 · 制动液压与抱死车检 ↗</a><a href="powertrain.html" target="_blank" rel="noopener">实训 · 动力齿比与冷却热平衡 ↗</a><a href="testing.html" target="_blank" rel="noopener">实训 · 赛道动态计分与胎温诊断 ↗</a><a href="static.html" target="_blank" rel="noopener">实训 · 静态三赛与千分策略 ↗</a></div>';
+return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a><a href="evpack.html" target="_blank" rel="noopener">实训 · 电车三电与高压安全回路 ↗</a><a href="aero.html" target="_blank" rel="noopener">实训 · 空气动力学与规则包络 ↗</a><a href="brake.html" target="_blank" rel="noopener">实训 · 制动液压与抱死车检 ↗</a><a href="powertrain.html" target="_blank" rel="noopener">实训 · 动力齿比与冷却热平衡 ↗</a><a href="testing.html" target="_blank" rel="noopener">实训 · 赛道动态计分与胎温诊断 ↗</a><a href="static.html" target="_blank" rel="noopener">实训 · 静态三赛与千分策略 ↗</a><a href="composites.html" target="_blank" rel="noopener">专项 · 复材夹层 SES 与工艺 ↗</a></div>';
 }
 const nodes42=[
 ['layout.html','车架总布置','设计车架 车架设计 车架总布置 空间布置 车架入门','先定位 59 根教学中心线，再定车手和踏板'],
@@ -12711,7 +12712,8 @@ searchIndex.push(
 ['brake.html','制动液压与抱死车检','工程实训','I-曲线、平衡杆双主缸、四轮抱死与盘温升','制动 液压 平衡杆 主缸 卡钳 抱死 I曲线 BSPD T7.1'],
 ['powertrain.html','动力齿比与冷却热平衡','工程实训','95–130 km/h 极速窗、75 m 加速、散热器热平衡与 CV/EV 红线','动力 传动 齿比 加速 75m 冷却 散热器 限流阀 20mm 噪声 110dB 链条'],
 ['testing.html','赛道测试与动态计分','工程实训','动态赛计分、G-G 附着圆、耐久换手与三点胎温诊断','赛道测试 动态计分 GG图 附着圆 八字绕环 胎温 耐久效率 DOO 罚时'],
-['static.html','静态三赛与千分策略','工程实训','设计 150、成本迟交 100、商业盈亏 75 与 1000 分总策略','静态 设计答辩 成本 BOM 迟交扣分 A8.3 商业答辩 盈亏平衡 千分策略']
+['static.html','静态三赛与千分策略','工程实训','设计 150、成本迟交 100、商业盈亏 75 与 1000 分总策略','静态 设计答辩 成本 BOM 迟交扣分 A8.3 商业答辩 盈亏平衡 千分策略'],
+['composites.html','复材夹层 SES 与真空袋工艺','工程专项','三点弯 EI 等效、对称铺层、芯材剪切与树脂配比','复材 碳纤维 蜂窝 单体壳 三点弯 SES 铺层 真空袋 树脂']
 );
 let hubTransfer=null;
 const hubFields=[
@@ -13628,6 +13630,7 @@ examDesignPaths["CV1.1.1"]=[["燃料类型和进气路径","核对汽油限流�
 examDesignPaths["CV2.1.1"]=[["怠速和指定转速噪声","对照两档限值调整消声器","按规定测点实测并记录最高读数"],[["powertrain.html","动力冷却实战"]]];
 for(const id of ["D6.4.1","D8.18.1"]) examDesignPaths[id][1].push(["testing.html","赛道测试实战"]);
 examDesignPaths["S1.1"]=[["油电组静态三项分值和文件期限","从千分目标倒推动态赛所需得分","核对实测证据、成本清单和盈亏假设"],[["static.html","静态总分实战"]]];
+examDesignPaths["M6.1.1"]=[["侵入检测圆盘与基本结构边界","检查单体壳侧壁布置与夹层刚度","分别记录几何检查和三点弯试验结果"],[["composites.html","复材夹层实战"]]];
 const examChapterLogic={"A":["资格→报名→文件与抗议","先确认参赛类别，再找必须提交的证据与期限。"],"TL":["车轮→静态边界→运动包络","通过静态检查不等于满舵或跳动时不碰撞。"],"TS":["车手定位→保护空间→结构管件→验收","先保护谁，再按受力和用途分管；每个几何结果需要实测。"],"TT":["制动安全→空套尺寸→设备紧固","安全红线优先，性能算例不能替代车检。"],"M":["选择认证路线→功能等效→证明","替代不等于降低标准。"],"CV":["选动力燃料→进排气供油→熄火和噪声","先核车型及燃料专门限制。"],"EV":["系统边界→电池与电气保护→失效断开","先确认安全状态，再验证功能。"],"AV":["电车共通要求→无人状态→EBS与场地","先确保安全，再判断转换与比赛操作。"],"S":["准备证据→车检→用数据答辩","每个设计选择要能说出原理、数量和验证。"],"D":["组别/项目→有效计时与罚时→得分资格","先确定是否完赛、组别和口径，再按公式算。"]};
 function examPathLink(id){return '#exam/'+examChapterOf(id).id+'/'+id}
 function examRuleReturn(route){

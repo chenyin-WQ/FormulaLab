@@ -1,0 +1,383 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复材夹层实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:19px;stroke-width:3px}
+#symLayup{width:100%;font-size:14px;margin:8px 0 16px}
+.stage-0{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stage-0 label{margin:0;font-size:14px}
+.stage-0 output{display:block;float:none}
+.stage-0 button{grid-column:1/-1}
+.docs{display:grid;grid-template-columns:1fr 1fr}
+.docs input{display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:6px}
+input[type=text]{width:100%;margin-top:4px}
+input[type=text]{height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="index.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="layout.html">总布置</a><a href="review.html">评审总控</a><a href="partflow.html">零件实战</a><a href="aero.html">空动套件</a><a href="composites.html" aria-current="page">复材夹层</a></div>
+<h1>复材夹层 <small>/ SES 三点弯与真空袋工艺</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FSAE / FS Rules 2026 教学估算模型，不替代官方 SES 表格、物理三点弯试验曲线与树脂工艺说明书。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const compSteps=['01 三点弯 EI 等效','02 对称铺层检查','03 芯材剪切校核','04 真空袋与配比','05 试件与签核'];
+const compLayups={
+ sym_qi:['[0/45/-45/90]s 准各向同性对称',true],
+ sym_090:['[0/90/0]s 正交对称',true],
+ asym:['[0/0/45/90] 非对称反例',false]
+};
+const compPresets={
+ compMono:{
+  name:'单体壳侧防撞夹层',sub:'T700 + 20 mm 铝蜂窝 · 目标 ≥ 1.702e9 N·mm²',eiTarget:1.702e9,
+  defaults:{pliesPerSide:4,plyMm:0.22,efGpa:70,coreMm:20,widthMm:275,symLayup:'sym_qi',
+   loadN:12000,spanMm:400,coreTauMpa:2.2,dryFabricG:650,vfPct:55,vacKpa:92,cureTempC:85}
+ },
+ compWing:{
+  name:'空动主翼/端板夹层',sub:'T300 + 10 mm PMI 泡沫 · 目标 ≥ 3.00e8 N·mm²',eiTarget:3e8,
+  defaults:{pliesPerSide:3,plyMm:0.20,efGpa:58,coreMm:10,widthMm:250,symLayup:'sym_090',
+   loadN:2800,spanMm:400,coreTauMpa:1.5,dryFabricG:320,vfPct:52,vacKpa:90,cureTempC:70}
+ }
+};
+
+function validCompCode(v){
+ return typeof v==='string'&&/^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+function evaluateComp(s,eiTarget){
+ const tf=s.pliesPerSide*s.plyMm;
+ const ei=s.efGpa*1000*s.widthMm*tf*(s.coreMm+tf)**2/2;
+ const eiRatio=ei/eiTarget;
+ const symOk=!!compLayups[s.symLayup]?.[1];
+ const tauMpa=s.loadN/(2*s.widthMm*(s.coreMm+tf));
+ const resinMassG=s.dryFabricG*((100-s.vfPct)/s.vfPct)*(1.15/1.75);
+ const s0Checks=[ei>=eiTarget],s1Checks=[symOk],s2Checks=[tauMpa<=s.coreTauMpa];
+ const s3Checks=[s.vfPct>=45&&s.vfPct<=62,s.vacKpa>=85];
+ const s4Checks=[!!s.chkBend,!!s.chkInsert];
+ const stages=[s0Checks,s1Checks,s2Checks,s3Checks,s4Checks].map(checks=>checks.every(Boolean));
+ return {tf,ei,eiRatio,symOk,tauMpa,resinMassG,s0Checks,s1Checks,s2Checks,s3Checks,s4Checks,stages};
+}
+
+function drawCompView(s,r,eiTarget,step){
+ const ink='var(--ink)',accent='var(--act)',line='var(--line)',good='var(--good)',bad='var(--bad)';
+ const color=r.stages[step]?good:bad;
+ const label=(x,y,value,fill=ink,anchor='start')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" style="fill:${fill}">${value}</text>`;
+ const rect=(x,y,w,h,fill)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${fill}"/>`;
+ const path=(d,stroke=ink,width=3)=>`<path d="${d}" stroke="${stroke}" stroke-width="${width}" fill="none"/>`;
+ function meter(value,limit,left,right){
+  const scale=780/(1.1*Math.max(value,limit)),x=40+limit*scale;
+  return label(40,260,left,color)+label(820,260,right,ink,'end')+
+   rect(40,283,780,22,line)+rect(40,283,value*scale,22,color)+path(`M${x} 272v44`);
+ }
+ let body='';
+ if(step===0){
+  const h=50+2*s.coreMm,t=8+4*r.tf,y=133-h/2;
+  const cells=s.coreType==='foam'?'<circle cx="8" cy="7" r="3"/><circle cx="23" cy="16" r="4"/>':
+   '<path d="M0 10L6 0H18L24 10L18 20H6ZM24 10H36"/>';
+  body=`<defs><pattern id="cells" width="36" height="20" patternUnits="userSpaceOnUse" stroke="${accent}" fill="none">${cells}</pattern></defs>`+
+   label(40,52,'夹层截面 · 宽 '+s.widthMm+' mm')+rect(40,y-t,460,t,ink)+rect(40,y,460,h,'url(#cells)')+rect(40,y+h,460,t,ink)+
+   label(545,100,`单侧碳纤维 ${r.tf.toFixed(2)} mm`)+label(545,145,`${s.coreType==='foam'?'PMI 泡沫':'铝蜂窝'} ${s.coreMm} mm`,accent)+
+   label(545,190,`目标达成率 ${(100*r.eiRatio).toFixed(1)}%`,color)+meter(r.ei,eiTarget,`EI ${r.ei.toExponential(3)} N·mm²`,`目标 ${eiTarget.toExponential(3)} N·mm²`);
+ }else if(step===1){
+  const half=s.symLayup==='sym_090'?[0,90,0]:[0,45,-45,90];
+  const angles=r.symOk?[...half,...half.slice().reverse()]:[0,0,45,90];
+  body=label(40,52,'铺层方向示例 · 从上至下')+label(540,52,'中面对称性');
+  angles.forEach((angle,i)=>{
+   const y=83+(i+.5-angles.length/2)*31+110;
+   body+=label(108,y+6,angle+'°',ink,'end')+rect(130,y-12,330,24,line);
+   for(let x=148;x<460;x+=30)body+=`<g transform="translate(${x} ${y}) rotate(${-angle})">${path('M-10 0H10',accent,3)}</g>`;
+  });
+  body+=path('M40 193H490',color,2)+(r.symOk?
+   path('M640 151v-20a30 30 0 0 1 60 0v20M621 151h98v64h-98zM650 180l15 14 25-29',good,7):
+   path('M545 208Q695 240 768 107M726 118L768 107L773 150',bad,7))+
+   label(670,268,r.symOk?'对称 · 镜像配对':'非对称 · 翘曲风险',color,'middle');
+ }else if(step===2){
+  const a=s.spanMm*.55;
+  body=label(430,52,`F = ${s.loadN} N`,accent,'middle')+path('M430 65V119M416 104L430 119L444 104',accent,5)+
+   rect(70,128,720,30,ink)+rect(70,135,720,16,line)+label(430,211,`支承跨距 ${s.spanMm} mm`,ink,'middle')+
+   meter(r.tauMpa,s.coreTauMpa,`τ = ${r.tauMpa.toFixed(3)} MPa`,`许用 ${s.coreTauMpa} MPa`);
+  for(const x of [430-a,430+a])body+=path(`M${x} 160l-19 32h38zM${x-28} 201h56`);
+ }else if(step===3){
+  const mass=r.resinMassG+s.dryFabricG,w=410*s.dryFabricG/mass;
+  const point=(v,radius)=>[680-radius*Math.cos(Math.PI*v/100),224-radius*Math.sin(Math.PI*v/100)].join(' ');
+  body=label(40,54,'浸渍用料 · 质量占比')+label(680,54,'真空压差',ink,'middle')+
+   rect(40,129,410,42,line)+rect(40,129,w,42,accent)+label(40,105,`干布 ${s.dryFabricG} g`,accent)+
+   label(450,208,`树脂 ${r.resinMassG.toFixed(1)} g`,ink,'end')+label(40,285,`合计 ${mass.toFixed(1)} g`)+
+   path('M550 224A130 130 0 0 1 810 224',line,16)+path(`M${point(85,130)}A130 130 0 0 1 810 224`,good,16)+
+   path(`M${point(85,112)}L${point(85,148)}`)+path(`M680 224L${point(s.vacKpa,106)}`,s.vacKpa>=85?good:bad,6)+
+   label(680,267,`${s.vacKpa} kPa`,ink,'middle')+label(680,312,'最低 85 kPa',good,'middle');
+ }else{
+  body=label(50,57,'试件类别')+label(480,57,'验证项目')+label(800,57,'准备状态',ink,'end');
+  ['三点弯样件','预埋件拉拔样件'].forEach((name,i)=>{
+   const y=146+i*108,ok=r.s4Checks[i];
+   body+=path(`M40 ${y-57}H820`,line,2)+rect(50,y-20,102,26,line)+rect(50,y-22,102,5,ink)+rect(50,y+4,102,5,ink)+
+    (i?rect(94,y-38,14,42,accent):path(`M101 ${y-48}v20m-9-9l9 9 9-9`,accent))+
+    label(182,y,name)+label(480,y,i?'拉拔载荷':'载荷与挠度')+label(800,y,ok?'已核对':'待核对',ok?good:bad,'end');
+  });
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${compSteps[step]}">${body}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...compPresets[id].defaults,coreType:id==='compWing'?'foam':'honeycomb',chkBend:false,chkInsert:false,code:'',owner:'',reviewer:''});
+ let presetId='compMono',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const docs=[['chkBend','三点弯样件'],['chkInsert','预埋件拉拔样件']];
+ const rules=[
+  '两侧面板承担拉压。面板中心距增大，EI 按中心距的平方增大。此处忽略芯材自身的弯曲刚度。',
+  '从中面向两侧逐层核对角度。后缀 s 表示镜像铺层。方向示例独立于第一关的厚度输入，不自动换算模量。',
+  '跨中加载时，两支座各承担一半载荷。平均剪应力 τ = F / [2b(h芯 + t面)]。跨距影响弯矩，本式只校核剪切。',
+  '从模具向外铺放湿层、脱模布、隔离膜、透气毡和真空袋，封边后检漏。估算采用树脂与纤维密度 1.15 和 1.75 g/cm³，未计损耗。固化温度仅作记录。',
+  '核对两类试件与实际铺层、芯材和固化批次是否一致。五关通过后由两人签核，参数变更后请重新核对。'
+ ];
+ const sliders=[
+  [['pliesPerSide','单侧层数',1,12,1],['plyMm','单层厚 / mm',.1,.4,.01],['efGpa','面板模量 / GPa',20,140,1],
+   ['coreMm','芯厚 / mm',3,35,1],['widthMm','试件宽 / mm',100,500,5]],[],
+  [['loadN','跨中载荷 / N',100,40000,100],['spanMm','跨距 / mm',200,600,5],['coreTauMpa','芯材许用剪应力 / MPa',.1,5,.1]],
+  [['dryFabricG','干布质量 / g',50,2000,10],['vfPct','纤维体积分数 / %',30,75,1],['vacKpa','真空压差 / kPa',0,100,1],['cureTempC','固化温度 / °C',20,180,1]],[]
+ ];
+ const demos=[
+  ['demoEiFault','薄面板与薄芯',{pliesPerSide:1,coreMm:5}],
+  ['demoSymFault','非对称铺层',{symLayup:'asym'}],
+  ['demoShearFault','芯材剪切超限',{loadN:30000,coreTauMpa:.4}],
+  ['demoVacFault','漏气与富树脂',{vacKpa:55,vfPct:35}]
+ ];
+ const previous=[];
+ const plan=()=>evaluateComp(s,compPresets[presetId].eiTarget);
+ function controls(){
+  let html=sliders[step].map(([id,name,min,max,inc])=>
+   `<label>${name} · <output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+  if(step===1)html='<label>铺层顺序<select id="symLayup">'+Object.entries(compLayups).map(([id,[name]])=>
+   `<option value="${id}">${name}</option>`).join('')+'</select></label>';
+  if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+  return `<div class="docs">${docs.map(([k,name])=>`<label><input type="checkbox" id="${k}">${name}</label>`).join('')}</div><div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+   ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+   <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+   <small id="receipt" role="status"></small>`;
+ }
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validCompCode(s[k]))&&s.owner!==s.reviewer;
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validCompCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=plan();
+  if(!valid(r)) return;
+  const report={presetId,eiTarget:compPresets[presetId].eiTarget,...s,...r};
+  saveRelay('composites',report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`COMP-PRECHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function update(){
+  const r=plan();
+  el('diagram').innerHTML=drawCompView(s,r,compPresets[presetId].eiTarget,step);
+  for(const [k] of sliders[step]) el(k+'Val').textContent=+s[k].toFixed(2);
+  const reasons=[
+   ['EI 低于目标'],['铺层不对称'],['芯材剪应力超过许用值'],
+   ['纤维体积分数应为 45%–62%','真空压差低于 85 kPa'],['三点弯样件待核对','预埋件拉拔样件待核对']
+  ];
+  const checks=[r.s0Checks,r.s1Checks,r.s2Checks,r.s3Checks,r.s4Checks][step];
+  const failures=reasons[step].filter((_,i)=>checks[i]===false);
+  const status=el('status');
+  status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+  status.textContent=failures.length?'红线 · '+failures.join('，'):'通过 · '+compSteps[step];
+  el('detail').textContent=[
+   `单侧厚度 ${r.tf.toFixed(2)} mm · EI 为目标的 ${r.eiRatio.toFixed(2)} 倍`,
+   compLayups[s.symLayup][0],
+   `支座反力各 ${s.loadN/2} N · 剪应力 ${r.tauMpa.toFixed(3)} MPa`,
+   `干布 ${s.dryFabricG} g · 树脂 ${r.resinMassG.toFixed(1)} g · 真空压差 ${s.vacKpa} kPa`,
+   compPresets[presetId].name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+  ][step];
+  if(step<4) el(demos[step][0]).textContent=previous[step]?'恢复演示前参数':'演示'+demos[step][1];
+  if(step===4){
+   el('summary').innerHTML=compSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+   validate(r);
+  }
+ }
+ function render(){
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${compSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="index.html#exam/M/M6.1.1">侵入检测</a><a href="index.html#series/chassis">车架专题</a><a href="aero.html">空动套件</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  function change(k,value){
+   s[k]=value;
+   if(k in demos[step][2])previous[step]=null;
+   update();
+  }
+  for(const [k] of sliders[step]) el(k).oninput=()=>change(k,+el(k).value);
+  if(step===1){
+   el('symLayup').value=s.symLayup;
+   el('symLayup').onchange=()=>change('symLayup',el('symLayup').value);
+  }
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   if(previous[step]){
+    Object.assign(s,previous[step]);
+    previous[step]=null;
+   }else{
+    const fault=demos[step][2];
+    previous[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  if(step===4){
+   for(const [k] of docs){
+    el(k).checked=!!s[k];
+    el(k).onchange=()=>{s[k]=el(k).checked;update()};
+   }
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(plan())};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().composites;
+   update();
+   if(validCompCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }else update();
+ }
+ el('presets').innerHTML=Object.entries(compPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=compSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  previous.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>
