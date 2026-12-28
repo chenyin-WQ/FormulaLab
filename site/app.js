@@ -7352,8 +7352,9 @@ el.style.setProperty('--angle',Math.atan2(ay-top,ax-left)+'rad');
 });
 }
 let projection,down;
-function pick(e) {
-if(state.process || !projection || !down || Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>4) return;
+let xray=false,hoverPart=null,lastHover=0;
+function hitPart(e) {
+if(!projection) return;
 const r=canvas.getBoundingClientRect(), x=2*(e.clientX-r.left)/r.width-1, y=1-2*(e.clientY-r.top)/r.height;
 let depth=Infinity,part;
 for(const g of model.groups) if(g.visible) for(const item of g.items) {
@@ -7374,7 +7375,18 @@ const z=u*a.z+w*b.z+(1-u-w)*c.z;
 if(z<depth) { depth=z;part=g.part;}
 }
 }
+return part;
+}
+function pick(e) {
+if(state.process || !down || Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>4) return;
+const part=hitPart(e);
 if(part!=null) options.onPart(part);
+}
+function setHover(part) {
+if(hoverPart===part) return;
+hoverPart=part;
+canvas.style.cursor=part!=null?'pointer':'';
+request();
 }
 function render(now) {
 frame=0;
@@ -7403,10 +7415,13 @@ for(const g of model.groups) {
 if(!g.visible) continue;
 g.world=new DOMMatrix().translateSelf(...g.explodeVec.map(v=>v*explode)).multiplySelf(g.matrix);
 const mv=rotation.multiply(g.world);
+const fade=xray && (state.process ? g.part===0 :g.part!==state.part);
 for(const item of g.items) {
 item.mv=mv.multiply(item.matrix);
 item.highlight=state.chosen===g.part && state.chosen!=null ? .5 :g.highlight || item.material.highlight || 0;
-(item.material.opacity<1?glass:solid).push(item);
+if(!state.process && hoverPart!=null && hoverPart===g.part) item.highlight+=.15;
+item.alpha=fade?Math.min(item.material.opacity??1,.22):undefined;
+(fade || item.material.opacity<1?glass:solid).push(item);
 if(g.skipFit) continue;
 for(const corner of item.bounds) {
 const p=g.world.transformPoint(corner);
@@ -7452,7 +7467,7 @@ function shade(item,view=item.mv) {
 const {color,metal=.4,rough=.4,emissive=0,opacity=1}=item.material;
 matrix(studio.modelView,view);
 gl.uniform3fv(studio.color,color);
-gl.uniform4f(studio.material,metal,rough,emissive,opacity);
+gl.uniform4f(studio.material,metal,rough,emissive,item.alpha??opacity);
 gl.uniform1f(studio.highlight,item.highlight);
 draw(item);
 }
@@ -7492,8 +7507,8 @@ const transparent=[];
 for(const g of model.groups) if(g.visible && !g.skipDetail && detail.parts.includes(g.part)) {
 for(const item of g.items) {
 const mv=inset?inset.multiply(item.mv):item.mv;
-if(item.material.opacity===1) shade(item,mv);
-else if(detail.glass) transparent.push({...item,mv});
+if((item.alpha??item.material.opacity??1)===1) shade(item,mv);
+else if(detail.glass || item.alpha!=null) transparent.push({...item,mv});
 }
 }
 translucent(transparent);
@@ -7509,19 +7524,23 @@ camera=a==null ? null :[a%360,clamp(b,-78,78),clamp(d,minDist,maxDist)];
 request();
 }
 function setView(view) {
-camera=null;
-[yaw,pitch]=({iso,front:[0,0],top:[0,78]})[view]||iso;
-dist=1;
-request();
+const [a,b]=({iso,front:[0,0],top:[0,78]})[view]||iso;
+setCamera(a,b,1);
 }
 function zoom(factor) { camera=null;options.onOrbit?.();dist=clamp(dist*factor,minDist,maxDist);request();}
+listen(canvas,'pointerleave',()=>setHover(null));
 listen(canvas,'pointerdown',e=>{
+setHover(null);
 if(e.button!==0 || drag) return;
 canvas.setPointerCapture(e.pointerId);
 down=drag=e;
 });
 listen(canvas,'click',pick);
 listen(canvas,'pointermove',e=>{
+if(!drag && state.process===false && e.timeStamp-lastHover>=50) {
+lastHover=e.timeStamp;
+setHover(hitPart(e)??null);
+}
 if(drag?.pointerId!==e.pointerId) return;
 camera=null;
 yaw=(yaw+(e.clientX-drag.clientX)*.48)%360;
@@ -7540,7 +7559,7 @@ resize=new ResizeObserver(request);
 resize.observe(canvas);
 theme=new MutationObserver(request);
 theme.observe(root,{attributes:true,attributeFilter:['data-theme','data-motion']});
-return {destroy,setView,setCamera,zoom,setExplode(value){goal=clamp(value,0,1);request();},update(next){state=next;request();}};
+return {destroy,setView,setCamera,zoom,setXray(on){xray=!!on;request();},setExplode(value){goal=clamp(value,0,1);request();},update(next){if(next.process) setHover(null);state=next;request();}};
 }
 function machineMotion(s,mill) {
 const {progress:p,step:i,fault}=s;
@@ -9697,6 +9716,7 @@ return `<div class="wrap page-wrap instrument-lab" data-tool="${t.id}" data-kind
  <button data-cad-view="front" aria-pressed="false">正视</button>
  <button data-cad-view="top" aria-pressed="false">俯视</button>
  <button data-explode aria-pressed="false">爆炸拆解</button>
+ <button data-xray aria-pressed="false">透视解剖</button>
  <button data-zoom="0.8" aria-label="放大模型">＋</button>
  <button data-zoom="1.25" aria-label="缩小模型">－</button>
  <span>拖拽 360° 旋转 · 滚轮缩放</span>
@@ -9978,7 +9998,7 @@ const lab = $('.instrument-lab');
 const tool = instruments.find(t=>t.id===lab.dataset.tool);
 const drawing = (machine2DRegistry[tool.id] || instrumentDrawings[tool.id])(tool);
 const input = $('.il-range input'),force = $('.il-force');
-const stage=$('.il-stage-3d'),bar=$('.cad3d-bar'),explode=$('[data-explode]');
+const stage=$('.il-stage-3d'),bar=$('.cad3d-bar'),explode=$('[data-explode]'),xray=$('[data-xray]');
 let viewer,state,chosen;
 const meterZoom={'bore-gauge':.89,'dial-indicator':.73};
 const wide=[-24,18,1],close=[-9,9,Math.max(meterZoom[tool.id]||0,innerWidth<600 ? .73:.57)];
@@ -10004,6 +10024,7 @@ state.camera=null;
 }
 function switchView(is3D) {
 for(const b of lab.querySelectorAll('[data-il-view]')) b.setAttribute('aria-pressed',(b.dataset.ilView==='3d')===is3D);
+if(!is3D || !viewer) xray.setAttribute('aria-pressed','false');
 stage.hidden=!is3D;
 $('.il-scroll').hidden=$('.il-zoom').hidden=is3D;
 if(!is3D) {
@@ -10150,6 +10171,8 @@ if (force.disabled) force.setAttribute('aria-pressed','false');
 const pressure = force?.getAttribute('aria-pressed')==='true';
 const sample=gaugePose(tool.id,v,mode,pressure,demo,fault);
 sample.chosen=chosen;
+sample.part=chosen??0;
+sample.process=false;
 const [reading,formula] = drawing.update(v,mode,pressure,sample);
 syncModel(sample,demo!=null && followGauge?(demo<.15 || demo>=.97?wide:close):null);
 $('.il-plate strong').textContent = reading;
@@ -10175,10 +10198,11 @@ else if (b.dataset.cadView) {
 releaseCamera();
 markView(b.dataset.cadView);
 viewer.setView(b.dataset.cadView);
-} else if (b===explode) {
+} else if (b===explode || b===xray) {
 const on=b.getAttribute('aria-pressed')!=='true';
 b.setAttribute('aria-pressed',on);
-viewer.setExplode(Number(on));
+if(b===xray) viewer.setXray(on);
+else viewer.setExplode(Number(on));
 } else if (b.dataset.zoom) viewer.zoom(+b.dataset.zoom);
 else if (b.matches('[data-case],[data-mode]')) {
 for (const sibling of b.parentElement.children) sibling.setAttribute('aria-pressed',sibling===b);
@@ -10890,6 +10914,8 @@ return `
  <div class="route-links">
  <a href="#study"><span>五项设计任务 · 从依据到验收</span>${icon('arrow-right', 14)}</a>
  <a href="layout.html"  target="_blank" rel="noopener"><span>实训 · 车架总布置 ↗</span>${icon('arrow-right', 14)}</a>
+ <a href="suspension.html" target="_blank" rel="noopener"><span>双叉臂硬点与选簧 ↗</span>${icon('arrow-right', 14)}</a>
+ <a href="review.html" target="_blank" rel="noopener"><span>跨组设计评审与交接 ↗</span>${icon('arrow-right', 14)}</a>
  <a href="#study/sections/design"><span>实训 · 侧防撞直杆选型与校核</span>${icon('arrow-right', 14)}</a>
  <a href="#study/brake"><span>实训 · 制动时前轴增载多少</span>${icon('arrow-right', 14)}</a>
  <a href="#series/suspension"><span>专题：轮胎与双叉臂悬架（14 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
@@ -12617,7 +12643,7 @@ const tasks42=[
 ];
 const dest42=k=>k.includes('.html')?`href="${k}" target="_blank" rel="noopener"`:`href="#${k}"`;
 function path42(){
-return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><p class="kentry">汇总本轮文件，核对同车假设与实测证据 → <a href="review.html" target="_blank" rel="noopener">设计评审与交接 ↗</a></p>';
+return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a></div>';
 }
 const nodes42=[
 ['layout.html','车架总布置','设计车架 车架设计 车架总布置 空间布置 车架入门','先定位 59 根教学中心线，再定车手和踏板'],

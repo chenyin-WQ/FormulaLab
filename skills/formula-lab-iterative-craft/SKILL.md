@@ -51,11 +51,12 @@ description: >-
   - 若当波已完成编码：在本地独立跑构建、QA 与视觉验收；全部通过则更新文档、提交并推送。
   - 若当波处于半成品状态或 QA 未通过：立即保存补丁或回退至上一绿点，确保 `main` 分支与离线 HTML **任何时刻打开都是完整可用的成品**。
 
-### 9. Token 物超所值铁律（v4.5 RealView 高质零读流水线：目标 ~6K–9K/台）
-- **零读文件拆分**：新增机床拆为两文件——由主控零 Codex Token 预置并实测通过的 `<id>.meta2d.js`（完整元数据 + 动画 2D 蓝图，存于 `scripts/scaffolds/`）与由 Codex **纯新建、零读入**的 `<id>.3d.js`（仅 `machine3DRegistry`）。**严禁 Codex 读取任何 `.meta2d.js` 或 `> 30 KB` 单体文件**。
-- **RealView 渲染底座 + 倒角超装配**：引擎内建 **`2048×2048` 真实地面投射阴影 + 抗锯齿 CAD 地板网格 + 铸铁橘皮微法线 + 三灯箱拉丝钢高光 + 机加倒角棱边反光 + 菲涅尔玻璃护罩**；3D 优先调用 `ctx.cad`、`ctx.prefab`（含 `beacon` 三色报警灯、`gauge` 液压表、倒角 `buttonBox`/`cncPanel`）与 `ctx.emit`（含 `'cb'` 倒角块）。
-- **2 轮执行 + `--ephemeral --effort medium` + 高门槛质量门禁**：模板化 3D 扩充采用 `run_codex.py --effort medium`（内建 `--ephemeral`）配合 `< 2.6 KB` 零读 Spec，2 轮跑通 `python scripts/snap_machine.py`（硬卡死 **`meshes >= 55`、`colors >= 70`、`fill 0.08–0.88`、居中 `bbox`、`front_vs_iso > 20`、`act_vs_iso > 25`、`fault_px > 15`、`svg_clean` 零重叠、4 主题 AA+、搜索、390px 零溢出**）。Codex **零读图**；主控外部逐张目检 `1200×640` 五视图联系表并做零 Token 精修兜底 + 全量 `qa/verify.py`。
-- **先核真机再建模**：新机床开工前由主控在 Spec 中定死核心朝向、关键坐标与故障对照，`--effort high` 仅用于底层引擎、着色器重构或复杂机械纠偏。
+### 9. Token 物超所值铁律（v5 极省 Token 零返工规范：目标 ~5K–8K/台）
+- **职责硬切分（Codex 零 Playwright 空转）**：Codex **只写核心代码、绝不在沙箱里找 Python/Playwright 或跑全量 `qa/`**；所有构建、`snap_machine.py`、`qa/run_all.py`、五视图联系表目检与微小瑕疵精修均由主控在外部执行，杜绝沙箱探测空转与双倍 QA 浪费。
+- **零读文件拆分 + 8 行防错黄金样本**：新增 3D 机床拆为 `<id>.meta2d.js`（主控预置并经 Chrome 实测）与 `<id>.3d.js`（Codex 纯新建零读入）。Spec 必附黄金 API 样本：**严禁写 `g.pos`/`g.rot`/`g.y`**，一律用 `g.matrix = ctx.pose(x,y,z,rxDeg,ryDeg,rzDeg)`（**全角度制**）；`focus(s, [[grp,[x,y,z]],...])` 传组对象；`model.detail.parts` 传数字索引数组。
+- **RealView 底座 + 高质量硬门禁**：引擎内建 **`2048×2048` 地面投影 + CAD 地板网格 + 铸铁橘皮微法线 + 三灯箱拉丝钢 + 倒角棱边反光 + 菲涅尔玻璃 + X-Ray 透视解剖/悬停高亮/平滑镜头**。`scripts/snap_machine.py` 硬卡死 **`meshes >= 100`、`colors >= 100`、`fill 0.08–0.88`、居中 `bbox`、`front_vs_iso > 20`、`act_vs_iso > 25`、`fault_px > 15`、`svg_clean` 零重叠、4 主题 AA+、390px 零溢出**。
+- **单文件防爆预案**：主离线包 `方程式工坊.html` 现逼近 `4.85 MB` 上限；后续大题库/新实验室一律走独立 `*.html` 子页，若需释放空间优先将 `exam-data.js`（`407.6 KB`）拆出至独立 `exam.html`。
+- **统一总入口 + 1 波 1 绿点**：收尾必跑 `python qa/run_all.py` 退出码 `0`（串联 `build` + `verify` + 全部 6 大子实验室测试）并提交推送，严禁跨十余版本堆积脏工作树。
 
 ---
 

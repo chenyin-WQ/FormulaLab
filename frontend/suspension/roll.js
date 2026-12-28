@@ -135,6 +135,7 @@ el('rollExport').onclick=()=>{
   假设:'局部小位移，无预载几何刚度、胎柔度或阻尼，车架刚性，两轴共用侧倾角。忽略气动、几何和非簧上转移、重力附加力矩及瞬态。无轮胎侧力预测。',
   来源:'原书 PDF 153–155，逐轮弹簧力矩求和。2026 FSC 最终版 PDF23 T2.4.1 仅核轮距比。',待核:{轮载实测:null,运动比曲线:null,防倾杆实测:null,轮胎侧向力:null,行程与干涉:null,稳定性:null,车检:null}};
  download('选簧与轮载-未实测.json',JSON.stringify(report,null,2),'application/json');
+ saveRelay('roll',report);
 };
 window.addEventListener('hashchange',()=>switchRoll(location.hash==='#roll'));
 switchRoll(location.hash==='#roll');

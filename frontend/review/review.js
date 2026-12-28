@@ -135,13 +135,29 @@ $('#files').onchange=async e=>{
  }catch{stage47(null,'拒绝载入。请用未改动的原始 JSON，检查版本、单位、数值与重复类型。原单未变。')}
  finally{busy=false;$('#files').disabled=$('#demo').disabled=false}
 };
+function relayDocs47(){
+ const data=readRelay(),docs=[];
+ for(const key of ['layout','wheel','all','hard','roll']){
+  if(!Object.hasOwn(data,key))continue;
+  try{
+   const doc=parse47(JSON.stringify(data[key]));
+   if(identify47(doc)===key)docs.push(doc);
+  }catch{}
+ }
+ return docs;
+}
+watchRelay($('#syncRelay47'),relayDocs47,docs=>{
+ if(busy)return;
+ if(dirty)return stage47(null,'请先记录或放弃当前修改。');
+ prepare47(docs);
+});
 $('#demo').onclick=()=>dirty?stage47(null,'请先记录或放弃当前修改。'):prepare47(demoDocs);
 $('#apply').onclick=()=>{
  if(!pending47||dirty||busy)return;
  project=pending47;slot=0;stage47(null,'已载入，未认定同车。');draw47();
 };
 $('#cancel').onclick=()=>stage47(null,'已取消，原单未变。');
-$('#theme').onchange=e=>document.body.className=e.target.value;
+initLabTheme();
 subjects47.forEach(([label],i)=>{
  const b=document.createElement('button');b.textContent=label;
  b.onclick=()=>{if(dirty)return text47('msg','请先记录或放弃本项修改。');slot=i;draw47()};

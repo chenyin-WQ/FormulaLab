@@ -654,6 +654,7 @@ function renderInstrumentsPage(activeId) {
             <button data-cad-view="front" aria-pressed="false">正视</button>
             <button data-cad-view="top" aria-pressed="false">俯视</button>
             <button data-explode aria-pressed="false">爆炸拆解</button>
+            <button data-xray aria-pressed="false">透视解剖</button>
             <button data-zoom="0.8" aria-label="放大模型">＋</button>
             <button data-zoom="1.25" aria-label="缩小模型">－</button>
             <span>拖拽 360° 旋转 · 滚轮缩放</span>
@@ -945,7 +946,7 @@ function mountInstrumentsLab(signal, reduced) {
   const tool = instruments.find(t=>t.id===lab.dataset.tool);
   const drawing = (machine2DRegistry[tool.id] || instrumentDrawings[tool.id])(tool);
   const input = $('.il-range input'), force = $('.il-force');
-  const stage=$('.il-stage-3d'), bar=$('.cad3d-bar'), explode=$('[data-explode]');
+  const stage=$('.il-stage-3d'), bar=$('.cad3d-bar'), explode=$('[data-explode]'), xray=$('[data-xray]');
   let viewer, state, chosen;
   const meterZoom={'bore-gauge':.89,'dial-indicator':.73};
   const wide=[-24,18,1],close=[-9,9,Math.max(meterZoom[tool.id]||0,innerWidth<600 ? .73:.57)];
@@ -971,6 +972,7 @@ function mountInstrumentsLab(signal, reduced) {
   }
   function switchView(is3D) {
     for(const b of lab.querySelectorAll('[data-il-view]')) b.setAttribute('aria-pressed',(b.dataset.ilView==='3d')===is3D);
+    if(!is3D || !viewer) xray.setAttribute('aria-pressed','false');
     stage.hidden=!is3D;
     $('.il-scroll').hidden=$('.il-zoom').hidden=is3D;
     if(!is3D) {
@@ -1117,6 +1119,8 @@ function mountInstrumentsLab(signal, reduced) {
     const pressure = force?.getAttribute('aria-pressed')==='true';
     const sample=gaugePose(tool.id,v,mode,pressure,demo,fault);
     sample.chosen=chosen;
+    sample.part=chosen??0;
+    sample.process=false;
     const [reading,formula] = drawing.update(v,mode,pressure,sample);
     syncModel(sample,demo!=null && followGauge?(demo<.15 || demo>=.97?wide:close):null);
     $('.il-plate strong').textContent = reading;
@@ -1143,10 +1147,11 @@ function mountInstrumentsLab(signal, reduced) {
       releaseCamera();
       markView(b.dataset.cadView);
       viewer.setView(b.dataset.cadView);
-    } else if (b===explode) {
+    } else if (b===explode || b===xray) {
       const on=b.getAttribute('aria-pressed')!=='true';
       b.setAttribute('aria-pressed',on);
-      viewer.setExplode(Number(on));
+      if(b===xray) viewer.setXray(on);
+      else viewer.setExplode(Number(on));
     } else if (b.dataset.zoom) viewer.zoom(+b.dataset.zoom);
     else if (b.matches('[data-case],[data-mode]')) {
       for (const sibling of b.parentElement.children) sibling.setAttribute('aria-pressed',sibling===b);

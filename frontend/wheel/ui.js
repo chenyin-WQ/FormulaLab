@@ -103,11 +103,12 @@ document.onclick=({target:e})=>{
  if(e.id==='play')play();
 };
 $('#back').onclick=()=>show(step-1);$('.next').onclick=()=>show(step+1);
-$('#theme').onchange=e=>document.body.className=e.target.value;
+initLabTheme();
 $('#save').onclick=()=>{
  stop();
  const report={version:'FormulaLab v40 · 教学预筛，非实车认证',units:'mm / ° / N / N·m',inputs:q,labels:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v[0]])),result:solve(),pathsOrder:'内前、外前、内后、外后',basis:stages.map(s=>[s[4],s[5]]),pending:pending.map(item=>({item,status:'待实测',evidence:''}))};
  const a=document.createElement('a');
+ saveRelay('wheel',report);
  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.download='车轮与前舱-核查清单.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };
 function openStep(){

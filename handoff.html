@@ -10,11 +10,25 @@ button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,se
 h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
 .grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
 article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
-svg{display:block;width:100%;background-image:radial-gradient(var(--line) .85px,transparent 1px);background-size:20px 20px;border-radius:10px}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
 text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
 #legend{font-size:14px;color:var(--sub);margin:8px 0}
 #stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
-.stat{padding:9px;background:var(--bg);border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
 .fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
 label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
 details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
@@ -36,14 +50,15 @@ nav button{flex:1 0 14%}#bar,#actions,.flow{display:flex;align-items:center;flex
 @media(max-width:810px){nav button{flex:1 0 30%}#entry{grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}text{font-size:20px}#bar select{font-size:14px}#bar{gap:5px}.flow{font-size:14px}}
 </style>
 <main><header><b>方程式工坊　/　制造与验收</b><select aria-label="主题" id="theme"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="五大工程实验室"><a href="layout.html">① 总布置</a><a href="wheel.html">② 车轮</a><a href="suspension.html">③ 悬架</a><a href="handoff.html" aria-current="page">④ 制造</a><a href="review.html">⑤ 评审</a></div>
 <div class="flow"><a href="方程式工坊.html#study" target="_blank" rel="noopener">← 设计任务</a>　<a href="方程式工坊.html#exam/TS/T4.4.1" target="_blank" rel="noopener">管材规则与证据 ↗</a>　<a href="layout.html" target="_blank" rel="noopener">① 总布置选管</a> → <a href="wheel.html" target="_blank" rel="noopener">② 车轮扫掠</a> → <b>③ 制造与验收</b> → <a href="review.html" target="_blank" rel="noopener">设计评审与交接 ↗</a></div>
 <nav></nav><h1></h1><p id="why"></p>
 <div id="bar"><select id="filter" aria-label="筛选"><option value="all">全部 59 根</option><option value="unknown">记录厚度未知</option><option value="thin">四根下侧杆</option><option value="1">用途第 1 行</option><option value="2">用途第 2 行</option><option value="3">用途第 3 行</option><option value="na">用途待定</option><option>教学</option><option>待实测</option><option>资料齐全</option><option>需复核</option></select><select id="member" aria-label="杆件"></select><b id="summary"></b></div>
 <div class="grid"><article><div class="row"><small id="fig"></small><small>教学图 · mm · 不可下料</small></div><div class="model"><svg viewBox="0 0 640 390" role="img"></svg><div id="compact"></div></div><div id="legend"></div><div id="stats"></div><div id="action"></div></article>
 <aside><h2></h2><div id="controls"></div><div id="entry"></div><div id="warning" class="fail" role="alert"></div><div id="status"></div>
-<div id="transfer"><input type="file" id="upload" accept=".json"><button id="load">选取本地 JSON</button> <button id="apply" hidden>确认载入</button> <button id="cancel" hidden>取消</button><div id="notice" role="status"></div></div>
+<div id="transfer"><input type="file" id="upload" accept=".json"><button id="load">选取本地 JSON</button> <button id="syncRelay" type="button" hidden>同步上一步草稿</button> <button id="apply" hidden>确认载入</button> <button id="cancel" hidden>取消</button><div id="notice" role="status"></div></div>
 <div id="related" class="flow"></div><footer><button id="back">上一步</button><button class="next">下一步 →</button></footer></aside></div>
-<section id="actions"><button id="save">保存可续填 JSON</button><button id="csv">导出 59 根 CSV</button><small>只在本页内存保存。关闭前请导出，文件含你填写的证据编号。</small></section>
+<section id="actions"><button id="save">保存可续填 JSON</button><button id="csv">导出 59 根 CSV</button><small>导出 JSON 时会尝试在本机保留草稿，含证据编号。请另存文件。</small></section>
 <details open><summary>依据与操作边界</summary><a id="rulePage" href="https://img.sae-china.org/web/2026/04/2026中国大学生方程式系列赛事规则（最终版）.pdf" target="_blank" rel="noopener"></a><p id="notes"></p></details>
 <details id="list"><summary>逐杆清单 · 点击杆号切换</summary><div id="table"></div></details>
 <footer><small>2026 中国赛最终版 · PDF 29、31–34 页。资料齐全仅指当前表单已填，未审核证据、实车或车检。仅录入代号，不填路径、网址或个人信息。</small></footer></main>
@@ -206,6 +221,55 @@ const demos=[
  [['直行',{a:0}],['30°',{a:30,lock:40}],['40°',{a:40,lock:40}],['座移至 x=0',{station:0}],['恢复 x=−110',{station:-110}],['内收到 365',{rail:365}],['限到 30°',{lock:30}],['两端漏检',{tf:1200,station:-200,rail:415,a:45,lock:45}],['看 25°',{a:25,lock:45}],['恢复基准',{tf:1200,station:-110,rail:390,a:0,lock:40}]],[]];
 
 return {fields, stages, evaluate(p){Object.assign(q,p);return solve()},meta:{units:'mm / ° / N / N·m',pathsOrder:'内前、外前、内后、外后',pending:pending.map(item=>({item,status:'待实测',evidence:''}))}};})();
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
 const rows=[[1427.9428859646669,540.0,2.4,[[true,1,[["M02",92.21],["M03",61.93],["M19",98.78]]],[false,2,[["M43",61.93],["M45",92.21],["M48",98.78]]]]],[705.7619995437556,705.7619995437556,1.2,[[false,1,[["M01",92.21],["M03",30.57],["M19",168.89]]],[true,3,[["M07",34.29],["M11",90.0],["M12",95.17],["M13",97.33]]]]],[439.2038251199549,439.2038251199549,1.2,[[true,1,[["M01",61.93],["M02",30.57],["M19",160.54]]],[false,4,[["M04",39.12],["M05",57.21],["M06",166.77],["M07",115.15],["M15",60.7]]]]],[390.6328199217264,390.6328199217264,1.2,[[false,4,[["M03",39.12],["M05",21.08],["M06",148.8],["M07",154.15],["M15",99.78]]],[true,5,[["M20",122.79],["M21",163.7]]]]],[427.18821952390016,427.18821952390016,1.6,[[false,4,[["M03",57.21],["M04",21.08],["M06",128.38],["M07",167.29],["M15",116.95]]],[true,6,[["M08",23.38]]]]],[358.3294573433783,358.3294573433783,1.2,[[false,4,[["M03",166.77],["M04",148.8],["M05",128.38],["M07",56.7],["M15",110.24]]],[true,7,[["M08",28.24],["M10",102.9],["M11",67.0]]]]],[396.4845520319801,396.4845520319801,1.2,[[true,3,[["M02",34.29],["M11",56.3],["M12",75.54],["M13",101.64]]],[false,4,[["M03",115.15],["M04",154.15],["M05",167.29],["M06",56.7],["M15",54.44]]]]],[707.794161391573,707.794161391573,1.6,[[true,6,[["M05",23.38]]],[false,7,[["M06",28.24],["M10",97.24],["M11",94.45]]]]],[707.794161391573,707.794161391573,1.6,[[true,8,[["M40",23.38]]],[false,9,[["M10",97.24],["M12",98.28],["M14",94.45],["M41",28.24]]]]],[360.0,360.0,1.6,[[true,7,[["M06",102.9],["M08",97.24],["M11",90.0]]],[false,9,[["M09",97.24],["M12",45.0],["M14",90.0],["M41",102.9]]]]],[360.0,360.0,1.6,[[false,3,[["M02",90.0],["M07",56.3],["M12",45.0],["M13",90.0]]],[true,7,[["M06",67.0],["M08",94.45],["M10",90.0]]]]],[509.1168824543142,509.1168824543142,1.2,[[false,3,[["M02",95.17],["M07",75.54],["M11",45.0],["M13",45.0]]],[true,9,[["M09",98.28],["M10",45.0],["M14",45.0],["M41",83.2]]]]],[360.0,360.0,1.6,[[false,3,[["M02",97.33],["M07",101.64],["M11",90.0],["M12",45.0]]],[true,10,[["M14",90.0],["M42",101.64],["M45",97.33]]]]],[360.0,360.0,1.6,[[true,9,[["M09",94.45],["M10",90.0],["M12",45.0],["M41",67.0]]],[false,10,[["M13",90.0],["M42",56.3],["M45",90.0]]]]],[223.40568390262592,223.40568390262592,1.2,[[true,4,[["M03",60.7],["M04",99.78],["M05",116.95],["M06",110.24],["M07",54.44]]]]],[521.7007403675022,521.7007403675022,1.6,[[true,11,[["M21",36.58],["M26",145.25]]],[false,12,[["M18",94.12],["M19",137.26],["M20",100.43],["M22",32.09]]]]],[508.28,508.28,2.4,[]],[600.0,600.0,1.2,[[false,12,[["M16",94.12],["M19",84.54],["M20",94.05],["M22",90.0]]],[true,13,[["M47",90.0],["M48",84.54],["M58",94.12],["M59",94.05]]]]],[315.220557705236,315.220557705236,1.6,[[true,1,[["M01",98.78],["M02",168.89],["M03",160.54]]],[false,12,[["M16",137.26],["M18",84.54],["M20",37.53],["M22",167.71]]]]],[455.91446566214586,455.91446566214586,1.6,[[false,5,[["M04",122.79],["M21",42.99]]],[true,12,[["M16",100.43],["M18",94.05],["M19",37.53],["M22",132.5]]]]],[752.4144884968656,752.4144884968656,1.6,[[true,5,[["M04",163.7],["M20",42.99]]],[false,11,[["M16",36.58],["M26",169.34]]]]],[442.0,442.0,1.6,[[false,12,[["M16",32.09],["M18",90.0],["M19",167.71],["M20",132.5]]],[true,14,[["M23",90.0],["M25",152.44],["M27",171.62]]]]],[2417.080584992767,600.0,2.4,[[true,14,[["M22",90.0],["M25",63.93],["M27",84.36]]],[false,15,[["M47",90.0],["M50",63.93],["M51",84.36]]]]],[454.5907121354545,399.3,null,[]],[597.8160252117704,597.8160252117704,1.2,[[false,14,[["M22",152.44],["M23",63.93],["M27",20.63]]],[true,16,[["M26",27.61],["M28",62.94],["M30",117.48],["M32",152.44],["M33",85.07],["M37",94.8]]]]],[537.1724699758915,537.1724699758915,1.2,[[false,11,[["M16",145.25],["M21",169.34]]],[true,16,[["M25",27.61],["M28",90.28],["M30",143.95],["M32",170.63],["M33",59.74],["M37",99.37]]]]],[535.7238094391549,535.7238094391549,1.2,[[true,14,[["M22",171.62],["M23",84.36],["M25",20.63]]],[false,17,[["M28",96.43],["M29",171.62],["M38",95.36]]]]],[212.0,212.0,1.2,[[true,16,[["M25",62.94],["M26",90.28],["M30",54.75],["M32",90.0],["M33",145.45],["M37",90.0]]],[false,17,[["M27",96.43],["M29",90.0],["M38",90.0]]]]],[299.99999999999994,299.99999999999994,1.2,[[true,17,[["M27",171.62],["M28",90.0],["M38",90.0]]],[false,18,[["M30",35.25],["M31",90.0],["M34",90.0],["M36",90.0]]]]],[367.3472471654034,367.3472471654034,1.2,[[false,16,[["M25",117.48],["M26",143.95],["M28",54.75],["M32",35.25],["M33",156.03],["M37",90.0]]],[true,18,[["M29",35.25],["M31",54.75],["M34",90.0],["M36",76.98]]]]],[212.0,212.0,1.2,[[false,18,[["M29",90.0],["M30",54.75],["M34",90.0],["M36",67.02]]],[true,19,[["M32",90.0],["M35",90.0]]]]],[299.99999999999994,299.99999999999994,1.2,[[false,16,[["M25",152.44],["M26",170.63],["M28",90.0],["M30",35.25],["M33",122.47],["M37",90.0]]],[true,19,[["M31",90.0],["M35",90.0]]]]],[987.2691471934086,987.2691471934086,1.6,[[false,16,[["M25",85.07],["M26",59.74],["M28",145.45],["M30",156.03],["M32",122.47],["M37",79.46]]]]],[500.0,500.0,1.2,[[false,18,[["M29",90.0],["M30",90.0],["M31",90.0],["M36",22.98]]],[true,20,[["M54",90.0],["M56",90.0],["M57",90.0]]]]],[500.0,500.0,1.2,[[false,19,[["M31",90.0],["M32",90.0]]],[true,21,[["M36",22.98],["M53",90.0],["M57",90.0]]]]],[543.0874699346322,543.0874699346322,1.2,[[false,18,[["M29",90.0],["M30",76.98],["M31",67.02],["M34",22.98]]],[true,21,[["M35",22.98],["M53",90.0],["M57",67.02]]]]],[500.0,500.0,1.2,[[false,16,[["M25",94.8],["M26",99.37],["M28",90.0],["M30",90.0],["M32",90.0],["M33",79.46]]],[true,22,[["M49",99.37],["M50",94.8],["M52",79.46],["M53",90.0],["M54",90.0],["M55",90.0]]]]],[500.0,500.0,1.2,[[false,17,[["M27",95.36],["M28",90.0],["M29",90.0]]],[true,23,[["M51",95.36],["M55",90.0],["M56",90.0]]]]],[223.40568390262592,223.40568390262592,1.2,[[true,24,[["M40",116.95],["M41",110.24],["M42",54.44],["M43",60.7],["M44",99.78]]]]],[427.18821952390016,427.18821952390016,1.6,[[true,8,[["M09",23.38]]],[false,24,[["M39",116.95],["M41",128.38],["M42",167.29],["M43",57.21],["M44",21.08]]]]],[358.3294573433783,358.3294573433783,1.2,[[true,9,[["M09",28.24],["M10",102.9],["M12",83.2],["M14",67.0]]],[false,24,[["M39",110.24],["M40",128.38],["M42",56.7],["M43",166.77],["M44",148.8]]]]],[396.4845520319801,396.4845520319801,1.2,[[true,10,[["M13",101.64],["M14",56.3],["M45",34.29]]],[false,24,[["M39",54.44],["M40",167.29],["M41",56.7],["M43",115.15],["M44",154.15]]]]],[439.2038251199549,439.2038251199549,1.2,[[true,2,[["M01",61.93],["M45",30.57],["M48",160.54]]],[false,24,[["M39",60.7],["M40",57.21],["M41",166.77],["M42",115.15],["M44",39.12]]]]],[390.6328199217264,390.6328199217264,1.2,[[false,24,[["M39",99.78],["M40",21.08],["M41",148.8],["M42",154.15],["M43",39.12]]],[true,25,[["M46",163.7],["M59",122.79]]]]],[705.7619995437556,705.7619995437556,1.2,[[false,2,[["M01",92.21],["M43",30.57],["M48",168.89]]],[true,10,[["M13",97.33],["M14",90.0],["M42",34.29]]]]],[752.4144884968656,752.4144884968656,1.6,[[true,25,[["M44",163.7],["M59",42.99]]],[false,26,[["M49",169.34],["M58",36.58]]]]],[442.0,442.0,1.6,[[false,13,[["M18",90.0],["M48",167.71],["M58",32.09],["M59",132.5]]],[true,15,[["M23",90.0],["M50",152.44],["M51",171.62]]]]],[315.220557705236,315.220557705236,1.6,[[true,2,[["M01",98.78],["M43",160.54],["M45",168.89]]],[false,13,[["M18",84.54],["M47",167.71],["M58",137.26],["M59",37.53]]]]],[537.1724699758915,537.1724699758915,1.2,[[true,22,[["M37",99.37],["M50",27.61],["M52",59.74],["M53",170.63],["M54",143.95],["M55",90.28]]],[false,26,[["M46",169.34],["M58",145.25]]]]],[597.8160252117704,597.8160252117704,1.2,[[false,15,[["M23",63.93],["M47",152.44],["M51",20.63]]],[true,22,[["M37",94.8],["M49",27.61],["M52",85.07],["M53",152.44],["M54",117.48],["M55",62.94]]]]],[535.7238094391549,535.7238094391549,1.2,[[true,15,[["M23",84.36],["M47",171.62],["M50",20.63]]],[false,23,[["M38",95.36],["M55",96.43],["M56",171.62]]]]],[987.2691471934086,987.2691471934086,1.6,[[false,22,[["M37",79.46],["M49",59.74],["M50",85.07],["M53",122.47],["M54",156.03],["M55",145.45]]]]],[299.99999999999994,299.99999999999994,1.2,[[true,21,[["M35",90.0],["M36",90.0],["M57",90.0]]],[false,22,[["M37",90.0],["M49",170.63],["M50",152.44],["M52",122.47],["M54",35.25],["M55",90.0]]]]],[367.3472471654034,367.3472471654034,1.2,[[true,20,[["M34",90.0],["M56",35.25],["M57",54.75]]],[false,22,[["M37",90.0],["M49",143.95],["M50",117.48],["M52",156.03],["M53",35.25],["M55",54.75]]]]],[212.0,212.0,1.2,[[true,22,[["M37",90.0],["M49",90.28],["M50",62.94],["M52",145.45],["M53",90.0],["M54",54.75]]],[false,23,[["M38",90.0],["M51",96.43],["M56",90.0]]]]],[299.99999999999994,299.99999999999994,1.2,[[false,20,[["M34",90.0],["M54",35.25],["M57",90.0]]],[true,23,[["M38",90.0],["M51",171.62],["M55",90.0]]]]],[212.0,212.0,1.2,[[false,20,[["M34",90.0],["M54",54.75],["M56",90.0]]],[true,21,[["M35",90.0],["M36",67.02],["M53",90.0]]]]],[521.7007403675022,521.7007403675022,1.6,[[false,13,[["M18",94.12],["M47",32.09],["M48",137.26],["M59",100.43]]],[true,26,[["M46",36.58],["M49",145.25]]]]],[455.91446566214586,455.91446566214586,1.6,[[true,13,[["M18",94.05],["M47",132.5],["M48",37.53],["M58",100.43]]],[false,25,[["M44",122.79],["M46",42.99]]]]]];
 const $=s=>document.querySelector(s),fmt=(n,d=2)=>n.toFixed(d),mid=i=>'M'+String(i+1).padStart(2,'0');
 const schema='FormulaLab/41.1',codes={layout:'FormulaLab v39 教学预筛',wheel:'FormulaLab v40 · 教学预筛，非实车认证'};
@@ -531,7 +595,7 @@ $('#entry').oninput=updateRecord;
 $('#controls').oninput=({target:e})=>{demo[e.id]=e.valueAsNumber;e.previousElementSibling.value=demo[e.id];draw()};
 $('#filter').onchange=()=>{const ids=list();if(ids){selected=ids[0];show(step)}};
 $('#member').onchange=e=>{if(e.target.value!==''){selected=+e.target.value;show(step)}};
-$('#theme').onchange=e=>document.body.className=e.target.value;
+initLabTheme();
 document.addEventListener('click',({target:e})=>{
  if(invalid)return;
  let n=e.dataset.go;
@@ -546,6 +610,22 @@ function stage(data,message){
  $('#notice').textContent=message;
  $('#apply').hidden=$('#cancel').hidden=!data;
 }
+function latestDraft(){
+ const data=readRelay();
+ for(const key of Object.keys(data).reverse()){
+  if(key!=='layout'&&key!=='wheel')continue;
+  try{
+   const result=decode(JSON.stringify(data[key]));
+   if(result.name===key)return [result];
+  }catch{}
+ }
+ return [];
+}
+watchRelay($('#syncRelay'),latestDraft,([result])=>{
+ if($('#load').disabled)return;
+ const target=result.name==='layout'?'总布置参数及当前选杆':'车轮参数';
+ stage(result,'本机草稿已校验。确认将替换'+target+'，如要保留请先导出。');
+});
 $('#load').onclick=()=>$('#upload').click();
 $('#cancel').onclick=()=>stage(null,'已取消，原记录不变。');
 $('#upload').onchange=async({target:e})=>{
@@ -573,7 +653,9 @@ $('#apply').onclick=()=>{
 function download(type){
  if(invalid)return;
  const json=type==='json';
- const data=json?JSON.stringify({schema,selected,...state},null,2):csv();
+ const report={schema,selected,...state};
+ if(json)saveRelay('all',report);
+ const data=json?JSON.stringify(report,null,2):csv();
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([data],{type:json?'application/json':'text/csv;charset=utf-8'}));
  a.download='车架制造与验收-资料索引.'+type;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);

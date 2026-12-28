@@ -20,7 +20,7 @@ function change(k,n){stop();el(k).value=n;update()}
 for(const k of ['h','z','f'])el(k).oninput=()=>change(k,el(k).value);
 for(const k of ['h','z'])document.querySelectorAll('[data-'+k+']').forEach(b=>b.onclick=()=>change(k,b.dataset[k]));
 el('reset').onclick=()=>{el('h').value=350;el('f').value=68;change('z',0)};
-el('theme').onchange=e=>document.body.className=e.target.value;
+initLabTheme();
 el('keep').onclick=()=>{
  stop();
  const dif=current.u-len(sub(C0,[305,350]));
@@ -62,6 +62,7 @@ el('save').onclick=()=>{
   依据:'原书 PDF 145/148–149/153，2026 FSC PDF25 T3.1.1–2 T3.3.3。目标和尺寸是假设。',
   待核:{轮胎数据:null,纵向坐标:null,球铰限位:null,减振器行程:null,载人实测:null,转向前束及干涉:null,安装点可见性:null,车检:null}};
  download('双叉臂前视核查-未实测.json',JSON.stringify(report,null,2),'application/json');
+ saveRelay('hard',report);
 };
 el('csv').onclick=()=>{
  const head='下臂角_deg,轮跳_mm,外倾_deg,镜像轮距变化_mm,眼距_mm,压缩_mm,r,MR书,增益_deg每mm,H_mm,P比例,Bx,Bz,Cx,Cz,Wx,Wz';

@@ -1,8 +1,15 @@
-# 方程式工坊 · Formula Lab v47
+# 方程式工坊 · Formula Lab v48
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v48 · 共享底座 2× 提质、跨实验室本地接力与 3D 透视解剖
+
+- **五大子实验室工业 UI 与 4 主题双向同步**：升级 [layout.html](./site/layout.html) 共享 `/*THEME*/`（定制游标滑块、80px/20px 双层蓝图网格、顶部强调边数据卡、聚焦环），统一 `.lab-bar` 顶栏并双向同步主站 `flab2.theme / flab2.accent` 配色；补全 `suspension.html`、`review.html` 至首页与学习导览。
+- **跨实验室 `localStorage` 一键草稿接力**（`fl_lab_relay_v1`）：导出 JSON 时自动暂存本机草稿，`handoff.html` 与 `review.html` 检测到有效草稿后自动显示「同步上一步草稿 / 同步本机草稿」，保留原导入导出校验流程。
+- **3D 引擎 RealView 交互三件套**（15 台设备全员继承）：新增 **X-Ray 透视解剖**（`[data-xray]`，非选中件/外罩半透直视内部机构）、**悬停拾取微高光**、以及遵守 `data-motion="reduced"` 的**平滑视角过渡**。
+- **v5 省 Token 流水线与 100/100 质量门禁**：`scripts/snap_machine.py` 门槛提至 `meshes ≥ 100 / colors ≥ 100`；`SKILL.md` 第 9 条升级至 v5（Codex 零 Playwright 空转 + 8 行防错黄金样本 + 单文件 `exam.html` 拆分预案）。
 
 ## v36–v47 · 车手动画、五大工程子实验室与 2026 规则题库
 

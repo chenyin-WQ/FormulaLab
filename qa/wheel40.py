@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     h=tab.value
     h.click('nav [data-go="8"]')
    else:h=p
-   with h.expect_popup() as tab:h.locator('a[href="wheel.html"]').first.click()
+   with h.expect_popup() as tab:h.locator('a[href="wheel.html"][target="_blank"]').first.click()
    w=tab.value
    w.wait_for_load_state()
    assert w.url==file.with_name('wheel.html').as_uri() and w.locator('svg rect').count()>=10,(w.url,errors)

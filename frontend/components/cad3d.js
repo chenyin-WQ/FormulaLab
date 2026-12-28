@@ -331,10 +331,11 @@ function createCad3DViewer(container,options) {
       el.style.setProperty('--angle',Math.atan2(ay-top,ax-left)+'rad');
     });
   }
-  // 正交投影下只在点击时做三角形深度测试，透明罩后面的机构也能选中。
+  // 正交投影下按需做三角形深度测试，透明罩后面的机构也能选中。
   let projection,down;
-  function pick(e) {
-    if(state.process || !projection || !down || Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>4) return;
+  let xray=false, hoverPart=null, lastHover=0;
+  function hitPart(e) {
+    if(!projection) return;
     const r=canvas.getBoundingClientRect(), x=2*(e.clientX-r.left)/r.width-1, y=1-2*(e.clientY-r.top)/r.height;
     let depth=Infinity,part;
     for(const g of model.groups) if(g.visible) for(const item of g.items) {
@@ -355,7 +356,18 @@ function createCad3DViewer(container,options) {
         if(z<depth) { depth=z; part=g.part; }
       }
     }
+    return part;
+  }
+  function pick(e) {
+    if(state.process || !down || Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>4) return;
+    const part=hitPart(e);
     if(part!=null) options.onPart(part);
+  }
+  function setHover(part) {
+    if(hoverPart===part) return;
+    hoverPart=part;
+    canvas.style.cursor=part!=null?'pointer':'';
+    request();
   }
   function render(now) {
     frame=0;
@@ -384,10 +396,13 @@ function createCad3DViewer(container,options) {
       if(!g.visible) continue;
       g.world=new DOMMatrix().translateSelf(...g.explodeVec.map(v=>v*explode)).multiplySelf(g.matrix);
       const mv=rotation.multiply(g.world);
+      const fade=xray && (state.process ? g.part===0 : g.part!==state.part);
       for(const item of g.items) {
         item.mv=mv.multiply(item.matrix);
         item.highlight=state.chosen===g.part && state.chosen!=null ? .5 : g.highlight || item.material.highlight || 0;
-        (item.material.opacity<1?glass:solid).push(item);
+        if(!state.process && hoverPart!=null && hoverPart===g.part) item.highlight+=.15;
+        item.alpha=fade?Math.min(item.material.opacity??1,.22):undefined;
+        (fade || item.material.opacity<1?glass:solid).push(item);
         if(g.skipFit) continue;
         for(const corner of item.bounds) {
           const p=g.world.transformPoint(corner);
@@ -435,7 +450,7 @@ function createCad3DViewer(container,options) {
       const {color,metal=.4,rough=.4,emissive=0,opacity=1}=item.material;
       matrix(studio.modelView,view);
       gl.uniform3fv(studio.color,color);
-      gl.uniform4f(studio.material,metal,rough,emissive,opacity);
+      gl.uniform4f(studio.material,metal,rough,emissive,item.alpha??opacity);
       gl.uniform1f(studio.highlight,item.highlight);
       draw(item);
     }
@@ -477,8 +492,8 @@ function createCad3DViewer(container,options) {
       for(const g of model.groups) if(g.visible && !g.skipDetail && detail.parts.includes(g.part)) {
         for(const item of g.items) {
           const mv=inset?inset.multiply(item.mv):item.mv;
-          if(item.material.opacity===1) shade(item,mv);
-          else if(detail.glass) transparent.push({...item,mv});
+          if((item.alpha??item.material.opacity??1)===1) shade(item,mv);
+          else if(detail.glass || item.alpha!=null) transparent.push({...item,mv});
         }
       }
       translucent(transparent);
@@ -494,19 +509,23 @@ function createCad3DViewer(container,options) {
     request();
   }
   function setView(view) {
-    camera=null;
-    [yaw,pitch]=({iso,front:[0,0],top:[0,78]})[view]||iso;
-    dist=1;
-    request();
+    const [a,b]=({iso,front:[0,0],top:[0,78]})[view]||iso;
+    setCamera(a,b,1);
   }
   function zoom(factor) { camera=null; options.onOrbit?.(); dist=clamp(dist*factor,minDist,maxDist); request(); }
+  listen(canvas,'pointerleave',()=>setHover(null));
   listen(canvas,'pointerdown',e=>{
+    setHover(null);
     if(e.button!==0 || drag) return;
     canvas.setPointerCapture(e.pointerId);
     down=drag=e;
   });
   listen(canvas,'click',pick);
   listen(canvas,'pointermove',e=>{
+    if(!drag && state.process===false && e.timeStamp-lastHover>=50) {
+      lastHover=e.timeStamp;
+      setHover(hitPart(e)??null);
+    }
     if(drag?.pointerId!==e.pointerId) return;
     camera=null;
     yaw=(yaw+(e.clientX-drag.clientX)*.48)%360;
@@ -525,5 +544,5 @@ function createCad3DViewer(container,options) {
   resize.observe(canvas);
   theme=new MutationObserver(request);
   theme.observe(root,{attributes:true,attributeFilter:['data-theme','data-motion']});
-  return {destroy,setView,setCamera,zoom,setExplode(value){goal=clamp(value,0,1); request();},update(next){state=next; request();}};
+  return {destroy,setView,setCamera,zoom,setXray(on){xray=!!on; request();},setExplode(value){goal=clamp(value,0,1); request();},update(next){if(next.process) setHover(null); state=next; request();}};
 }

@@ -12,14 +12,15 @@ nav button{flex:1 0 14%}#bar,#actions,.flow{display:flex;align-items:center;flex
 @media(max-width:810px){nav button{flex:1 0 30%}#entry{grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}text{font-size:20px}#bar select{font-size:14px}#bar{gap:5px}.flow{font-size:14px}}
 </style>
 <main><header><b>方程式工坊　/　制造与验收</b><select aria-label="主题" id="theme"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="五大工程实验室"><a href="layout.html">① 总布置</a><a href="wheel.html">② 车轮</a><a href="suspension.html">③ 悬架</a><a href="handoff.html" aria-current="page">④ 制造</a><a href="review.html">⑤ 评审</a></div>
 <div class="flow"><a href="/*MAIN*/#study" target="_blank" rel="noopener">← 设计任务</a>　<a href="/*MAIN*/#exam/TS/T4.4.1" target="_blank" rel="noopener">管材规则与证据 ↗</a>　<a href="layout.html" target="_blank" rel="noopener">① 总布置选管</a> → <a href="wheel.html" target="_blank" rel="noopener">② 车轮扫掠</a> → <b>③ 制造与验收</b> → <a href="review.html" target="_blank" rel="noopener">设计评审与交接 ↗</a></div>
 <nav></nav><h1></h1><p id="why"></p>
 <div id="bar"><select id="filter" aria-label="筛选"><option value="all">全部 59 根</option><option value="unknown">记录厚度未知</option><option value="thin">四根下侧杆</option><option value="1">用途第 1 行</option><option value="2">用途第 2 行</option><option value="3">用途第 3 行</option><option value="na">用途待定</option><option>教学</option><option>待实测</option><option>资料齐全</option><option>需复核</option></select><select id="member" aria-label="杆件"></select><b id="summary"></b></div>
 <div class="grid"><article><div class="row"><small id="fig"></small><small>教学图 · mm · 不可下料</small></div><div class="model"><svg viewBox="0 0 640 390" role="img"></svg><div id="compact"></div></div><div id="legend"></div><div id="stats"></div><div id="action"></div></article>
 <aside><h2></h2><div id="controls"></div><div id="entry"></div><div id="warning" class="fail" role="alert"></div><div id="status"></div>
-<div id="transfer"><input type="file" id="upload" accept=".json"><button id="load">选取本地 JSON</button> <button id="apply" hidden>确认载入</button> <button id="cancel" hidden>取消</button><div id="notice" role="status"></div></div>
+<div id="transfer"><input type="file" id="upload" accept=".json"><button id="load">选取本地 JSON</button> <button id="syncRelay" type="button" hidden>同步上一步草稿</button> <button id="apply" hidden>确认载入</button> <button id="cancel" hidden>取消</button><div id="notice" role="status"></div></div>
 <div id="related" class="flow"></div><footer><button id="back">上一步</button><button class="next">下一步 →</button></footer></aside></div>
-<section id="actions"><button id="save">保存可续填 JSON</button><button id="csv">导出 59 根 CSV</button><small>只在本页内存保存。关闭前请导出，文件含你填写的证据编号。</small></section>
+<section id="actions"><button id="save">保存可续填 JSON</button><button id="csv">导出 59 根 CSV</button><small>导出 JSON 时会尝试在本机保留草稿，含证据编号。请另存文件。</small></section>
 <details open><summary>依据与操作边界</summary><a id="rulePage" href="https://img.sae-china.org/web/2026/04/2026中国大学生方程式系列赛事规则（最终版）.pdf" target="_blank" rel="noopener"></a><p id="notes"></p></details>
 <details id="list"><summary>逐杆清单 · 点击杆号切换</summary><div id="table"></div></details>
 <footer><small>2026 中国赛最终版 · PDF 29、31–34 页。资料齐全仅指当前表单已填，未审核证据、实车或车检。仅录入代号，不填路径、网址或个人信息。</small></footer></main>

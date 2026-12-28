@@ -43,10 +43,11 @@ document.onclick=({target:e})=>{
  }
 };
 $('#back').onclick=()=>show(step-1);$('.next').onclick=()=>show(step+1);
-$('#theme').onchange=e=>document.body.className=e.target.value;
+initLabTheme();
 $('#save').onclick=()=>{
  const report={version:'FormulaLab v39 教学预筛',units:'mm, °, mm², mm⁴, m（采样长）, kg',inputs:q,labels:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v[0]])),result:solve(),basis:stages.map(s=>[s[4],s[5]]),status:'仅当前参数，非连续扫掠记录，非认证'};
  const a=document.createElement('a');
+ saveRelay('layout',report);
  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.download='车架总布置-教学复核.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };
 function openStep(){

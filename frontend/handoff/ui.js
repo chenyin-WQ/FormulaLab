@@ -117,7 +117,7 @@ $('#entry').oninput=updateRecord;
 $('#controls').oninput=({target:e})=>{demo[e.id]=e.valueAsNumber;e.previousElementSibling.value=demo[e.id];draw()};
 $('#filter').onchange=()=>{const ids=list();if(ids){selected=ids[0];show(step)}};
 $('#member').onchange=e=>{if(e.target.value!==''){selected=+e.target.value;show(step)}};
-$('#theme').onchange=e=>document.body.className=e.target.value;
+initLabTheme();
 document.addEventListener('click',({target:e})=>{
  if(invalid)return;
  let n=e.dataset.go;

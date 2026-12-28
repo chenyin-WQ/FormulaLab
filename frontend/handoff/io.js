@@ -3,6 +3,22 @@ function stage(data,message){
  $('#notice').textContent=message;
  $('#apply').hidden=$('#cancel').hidden=!data;
 }
+function latestDraft(){
+ const data=readRelay();
+ for(const key of Object.keys(data).reverse()){
+  if(key!=='layout'&&key!=='wheel')continue;
+  try{
+   const result=decode(JSON.stringify(data[key]));
+   if(result.name===key)return [result];
+  }catch{}
+ }
+ return [];
+}
+watchRelay($('#syncRelay'),latestDraft,([result])=>{
+ if($('#load').disabled)return;
+ const target=result.name==='layout'?'总布置参数及当前选杆':'车轮参数';
+ stage(result,'本机草稿已校验。确认将替换'+target+'，如要保留请先导出。');
+});
 $('#load').onclick=()=>$('#upload').click();
 $('#cancel').onclick=()=>stage(null,'已取消，原记录不变。');
 $('#upload').onchange=async({target:e})=>{
@@ -30,7 +46,9 @@ $('#apply').onclick=()=>{
 function download(type){
  if(invalid)return;
  const json=type==='json';
- const data=json?JSON.stringify({schema,selected,...state},null,2):csv();
+ const report={schema,selected,...state};
+ if(json)saveRelay('all',report);
+ const data=json?JSON.stringify(report,null,2):csv();
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([data],{type:json?'application/json':'text/csv;charset=utf-8'}));
  a.download='车架制造与验收-资料索引.'+type;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);

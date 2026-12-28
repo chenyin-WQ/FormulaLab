@@ -37,7 +37,7 @@ with sync_playwright() as pw:
    sources[k]=read(old/(name+'-未实测.json'))
   for link in [home.as_uri()+'#study',(base/'handoff.html').as_uri(),(base/'suspension.html').as_uri()]:
    page.goto(link)
-   with page.expect_popup() as pop:page.locator('a[href="review.html"]').click()
+   with page.expect_popup() as pop:page.locator('a[href="review.html"][target="_blank"]').first.click()
    other=pop.value;other.wait_for_selector('#topic');assert other.url==uri;other.close()
   page.goto(uri)
   assert '缺资料' in page.inner_text('#topic')

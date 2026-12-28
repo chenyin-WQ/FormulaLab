@@ -124,10 +124,10 @@ with sync_playwright() as pw:
   for r in routes:
    if r.startswith('https:'):continue
    if '#' in r:assert r.startswith(home.as_uri()+'#')
-   else:assert r in [path.with_name(n+'.html').as_uri() for n in ['wheel','layout','review']]
+   else:assert r in [path.with_name(n+'.html').as_uri() for n in ['wheel','layout','handoff','suspension','review']]
   for route in ['series/suspension/3','series/suspension/5','series/braking/4/check','study/ride','layout','wheel']:
    page.goto(path.with_name(route+'.html').as_uri() if route in ['layout','wheel'] else home.as_uri()+'#'+route)
-   a=page.locator('a[href="suspension.html"]').first
+   a=page.locator('a[href="suspension.html"][target="_blank"]').first
    with page.expect_popup() as pop:a.click()
    other=pop.value
    other.wait_for_selector('#stats b')

@@ -31,6 +31,6 @@ def review_page(root, shared_css, legacy):
         'function roll(setup,picked,reference){'+report(read(sus+'roll.js'),"el('rollExport').onclick=()=>{","download('选簧")+'}',
         'return {hard,roll,atTravel,sweep,rollSolve}})();',
         'const demoDocs='+json.dumps(json.loads(read(rev+'example.json')),ensure_ascii=False,separators=(',',':'))+';',
-        read(rev+'contracts.js'), read(rev+'review.js')]
+        read('frontend/lab-shared.js'), read(rev+'contracts.js'), read(rev+'review.js')]
     return read(rev+'review.html').replace('/*THEME*/',shared_css).replace('/*LOGIC*/','\n'.join(scripts))
 

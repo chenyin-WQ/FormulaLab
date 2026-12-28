@@ -218,11 +218,12 @@ def build_static_site():
     )
     (SITE / "index.html").write_text(html, "utf-8")
 
+    shared_js = ROOT / "frontend/lab-shared.js"
     lab = ROOT / "frontend/layout"
     data = [ROOT / "content/knowledge/centerlines.js", lab / "data.js"]
     logic = [lab / name for name in ("layout.js", "render.js", "ui.js")]
     page = (lab / "layout.html").read_text("utf-8-sig")
-    for token, paths in (("/*DATA*/", data), ("/*LOGIC*/", logic)):
+    for token, paths in (("/*DATA*/", data), ("/*LOGIC*/", [shared_js, *logic])):
         page = page.replace(token, "\n".join(p.read_text("utf-8-sig") for p in paths))
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "layout.html").write_text(page.replace("/*MAIN*/", main), "utf-8", newline="\n")
@@ -230,7 +231,7 @@ def build_static_site():
     wheel = ROOT / "frontend/wheel"
     shared_css = page.split("<style>", 1)[1].split("</style>", 1)[0]
     lesson = (wheel / "wheel.html").read_text("utf-8-sig")
-    sources = ("model.js", "scene.js", "course.js", "ui.js")
+    sources = (shared_js, "model.js", "scene.js", "course.js", "ui.js")
     logic = "\n".join((wheel / name).read_text("utf-8-sig") for name in sources)
     lesson = lesson.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
@@ -250,7 +251,7 @@ def build_static_site():
         "{units:'mm, °, mm², mm⁴, m（采样长）, kg',status:'仅当前参数，非连续扫掠记录，非认证'}")
     legacy += adapter("wheel", read_js(wheel, ["model.js", "course.js"]),
         "{units:'mm / ° / N / N·m',pathsOrder:'内前、外前、内后、外后',pending:pending.map(item=>({item,status:'待实测',evidence:''}))}")
-    src = read_js(handoff, ["rows.js", "records.js", "draw.js", "course.js", "ui.js", "io.js"])
+    src = read_js(handoff, [shared_js, "rows.js", "records.js", "draw.js", "course.js", "ui.js", "io.js"])
     logic = "\n".join(p.read_text("utf-8-sig") for p in data) + "\n" + legacy + src
     template = (handoff / "handoff.html").read_text("utf-8-sig")
     ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
@@ -259,7 +260,7 @@ def build_static_site():
 
     suspension = ROOT / "frontend/suspension"
     template = (suspension / "suspension.html").read_text("utf-8-sig")
-    logic = read_js(suspension, ["geometry.js", "view.js", "ui.js", "roll-model.js", "roll.js"])
+    logic = read_js(suspension, [shared_js, "geometry.js", "view.js", "ui.js", "roll-model.js", "roll.js"])
     template = template.replace("/*ROLL_STYLE*/", (suspension / "roll.css").read_text("utf8"))
     template = template.replace("<!--ROLL-->", (suspension / "roll.html").read_text("utf8"))
     ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
