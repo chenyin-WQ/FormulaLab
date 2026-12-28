@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v50
+# 方程式工坊 · Formula Lab v51
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v51 · FSEC 电车三电与高压安全回路实战工作台 `evpack.html`
+
+- 新增第 7 个独立工程子实验室 [电车三电实战 `evpack.html`](./site/evpack.html)，内置 **400 V · 18650 均衡包（96S8P）** 与 **500 V · 21700 轻量化包（120S4P）** 两套预设，串起 5 关：`电池箱分段红线（EV 4.1 / 5.3） → 80 kW 限功与熔断器/导线协调 → AIR 预充与 RC 5 s 主动放电 → 9 节点 SDC 安全回路与 TSAL 演练 → 22 km 耐久能耗与双人签核（JSON/CSV + fl_lab_relay_v1.evpack）`。
+- 七大子实验室（`总布置 / 车轮 / 悬架 / 制造 / 评审 / 零件实战 / 电车三电`）统一 `.lab-bar`，并将 `suspension / review / partflow / evpack` 全部接入 `Ctrl+K` 全局搜索；新增 [qa/evpack51.py](./qa/evpack51.py) 并入 `qa/run_all.py`（10/10 套件全绿）。主离线单文件仅增 `+953 B`（现 `4,436,193` B，稳守 `4.50 MB` 黄线以下）。
 
 ## v50 · 真实 FSAE 零件全流程实战工作台 `partflow.html`
 

@@ -1,5 +1,11 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v51 · FSEC 电车三电与高压安全回路实战工作台（2026-12-28）
+
+- 新增独立子实验室 `evpack.html`（`frontend/evpack/{evpack.html,presets.js,model.js,view.js,ui.js}`），内置 `pack400`（96S8P）与 `pack500`（120S4P）两套预设、5 关交互与 SVG 图解、3 类故障反例（4 分段超限、熔断大于载流、放电超 5 s）、9 节点 SDC 与 AIR 粘连/IMD 故障/锁存复核、22 km 能耗估算及双人签核导出（`fl_lab_relay_v1.evpack`）。
+- 七大子实验室统一 7 项 `.lab-bar`，`suspension / review / partflow / evpack` 接入 `Ctrl+K` `searchIndex`（未改 `nodes42` 与 `.learn42 a == 15`）。
+- `py qa/run_all.py` 10/10 套件一次全绿（`254.1s`）；`evpack51.py` 覆盖两预设 × 5 关、SVG 零重叠/零越界、四主题 AA+ 对比度、八档宽度零溢出；逐张目检 `work/v51_check/v51_*.png` 全部 7 张。离线单文件 `4,436,193` 字节（仅增 `+953 B`）。
+
 ## v35 · 三台机床与 15 台设备回归
 
 - 旧验收脚本仍按 12 台设备核对入口，且会把新增机床当作量具测试。更新设备顺序和数量，按设备类型选择量具控件测试。首页 S 级视频数仍为 12。离线体积上限与构建脚本统一为 4,250,000 字节，实测 4,174,358 字节。

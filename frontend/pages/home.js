@@ -125,6 +125,7 @@ function renderHome() {
           <a href="#article/7"><span>${pad(articles[7].order)}. 新手到底该不该装尾翼？</span>${icon('arrow-right', 14)}</a>
           <a href="#study/logger"><span>实训 · 采样率与记录容量</span>${icon('arrow-right', 14)}</a>
           <a href="#series/testing/5"><span>设计答辩 · 用证据解释方案</span>${icon('arrow-right', 14)}</a>
+          <a href="evpack.html" target="_blank" rel="noopener"><span>实训 · 电车三电与高压安全回路 ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
     </div>

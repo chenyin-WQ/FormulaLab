@@ -10936,6 +10936,7 @@ return `
  <a href="#article/7"><span>${pad(articles[7].order)}. 新手到底该不该装尾翼？</span>${icon('arrow-right', 14)}</a>
  <a href="#study/logger"><span>实训 · 采样率与记录容量</span>${icon('arrow-right', 14)}</a>
  <a href="#series/testing/5"><span>设计答辩 · 用证据解释方案</span>${icon('arrow-right', 14)}</a>
+ <a href="evpack.html" target="_blank" rel="noopener"><span>实训 · 电车三电与高压安全回路 ↗</span>${icon('arrow-right', 14)}</a>
  </div>
  </div>
  </div>
@@ -12643,7 +12644,7 @@ const tasks42=[
 ];
 const dest42=k=>k.includes('.html')?`href="${k}" target="_blank" rel="noopener"`:`href="#${k}"`;
 function path42(){
-return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a></div>';
+return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a><a href="evpack.html" target="_blank" rel="noopener">实训 · 电车三电与高压安全回路 ↗</a></div>';
 }
 const nodes42=[
 ['layout.html','车架总布置','设计车架 车架设计 车架总布置 空间布置 车架入门','先定位 59 根教学中心线，再定车手和踏板'],
@@ -12696,6 +12697,12 @@ found[0]=copy;
 }
 }
 }
+searchIndex.push(
+['suspension.html','双叉臂硬点与选簧','工程实训','悬架几何、轮跳与侧倾选簧','双叉臂 硬点 选簧 侧倾 运动比'],
+['review.html','跨组设计评审与交接','工程实训','汇总四组文件检查冲突与签核','跨组 评审 交接 签核 冲突'],
+['partflow.html','零件实战（立柱与吊耳）','工程实训','从设计到 DFM、公差、量具与首检','零件实战 立柱 吊耳 H7 k6 g6 FAI DFM'],
+['evpack.html','电车三电与高压安全回路','工程实训','电池分段、80 kW 限功、预充放电、SDC/TSAL 与 22 km 能耗','电车三电 电池箱 高压 安全回路 SDC TSAL AIR 预充 放电 80kW 熔断器 22km EV5 EV6']
+);
 let hubTransfer=null;
 const hubFields=[
 ['支承跨距 b · mm',60,40,80,1],['外伸 e · mm',30,10,50,1],
