@@ -194,7 +194,8 @@ function initExtHub56(){
   ['evpack','⑦ 电车三电','evpack.html'],
   ['aero','⑧ 空动套件','aero.html'],
   ['brake','⑨ 制动液压','brake.html'],
-  ['powertrain','⑩ 动力冷却','powertrain.html']
+  ['powertrain','⑩ 动力冷却','powertrain.html'],
+  ['testing','⑪ 赛道测试','testing.html']
  ];
  const grid=$('#extHubGrid56'),exportButton=$('#extHubExport56');
  function safeText56(v){

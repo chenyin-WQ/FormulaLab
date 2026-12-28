@@ -73,7 +73,7 @@ def main():
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
             page.goto(target.as_uri())
-            assert page.locator(".lab-bar a").count() == 10
+            assert page.locator(".lab-bar a").count() == 11
 
             # Upright flow (all 6 stages + DFM fault + H7/k6 math + 10:1 gauge + FAI sign/export)
             for st in range(6):

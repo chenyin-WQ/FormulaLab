@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v56
+# 方程式工坊 · Formula Lab v57
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v57 · 赛道测试、G-G 附着圆与动态赛官方计分工作台 `testing.html`
+
+- 新增第 11 个独立工程子实验室 [赛道测试实战 `testing.html`](./site/testing.html)，内置 **油电组动态策略（满分 675）** 与 **无人组动态策略（满分 700 · 含 325 分循迹）** 两套预设，串起 5 关：`D5–D9 动态赛官方公式与 DOO 倒桶罚时 → G-G 轮胎附着圆与八字绕环 G 值 → 22 km 耐久换手与效率红线（1.333× / 26 L/100km） → 三点胎温诊断（胎压与外倾） → 双人签核导出（JSON/CSV + fl_lab_relay_v1.testing，含 dynamicTotal 供后续 1000 分总览联动）`。
+- 十一大工程实验室统一 `.lab-bar`，`review.html` 汇总面板升至 `6` 项，`D6.4.1 / D8.18.1` 与 `Ctrl+K` 直达 `testing.html`；新增 [qa/testing57.py](./qa/testing57.py) 并入 `qa/run_all.py`（16/16 套件一次全绿）。主离线单文件现 **`4,455,864` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v56 · 十大工程实验室本机签核汇总面板（`review.html`）
 

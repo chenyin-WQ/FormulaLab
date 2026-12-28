@@ -9,14 +9,14 @@ from aero53 import CHROME, contrast
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "work/v56_check"
-LABS = ("partflow", "evpack", "aero", "brake", "powertrain")
+LABS = ("partflow", "evpack", "aero", "brake", "powertrain", "testing")
 
 
 def check_hub(page):
-    assert page.locator(".lab-bar a").count() == 10
-    assert page.inner_text("#extHubCount56") == "0 / 5 已签核"
+    assert page.locator(".lab-bar a").count() == 11
+    assert page.inner_text("#extHubCount56") == "0 / 6 已签核"
     assert page.is_disabled("#extHubExport56")
-    assert page.locator(".ext-hub-card").count() == 5
+    assert page.locator(".ext-hub-card").count() == 6
 
     payload = "<img src=x onerror=alert(1)>"
     labs = {key: {"code": key.upper(), "owner": "A01", "reviewer": "Q02"} for key in LABS}
@@ -24,9 +24,9 @@ def check_hub(page):
     page.evaluate("data => localStorage.setItem('fl_lab_relay_v1', JSON.stringify(data))",
                   {**labs, "layout": {"code": "EXCLUDED"}})
     page.click("#extHubRefresh56")
-    assert page.inner_text("#extHubCount56") == "5 / 5 已签核"
+    assert page.inner_text("#extHubCount56") == "6 / 6 已签核"
     assert page.is_enabled("#extHubExport56")
-    assert page.locator(".ext-hub-card.done").count() == 5
+    assert page.locator(".ext-hub-card.done").count() == 6
     assert page.locator("#extHubGrid56 img").count() == 0
     text = page.inner_text("#extHubGrid56")
     assert payload in text and "P01/Q02" in text and "A01/Q02" in text
@@ -36,7 +36,7 @@ def check_hub(page):
     assert file.suggested_filename == "VEHICLE-PRECHECK-BUNDLE.json"
     bundle = json.loads(file.path().read_text("utf-8-sig"))
     assert bundle["schema"] == "FormulaLab/precheck-bundle-v56"
-    assert bundle["completed"] == bundle["total"] == 5
+    assert bundle["completed"] == bundle["total"] == 6
     assert bundle["labs"] == labs
 
 

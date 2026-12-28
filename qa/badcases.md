@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v57 · 赛道测试、G-G 附着圆与动态赛官方计分工作台（2026-12-28）
+
+- 新增第 11 独立子实验室 `testing.html`（`frontend/testing/{testing.html,presets.js,model.js,view.js,ui.js}`），内置油电/无人两套预设 × 5 关交互与 SVG 图解、4 类故障反例（连续倒桶、超附着圆、换手/油耗超限、胎温异常）、双人签核与 `fl_lab_relay_v1.testing`（含 `dynamicTotal`）。全站 `.lab-bar` 升至 11 项，`review.html` 汇总面板与 `qa/hub56.py` 同步升至 6 项，`exam.js` `D6.4.1 / D8.18.1` 与 `Ctrl+K` 接入直链。
+- `py qa/run_all.py` 16/16 套件一次全绿（`304.6s`）；逐张目检 `work/v57_check/v57_*.png` 全部 7 张截图，SVG 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,455,864` 字节（距 `4.50 MB` 黄线余量 `44.1 KB`）。
+
 ## v56 · 十大工程实验室本机签核汇总面板（2026-12-28）
 
 - 在 `review.html` 新增只读 `#extHub56` 汇总面板（`partflow / evpack / aero / brake / powertrain`），纯 DOM `textContent` 转义渲染、监听 `storage` 实时刷新、支持导出 `VEHICLE-PRECHECK-BUNDLE.json`，不改动原有 7 类合同。
