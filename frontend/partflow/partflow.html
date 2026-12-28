@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>零件实战 · 方程式工坊</title>
+<style>
+/*THEME*/
+main{max-width:1140px;overflow-wrap:anywhere}
+#cases,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#cases button{flex:1 1 230px;font-weight:bold}
+#steps{display:grid;grid-template-columns:repeat(6,1fr);margin:12px 0}
+#steps button{padding:9px 2px}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work label{display:block;margin:10px 0}
+#work input:not([type=checkbox]),#work select{width:100%;min-width:0;margin:5px 0}
+input[type=checkbox]{display:inline-block;width:18px;height:18px;vertical-align:middle}input[type=text]{height:auto;background:var(--bg);padding:6px;border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+output,h1 small{color:var(--act);font-weight:bold}
+#work output{float:right}
+#work text{font-size:22px}
+#work a{display:inline-block;margin:4px 12px 4px 0;font-weight:600}
+#work section{padding:10px 0;border-top:1px solid var(--line)}
+#work .stat{margin-top:10px;font-size:16px}
+footer{margin:14px 0}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{display:block;padding:12px}#steps button{font-size:14px}#cases button{padding:5px}
+}
+</style>
+<main>
+<header><a href="/*MAIN*/">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="六大工程实验室"><a href="layout.html">① 总布置</a><a href="wheel.html">② 车轮</a><a href="suspension.html">③ 悬架</a><a href="handoff.html">④ 制造</a><a href="review.html">⑤ 评审</a><a href="partflow.html" aria-current="page">⑥ 零件实战</a></div>
+<h1>零件实战 <small>/ 从设计到首检</small></h1>
+<div id="cases"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FSAE 教学演练 · 载荷与量具规格为示例。实际放行须核对图纸、强度校核、工艺文件和有效校准证书。</small>
+</main>
+<script>
+/*LOGIC*/
+</script></html>

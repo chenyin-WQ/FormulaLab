@@ -14,6 +14,7 @@ SUITES = [
     ("suspension45", [sys.executable, str(ROOT / "qa/suspension45.py")]),
     ("roll46", [sys.executable, str(ROOT / "qa/roll46.py")]),
     ("review47", [sys.executable, str(ROOT / "qa/review47.py")]),
+    ("partflow50", [sys.executable, str(ROOT / "qa/partflow50.py")]),
 ]
 
 

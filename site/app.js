@@ -10915,6 +10915,7 @@ return `
  <a href="layout.html"  target="_blank" rel="noopener"><span>实训 · 车架总布置 ↗</span>${icon('arrow-right', 14)}</a>
  <a href="suspension.html" target="_blank" rel="noopener"><span>双叉臂硬点与选簧 ↗</span>${icon('arrow-right', 14)}</a>
  <a href="review.html" target="_blank" rel="noopener"><span>跨组设计评审与交接 ↗</span>${icon('arrow-right', 14)}</a>
+ <a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a>
  <a href="#study/sections/design"><span>实训 · 侧防撞直杆选型与校核</span>${icon('arrow-right', 14)}</a>
  <a href="#study/brake"><span>实训 · 制动时前轴增载多少</span>${icon('arrow-right', 14)}</a>
  <a href="#series/suspension"><span>专题：轮胎与双叉臂悬架（14 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
@@ -12642,7 +12643,7 @@ const tasks42=[
 ];
 const dest42=k=>k.includes('.html')?`href="${k}" target="_blank" rel="noopener"`:`href="#${k}"`;
 function path42(){
-return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a></div>';
+return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a></div>';
 }
 const nodes42=[
 ['layout.html','车架总布置','设计车架 车架设计 车架总布置 空间布置 车架入门','先定位 59 根教学中心线，再定车手和踏板'],

@@ -1,0 +1,389 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>零件实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{max-width:1140px;overflow-wrap:anywhere}
+#cases,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#cases button{flex:1 1 230px;font-weight:bold}
+#steps{display:grid;grid-template-columns:repeat(6,1fr);margin:12px 0}
+#steps button{padding:9px 2px}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work label{display:block;margin:10px 0}
+#work input:not([type=checkbox]),#work select{width:100%;min-width:0;margin:5px 0}
+input[type=checkbox]{display:inline-block;width:18px;height:18px;vertical-align:middle}input[type=text]{height:auto;background:var(--bg);padding:6px;border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+output,h1 small{color:var(--act);font-weight:bold}
+#work output{float:right}
+#work text{font-size:22px}
+#work a{display:inline-block;margin:4px 12px 4px 0;font-weight:600}
+#work section{padding:10px 0;border-top:1px solid var(--line)}
+#work .stat{margin-top:10px;font-size:16px}
+footer{margin:14px 0}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{display:block;padding:12px}#steps button{font-size:14px}#cases button{padding:5px}
+}
+</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="六大工程实验室"><a href="layout.html">① 总布置</a><a href="wheel.html">② 车轮</a><a href="suspension.html">③ 悬架</a><a href="handoff.html">④ 制造</a><a href="review.html">⑤ 评审</a><a href="partflow.html" aria-current="page">⑥ 零件实战</a></div>
+<h1>零件实战 <small>/ 从设计到首检</small></h1>
+<div id="cases"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FSAE 教学演练 · 载荷与量具规格为示例。实际放行须核对图纸、强度校核、工艺文件和有效校准证书。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const parts={
+ upright:{
+  title:'7075-T6 铝合金立柱',feature:'轮毂轴承孔',diameter:42,T:25,shafts:{k6:[2,18],g6:[-25,-9]},
+  sliders:[
+   ['wall','最小壁厚',5,2,8,.1],['radius','内圆角 R',3.5,.5,6,.1],
+   ['load','轴系载荷',6,1,12,.5,'kN'],['flat','端面平面度',.015,0,.05,.001]
+  ],
+  fault:{wall:2.5,radius:.5},
+  rules:[
+   ['壁厚 ≥ 4.0 mm',s=>s.wall>=4,'薄壁夹紧变形，松夹后孔径易超差'],
+   ['内圆角 R ≥ 3.0 mm',s=>s.radius>=3,'尖角应力集中，小刀具易崩刃'],
+   ['载荷 ≤ 8 kN（教学窗口）',s=>s.load<=8,'超出示例工况，重新校核强度与夹具'],
+   ['端面平面度 ≤ 0.02 mm',s=>s.flat<=.02,'基准不平，复查装夹和精加工余量']
+  ],
+  ops:[
+   ['lathe','CA6140 · 车基准衬套','m-03','夹紧圆料，取下卡盘扳手再启动。'],
+   ['cnc-mill','VMC-850 · 粗精铣立柱、精镗孔','m-06','核对刀具半径和夹具避让，关门试走。'],
+   ['surface-grinder','M7130 · 精磨钢垫片基准面','m-06','确认吸持可靠，铝件禁止直接磁吸。']
+  ],
+  gauges:[['bore-gauge','内径比较仪 · 校对环规后扫孔'],['dial-indicator','百分表 · 端面跳动'],['cmm','三坐标 · 位置度与平面度']]
+ },
+ tab:{
+  title:'4130 铬钼钢悬架吊耳',feature:'车架吊耳销孔',diameter:8,T:15,shafts:{g6:[-14,-5]},
+  sliders:[
+   ['t','板厚 t',3,2,4,.1],['edge','孔边距 e',9,2,14,.01],
+   ['gap','TIG 焊缝间隙',.3,0,1.5,.1],['v','折弯 V 槽宽',21,10,36,.1]
+  ],
+  fault:{gap:1.2},
+  rules:[
+   ['板厚 2.0–4.0 mm',s=>s.t>=2&&s.t<=4,'复核来料厚度'],
+   ['孔边距 e ≥ 2.5t',s=>s.edge>=2.5*s.t,'孔靠近折弯区，易拉长成椭圆'],
+   ['焊缝间隙 ≤ 0.5 mm',s=>s.gap<=.5,'间隙过大，薄板易烧穿'],
+   ['V 槽宽 6–8t',s=>s.v>=+(6*s.t).toFixed(2)&&s.v<=8*s.t,'槽宽失配，折弯半径与回弹难控']
+  ],
+  ops:[
+   ['band-saw','G4028 · 锯切下料','m-01','夹紧薄板，手远离锯带。'],
+   ['press-brake','WC67Y · 折弯成形','m-04','核对 V 槽，手离上下模夹点。'],
+   ['drill-press','Z4116 · 钻铰 H7 销孔','m-09','用夹具固定，禁止戴手套接近旋转刀具。'],
+   ['tig-welder','WSME-315 · TIG 定位焊接','m-11','做好排烟与弧光防护，冷却后复检孔径。']
+  ],
+  gauges:[['caliper','游标卡尺 · 下料长度'],['micrometer','千分尺 · 板厚'],['go-nogo','Ø8 H7 通止规 · 通端过、止端止'],['bore-gauge','小孔内径比较仪 · 定量复测']]
+ }
+};
+
+function validCode(value){
+ return typeof value==='string'&&/^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(value);
+}
+function inspect(part,s){
+ const [lo,hi]=part.shafts[s.fit],min=-hi,max=part.T-lo,clearance=s.hole-s.shaft;
+ const holeOK=s.hole>=0&&s.hole<=part.T,shaftOK=s.shaft>=lo&&s.shaft<=hi;
+ const verdict=clearance<min?'装不进风险':clearance>max?'旷量超限':holeOK&&shaftOK?'合规':'单件超差';
+ const checks=part.rules.map(([,test])=>test(s));
+ const threshold=part.T/10;
+ return {lo,hi,min,max,clearance,holeOK,shaftOK,verdict,checks,threshold,
+  stages:[checks.every(Boolean),checks.every(Boolean),s.confirmed,holeOK&&shaftOK,s.resolution<=threshold]};
+}
+
+function drawing(part,s,r,step){
+ const label=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+ const line=(d,color='ink',width=2)=>`<path d="${d}" fill="none" stroke="var(--${color})" stroke-width="${width}"/>`;
+ const mark=(i,d)=>line(d,r.checks[i]?'good':'bad',r.checks[i]?3:8);
+ const plate=d=>`<path d="${d}" fill="url(#hatch)" fill-rule="evenodd" stroke="var(--ink)" stroke-width="3"/>`;
+ let art='';
+ if(step===3){
+  const x=v=>320+7*v;
+  art=line('M320 48V306','sub')+label(320,32,'零线 0 μm');
+  function band(y,name,a,b,value,ok){
+   return label(320,y-38,`${name}   ${a} ～ ${b} μm`)+
+    line(`M${x(a)} ${y}H${x(b)}`,'act',32)+
+    line(`M${x(value)} ${y-25}v50`,'card',10)+line(`M${x(value)} ${y-25}v50`,ok?'good':'bad',5)+
+    label(320,y+54,`实测 ${value} μm · ${ok?'带内':'超差'}`);
+  }
+  art+=band(112,'孔 H7',0,part.T,s.hole,r.holeOK)+band(258,'轴 '+s.fit,r.lo,r.hi,s.shaft,r.shaftOK);
+ }else if(step===4){
+  art=label(320,39,`H7 公差宽度  ${part.T} μm`);
+  for(const [y,res,name] of [[125,20,'游标卡尺'],[264,1,'内径比较仪']]){
+   const count=part.T/res;
+   art+=label(320,y-35,`${name}  ·  ${res} μm / 格`)+line(`M60 ${y}h520`,'sub');
+   for(let j=0;j<=26;j++)art+=line(`M${60+j*20} ${y}v${j%5?12:21}`,'sub');
+   art+=line(`M60 ${y-10}h${20*count}`,res>r.threshold?'bad':'good',10)+label(320,y+56,`覆盖 ${count} 格`);
+  }
+ }else if(part===parts.upright){
+  const w=6*s.wall,rad=3*s.radius;
+  const profile=`M160 114V${114-w}H${245-rad}q${rad} 0 ${rad} -${rad}V48H395V${114-w-rad}q0 ${rad} ${rad} ${rad}H480V114Z`;
+  art=label(320,32,`轴系载荷  ${s.load} kN`)+plate(profile)+
+   `<g transform="translate(0 360) scale(1 -1)">${plate(profile)}</g>`+
+   line('M70 180H570','sub')+line('M320 114V245m-7 -12l7 12 7 -12M313 126l7 -12 7 12')+
+   mark(0,`M172 114v-${w}`)+mark(1,`M395 ${114-w-rad}q0 ${rad} ${rad} ${rad}`)+
+   mark(2,'M320 45v40m-9 -10l9 10 9 -10')+mark(3,'M245 312H395')+
+   label(88,89,`壁厚 ${s.wall}`)+label(543,89,`R ${s.radius}`)+label(320,187,'Ø42 H7')+label(320,343,`端面平面度 ${s.flat} mm`);
+ }else{
+  const x=180+s.edge*14,g=s.gap*22,t=s.t*10;
+  art=label(320,34,`V 槽 ${s.v} mm  ·  ${(s.v/s.t).toFixed(2)}t`)+
+   plate(`M180 70H440Q510 70 510 145T440 220H180Z M${x-25} 145a25 25 0 1 0 50 0a25 25 0 1 0 -50 0`)+
+   line('M180 54V236','sub')+mark(1,`M180 145H${x}m-25 0a25 25 0 1 0 50 0a25 25 0 1 0 -50 0`)+
+   label(99,119,'折弯线')+label(99,157,`e ${s.edge}`)+label(448,153,'Ø8 H7')+
+   plate(`M125 245h175v${t}H125Z M${300+g} 245H515v${t}H${300+g}Z`)+
+   mark(2,`M300 245v${t}m${g} 0v-${t}`)+mark(3,'M195 48H445')+
+   label(165,324,`板厚 ${s.t} mm`)+label(440,324,`焊口 ${s.gap} mm`);
+ }
+ return `<svg viewBox="0 0 640 360" role="img" aria-label="${['尺寸剖视','工艺检查','','孔轴偏差','分辨力对比'][step]}">
+ <defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse">${line('M0 10L10 0','act',1)}</pattern></defs>${art}</svg>`;
+}
+
+initLabTheme();
+const $=id=>document.getElementById(id);
+const steps=['尺寸基线','DFM 自检','车间工序','公差配合','量具选型','FAI 签核'];
+const fields={code:'件号',operator:'操作人',reviewer:'复核人',record:'实测记录号'};
+const states={};
+let id='upright',part,s,step=0;
+function selectPart(key){
+ id=key;
+ part=parts[id];
+ s=states[id]??={
+  ...Object.fromEntries(part.sliders.map(([k,,value])=>[k,value])),
+  fit:Object.keys(part.shafts)[0],hole:10,shaft:id==='tab'?-9:10,
+  resolution:1,confirmed:false,reference:'',form:{}
+ };
+ show(0);
+}
+function links(list,route='instruments'){
+ return list.map(([key,name])=>`<a href="方程式工坊.html#${route}/${key}" target="_blank" rel="noopener">${name} ↗</a>`).join('');
+}
+function references(){
+ const data=readRelay(),hard=data.suspension||data.hard;
+ const tags=[];
+ for(const [name,v] of [['前环顶高',data.layout?.inputs?.ay],['主环顶高',data.layout?.inputs?.by],
+  ['上内点高度',hard?.当前?.H??hard?.inputs?.H??hard?.静态?.H],['轮跳',hard?.当前?.travel??hard?.inputs?.travel]]){
+  if(Number.isFinite(v))tags.push(name+' '+v+' mm');
+ }
+ if(data.layout||hard)return tags.join(' · ')||'上游草稿缺少可识别尺寸';
+ return '';
+}
+function slider([key,title,,min,max,inc,unit='mm']){
+ return `<label><output id="${key}Out"></output>${title}（${unit}）<input type="range" id="${key}" min="${min}" max="${max}" step="${inc}" value="${s[key]}"></label>`;
+}
+function show(index){
+ step=index;
+ $('cases').innerHTML=Object.keys(parts).map(k=>`<button data-case="${k}" ${id===k?'aria-current="true"':''}>${parts[k].title}</button>`).join('');
+ $('steps').innerHTML=steps.map((name,i)=>`<button data-step="${i}" ${i===step?'aria-current="step"':''}>0${i+1} ${name}</button>`).join('');
+ $('prev').hidden=!step;
+ $('next').hidden=step===5;
+ let controls='',intro='',sliders=[];
+ if(step===0){
+  sliders=part.sliders;
+  intro=id==='upright'?'轴系载荷经轴承座传到悬架。检查薄壁和圆角，另行校核疲劳强度。':'悬架力经销孔传向车架焊缝。e 从孔中心量到折弯线，随板厚复查。';
+  const ref=references();
+  if(ref)controls=`<p>上游草稿 · ${ref}</p><button id="cite">引用参考尺寸</button>`;
+ }else if(step===1){
+  controls=`<button id="dfmFault" aria-pressed="${!!s.original}">${s.original?'恢复原参数':'切换典型违章反例'}</button><div id="rules"></div>`;
+  intro='红色标出越线区域。返回尺寸基线可逐项修正。';
+ }else if(step===2){
+  intro=part.ops.map(([machine,name,guide,safety],i)=>`<section><b>0${i+1}　${name}</b><br>${links([[machine,'3D 机床']])}${links([[guide,'工艺指南 '+guide]],'machining')}<div class="fail">安全红线 · ${safety}</div></section>`).join('');
+  controls=`<p>逐道核对设备、装夹与安全红线。</p><label><input type="checkbox" id="confirmOps" ${s.confirmed?'checked':''}> 已完成工序与安全核对</label>`;
+ }else if(step===3){
+  controls=`<label>配合轴 / 销<select id="fit">${Object.keys(part.shafts).map(k=>`<option value="${k}" ${k===s.fit?'selected':''}>${k} · ${k==='k6'?'过渡配合':'间隙配合'}</option>`).join('')}</select></label>`;
+  sliders=[['hole','实测孔偏差',0,-10,38,1,'μm'],['shaft','实测轴偏差',0,-35,30,1,'μm']];
+  intro='纵线标记实测偏差。孔偏差减轴偏差，正值为间隙，负值为过盈。';
+ }else if(step===4){
+  controls=`<label>孔径定量测量<select id="resolution"><option value="1">内径比较仪 · 0.001 mm</option><option value="20">游标卡尺 · 0.02 mm</option></select></label>${links(part.gauges)}`;
+  intro='两条标尺按相同格宽展开。20 °C 均温后，用环规校零，多截面扫测。分辨力只作初筛，还需核对量程、示值误差和不确定度。'+(id==='tab'?'通止规仅判极限，不能提供偏差读数。':'跳动与平面度分开检验。');
+ }else{
+  controls=Object.entries(fields).map(([k,title])=>`<label>${title}<input type="text" id="${k}" maxlength="48" autocomplete="off"></label>`).join('')+
+   '<small>每项 1–48 字，仅限中文、英文字母、数字、下划线和短横线。</small><p id="note" role="status"></p><div class="actions"><button id="sign">签核</button><button id="json">导出 JSON</button><button id="csv">导出 CSV</button></div>';
+ }
+ $('work').innerHTML=`<article><h2>0${step+1} / ${steps[step]}　·　${part.feature} Ø${part.diameter} H7</h2><div id="diagram"></div><div>${intro}</div><div id="summary"></div></article>
+ <aside>${controls}${sliders.map(slider).join('')}<div class="stat" id="status" aria-live="polite"></div></aside>`;
+ for(const [key] of sliders){
+  $(key).oninput=()=>{
+   s[key]=+$(key).value;
+   if(!step){s.original=null;s.confirmed=false}
+   update();
+  };
+ }
+ if($('cite'))$('cite').onclick=()=>{s.reference=references();update()};
+ if(step===1)$('dfmFault').onclick=()=>{
+  if(s.original){Object.assign(s,s.original);s.original=null}
+  else{
+   s.original=Object.fromEntries(part.sliders.map(([k])=>[k,s[k]]));
+   Object.assign(s,part.fault);
+   if(id==='tab')s.edge=+(1.2*s.t).toFixed(2);
+  }
+  s.confirmed=false;
+  show(1);
+ };
+ if(step===2)$('confirmOps').onchange=e=>{s.confirmed=e.target.checked;update()};
+ if(step===3)$('fit').onchange=e=>{
+  s.fit=e.target.value;
+  const [a,b]=part.shafts[s.fit];
+  $('shaft').value=s.shaft=(a+b)/2;
+  update();
+ };
+ if(step===4){
+  $('resolution').value=s.resolution;
+  $('resolution').onchange=e=>{s.resolution=+e.target.value;update()};
+ }
+ if(step===5){
+  for(const k in fields){
+   $(k).value=s.form[k]||'';
+   $(k).oninput=()=>{s.form[k]=$(k).value;update()};
+  }
+  for(const type of ['sign','json','csv'])$(type).onclick=()=>sign(type);
+ }
+ update();
+}
+function badge(ok,msg){
+ return `<b class="${ok?'ok':'fail'}">${msg||(ok?'通过':'红线')}</b>`;
+}
+function update(){
+ const r=inspect(part,s);
+ for(const el of $('work').querySelectorAll('input[type=range]'))$(el.id+'Out').textContent=s[el.id];
+ if(step!==2&&step!==5)$('diagram').innerHTML=drawing(part,s,r,step);
+ const issues=part.rules.map(([title,,why],i)=>`<section>${badge(r.checks[i])}　${title}${r.checks[i]?'':'<br>'+why}</section>`);
+ const fit=`理论范围 ${r.min} ～ ${r.max} μm · 实际${r.clearance<0?'过盈':'间隙'} ${Math.abs(r.clearance)} μm`;
+ const gauge=`10:1 初筛 · ${part.T} ÷ 10 = ${r.threshold} μm`;
+ let detail='';
+ if(step===0||step===1){
+  if(step===1)$('rules').innerHTML=issues.join('');
+  else detail=issues.filter((_,i)=>!r.checks[i]).join('');
+  $('summary').textContent=(id==='tab'?`e = ${s.edge} mm（${(s.edge/s.t).toFixed(2)}t） · 焊口 ${s.gap} mm`:`壁厚 ${s.wall} mm · R ${s.radius} mm`)+(s.reference?' ｜ 参考 · '+s.reference:'');
+ }else if(step===2)detail=s.confirmed?'已核对':'待核对';
+ else if(step===3)detail=fit+'<br>'+r.verdict;
+ else if(step===4)detail=gauge+'<br>'+(s.resolution===20?'高风险 · 卡尺刻度太粗':'1 μm 满足分辨力要求');
+ else{
+  $('summary').innerHTML=r.stages.map((ok,i)=>`<section>${badge(ok,ok?'通过':'待处理')}　${steps[i]}<br>${[
+   part.sliders.map(([k,title,,,,,unit])=>title+' '+s[k]+' '+(unit||'mm')).join(' · '),
+   r.checks.filter(Boolean).length+' / 4 项通过',s.confirmed?'安全已核对':'请核对安全红线',
+   s.fit+' · '+fit+' · '+r.verdict,gauge+' · 已选 '+s.resolution+' μm'
+  ][i]}</section>`).join('')+s.reference;
+  const invalid=Object.keys(fields).filter(k=>!validCode(s.form[k]));
+  for(const k in fields)$(k).setAttribute('aria-invalid',invalid.includes(k));
+  $('note').textContent=invalid.length?'请填写或修正'+invalid.map(k=>fields[k]).join('、'):'';
+  $('sign').disabled=$('json').disabled=$('csv').disabled=!!invalid.length||!r.stages.every(Boolean);
+  $('status').innerHTML=badge(!$('sign').disabled,$('sign').disabled?'待补齐记录或处理前关问题':'可签核 · 导出时同步签核');
+  return;
+ }
+ $('status').innerHTML=badge(r.stages[step],step===2&&!s.confirmed?'待确认':'')+' '+detail;
+}
+function sign(type){
+ const r=inspect(part,s);
+ if(!r.stages.every(Boolean)||!Object.keys(fields).every(k=>validCode(s.form[k])))return;
+ const report={version:'FormulaLab v50 教学签核',part:id,...s.form,reference:s.reference,
+  ...Object.fromEntries(part.sliders.map(([k,,,,,,unit])=>[k+'_'+(unit||'mm'),s[k]])),
+  diameter_mm:part.diameter,fit:'H7/'+s.fit,hole_um:s.hole,shaft_um:s.shaft,clearance_um:r.clearance,
+  min_um:r.min,max_um:r.max,resolution_um:s.resolution,threshold_um:r.threshold,
+  ...Object.fromEntries(steps.slice(0,5).map((name,i)=>[name,r.stages[i]])),signedAt:new Date().toISOString()};
+ saveRelay('partflow',report);
+ $('note').textContent=readRelay().partflow?.signedAt===report.signedAt?'已签核并保存摘要':'已签核，本地存储不可用，请导出留存';
+ if(type==='sign')return;
+ const csv=type==='csv';
+ const row=values=>values.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',');
+ const data=csv?'\ufeff'+row(Object.keys(report))+'\r\n'+row(Object.values(report)):JSON.stringify(report,null,2);
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([data],{type:csv?'text/csv;charset=utf-8':'application/json'}));
+ a.download='FAI-'+s.form.code+'.'+type;
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$('cases').onclick=e=>{if(e.target.dataset.case)selectPart(e.target.dataset.case)};
+$('steps').onclick=e=>{if(e.target.dataset.step)show(+e.target.dataset.step)};
+$('prev').onclick=()=>show(step-1);
+$('next').onclick=()=>show(step+1);
+selectPart(id);
+
+</script></html>
