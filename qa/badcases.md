@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v63 · 紧固件预紧、公差叠加、焊缝与轴承寿命工作台（2026-12-29）
+
+- 新增独立专项工作台 `workshop.html`（`frontend/workshop/{workshop.html,presets.js,model.js,view.js,ui.js}`），内置钢吊耳/铝立柱两套预设 × 5 关交互与 SVG 图解（预紧力保证载荷窗、螺纹旋合剖面、WC/RSS 四件公差带、角焊缝喉厚与轴承 L10h 对数刻度、装配签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.workshop`；主 12 项 `.lab-bar` 零改动。
+- `py qa/run_all.py` 22/22 套件一次全绿（`353.7s`）；逐张目检 `work/v63_check/v63_*.png` 全部 7 张截图，SVG 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,461,874` 字节（距 `4.50 MB` 黄线余量 `38.1 KB`）。
+
 ## v62 · 赛场车检六关记录与放行贴纸工作台（2026-12-29）
 
 - 新增独立专项工作台 `scrut.html`（`frontend/scrut/{scrut.html,presets.js,model.js,view.js,ui.js}`），内置 CV / EV / AV 三套预设 × 5 关交互与 SVG 图解（逃生/称重水平标尺、动态 45°/60° 倾斜角与质心铅垂线、组别专项阈值、四轮抱死俯视示意图、6 枚车检放行贴纸板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.scrut`；主 12 项 `.lab-bar` 零改动。

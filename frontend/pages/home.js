@@ -114,6 +114,7 @@ function renderHome() {
           <a href="composites.html" target="_blank" rel="noopener"><span>专项 · 复材夹层 SES 与工艺 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="electronics.html" target="_blank" rel="noopener"><span>专项 · 低压线束、CAN 与数采 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="scrut.html" target="_blank" rel="noopener"><span>专项 · 赛场车检六关记录表 ↗</span>${icon('arrow-right', 14)}</a>
+          <a href="workshop.html" target="_blank" rel="noopener"><span>专项 · 紧固件、公差与焊缝轴承 ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
       <div class="route-card">
