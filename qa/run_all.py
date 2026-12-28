@@ -20,6 +20,7 @@ SUITES = [
     ("brake54", [sys.executable, str(ROOT / "qa/brake54.py")]),
     ("powertrain55", [sys.executable, str(ROOT / "qa/powertrain55.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
+    ("hub56", [sys.executable, str(ROOT / "qa/hub56.py")]),
 ]
 
 

@@ -187,3 +187,59 @@ $('#save').onclick=()=>{
  a.download='设计评审与交接-待核.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500);
 };
 draw47();
+
+function initExtHub56(){
+ const extLabs56=[
+  ['partflow','⑥ 零件实战','partflow.html'],
+  ['evpack','⑦ 电车三电','evpack.html'],
+  ['aero','⑧ 空动套件','aero.html'],
+  ['brake','⑨ 制动液压','brake.html'],
+  ['powertrain','⑩ 动力冷却','powertrain.html']
+ ];
+ const grid=$('#extHubGrid56'),exportButton=$('#extHubExport56');
+ function safeText56(v){
+  return typeof v==='string'?v.trim().slice(0,48):'';
+ }
+ function renderExtHub56(){
+  const data=readRelay(),labs={};
+  grid.replaceChildren();
+  for(const [key,title,url] of extLabs56){
+   const entry=data[key];
+   const code=entry&&typeof entry==='object'&&safeText56(entry.code);
+   const card=document.createElement('div');
+   card.className=code?'ext-hub-card done':'ext-hub-card';
+   if(code)labs[key]=entry;
+   const link=document.createElement('a'),badge=document.createElement('span');
+   link.href=url;
+   link.textContent=title;
+   badge.className='ext-hub-badge';
+   badge.textContent=code?'已签核':'待签核';
+   const detail=document.createElement('span');
+   detail.textContent=code?'代号: '+code:'尚未在本机签核';
+   card.append(link,badge,detail);
+   const owner=safeText56(entry?.owner)||safeText56(entry?.operator);
+   const reviewer=safeText56(entry?.reviewer);
+   if(owner||reviewer){
+    const people=document.createElement('span');
+    people.textContent=`责任/复核: ${owner||'—'}/${reviewer||'—'}`;
+    card.append(people);
+   }
+   grid.append(card);
+  }
+  const completed=Object.keys(labs).length,total=extLabs56.length;
+  $('#extHubCount56').textContent=`${completed} / ${total} 已签核`;
+  exportButton.disabled=completed===0;
+  exportButton.onclick=()=>{
+   const bundle={schema:'FormulaLab/precheck-bundle-v56',exportedAt:new Date().toISOString(),completed,total,labs};
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}));
+   a.download='VEHICLE-PRECHECK-BUNDLE.json';
+   a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),2500);
+  };
+ }
+ $('#extHubRefresh56').onclick=renderExtHub56;
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)renderExtHub56()});
+ renderExtHub56();
+}
+initExtHub56();

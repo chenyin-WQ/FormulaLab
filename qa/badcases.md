@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v56 · 十大工程实验室本机签核汇总面板（2026-12-28）
+
+- 在 `review.html` 新增只读 `#extHub56` 汇总面板（`partflow / evpack / aero / brake / powertrain`），纯 DOM `textContent` 转义渲染、监听 `storage` 实时刷新、支持导出 `VEHICLE-PRECHECK-BUNDLE.json`，不改动原有 7 类合同。
+- `py qa/run_all.py` 15/15 套件一次全绿（`293.0s`，含 `review47` 与 XSS 注入测试 `hub56`）；目检 `work/v56_check/v56_*.png` 全部 3 张截图清晰无溢出。离线单文件 `4,455,291` 字节（增量 `+0 B`）。
+
 ## v55 · 动力传动齿比、75 m 加速与冷却热平衡工作台（2026-12-28）
 
 - 新增第 10 独立子实验室 `powertrain.html`（`frontend/powertrain/{powertrain.html,presets.js,model.js,view.js,ui.js}`），内置 CV 600 cc / EV 单级减速两套预设 × 5 关交互与 SVG 图解、4 类故障反例（终传比过大、低附着、散热不足、限流阀/噪声/热超限）、双人签核与 `fl_lab_relay_v1.powertrain`；全站 `.lab-bar` 升至 10 项，`exam.js` `CV1.1.1 / CV2.1.1` 与 `Ctrl+K` 接入直链。

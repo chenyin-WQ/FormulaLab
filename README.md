@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v55
+# 方程式工坊 · Formula Lab v56
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v56 · 十大工程实验室本机签核汇总面板（`review.html`）
+
+- 在 [跨组设计评审 `review.html`](./site/review.html) 新增只读 `04 实战工作台签核汇总` 面板，实时聚合 `fl_lab_relay_v1` 中的五项专项签核摘要（`⑥ 零件实战 / ⑦ 电车三电 / ⑧ 空动套件 / ⑨ 制动液压 / ⑩ 动力冷却`），采用纯 DOM `textContent` 防 XSS 渲染并支持一键导出整车预检总包 `VEHICLE-PRECHECK-BUNDLE.json`。
+- 不改动原有 7 类严格评审合同；新增 [qa/hub56.py](./qa/hub56.py) 并入 `qa/run_all.py`（15/15 套件全绿），主离线单文件零增量（现 **`4,455,291` B**）。
 
 ## v55 · 动力传动齿比、75 m 加速与冷却热平衡工作台 `powertrain.html`
 

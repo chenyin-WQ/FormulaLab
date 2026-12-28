@@ -51,6 +51,14 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}nav b
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#notice,#evidenceState{font-weight:bold;color:var(--act)}
 #notice:empty{display:none}#notice{margin:10px 0}#why{color:var(--ink)}
 @media(max-width:670px){main>section{padding:12px}nav{grid-template-columns:1fr 1fr}.fields{grid-template-columns:1fr}.fields label{margin:4px 0}input,button{scroll-margin-top:10px}}
+.ext-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:10px 0}
+.ext-hub-card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:4px;font-size:14px}
+.ext-hub-card.done{border-color:var(--good)}
+.ext-hub-badge{font-weight:700;font-size:13px}
+.ext-hub-card.done .ext-hub-badge{color:var(--good)}
+.ext-hub-count{font-weight:700;color:var(--act);font-size:14px}
+.ext-hub-note{font-size:14px;color:var(--sub);margin:4px 0 8px}
+.ext-hub-actions{margin-top:8px;gap:8px;flex-wrap:wrap}
 </style><main>
 <header><a href="方程式工坊.html#study">← 设计任务</a><a href="方程式工坊.html#exam/TS/T4.20.1" target="_blank" rel="noopener">规则与验收 ↗</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
 <div class="lab-bar" role="navigation" aria-label="十大工程实验室"><a href="layout.html">① 总布置</a><a href="wheel.html">② 车轮</a><a href="suspension.html">③ 悬架</a><a href="handoff.html">④ 制造</a><a href="review.html" aria-current="page">⑤ 评审</a><a href="partflow.html">⑥ 零件实战</a><a href="evpack.html">⑦ 电车三电</a><a href="aero.html">⑧ 空动套件</a><a href="brake.html">⑨ 制动液压</a><a href="powertrain.html">⑩ 动力冷却</a></div>
@@ -83,6 +91,12 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}nav b
 <small>只填代号，限中文、字母、数字、下划线和短横线。实测记录和签核由团队自报，不代表系统见过原件或车检通过。</small>
 <div class="row"><button id="commit">记录本项</button><button id="undo" type="button">放弃本项修改</button></div>
 <p id="msg" role="status"></p></form></section>
+<section id="extHub56" aria-label="扩展子实验室本机签核汇总">
+<div class="row"><h2>04　实战工作台签核汇总</h2><span id="extHubCount56" class="ext-hub-count">0 / 5 已签核</span></div>
+<p class="ext-hub-note">汇总本机 <code>fl_lab_relay_v1</code> 中的五项专项签核摘要（只读展示，不影响上方 7 类原始评审合同与归档导出）。</p>
+<div id="extHubGrid56" class="ext-hub-grid"></div>
+<div class="row ext-hub-actions"><button id="extHubRefresh56" type="button">刷新状态</button><button id="extHubExport56" type="button">导出整车预检总包 JSON</button></div>
+</section>
 <footer><button id="save" class="next">导出可续填评审 JSON</button><small>包含所载原始 JSON、证据代号与待办。仅本地保存，请在关闭前导出。</small></footer>
 </main><script>
 'use strict';
@@ -951,5 +965,61 @@ $('#save').onclick=()=>{
  a.download='设计评审与交接-待核.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500);
 };
 draw47();
+
+function initExtHub56(){
+ const extLabs56=[
+  ['partflow','⑥ 零件实战','partflow.html'],
+  ['evpack','⑦ 电车三电','evpack.html'],
+  ['aero','⑧ 空动套件','aero.html'],
+  ['brake','⑨ 制动液压','brake.html'],
+  ['powertrain','⑩ 动力冷却','powertrain.html']
+ ];
+ const grid=$('#extHubGrid56'),exportButton=$('#extHubExport56');
+ function safeText56(v){
+  return typeof v==='string'?v.trim().slice(0,48):'';
+ }
+ function renderExtHub56(){
+  const data=readRelay(),labs={};
+  grid.replaceChildren();
+  for(const [key,title,url] of extLabs56){
+   const entry=data[key];
+   const code=entry&&typeof entry==='object'&&safeText56(entry.code);
+   const card=document.createElement('div');
+   card.className=code?'ext-hub-card done':'ext-hub-card';
+   if(code)labs[key]=entry;
+   const link=document.createElement('a'),badge=document.createElement('span');
+   link.href=url;
+   link.textContent=title;
+   badge.className='ext-hub-badge';
+   badge.textContent=code?'已签核':'待签核';
+   const detail=document.createElement('span');
+   detail.textContent=code?'代号: '+code:'尚未在本机签核';
+   card.append(link,badge,detail);
+   const owner=safeText56(entry?.owner)||safeText56(entry?.operator);
+   const reviewer=safeText56(entry?.reviewer);
+   if(owner||reviewer){
+    const people=document.createElement('span');
+    people.textContent=`责任/复核: ${owner||'—'}/${reviewer||'—'}`;
+    card.append(people);
+   }
+   grid.append(card);
+  }
+  const completed=Object.keys(labs).length,total=extLabs56.length;
+  $('#extHubCount56').textContent=`${completed} / ${total} 已签核`;
+  exportButton.disabled=completed===0;
+  exportButton.onclick=()=>{
+   const bundle={schema:'FormulaLab/precheck-bundle-v56',exportedAt:new Date().toISOString(),completed,total,labs};
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}));
+   a.download='VEHICLE-PRECHECK-BUNDLE.json';
+   a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),2500);
+  };
+ }
+ $('#extHubRefresh56').onclick=renderExtHub56;
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)renderExtHub56()});
+ renderExtHub56();
+}
+initExtHub56();
 
 </script></html>
