@@ -24,6 +24,7 @@ function renderCalculator(i) {
       starBtn('calc/' + i)
     )}
 
+    ${studyProblems.some(p=>p.calc===i)?`<div class="kentry">${studyProblems.filter(p=>p.calc===i).map(studyLink).join('')}</div>`:''}
     <div class="calc-grid">
       <form class="calc-panel" id="calcInputs">
         <div class="calc-sub"><span>输入参数</span><button type="reset">${icon('rotate-ccw', 14)} 恢复示例</button></div>
@@ -39,7 +40,7 @@ function renderCalculator(i) {
       </form>
 
       <div class="calc-panel">
-        <div class="calc-sub"><span>计算结果与经验标尺</span><button data-act="download">${icon('download', 14)} 导出 CSV</button></div>
+        <div class="calc-sub"><span>计算结果 · 教学参考（非规则）</span><button data-act="download">${icon('download', 14)} 导出 CSV</button></div>
         <div id="results" aria-live="polite"></div>
         <div id="benchmarkBox"></div>
         <code class="formula">${formula}</code>
@@ -73,7 +74,7 @@ function runCalc() {
     }
     rows = run(...values);
     const fmt = x => x !== 0 && Math.abs(x) < 0.01 ? x.toPrecision(3) : Number(x.toFixed(3)).toLocaleString('zh-CN');
-    $('#results').innerHTML = rows.map(([nm, x, u]) => `<div class="res-row"><span>${nm}</span><b>${fmt(x)} <small>${u}</small></b></div>`).join('');
+    $('#results').innerHTML = '<div class="fl-table-wrap"><table class="fl-data-table fl-calc-table"><caption>实时试算结果</caption><thead><tr><th scope="col">项目</th><th scope="col">数值</th><th scope="col">单位</th></tr></thead><tbody>'+rows.map(([nm,x,u])=>`<tr><th scope="row">${escapeText(String(nm))}</th><td><b>${fmt(x)}</b></td><td>${escapeText(String(u))}</td></tr>`).join('')+'</tbody></table></div>';
     if (bench) {
       const bm = bench(rows, values);
       const badgeCls = bm.zone === 'ok' ? 'ok' : (bm.zone === 'low' ? 'warn' : 'accent');

@@ -17,6 +17,8 @@ const instrumentDrawings = (() => {
     const html = line('M112 85H664V136H112Z','steel') +
       repeat(111,i=>line(`M${112+i*4.8} 85v${i%5 ? 10 : 20}`,'fine')) +
       line('M112 45L93 62V85H74V151L96 218H112Z','steel') +
+      part('sleeveSample',circle(156.064,177,44.064,'steel')+circle(156.064,177,24,'paper'))+
+      part('dirt',line('M200.128 166h1.92v22h-1.92Z','ruby-ball'))+
       part('depth',line('M420 111H664V120H420Z','moving')) +
       part('jaw',line('M112 45L131 62V81H198V151H150L128 218H112Z','moving') +
         line('M116 109H193M157 80V67H180V80')+circle(174,130,10,'paper')+
@@ -35,8 +37,9 @@ const instrumentDrawings = (() => {
       part('match',line('M150 301V360','focus')+line('M142 297L150 306L158 297Z','solid'))+
       label(393,242,'放大读数窗  /  50 格 = 49 mm','small')+
       label(764,242,'','align accent');
-    return {html, update(v) {
-      const ticks = Math.round(v*50), whole = Math.floor(ticks/50), k = ticks%50;
+    return {html, update(v,mode,force,{ticks,demo,fault}) {
+      show('sleeveSample',demo!=null);show('dirt',demo!=null&&fault);
+      const whole = Math.floor(ticks/50), k = ticks%50;
       move('jaw',v*4.8);
       node('step-leader').style.transformOrigin = '510px 175px';
       node('step-leader').style.transform = `scaleX(${1-v*4.8/312})`;
@@ -74,8 +77,7 @@ const instrumentDrawings = (() => {
         repeat(5,i=>line(`M450 ${310+i*20}h${i===2 ? 48 : 24}`,i===2 ? 'focus':'fine')+
           (i%2 ? '' : label(540,317+i*20,'0','ring-'+i+' micro'))))+
       label(788,335,'微分筒 · 50 格','small')+label(788,380,'','division accent');
-    return {html, update(v,mode,force) {
-      const ticks = Math.round(v*100) - (force ? 2 : 0);
+    return {html, update(v,mode,force,{ticks}) {
       const whole = Math.floor(ticks/100), half = ticks%100>=50, k = ticks%50, value = ticks/100;
       move('spindle',value*5.8);
       move('drum',value*5.8);
@@ -118,9 +120,8 @@ const instrumentDrawings = (() => {
       part('tip',circle(440,212,8,'solid')+part('lever',line('M440 212V114','reference'))+
         part('plunger',line('M444 212H513','reference')))+
       label(249,392,'','phase')+dial();
-    return {html, update(angle,mode) {
-      const tilt = mode===2, span = [3,14,14][mode];
-      const delta = Math.round(span*(1-Math.cos(rad(angle)))/2);
+    return {html, update(angle,mode,force,{delta,span}) {
+      const tilt=mode===2;
       spin('rotor',angle);
       move('face',delta*2); move('tip',delta*2);
       show('plunger',!tilt); show('lever',tilt);
@@ -147,8 +148,7 @@ const instrumentDrawings = (() => {
         part('left-ball',circle(0,0,8,'solid'))+part('right-ball',circle(0,0,8,'solid'))+
         line('M-89 -14H89V14H-89Z','moving')+circle(0,0,8,'paper'))+'</g>'+
       label(262,309,'','tilt accent')+label(262,394,'Ø42 H7  /  0 ~ +0.025 mm')+dial();
-    return {html, update(angle) {
-      const scale = 1/Math.cos(rad(angle)), ticks = Math.round(4201*scale);
+    return {html, update(angle,mode,force,{scale,ticks}) {
       spin('rock',angle);
       node('bridge').style.transform = `scaleX(${scale})`;
       move('left-ball',-150*scale); move('right-ball',150*scale);
@@ -173,14 +173,13 @@ const instrumentDrawings = (() => {
       label(450,46,'沿立柱升降')+label(737,141,'','height-caption')+
       label(737,202,'','height-result accent')+
       label(737,315,'00 级检验平台')+label(460,409,'基准面  /  0.00 mm','small');
-    return {html, update(_,mode) {
-      const h = [0,39,30.67][mode];
-      show('fixture',mode>0);
+    return {html, update(_,mode,force,{h,loaded,dirt}) {
+      show('fixture',loaded);move('fixture',0,-6*dirt);
       move('slider',0,-h*6);
       write('height',h.toFixed(2));
       write('height-caption',['平台归零','抬针让位','销顶 − 半径'][mode]);
-      write('height-result',['0.00 mm','V 型块支稳','中心高 20.67'][mode]);
-      return [mm(h),['擦净平台和底座，轻触基准面归零。','测头抬至 39.00 mm 留出间隙，装稳芯轴。','中心高 = 30.67 − 20.00 ÷ 2 = 20.67 mm。台阶高差取两次读数之差。'][mode]];
+      write('height-result',mode===2&&dirt?'中心高 21.67':['0.00 mm','V 型块支稳','中心高 20.67'][mode]);
+      return [mm(h),dirt&&mode===2?'夹屑使销顶升至 31.67 mm，误读中心高 21.67 mm。':['擦净平台和底座，轻触基准面归零。','测头抬至 39.00 mm 留出间隙，装稳芯轴。','中心高 = 30.67 − 20.00 ÷ 2 = 20.67 mm。台阶高差取两次读数之差。'][mode]];
     }};
   }
 
@@ -196,14 +195,15 @@ const instrumentDrawings = (() => {
           part('lower-'+i,line('M397 0H568V36H397Z','steel'))+
           label(132,-53,name,'small')+label(737,8,'','test-'+i+' accent')+'</g>';
       }).join('');
-    return {html, update(_,mode) {
+    return {html, update(_,mode,force,{pass:allowed,insert}) {
       const gap = [32,24,41][mode];
       for (let i=0;i<2;i++) {
-        const pass = gap>(i ? 36 : 28);
+        const pass=allowed[i];
         move('upper-'+i,0,-gap); move('lower-'+i,0,gap);
-        move('plug-'+i,pass ? 194 : 7);
-        write('test-'+i,pass ? '穿过孔口' : '止于入口');
+        move('plug-'+i,7+187*insert[i]);
+        write('test-'+i,pass ? (insert[i]<1?'试入中':'穿过孔口') : '止于入口');
       }
+      if(allowed.some((ok,i)=>ok&&insert[i]<1))return ['试入中','观察通端与止端相对孔口的位置。'];
       return [['PASS','REWORK','SCRAP'][mode],['通端通过，止端止于入口。光面孔判定合格。','通端卡住，孔偏小。确认余量与图纸后再安排铰修。','止端也能进入，孔偏大。隔离并提交报废评审。'][mode]];
     }};
   }
@@ -226,13 +226,15 @@ const instrumentDrawings = (() => {
       part('zone',circle(714,216,100,'tolerance')+
         line(`M714 216L${x} ${y}`,'reference')+circle(x,y,8,'solid'))+
       label(714,384,'','zone-label accent');
-    return {html, update(_,mode) {
+    return {html, update(_,mode,force,{plan,fault}) {
       paths.forEach((pts,i)=>show('points-'+i,i<=mode));
-      show('zone',mode===2);
+      show('zone',mode===2&&!fault);
+      if(fault) show('points-2',false);
       const pts = paths[mode];
-      move('ruby',...pts.at(-1));
+      move('ruby',...plan);
       write('sequence',['分散取点 · 约束平面','双截面采圆 · 轴向投影','沿孔壁采点 · 拟合孔心'][mode]);
-      write('zone-label',['先建立基准面','确定轴线原点','位置度 Ø0.040'][mode]);
+      write('zone-label',fault&&mode===2?'单侧取点不足':['先建立基准面','确定轴线原点','位置度 Ø0.040'][mode]);
+      if(fault&&mode===2)return ['无法判定','测点集中在一侧，无法可靠判断位置度。'];
       return [['基准面 A','轴线 B','Ø'+(2*Math.hypot(dx,dy)).toFixed(3)+' mm'][mode],
         ['分散触测三个不共线点，建立平面 A。实测宜增加采点。','在主轴承孔两个深度采圆，拟合轴线 B。图中两圈投影重合。','2 × √(0.012² + 0.016²) = 0.040 mm ≤ Ø0.05 mm，示例截面在带内。'][mode],
         pts.map(([x,y])=>({transform:`translate(${x}px,${y}px)`}))];
@@ -567,7 +569,7 @@ const instrumentDrawings = (() => {
         const dy=5-6*(y-34);
         move('head',0,dy); move('nozzle',0,dy); move('holder',0,6*s.lift);
         show('holder',step>0); show('probe',s.probe); show('flute',!s.probe);
-        move('tip',5*s.offset,fault?-12:0);
+        move('tip',6*s.offset,fault?-12:0);
         node('tip path').setAttribute('class',fault?'ruby-ball':'moving');
         show('zero',s.origin); move('zero',6*x); show('block',s.block); show('cool',s.cut>0);
       } else {
@@ -667,6 +669,7 @@ function renderInstrumentsPage(activeId) {
           ${t.modes ? `<div class="il-switch">${t.modes.map((m,i)=>`<button data-mode="${i}" aria-pressed="${i===0}">${m}</button>`).join('')}</div>` : ''}
           ${t.range ? `<label class="il-range">${name}<input type="range" min="${min}" max="${max}" step="${step}" value="${start}" aria-label="${name}"><b></b></label>` : ''}
           ${t.id==='micrometer' ? '<button class="il-force" aria-pressed="false">模拟过力 · 薄壁件压缩 0.02 mm</button>' : ''}
+          ${lessonControls(t)}
         </div>
       </section>
       <aside class="il-plate"><small>${t.task}</small>
@@ -695,6 +698,93 @@ function machineVideo({video:v,basis,revision}) {
     <a href="${v.url}" target="_blank" rel="noopener">前往 B 站观看原视频 ↗</a>
     <p>本页流程拆解依据视频主题《${v.title}》及${basis}整理，不虚构原视频未核实的逐字口播或时间码；实际操作请结合原视频与本机说明书。${revision || ''}</p>
   </section>`;
+}
+
+// 车型关联、错因与复看落点。参数均为教学假设。
+const labCases={
+  'press-brake':['支架卸载后孔位对不上，哪个变化要复查？','孔边靠近折线，局部拉伸使孔变长','两翼各回弹 2°，孔形不变',.54],
+  'surface-grinder':['垫片初次接触就移位，厚度还能保证吗？','不能。磁路未可靠闭合，停机核查吸附和限位','能。增加进给即可压住垫片',.42],
+  'band-saw':['车架薄壁管锯口崩边，先核对什么？','齿距与壁厚。跨壁冲击会损伤锯齿','挡尺刻度。定长即可消除崩齿',.1],
+  lathe:['轴套毛坯已夹紧，启动前还看哪里？','卡盘孔。遗留扳手会随卡盘甩出','只看刀尖是否对准中心',.135],
+  'cnc-mill':['支座两侧孔距偏移，寻边时如何判断基准？','看测头轻触后的甩偏，并计入测头半径','把停转硬碰的位置当作主轴中心',.405],
+  'drill-press':['定位片钻穿时为何可能随钻头转动？','钻刃咬住薄板，夹具未能抵抗扭矩','钻尖只施加轴向力，薄板不会转',.295],
+  'tig-welder':['车架管接头发黑且有气孔，先查什么？','保护气覆盖。空气进入熔池会削弱接头','只检查鱼鳞纹间距',.435],
+  'wire-edm':['精密轮廓加工前发现叠丝，为什么应停机复核？','换向时相邻丝圈挤压，可能断丝损伤轮廓','丝圈越密，轮廓越稳定',.6],
+  caliper:['轴套外径初检偏大，量爪处应检查什么？','接触面有异物，清洁并复核零位','主尺读数无需叠加游标',.85,'异物撑开量爪，示值偏大 0.40 mm。清洁后重新对零。'],
+  micrometer:['薄壁轴套读数变小，哪里引入误差？','测微螺杆过力压缩薄壁，应按规定测力复测','继续加力直到读数最小',.85,'过力使薄壁变形，读数偏小。按规定测力复核。'],
+  'dial-indicator':['制动盘转一圈，如何判断端面跳动？','测头法向接触，比较整圈最大与最小示值','只看转到最后一刻的指针',.5,'盘面摆差增大，指针摆幅超出示例限值。检查安装基面后复测。'],
+  'bore-gauge':['轴承孔读数随摆角变大，取哪一处？','取摆动中斜跨长度最小的拐点','取倾斜最大时的示值',.8,'测杆偏斜使跨距偏大，容易误判配合。摆回最小值。'],
+  'height-gauge':['支座销轴中心高偏大，应先排查哪里？','平台夹屑垫高夹具，清洁并重新归零','把销顶读数直接当作中心高',.85,'夹屑垫高 V 型块，中心高偏大。清洁基准并复测。'],
+  'go-nogo':['轴套孔的止端也能进入，说明什么？','孔可能偏大，隔离并复核配合','两端都通，说明孔合格',.9,'止端也能进入，孔可能偏大，装配后可能松旷。隔离复核。'],
+  cmm:['悬架安装孔仅测一侧，能可靠拟合孔心吗？','不能。采点集中，孔心估计容易偏移','能。接触一次即可确定圆心',.9,'测球只接触单侧，不能可靠拟合孔心。沿圆周分散采点。']
+};
+
+const gaugeParts={
+  caliper:['主尺与固定爪','游标与活动爪','深度杆','被测轴套与接触面'],
+  micrometer:['弓架与固定测砧','测微螺杆','微分筒','薄壁轴套'],
+  'dial-indicator':['表座','制动盘','测头','刻度盘与指针'],
+  'bore-gauge':['轴承孔','测杆','测量桥','刻度盘与指针'],
+  'height-gauge':['平台','立柱','滑座与划针','V 型块与芯轴'],
+  'go-nogo':['通端','止端','被测孔'],
+  cmm:['平台','桥架','横向滑车','测杆与红宝石测球','被测座与公差带']
+};
+
+function lessonControls(t) {
+  const [question,good,bad]=labCases[t.id];
+  const button=(id,text)=>`<button data-lesson="${id}">${text}</button>`;
+  const answers=[button('good',good),button('bad',bad)];
+  if(instruments.indexOf(t)%2) answers.reverse();
+  return `<div class="lab-lesson">
+    ${t.kind?'':`<input class="lesson-range" type="range" min="0" max="100" step=".5" value="0" aria-label="测量演示进度">
+      <div class="il-switch">${button('prev','上一步')}${button('play','播放演示')}${button('next','下一步')}
+      ${button('slow','1×')}${button('normal','正常')}${button('fault','错误对照')}</div>`}
+    <div class="il-switch">${button('key','关键动作')}${button('focus','教学特写')}${button('reset','复位')}</div>
+    <p class="lesson-part" role="status"></p><p class="lesson-note"></p>
+    <div class="lab-quiz" hidden><b>车队判断 · ${question}</b><div class="il-switch edm-quality-grid">${answers.join('')}</div><p role="status"></p></div>
+    <small>教学简化 · 运动慢放，尺寸与误差可能放大，实车以图纸和设备规程为准。</small>
+  </div>`;
+}
+
+function gaugePose(id,v,mode,pressure,p,fault) {
+  const s={v,mode,pressure,fault,demo:p};
+  const t=(a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a)));
+  switch(id){
+    case 'caliper': s.ticks=Math.round(v*50); break;
+    case 'micrometer': s.ticks=Math.round(v*100)-(pressure?2:0); break;
+    case 'dial-indicator':
+      s.span=mode?14:3;
+      s.delta=Math.round(s.span*(1-Math.cos(v*Math.PI/180))/2);
+      break;
+    case 'bore-gauge':
+      s.scale=1/Math.cos(v*Math.PI/180);
+      s.ticks=Math.round(4201*s.scale);
+      break;
+    case 'height-gauge':
+      s.dirt=fault?1:0;
+      s.h=p==null?[0,39,30.67][mode]:39*t(.08,.4)-(8.33-s.dirt)*t(.55,.8);
+      s.loaded=p==null?mode>0:p>=.42;
+      break;
+    case 'go-nogo':
+      s.pass=[mode!==1,mode===2];
+      s.insert=s.pass.map((ok,i)=>ok?(p==null?1:t(.12+i*.4,.46+i*.4)):0);
+      break;
+    case 'cmm': {
+      // 先退至孔心，抬针，再横移。俯视图与模型共用取点相位。
+      const u=p??[.18,.52,.9][mode];
+      const t=(a,b)=>Math.max(0,Math.min(1,(u-a)/(b-a)));
+      const a=(fault ? .08 : 1)*Math.PI*2*t(.74,.96);
+      const b=Math.PI*2*t(.42,.54);
+      const x=-15+10*t(.25,.32)+20*t(.61,.68);
+      const z=5-t(.25,.32)+9*t(.61,.68);
+      const r=7*(t(.39,.42)-t(.54,.57))+1.8*t(.71,.74);
+      const theta=u<.6?b:a;
+      s.probe=[x+r*Math.cos(theta),17-5.6*(t(.04,.12)-t(.2,.25))-9*(t(.32,.39)-t(.57,.61))-9.5*t(.68,.71),z+r*Math.sin(theta)];
+      s.plan=[137+94*t(.25,.32)+211*t(.61,.68)+r*(u<.6?92/7:34/1.8)*Math.cos(theta),
+        310-89*t(.25,.32)+72*t(.61,.68)+r*(u<.6?92/7:34/1.8)*Math.sin(theta)];
+      break;
+    }
+  }
+  return s;
 }
 
 function machineControls(tool) {
@@ -727,7 +817,12 @@ function mountMachineLab(lab,tool,drawing,signal,reduced,syncModel) {
   const speed=$('[data-edm-speed]'), follow=$('[data-edm-follow]'), status=$('.edm-status');
   const selected=key=>+lab.querySelector(`button[data-edm-${key}][aria-pressed=true]`).getAttribute('data-edm-'+key);
   const pressed=b=>b.getAttribute('aria-pressed')==='true';
-  const {breaks,previews,cameras}=tool, faultStep=tool.fault[0];
+  const {breaks,previews}=tool, faultStep=tool.fault[0];
+  const cameras=tool.cameras.map(([a,b,d],i)=>{
+    const detail=['lathe','cnc-mill','drill-press','tig-welder'].includes(tool.id)&&i>=2;
+    return [a,b,detail?(innerWidth<600 ? .52:.45):d];
+  });
+  const overview=[...tool.cameras[0].slice(0,2),1];
   let process=pressed($('[data-edm-view=process]')), part=selected('part'), fault=selected('fault');
   let progress=+slider.value/100, step, frame=0, last, previous='', live=slider.dataset.live==='true';
   function press(key,value) {
@@ -736,15 +831,20 @@ function mountMachineLab(lab,tool,drawing,signal,reduced,syncModel) {
   }
   function draw() {
     step=breaks.findLastIndex(n=>progress>=n);
-    if(step!==faultStep || !process) fault=0;
+    const compare=step===faultStep || tool.id==='press-brake' && step>=2 ||
+      tool.id==='band-saw' && (step===3 || step===4);
+    if(!compare || !process) fault=0;
     const state={process,part,step,fault,progress,playing:!!frame,live:live&&!reduced};
-    if(process) drawing.motion?.(state);
+    if(process) {
+      drawing.motion?.(state);
+      if(progress>=1)$('.lab-quiz').hidden=false;
+    }
     const key=process?'step'+step+fault:'part'+part;
     if(key!==previous) {
       previous=key;
       $('.edm-parts').hidden=process;
       $('.edm-process').hidden=!process;
-      $('.edm-quality').hidden=step!==faultStep;
+      $('.edm-quality').hidden=!compare;
       press('view',process?'process':'machine');
       if(process) {
         art.innerHTML=drawing.process(step,fault);
@@ -758,6 +858,7 @@ function mountMachineLab(lab,tool,drawing,signal,reduced,syncModel) {
       }
       const index=process?step:part;
       const [name,detail,check,hint]=(process?tool.steps:tool.parts)[index];
+      $('.lesson-note').textContent=process?'车队观察 · '+labCases[tool.id][0]:'';
       const note=fault?tool.fault[3]:check;
       $('.il-plate strong').textContent=pad(index+1)+' '+name;
       $('.il-plate output span').innerHTML=`${detail}<b class="${fault || check.includes('⚠') || note.includes('急救') ? 'edm-red' : ''}">${note}</b>${hint || ''}`;
@@ -778,7 +879,7 @@ function mountMachineLab(lab,tool,drawing,signal,reduced,syncModel) {
       drawing.seek(state,t,reduced);
     }
     syncModel(state,
-      frame && pressed(follow)?cameras[step]:null);
+      process && pressed(follow)?(progress>=.99?overview:cameras[step]):null);
   }
   function stop() {
     cancelAnimationFrame(frame);
@@ -815,7 +916,7 @@ function mountMachineLab(lab,tool,drawing,signal,reduced,syncModel) {
       if(frame || reduced) stop();
       else {
         if(progress>=1) progress=0;
-        if(tool.id!=='drill-press' && tool.id!=='tig-welder') fault=0;
+        if(tool.id!=='drill-press' && tool.id!=='tig-welder' && !machine3DRegistry[tool.id]) fault=0;
         live=false;
         last=performance.now();
         frame=requestAnimationFrame(tick);
@@ -845,7 +946,9 @@ function mountInstrumentsLab(signal, reduced) {
   const drawing = (machine2DRegistry[tool.id] || instrumentDrawings[tool.id])(tool);
   const input = $('.il-range input'), force = $('.il-force');
   const stage=$('.il-stage-3d'), bar=$('.cad3d-bar'), explode=$('[data-explode]');
-  let viewer, state;
+  let viewer, state, chosen;
+  const meterZoom={'bore-gauge':.89,'dial-indicator':.73};
+  const wide=[-24,18,1],close=[-9,9,Math.max(meterZoom[tool.id]||0,innerWidth<600 ? .73:.57)];
   function syncModel(next,camera) {
     if(camera!==state?.camera && viewer?.setCamera) {
       viewer.setCamera(...(camera||[]));
@@ -860,6 +963,7 @@ function mountInstrumentsLab(signal, reduced) {
   }
   function releaseCamera() {
     markView(null);
+    followGauge=false;
     if(tool.kind==='machine') {
       $('[data-edm-follow]').setAttribute('aria-pressed','false');
       state.camera=null;
@@ -874,7 +978,14 @@ function mountInstrumentsLab(signal, reduced) {
       viewer=null;
     } else if(!viewer) {
       viewer=createCad3DViewer($('.cad3d-viewport'),{
-        onPart:i=>lab.querySelector(`button[data-edm-part="${i}"]`).click(),
+        onPart:i=>{
+          if(tool.kind==='machine') lab.querySelector(`button[data-edm-part="${i}"]`)?.click();
+          else {
+            chosen=i;
+            $('.lesson-part').textContent='选中 · '+(gaugeParts[tool.id][i]||'表盘指针');
+            update();
+          }
+        },
         model:buildInstrument3D(tool.id),name:tool.name,onOrbit:releaseCamera,onLoss:()=>bar.hidden=true
       });
       bar.hidden=!!viewer.unavailable;
@@ -890,6 +1001,108 @@ function mountInstrumentsLab(signal, reduced) {
     target.getAnimations().forEach(a=>a.cancel());
     target.animate(frames,{duration,easing:'ease-out'});
   };
+  const lesson=$('.lab-lesson'), quiz=$('.lab-quiz'), timeline=$('.lesson-range');
+  const [,answer,,key,risk]=labCases[tool.id];
+  const btn=id=>lesson.querySelector('[data-lesson="'+id+'"]');
+  let clock=0, lastTime, slow=false, fault=false, demo=null, followGauge=true;
+  function halt(){
+    cancelAnimationFrame(clock);
+    clock=0;
+    if(timeline) btn('play').textContent='播放演示';
+  }
+  function seekGauge(p){
+    demo=p;
+    timeline.value=p*100;
+    const t=(a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a)));
+    const contact=t(.18,.7), id=tool.id;
+    if(input) {
+      const value={
+        caliper:32-13.64*contact+(fault ? .4*contact : 0),
+        micrometer:18-5.22*contact,
+        'dial-indicator':360*t(.06,.92),
+        'bore-gauge':-12+(fault?6:12)*t(.08,.72)
+      }[id];
+      input.value=value;
+    }
+    if(force)force.setAttribute('aria-pressed',fault && p>=.7);
+    mode=id==='go-nogo'?(fault?2:0):id==='dial-indicator'?Number(fault):
+      id==='height-gauge'?Number(p>=.08)+Number(p>=.8):
+      id==='cmm'?Number(p>=.25)+Number(p>=.61):0;
+    for(const b of lab.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed',+b.dataset.mode===mode);
+    for(const k of ['normal','fault'])btn(k).setAttribute('aria-pressed',fault===(k==='fault'));
+    $('.lesson-note').textContent=fault?'⚠ '+risk:(p<.18?'定位 · 观察基准':p<.7?'接近 · 观察测量方向':'读数 · '+answer);
+    if(p===1) quiz.hidden=false;
+    update();
+  }
+  function runGauge(now){
+    const p=Math.min(1,(demo??0)+(now-lastTime)/(slow?32000:16000));
+    lastTime=now;
+    seekGauge(p);
+    if(p===1)halt();
+    else clock=requestAnimationFrame(runGauge);
+  }
+  if(timeline){
+    btn('play').disabled=reduced;
+    timeline.addEventListener('input',()=>{halt();seekGauge(+timeline.value/100);},{signal});
+    signal.addEventListener('abort',halt,{once:true});
+    const manual=()=>{
+      if(demo==null)return;
+      halt();demo=null;fault=false;
+      $('.lesson-note').textContent='';
+      for(const k of ['normal','fault'])btn(k).removeAttribute('aria-pressed');
+    };
+    input?.addEventListener('input',manual,{signal});
+    lab.addEventListener('click',e=>{if(e.target.closest('[data-mode],.il-force'))manual();},{signal});
+  }
+  lesson.addEventListener('click',e=>{
+    const k=e.target.dataset.lesson;
+    if(!k)return;
+    if(k==='good'||k==='bad'){
+      quiz.querySelector('p').textContent=k==='good'?'✓ '+answer:'再看一次错误动作，比较接触位置和结果。';
+      quiz.dataset.result=k;
+      if(k==='good')return;
+    }
+    if(k==='focus'){
+      if(stage.hidden)switchView(true);
+      followGauge=true;
+      if(!timeline){
+        const follow=$('[data-edm-follow]');
+        if(follow.getAttribute('aria-pressed')==='false')follow.click();
+      }
+      $('.il-board').scrollIntoView({block:'start',behavior:'instant'});
+      viewer?.setCamera?.(...(state.camera||[-18,14,1]).slice(0,2),meterZoom[tool.id]||(innerWidth<600 ? .57 : .46));
+      return;
+    }
+    if(k==='reset'){chosen=null;$('.lesson-part').textContent='';}
+    if(!timeline){
+      if(!$('[data-edm-view=process][aria-pressed=true]'))$('[data-edm-view=process]').click();
+      const r=$('.edm-scrubber');
+      r.value=k==='reset'?0:key*100;
+      r.dispatchEvent(new Event('input'));
+      if(k==='bad')$('[data-edm-fault="1"]').click();
+      else if(!$('.edm-quality').hidden)$('[data-edm-fault="0"]').click();
+    }else{
+      if(k==='slow'){slow=!slow;btn(k).textContent=slow?'0.5×':'1×';return;}
+      if(k==='play'){
+        if(clock){halt();return;}
+        if(demo===1)seekGauge(0);
+        btn(k).textContent='暂停';
+        lastTime=performance.now();clock=requestAnimationFrame(runGauge);return;
+      }
+      halt();
+      if(['bad','fault','normal','reset'].includes(k))fault=k==='bad'||k==='fault';
+      const p=demo??(k==='next'||k==='prev'?0:key), stops=[0,.25,.5,.75,1];
+      seekGauge(k==='reset'?0:k==='key'||k==='bad'?key:k==='prev'?(stops.findLast(x=>x<p)??0):k==='next'?(stops.find(x=>x>p)??1):p);
+    }
+    if(k==='reset'){
+      delete quiz.dataset.result;quiz.hidden=true;quiz.querySelector('p').textContent='';
+      followGauge=true;
+      if(!timeline&&$('[data-edm-follow]').getAttribute('aria-pressed')==='false')$('[data-edm-follow]').click();
+      if(explode.getAttribute('aria-pressed')==='true')explode.click();
+      viewer?.setCamera?.(-24,18,1);
+    }
+    if(k==='bad'||k==='key')$('.il-board').scrollIntoView({block:'start',behavior:'instant'});
+  },{signal});
   function update(animate=false) {
     const v = Number(input?.value || 0);
     if (input) {
@@ -902,19 +1115,15 @@ function mountInstrumentsLab(signal, reduced) {
       if (force.disabled) force.setAttribute('aria-pressed','false');
     }
     const pressure = force?.getAttribute('aria-pressed')==='true';
-    const [reading,formula,frames] = drawing.update(v,mode,pressure);
-    syncModel({v,mode,pressure});
+    const sample=gaugePose(tool.id,v,mode,pressure,demo,fault);
+    sample.chosen=chosen;
+    const [reading,formula] = drawing.update(v,mode,pressure,sample);
+    syncModel(sample,demo!=null && followGauge?(demo<.15 || demo>=.97?wide:close):null);
     $('.il-plate strong').textContent = reading;
     if (tool.id==='go-nogo') lab.dataset.verdict = reading;
     $('.il-plate output span').textContent = formula;
     if (!animate || reduced) return;
-    if (frames) play('.ruby',frames,frames.length*120);
-    if (tool.id==='go-nogo') {
-      for (const i of [0,1]) {
-        const target = '.plug-'+i;
-        play(target,[{transform:'translateX(-24px)'},{transform:$(target).style.transform}],480);
-      }
-    }
+
     if (force && !pressure) play('.ratchet',Array.from({length:7},(_,i)=>({transform:`translateY(${i%2 ? -5 : 0}px)`})),540);
   }
   if (tool.kind==='machine') mountMachineLab(lab,tool,drawing,signal,reduced,syncModel);

@@ -15,20 +15,20 @@ function machineMotion(s,mill) {
     const probe=p<.695, angle=360*16*t(.23,.522);
     const kick=fault?9+7*t(.30,.52):hit*3.2;
     Object.assign(s,{
-      clamp:t(.035,.15),probe,angle,cut,
+      clamp:t(.035,.15),probe,angle,cut,cutterSpin:360*12*t(.836,1),
       x:-19*seek-5*side*edge+u*(10-20*path(0,2)),
       z:u*(6-12*path(1,3)),
       y:46-16*(span(.32,.34,.417,.425)+span(.455,.46,.51,.52))-9*span(.737,.785,.82,.836)-13*cut,
       offset:-side*kick+(1-edge)*1.1*Math.cos(angle*Math.PI/180),
       lift:10*(1-t(.16,.23)+span(.663,.694,.70,.735)),
-      block:p>=.735 && p<.835,origin:i===3,hit,
+      pathLength:4*t(.94,1),block:p>=.735 && p<.835,origin:i===3,hit,
       cue:[p<.04?'清擦垫铁与钳口':'夹紧立柱毛坯 · 复查找平',p<.23?'装入 BT40 分中棒':'低速旋转 · 500 RPM',
         fault?'⚠ 断棒 / 测头飞出':hit?'碰边！偏心头甩开':'500 RPM · '+(p<.425?'接近右侧壁':p<.455?'抬高越过毛坯':'复测左侧壁'),
         'G54 · 顶面中心',p<.735?'停转换立铣刀':p<.785?'轻触对刀块':'扣除块高 · Z = 0.00',
         cut?'供液试切 · 沿轮廓进给':'抬至安全高度 · 空跑轮廓'][i]
     });
   } else {
-    const out=t(.085,.16), flight=.24+.76*t(.07,.17);
+    const out=t(.085,.16), flight=t(.07,.17);
     const face=t(.36,.45), test=t(.515,.565), rough=t(.67,.742), fine=t(.771,.849);
     const bevel=t(.875,.905), away=t(.906,.95);
     const first=span(.35,.36,.45,.49), high=span(.18,.25,.305,.34);
@@ -36,7 +36,7 @@ function machineMotion(s,mill) {
     const x=24-8*t(.305,.35)-8*test+8*t(.565,.59)-25*rough+25*t(.758,.77)-25*fine+25*t(.863,.875)+5*away-bevel;
     const z=13-13*high-first*(4.5+8.5*face)-feed*(5+1.5*t(.63,.66)+1.3*t(.758,.77))-span(.863,.875,.906,.95)*(8.8-bevel);
     Object.assign(s,{x,z,high,rough,fine,test,bevel,flight,out,face,height:3*(1-t(.21,.285)),
-      spin:360*(9*t(.34,.59)+12*t(.66,.95)),jaw:3*(1-t(.015,.08)),
+      spin:360*(fault?2*t(.06,.17):9*t(.34,.59)+12*t(.66,.95)),jaw:3*(1-t(.015,.08)),
       cue:[fault?'⚠ 扳手飞出 · 禁止实机演示':'⚠ 开机前必拔卡盘扳手！',
         '刀尖高度偏差 '+(3*(1-t(.21,.285))).toFixed(1)+' mm',
         '径向车端面 · Z0',p<.59?'短程试车外圆':'停稳测径 · X0 在轴线',
@@ -72,12 +72,13 @@ function workshopMotion(s,tig) {
     const ream=span(.707,.789,.798,.854),bevel=span(.87,.925,.937,.982);
     const feed=fault?15:9.5*span(.35,.424,.434,.493)+pilot+drill+15*ream+11*bevel;
     const bit=fault?2:i<3?0:i===3?(p<.6?1:2):i-1;
-    const depth=(a,b,c,d)=>Math.max(3*t(a,b),6*t(c,d));
+    // 刀尖距板面 8，按两次进给的最大切入量保留已去除材料。
+    const depth=(a,b,c,d,h)=>Math.min(6,Math.max(0,h*t(a,b)-8,15*t(c,d)-8));
     Object.assign(s,{bit,feed,fly,clamp:fault?0:t(.215,.307),punch:span(.16,.196,.201,.22),
       spin:360*(fault?14*cycle:8*t(.346,.495)+6*t(.502,.596)+5*t(.604,.698)+2*t(.704,.852)+3*t(.869,.98)),
-      spot:t(.19,.2)*.3+1.2*t(.412,.424),pilotDepth:depth(.53,.54,.57,.582),
-      drillDepth:depth(.624,.633,.664,.676),reamDepth:6*t(.751,.789),bevel:t(.916,.925),
-      chip:i===3 && feed>4,
+      spot:Math.max(t(.19,.2)*.3,9.5*t(.35,.424)-8),pilotDepth:depth(.505,.54,.555,.582,11),
+      drillDepth:depth(.605,.633,.648,.676,12),reamDepth:Math.max(0,Math.min(6,15*t(.707,.789)-8)),bevel:t(.916,.925),
+      chip:i===3 && feed>8 && (p<.54 || p>.555&&p<.582 || p>.605&&p<.633 || p>.648&&p<.676),
       cue:['⚠ 严禁戴手套防卷入',fault?'⚠ 薄板甩飞 · 禁止手扶':p<.216?'样冲定位':'夹紧吊耳 · 锁死压板',
         '中心钻 · 浅锥窝',p<.6?'导孔 · 啄钻排屑':'扩孔 · 留铰削余量',
         '多刃铰刀 · H7 待检',p<.938?'90° 锪钻 · 孔口倒角':p<.983?'抬刀退出':'主轴停稳 · 检验孔径'][i]});
@@ -87,13 +88,13 @@ function workshopMotion(s,tig) {
   const lap=t(.62,.86),index=t(.48,.62)*4,k=Math.min(3,Math.floor(index)),phase=index-k;
   const stops=[90,270,0,180,180],mix=Math.min(1,phase*2);
   const angle=i<3?90:i===3?stops[k]+(stops[k+1]-stops[k])*Math.max(0,2*phase-1):seamAngle(lap);
-  const gas=fault?0:t(.30,.408)*(1-t(.955,.96)),arc=i===4 || i===3 && phase<.5;
+  const gas=fault?0:t(.30,.408)*(1-t(.955,.96)),arc=!fault && (i===4 || i===3 && phase<.5);
   const dip=(1-Math.cos(lap*40*Math.PI))/2;
   Object.assign(s,{angle,lap,gas,arc,dip,clean:t(0,.15),clamp:t(.16,.24),ground:t(.222,.295),
     lift:10*(1-t(.30,.46)+t(.968,1))+(i===3?5*Math.sin(Math.PI*Math.max(0,phase*2-1)):0),
-    tacks:i<3?0:i===3?k+Number(mix>.4):4,beads:fault?20:Math.floor(lap*40+.00001),
+    tacks:i<3?0:i===3?k+Number(mix>.4):4,beads:fault?Math.floor(20*t(.32,.43)):Math.floor(lap*40+.00001),
     cue:['马鞍口间隙 ≤ 0.5 mm',p<.239?'夹具对称压紧':'夹牢回路线',
-      fault?'⚠ 断气 · 氧化气孔 / 烧钨极':'氩气 '+(10*gas).toFixed(1)+' L/min',
+      fault?'⚠ 缺气后果预览 · 氧化气孔':'氩气 '+(10*gas).toFixed(1)+' L/min',
       '对称点固 · '+(k+1)+' / 4','75° 推焊 · 15° 点送',
       p<.96?'熄弧保气 · '+((.96-p)*40).toFixed(1)+' s':'停气 · 检查弧坑'][i]});
 }
@@ -236,7 +237,13 @@ function buildInstrument3D(id) {
     cyl(slide,brass,24,-15,0,3.4,4,Z);
     screw(slide,24,-15,2.1,1.3);
     box(rod,alum,66,0,-1.7,132,1.9,.65);
-    model.update=({v})=>{
+    const sample=group(3,[0,-8,0]),chip=group(3,[0,-8,0]);
+    ring(sample,brass,9.18,-23,0,9.18,5,6,Z);
+    box(chip,ruby,18.56,-23,0,.4,6,5);
+    model.update=({v,demo,fault})=>{
+      sample.visible=demo!=null;
+      chip.visible=sample.visible&&fault;
+      model.target=[v/2,-12,0];
       slide.matrix=rod.matrix=pose(v);
       model.labels=[];
       label(slide,[4,-18,2],'活动量爪 · '+v.toFixed(2)+' mm');
@@ -270,8 +277,9 @@ function buildInstrument3D(id) {
     cyl(sleeve,brass,22.5,0,0,5.3,.9,X);
     knurl(sleeve,black,27,0,0,3.6,8,24);
     ring(work,brass,0,0,0,6,5.17,8,Z);
-    model.update=({v,pressure})=>{
-      const gap=v-(pressure ? .02 : 0);
+    model.update=({v,pressure,ticks})=>{
+      const gap=ticks/100;
+      model.target=[-5,0,0];
       shaft.matrix=pose(gap);
       sleeve.matrix=pose(25+gap,0,0,-gap*720);
       work.visible=gap>.01;
@@ -308,7 +316,7 @@ function buildInstrument3D(id) {
   function indicator() {
     model.iso=[-27,24];
     const base=group(0,[-7,0,-4]), disc=group(1,[6,-6,7]), tip=group(2,[0,6,0]);
-    const point=dial(2,[0,6,0],10);
+    const point=dial(3,[0,6,0],10);
     box(base,iron,-22,0,-9,14,9,14);
     box(base,blue,-22,1,-9,14.3,6,14.3);
     cyl(base,brass,-22,1,-1.5,2.6,1.5,Z);
@@ -331,21 +339,21 @@ function buildInstrument3D(id) {
     box(disc,red,20.5,0,0,1.1,2.2,2);
     cyl(tip,steel,0,3,0,.64,6);
     ball(tip,ruby,0,0,0,.88);
-    model.update=({v,mode})=>{
-      const delta=Math.round((mode?14:3)*(1-Math.cos(rad(v)))/2);
+    model.update=({v,mode,delta})=>{
+      model.target=[4,10,16];
       disc.matrix=pose(10,0,2,0,-v);
       const h=1.93+delta*.025, angle=mode===2?30:0;
       tip.matrix=pose(4-6*Math.sin(rad(angle)),h,16,0,0,-angle);
       point(pose(4,h+16,16),98+delta);
       model.labels=[];
       label(tip,[0,0,0],angle?'杠杆测头 · 30°':'测头 · '+((98+delta)/100).toFixed(2)+' mm');
-      label(disc,[17*Math.cos(rad(v)),1,-17*Math.sin(rad(v))],'制动盘 · '+v+'°');
+      label(disc,[17,1,0],'制动盘 · '+v+'°');
     };
   }
   function bore() {
     model.iso=[-24,18];
     const hub=group(0,[-8,-8,0]), stem=group(1,[4,8,2]), bridge=group(2,[6,1,10]);
-    const point=dial(1,[4,8,2],12);
+    const point=dial(3,[4,8,2],12);
     ring(hub,alum,0,0,0,28,21,19,O,268,136);
     ring(hub,steel,0,9,0,27,21,1.8,O,268,136);
     for(const s of [-1,1]) {
@@ -362,11 +370,11 @@ function buildInstrument3D(id) {
       box(bridge,alum,s*12,0,0,4,4,13);
       for(const z of [-5,5]) cyl(bridge,alum,s*15,0,z,1.15,6,X);
     }
-    model.update=({v})=>{
-      const scale=1/Math.cos(rad(v));
+    model.update=({v,scale,ticks})=>{
+      model.target=[0,25,0];
       stem.matrix=pose(0,0,0,0,0,v);
       bridge.matrix=stem.matrix.scale(scale,1,1);
-      point(stem.matrix.translate(0,51,0),Math.round(4201*scale)-4200);
+      point(stem.matrix.translate(0,51,0),ticks-4200);
       model.labels=[];
       label(hub,[-21,2,0],'轴承孔 · Ø42 H7');
       label(stem,[0,35,0],v===0?'最小值 · 0°':'测杆 · '+v+'°');
@@ -395,10 +403,14 @@ function buildInstrument3D(id) {
     cyl(fixture,steel,19,20.67,0,10,39,Z,56);
     cyl(fixture,alum,19,20.67,19.6,7,.25,Z);
     screw(fixture,19,20.67,19.9,1.2);
-    model.update=({mode})=>{
-      const h=[0,39,30.67][mode];
+    const debris=group(3,[9,0,0]);
+    box(debris,ruby,19,.5,0,21,1,18);
+    model.update=({mode,h,dirt,loaded})=>{
+      debris.visible=!!dirt && loaded;
+      fixture.matrix=pose(0,dirt);
+      model.target=[12,h,0];
       slide.matrix=pose(0,h);
-      fixture.visible=mode>0;
+      fixture.visible=loaded;
       model.labels=[];
       label(slide,[20,0,0],'划针 · '+h.toFixed(2)+' mm');
       label(base,[-31,0,20],'00 级平台');
@@ -425,13 +437,14 @@ function buildInstrument3D(id) {
         sleeves.push({sleeve,mode});
       }
     }
-    model.update=({mode})=>{
+    model.update=({mode,insert,pass:allowed})=>{
       model.labels=[];
+      model.target=[15,0,0];
       for(const s of sleeves) s.sleeve.visible=mode===s.mode;
       gauges.forEach((g,i)=>{
-        const pass=mode===2 || (!i && mode===0);
-        g.matrix=pose(pass?-1:-19,i?-15:15);
-        label(g,[14,0,4],(i?'止端':'通端')+(pass?' · 通过':' · 止于孔口'));
+        const pass=allowed[i];
+        g.matrix=pose(-19+18*insert[i],i?-15:15);
+        label(g,[14,0,4],(i?'止端':'通端')+(pass?(insert[i]<1?' · 试入':' · 通过'):' · 止于孔口'));
       });
     };
   }
@@ -468,14 +481,15 @@ function buildInstrument3D(id) {
     }
     cyl(zone,mat(0x27be76,.05,.18,.25,.5),15,8,13,2.78,16);
     ring(zone,green,15,16,13,2.85,2.55,.32);
-    model.update=({mode})=>{
-      const [x,y,z]=[[-15,11,5],[-5,8,11],[15,7.5,14.8]][mode];
+    model.update=({mode,probe,fault})=>{
+      const [x,y,z]=probe;
+      model.target=probe;
       bridge.matrix=pose(0,0,z-7);
       truck.matrix=pose(x,0,z-7);
       ram.matrix=pose(x,y,z);
-      zone.visible=mode===2;
+      zone.visible=mode===2&&!fault;
       model.labels=[];
-      label(ram,[0,5,0],['红宝石测球 · 基准面 A','轴线 B · 内壁取点','公差带 · Ø0.05 mm'][mode]);
+      label(ram,[0,5,0],fault&&mode===2?'单侧取点不足':['红宝石测球 · 基准面 A','轴线 B · 内壁取点','公差带 · Ø0.05 mm'][mode]);
     };
   }
 
@@ -761,7 +775,7 @@ function buildInstrument3D(id) {
       const jam=process && step===3 && fault, running=process && p>=.86, on=pulse;
       const start=phase(.14,.185), wind=phase(.215,.26), lay=phase(.48,.72);
       const slack=Math.min(1.6,4*(1-tight));
-      const clock=running ? (p-.86)*40+(live?time:0) : 0;
+      const clock=running ? (p-.86)*40 : 0;
       const travel=!process ? 0 : running ? 12*Math.cos(clock*2*Math.PI) : -14.4*start+2.4*wind+24*lay;
       const angle=process ? -360*(3*wind+32*lay+(travel-12)*Number(running)/.75) : 0;
       carriage.matrix=pose(cx,cy,plane+travel);
@@ -808,7 +822,7 @@ function buildInstrument3D(id) {
       bead.matrix=pose(...point);
       markers.forEach((g,i)=>{
         g.visible=running;
-        if(!running) return;
+        if(!running) {g.matrix=pose();return;}
         const t=(i/markers.length+(12-travel)*.22)%1*returned, point=along(t,slack);
         if(t>split) point[2]+=skew*(point[0]-rear[0]);
         g.matrix=pose(...point);
@@ -820,7 +834,9 @@ function buildInstrument3D(id) {
         g.visible=running && p>.93;
         g.matrix=pose(0,y,0).scaleSelf(1,Math.max(.001,phase(.93,.948)),1).translateSelf(0,-y,0);
       });
-      sparks.matrix=pose(29,33,11,0,0,16*Math.sin(clock*32)).scaleSelf(.92+.24*Math.cos(clock*46));
+      // 选中末步时只循环显示放电亮度，运丝位置严格由进度决定。
+      const lightTime=clock+(live&&!playing?time:0);
+      sparks.matrix=pose(29,33,11,0,0,16*Math.sin(lightTime*32)).scaleSelf(.92+.24*Math.cos(lightTime*46));
       for(const g of groups) g.highlight=!process && g.part===part ? (part===0 ? .09 : .25) : 0;
       for(const g of stops) if(process && step===0) g.highlight=.96;
       if(process && step===1) clamp.highlight=1.2;
@@ -841,7 +857,7 @@ function buildInstrument3D(id) {
         if(stop) model.labels.push({group:crank,point:[10,0,35],text:'⚠ 开机前必拔摇把',warning:true});
         else label(cabinet,[on?55:49,29,8],on?'高频 ON':'高频 OFF');
       }
-      return running && live && !playing;
+      return on && live && !playing;
     };
   }
   // 结构视图按部件选中；流程视图跟踪当前动作点。
@@ -850,6 +866,7 @@ function buildInstrument3D(id) {
     const tool=instruments.find(t=>t.id===id);
     const unit=i=>group(i,vectors[i]);
     const focus=(s,parts,actions)=>{
+      if(!machine3DRegistry[id]) model.target=model.detail?.point;
       const [g,point]=s.process?actions[s.step]:parts[s.part];
       model.labels=[{group:g,point,text:s.process?s.cue:tool.parts[s.part][0],warning:!!s.fault || s.cue?.includes('⚠')}];
       for(const a of groups) a.highlight=!s.process && s.part===a.part ? .32 : 0;
@@ -1175,7 +1192,14 @@ function buildInstrument3D(id) {
       for(const k of [-1,1]) screw(g,10*k,28,z+2,.9);
     }
     cyl(jaw,steel,0,24.5,13,2,4,Z,6);
-    box(stock,chrome,0,29,0,24,10,16);
+    // 上层四条余量随刀路缩短，底层保留 9 个模型单位。
+    box(stock,chrome,0,28.5,0,24,9,16);
+    box(stock,chrome,0,33.5,0,16,1,8);
+    const strips=[[-12,-6,1,0,20],[10,-8,0,1,12],[12,6,-1,0,20],[-10,8,0,-1,12]].map(([x,z,dx,dz,len])=>{
+      const g=unit(1);
+      box(g,chrome,0,0,0,dx?1:4,1,dz?1:4);
+      return {g,x,z,dx,dz,len};
+    });
     box(block,brass,0,35.5,0,9,3,8);
     for(const k of [-1,1]) {
       box(zero,light,0,34.25,0,29,.5,.65,[0,45+45*k,0]);
@@ -1239,9 +1263,15 @@ function buildInstrument3D(id) {
       saddle.matrix=pose(0,0,z);
       table.matrix=vice.matrix=block.matrix=zero.matrix=pose(x,0,z);
       stock.matrix=pose(x,6*(1-a.clamp),z);
+      strips.forEach(({g,x:u,z:v,dx,dz,len},j)=>{
+        const done=Math.max(0,Math.min(1,(a.pathLength||0)-j));
+        const size=Math.max(.001,len*(1-done)), mid=(len+len*done)/2;
+        g.visible=done<1;
+        g.matrix=stock.matrix.translate(u+dx*mid,33.5,v+dz*mid).scale(dx?size:1,1,dz?size:1);
+      });
       jaw.matrix=pose(x,0,z+5*(1-a.clamp));
       head.matrix=nozzle.matrix=jets.matrix=pose(0,y,0);
-      holder.matrix=probe.matrix=cutter.matrix=pose(0,y-lift,0,0,angle+3600*(cut||0));
+      holder.matrix=probe.matrix=cutter.matrix=pose(0,y-lift,0,0,angle+(a.cutterSpin||0));
       tip.matrix=pose(a.offset,y-lift+(s.fault?5:0),s.fault?8:0,0,angle,s.fault?-40:0);
       probe.visible=tip.visible=a.probe && (!s.process || s.step>0);
       holder.visible=probe.visible || !a.probe;

@@ -243,3 +243,16 @@
   .cad3d-bar span { width:100%; text-align:center; }
   .cad3d-labels b { padding:3px 7px; }
 }
+
+.lab-lesson { border-top:1px solid var(--line); margin-top:10px; padding-top:8px; }
+.lab-lesson .il-switch { margin:5px 0; }
+.lab-lesson small,.lesson-note { font-size:13px; color:var(--muted); }
+.lesson-note:empty { display:none; }
+.lesson-range { width:100%; accent-color:var(--accent-solid); }
+.lab-quiz { padding-block:10px; }
+.edm-quality-grid { grid-template-columns:1fr 1fr; }
+.lab-quiz p { color:var(--accent-text); }
+.lab-lesson [data-lesson=fault][aria-pressed=true] { background:#b4232e; }
+.lesson-part:empty { display:none; }
+.lab-quiz[data-result=good] p { color:var(--ink); border-inline-start:4px solid #149466; padding-inline-start:8px; }
+.lab-quiz[data-result=bad] p { border-inline-start:4px solid #c83939; padding-inline-start:8px; }

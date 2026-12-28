@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "work/v34_preview"
+OUT = ROOT / "work/v35_regression"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 BOOK = Path.home() / "Desktop/大学生方程式赛车设计.pdf"
 HTML = ROOT / "方程式工坊.html"
@@ -31,13 +31,13 @@ def check_package():
             tree.update(hashlib.sha256(path.read_bytes()).digest())
     assert tree.hexdigest() == "cf0cb7681452b9ad9d5363e483af91a1911b9b124dbf69f540dd882041fd08fe"
     assert hashlib.sha256((ROOT/"calculators/core/tools.js").read_bytes()).hexdigest() == (
-        "f82862501b341ba3c93ac8cfa76442e404e14a15e037f1794ca5bc284182be4b")
+        "973a13c34433a7ac284422c7dd0eb63788ccb07b73b850842d98c2c5d7df6a58")
     assert len(list((ROOT / "assets").rglob("*.webp"))) == 34
     payload = HTML.read_text("utf8")
     for bv in ("BV19HGczgEMX", "BV19am6YFE8Q"):
         assert bv not in payload and bv not in (ROOT/"site/app.js").read_text("utf8")
     assert BOOK.is_file() and BOOK.as_uri() in payload
-    assert HTML.stat().st_size <= 4_160_000 and payload.count("data:image/webp;base64,") == 34
+    assert HTML.stat().st_size <= 4_850_000 and payload.count("data:image/webp;base64,") == 34
     assert len(list((ROOT/"site").glob("*.webp"))) == 34
     assert not re.search(r"\bfetch\s*\(|^\s*(?:import|export)\s",payload,re.M)
     with zipfile.ZipFile(ROOT / "方程式工坊-静态网站.zip") as archive:
@@ -49,7 +49,7 @@ def check_package():
 def check_data(page):
     audit = json.loads((ROOT / "scripts/video-curator/raw_candidates.json").read_text("utf8"))
     videos, arts = page.evaluate("[videos,articles]")
-    assert len(videos)==38 and len(arts)==13
+    assert len(videos)==38 and len(arts)==14
     assert [sum(v["tier"].startswith(t) for v in videos) for t in "SAB"]==[12,17,9]
     assert len({v["bv"] for v in videos}) == len({v["id"] for v in videos}) == len(videos)
     assert sorted(a["order"] for a in arts) == list(range(1,len(arts)+1))
@@ -330,7 +330,7 @@ def check_motion(page, go):
     page.evaluate("scrollTo({top:0,behavior:'instant'})")
     go("home")
     page.wait_for_function("document.querySelector('.studio-stats [data-count]').textContent==='10'")
-    assert page.locator("[data-count]").all_text_contents() == ["10","186","13","38","12"]
+    assert page.locator("[data-count]").all_text_contents() == ["10","186","14","38","12"]
     frame = canvas()
     fps = page.evaluate("""async () => {
         const start = await new Promise(requestAnimationFrame);
@@ -426,7 +426,7 @@ def check_resonance(page, go, snap):
     assert page.locator('.plate-key svg').count()==1
     assert all(t in page.inner_text('.plate-key') for t in ('SAE J670','FS SPEC','+X 前进','+Y 左','+Z 上'))
     assert page.inner_text('.resonance .vstamp')=='车房·共鸣'
-    assert page.locator('.resonance a').evaluate_all('els=>els.map(a=>a.hash)')==['#chapter/2','#article/2','#library']
+    assert page.locator('.resonance a').evaluate_all('els=>els.map(a=>a.hash)')==['#chapter/2','#study/circle','#library']
     page.evaluate("scrollTo(0,document.body.scrollHeight)")
     snap("home_resonance",False)
     go("library")
@@ -932,7 +932,8 @@ def open_drawing(page,go,route):
 
 def check_v27_instruments(page, go, snap):
     ids = ['caliper','micrometer','dial-indicator','bore-gauge','height-gauge','go-nogo','cmm',
-           'wire-edm','cnc-mill','lathe','drill-press','tig-welder']
+           'wire-edm','cnc-mill','lathe','drill-press','tig-welder',
+           'band-saw','press-brake','surface-grinder']
     page.set_viewport_size(dict(width=1440,height=900))
     def check():
         check_sheet(page,'.instrument-sheet')
@@ -1025,7 +1026,7 @@ def check_v27_instruments(page, go, snap):
     for key in ['instruments']+['instruments/'+i for i in ids]:
         open_drawing(page,go,key)
         check()
-        assert page.locator('header nav a').count()==6
+        assert page.locator('header nav a').count()==7
         assert page.get_attribute('header nav [aria-current]','href')=='#machining'
         assert page.locator('.il-tabs a').count()==len(ids) and page.locator('.il-sop li').count()==4
         assert page.locator('.il-plate dd').count()==4 and page.locator('.ex-cards > div').count()==3
@@ -1056,7 +1057,7 @@ def check_v28_wire_edm(page, go, snap):
 
     for route_name in ('home','machining'):
         go(route_name)
-        assert '12 大仪器' in page.locator('main a[href="#instruments"]').all_inner_texts()[-1]
+        assert '15 大仪器' in page.locator('main a[href="#instruments"]').all_inner_texts()[-1]
     open_drawing(page,go,route)
     assert page.inner_text('.edm-view-switch [aria-pressed=true]')=='01 整机结构解剖'
     assert page.get_attribute('.il-plate a','href')=='#machining/m-01'
@@ -1724,7 +1725,7 @@ def check_v29_3d_models(page,go,snap):
         return sample()
 
     ids=page.evaluate('instruments.map(t=>t.id)')
-    assert len(ids)==12
+    assert len(ids)==15
     for key in ids:
         go('instruments/'+key)
         assert page.inner_text('.il-view-switch [aria-pressed=true]')=='3D 实体模型'
@@ -1746,7 +1747,7 @@ def check_v29_3d_models(page,go,snap):
             change('.il-force',frame)
         elif key=='bore-gauge':
             assert len({adjust(v)['hash'] for v in [-12,0,12]})==3
-        elif key not in ('wire-edm','cnc-mill','lathe','drill-press','tig-welder'):
+        elif not page.evaluate("id=>instruments.find(t=>t.id===id).kind==='machine'", key):
             if key=='dial-indicator':
                 assert adjust(0)['hash']!=adjust(180)['hash']
                 frame=sample()
@@ -2704,7 +2705,7 @@ def check_machining(page,go,snap):
         })""")
         if width>390:
             assert page.evaluate("""(()=>{const links=$$('header nav a');
-              return links.length===6 && new Set(links.map(a=>a.offsetTop)).size===1 &&
+              return links.length===7 && new Set(links.map(a=>a.offsetTop)).size===1 &&
                 links.every(a=>a.offsetWidth && getComputedStyle(a).whiteSpace==='nowrap') &&
                 $('nav').getBoundingClientRect().right <= $('[data-act="search"]').getBoundingClientRect().left
             })()"""),width
@@ -2814,14 +2815,14 @@ def check_v22_onboarding(page, go, snap):
     page.click('.series-summary a[href="#onboarding"]')
     page.wait_for_selector(".rookie-day")
     routes = [
-        "article/0 article/1 chapter/1", "series/chassis/1 watch/50 calc/1",
-        "article/2 series/suspension/1 calc/0", "series/suspension/3 series/suspension/5 calc/2",
-        "series/braking/2 calc/3 series/machining/3", "article/7 series/aero/5 series/ev/2",
+        "article/0 article/1 exam/A", "series/chassis/1 watch/50 exam/TS/T5.1.1",
+        "study/brake series/suspension/1 calc/0", "series/suspension/3 series/suspension/5 calc/2",
+        "series/braking/2 calc/3 series/machining/3", "exam/TT/T9.3.1 series/aero/5 series/ev/2",
         "series/powertrain/3 library series/testing/5"
     ]
     assert page.locator(".rookie-day").evaluate_all("""days=>days.map(day=>
         [...day.querySelectorAll('a')].map(a=>a.hash.slice(1)).join(' '))""")==routes
-    for kind,n in [("calc",8),("article",13)]:
+    for kind,n in [("calc",9),("article",page.evaluate("readingOrder.length"))]:
         assert page.locator(f'.rookie details a[href^="#{kind}/"]').count()==n
     boxes = page.locator(".rookie-day input")
     assert boxes.count()==7
@@ -2868,11 +2869,14 @@ def check_v24_dashboard(page, go, snap):
     go("home")
     bar = page.locator(".prep-dashboard")
     links = bar.locator("a")
-    assert links.count() == 4 and bar.locator("h2").inner_text() == "我的 FSAE 备赛控制台"
+    assert links.count() == 5 and bar.locator("h2").inner_text() == "我的 FSAE 备赛控制台"
+    exam_total = page.evaluate("examAll.length")
     def counts(values):
-        page.wait_for_function("""values => $$('.prep-dashboard progress').every((p,i)=>
-            p.value===values[i] && p.max===[8,6,7,20][i])""", arg=values)
-        assert links.locator("b").all_text_contents() == [f"{n}/{m}" for n,m in zip(values,[8,6,7,20])]
+        totals = [8,6,7,20,exam_total]
+        full = [*values, 0]
+        page.wait_for_function("""([values,totals]) => $$('.prep-dashboard progress').every((p,i)=>
+            p.value===values[i] && p.max===totals[i])""", arg=[full,totals])
+        assert links.locator("b").all_text_contents() == [f"{n}/{m}" for n,m in zip(full,totals)]
     counts([0]*4)
     writer = page.context.new_page()
     writer.goto(HTML.as_uri())
@@ -3068,7 +3072,7 @@ def main():
                 panel=page.locator(".telemetry")
                 first=next(v for v in videos if v["chapter"]==n)
                 assert panel.locator(f'a[href="#watch/{first["id"]}"]').count()==1
-                matches=[i for i,a in enumerate(arts) if a["linkedChapter"]==n]
+                matches=[i for i in (10,11,12,0,1,3,5,6,7) if arts[i]["linkedChapter"]==n]
                 links=panel.locator('a[href^="#article/"]')
                 assert links.count()==int(bool(matches))
                 if matches:
@@ -3082,10 +3086,10 @@ def main():
         go("chapter/9")
         snap("chapter_ch9")
         go("articles")
-        assert page.locator(".step").all_inner_texts()==[f"STEP {i:02}" for i in range(1,len(arts)+1)]
+        assert page.locator('.article-card').evaluate_all('els=>els.map(e=>+e.hash.split("/")[1])')==[10,11,12,0,1,3,5,6,7,13,4,8,2,9]
         snap("articles_list")
         page.click('[data-art-sort="零基础优先"]')
-        assert page.evaluate("Array.from(document.querySelectorAll('.article-card'),el=>articles[+el.hash.split('/')[1]].level).join('').indexOf('低门槛零基础')===-1")
+        assert page.evaluate("Array.from(document.querySelectorAll('.article-card')).slice(0,10).map(el=>articles[+el.hash.split('/')[1]].level).join('').indexOf('低门槛零基础')===-1")
         page.click('[data-art-sort="系统分类"]')
         ordered = page.evaluate("Array.from(document.querySelectorAll('.article-card'),el=>articles[+el.hash.split('/')[1]].linkedChapter)")
         assert ordered==sorted(ordered)

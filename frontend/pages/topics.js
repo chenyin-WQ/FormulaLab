@@ -45,6 +45,7 @@ function renderSectionRow([id, name, p]) {
 function renderChapter(n, selectedId = '') {
   const [name, en, d, , ...tasks] = guides[n - 1];
   const meta = chapterMeta[n - 1];
+  const pick=readingOrder.find(i=>articles[i].linkedChapter===n);
   const relArts = articles.map((a, i) => [a, i]).filter(([a]) => a.linkedChapter === n);
   const relTools = tools.map((t, i) => [t[0], i]).filter(([c]) => c === (n === 10 ? 3 : n));
   const relVids = videos.filter(v => v.chapter === n);
@@ -77,7 +78,7 @@ function renderChapter(n, selectedId = '') {
             <div><strong>原书 ${secs.length} 节</strong><span>设计自检 <b id="volumeDone">${done} / 3</b></span></div>
             <progress aria-label="本卷设计自检" max="3" value="${done}"></progress>
             <div>
-              ${relArts.length ? `<a href="#article/${relArts[0][1]}">推荐精读 ${icon('arrow-right',14)}</a>` : `<button data-jump="ch-contents">本卷目录 ↓</button>`}
+              ${pick!=null ? `<a href="#article/${pick}">推荐精读 ${icon('arrow-right',14)}</a>` : `<button data-jump="ch-contents">本卷目录 ↓</button>`}
               <a href="#watch/${relVids[0].id}">本卷视频 #01 ${icon('play',14)}</a>
             </div>
           </div>`}

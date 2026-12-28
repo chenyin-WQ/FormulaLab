@@ -28,7 +28,7 @@ function mountArticleVisual(id) {
     6: {title:'移动平衡杆支点，哪一轴先抱死？', slug:'braking', stage:1, modes:['前压 70%','前压 60%','前压 50%'],
         note:'假设动态轴荷前后比为 60∶40，主缸等径，两轴制动增益和附着系数相同。实车要结合管压、轮速和温升复测。'},
     7: {draw:aero, title:'尾翼要跑多快才能抵平自重？', slug:'aero', range:['车速 v',20,120,1,60,' km/h'],
-        note:'假设无风，ρ = 1.225 kg/m³，CₗA = 2.4 m²。“回本”只比较力的大小，圈速还受增重、阻力和赛道影响。'},
+        note:'假设无风，ρ = 1.225 kg/m³，CₗA = 2.4 m²。下压力等于套件重力只比较力的大小，圈速还受增重、阻力和赛道影响。'},
     8: {draw:thermal, title:'从三点胎温看调校方向', slug:'testing', modes:temperatures.map(t=>t[0]),
         note:'示例温度仅供比较。每次按相同顺序尽快测温，一次只改一项，用多圈数据验证。'},
     9: {title:'裁判继续追问，你能拿出什么证据？', slug:'testing', modes:['慢在哪','怎么验证','如何交接'],
@@ -156,8 +156,8 @@ function mountArticleVisual(id) {
       + [0,14,28].map(offset=>line(`M32 ${163-offset}Q172 ${169-offset} 328 ${130-offset*.6}`,'blue',2)).join('')
       + `<path d="M49 177Q151 186 315 133Q175 214 60 204C25 202 23 175 49 177Z" fill="var(--blue)"/>
         <path d="M169 211h22v${force/36}h12l-23 22-23-22h12Z" fill="var(--${color})"/>`
-      + label(182,314,'12 kg 自重 ≈ 118 N','red',25) + line('M357 24V316','muted',2)
-      + label(535,39,'回本临界速度','green') + label(535,99,`${cross.toFixed(1)} km/h`,'green',40)
+      + label(182,314,'12 kg 增重重力 ≈ 118 N','red',25) + line('M357 24V316','muted',2)
+      + label(535,39,'下压力＝增重重力','green') + label(535,99,`${cross.toFixed(1)} km/h`,'green',40)
       + line('M383 65V264H804','muted',2)
       + line(`M383 ${y(weight)}H803`,'red',3,true)
       + line('M383 264Q593 264 803 69','blue',6)

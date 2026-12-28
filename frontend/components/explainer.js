@@ -17,7 +17,7 @@ function frameDiagram(index) {
      <path class="thin" d="M90 150V84M90 150H39" marker-mid="none" marker-end="url(#tip)"/><text x="46" y="181">+X</text><text x="75" y="73">+Z</text>`,
     `${hoops}${datum}<text x="213" y="134">前环</text><path class="thin" d="M270 131L345 155M685 58V326M672 58H698M672 326H698"/>
       <text x="638" y="43">主环</text><text x="706" y="183">主环高度</text><text x="291" y="64">头盔防滚基准线</text>
-      <path class="thin" d="M405 77L448 118"/><text x="360" y="385">主环 · 整根连续冷弯管</text>`,
+      <path class="thin" d="M405 77L448 118"/><text x="360" y="385">主环 · 整根连续钢管</text>`,
     `<path class="draw" d="M615 58L743 222L590 326L599 226Z"/>
       <path class="flow" d="M623 69L733 210M726 234L607 315M598 242L592 309"/>
       <text x="680" y="95">轴向拉压</text><text x="653" y="383">共点传力</text>
@@ -170,7 +170,7 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
         ${driver}${line('M330 321L310 152M568 321L606 56','red',6,'draw')}
         ${line('M310 152L606 56','blue',2,'dash')}${line('M525 83V107M516 83H534M516 107H534','green')}
         ${flow('M441 207Q420 12 239 72')}
-        ${label(46,55,'5s · 独立离车','red')}${label(244,138,'前环','red')}${label(614,52,'连续冷弯主环','red')}
+        ${label(46,55,'5s · 独立离车','red')}${label(244,138,'前环','red')}${label(614,52,'连续钢管主环','red')}
         ${label(394,52,'头盔净空 ≥50 mm','green')}${label(55,374,'前隔板 · IA / AIP')}${label(377,374,'座舱保护区','green')}${label(692,374,'后部动力舱')}`;
       break;
     case 2:

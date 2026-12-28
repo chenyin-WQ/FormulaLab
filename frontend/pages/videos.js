@@ -24,14 +24,14 @@ function videoStats(v) {
 function videoSummary(v, grouped = false) {
   return `<div class="vc-top">
     <span class="rank-stamp">${grouped ? '卷内 ' : ''}#${pad(grouped ? v.chapterRank : v.overallRank)}</span>
-    <b class="tier">${v.tier}</b>
-    <span class="badge ok">已核验</span>
-    <strong class="total-score">${v.qualityScore}<small> / 100</small></strong>
+    <b class="tier">${v.bv===brakeCourse?'L2 · 片段核验':'旧榜 '+v.tier[0]+' · 候选'}</b>
+    <span class="badge">${v.bv===brakeCourse?'已读转录与抽帧 · 整课待核':'元数据参考 · 待内容复核'}</span>
+    <strong class="total-score" title="旧版元数据筛选分，非内容质量评价">${v.qualityScore}<small> / 100 · 参考</small></strong>
   </div>`;
 }
 
 function videoNote(v) {
-  return `<blockquote class="vc-note"><strong>实测点评</strong>${v.editorNote}</blockquote>`;
+  return `<blockquote class="vc-note"><strong>编辑提示</strong>${v.editorNote}</blockquote>`;
 }
 
 function videoActions(v) {
@@ -47,7 +47,7 @@ function podium() {
     ${videos.slice(0,3).map((v,i) => `<article class="video-card podium-card" data-bv="${v.bv}">
       <div class="vc-top">
         <strong class="honor">${['状元','榜眼','探花'][i]} · <b>#${pad(v.overallRank)}</b></strong>
-        <span class="total-score">${v.qualityScore}<small> / 100</small></span>
+        <span class="total-score" title="旧版元数据筛选分，非内容质量评价">${v.qualityScore}<small> / 100 · 参考</small></span>
       </div>
       <h3><a href="#watch/${v.id}">${escapeText(v.title)}</a></h3>
       <div class="video-meta"><span>UP · ${escapeText(v.uploader)}</span><span>${v.durationText}</span><span>收藏率 ${(v.favRate*100).toFixed(2)}%</span></div>
@@ -116,11 +116,11 @@ function renderVideos() {
       <div>
         <a class="crumb" href="#home">${icon('arrow-left',14)} 返回首页</a>
         <div class="banner-pills">
-          <span class="bpill accent">视频课堂</span><span class="bpill">${videos.length} 条已核验</span>
-          <span class="bpill">${topVideos.length} 条 S 级必看</span>
+          <span class="bpill accent">视频课堂</span><span class="bpill">${videos.length} 条视频目录</span>
+          <span class="bpill">${topVideos.length} 条旧版 S 级候选</span>
         </div>
         <h1>车队实操与技术视频</h1>
-        <p>按系统找课，或从总榜第一课开始。评分依据 B 站标题、简介、分集和互动数据，未逐条完整观影。播放需联网。</p>
+        <p>旧榜只按元数据初筛，内容待核验。播放需联网。<a href="#study">工程问题与片段拆解 →</a></p>
       </div>
       <div class="collage" aria-hidden="true">
         ${[0,1,2,3].map(i => `<div class="collage-cell c${i}" style="background-image:url(lessons.webp)"></div>`).join('')}
@@ -241,6 +241,7 @@ function renderWatch(i) {
     ${pageHeader('视频·详情', `BILIBILI　/　${v.bv}　/　${chapterMeta[v.chapter-1].stamp}`,
       escapeText(v.title), `${chapterName(v.chapter)} · 卷内第 ${v.chapterRank} 名 · 发布于 ${v.pubDate}`,
       'videos', '视频课堂', starBtn('watch/' + i))}
+    ${v.bv===brakeCourse?brakeStudy():''}${renderEvidence(v)}
     ${stage ? `<div class="series-jump-banner">${watchStageLink(stage)}</div>` : ''}
     ${videoExplainers[v.bv] ? renderExplainer(v) : watchMiniDiagram(v.bv)}
     <div class="reader-layout">
@@ -256,13 +257,13 @@ function renderWatch(i) {
               return `<div><span>${label}</span><span class="track"><i style="width:${100*n/max}%"></i></span><b>${n} / ${max}</b></div>`;
             }).join('')}
           </div>
-          <p class="source-cite">${v.verifiedDate} 核验 · ${v.likes.toLocaleString('zh-CN')} 点赞 · ${v.coins.toLocaleString('zh-CN')} 投币</p>
-          <details class="score-guide"><summary>评分依据与核验范围</summary>
-            <p>前三项由编辑根据标题、简介、分集和时长评估，未逐条完整观影。社区分包括收藏率 8 分、点赞率 4 分、播放规模 3 分。</p>
+          <p class="source-cite">${v.verifiedDate} 元数据登记 · ${v.likes.toLocaleString('zh-CN')} 点赞 · ${v.coins.toLocaleString('zh-CN')} 投币</p>
+          <details class="score-guide"><summary>历史筛选分依据与证据边界</summary>
+            <p>前三项由编辑根据标题、简介、分集和时长评估，未逐条完整观影，不是工程质量或教学效果的验证。社区分包括收藏率 8 分、点赞率 4 分、播放规模 3 分。</p>
             <p>为减小样本量的影响，评分时两项比率均以播放量加 500 为分母，分别在 6% 和 4% 封顶。播放规模按 log₁₀(1 + 播放量) / 5 折算，最高 3 分。三项相加后取整。卡片展示原始收藏率。</p>
           </details>
           <div class="watch-actions"><a class="primary" href="${biliUrl(v)}" target="_blank" rel="noopener noreferrer">${icon('play',16)} 前往 B 站观看 ${icon('arrow-up-right',15)}</a>
-          ${v.watchFrom ? `<span class="start-at">简介标注起点 ${v.watchFrom}</span>` : ''}</div>
+          ${v.watchFrom ? `<span class="start-at">简介标注起点（未核验实片） ${v.watchFrom}</span>` : ''}</div>
         </div>
       </article>
       <aside>

@@ -1,0 +1,590 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>车架制造与验收 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+svg{display:block;width:100%;background-image:radial-gradient(var(--line) .85px,transparent 1px);background-size:20px 20px;border-radius:10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat{padding:9px;background:var(--bg);border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+nav button{flex:1 0 14%}#bar,#actions,.flow{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.flow{margin:16px 0}#bar select{max-width:100%}#bar{margin-bottom:12px}
+#entry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+#entry label{font-size:14px;margin:1px 0}#entry input,#entry select{width:100%;height:37px;border-radius:6px;border:1px solid var(--line);padding:4px;background:var(--bg);font-size:16px}
+#entry input:invalid,#entry .wrong{border-color:var(--bad)}#status,#warning{overflow-wrap:anywhere}#status{padding:8px 0}#actions{margin:12px 0}#legend,#notes{white-space:pre-line}#actions button:first-child,.primary{color:var(--card);background:var(--act)}
+#upload{display:none}.stat{min-width:0;overflow-wrap:anywhere}#action{overflow-wrap:anywhere}
+#table{max-height:360px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{padding:6px;text-align:left;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:var(--card)}tr.active{background:var(--bg)}
+@media(max-width:810px){nav button{flex:1 0 30%}#entry{grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}text{font-size:20px}#bar select{font-size:14px}#bar{gap:5px}.flow{font-size:14px}}
+</style>
+<main><header><b>方程式工坊　/　制造与验收</b><select aria-label="主题" id="theme"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="flow"><a href="index.html#study" target="_blank" rel="noopener">← 设计任务</a>　<a href="index.html#exam/TS/T4.4.1" target="_blank" rel="noopener">管材规则与证据 ↗</a>　<a href="layout.html" target="_blank" rel="noopener">① 总布置选管</a> → <a href="wheel.html" target="_blank" rel="noopener">② 车轮扫掠</a> → <b>③ 制造与验收</b> → <a href="review.html" target="_blank" rel="noopener">设计评审与交接 ↗</a></div>
+<nav></nav><h1></h1><p id="why"></p>
+<div id="bar"><select id="filter" aria-label="筛选"><option value="all">全部 59 根</option><option value="unknown">记录厚度未知</option><option value="thin">四根下侧杆</option><option value="1">用途第 1 行</option><option value="2">用途第 2 行</option><option value="3">用途第 3 行</option><option value="na">用途待定</option><option>教学</option><option>待实测</option><option>资料齐全</option><option>需复核</option></select><select id="member" aria-label="杆件"></select><b id="summary"></b></div>
+<div class="grid"><article><div class="row"><small id="fig"></small><small>教学图 · mm · 不可下料</small></div><div class="model"><svg viewBox="0 0 640 390" role="img"></svg><div id="compact"></div></div><div id="legend"></div><div id="stats"></div><div id="action"></div></article>
+<aside><h2></h2><div id="controls"></div><div id="entry"></div><div id="warning" class="fail" role="alert"></div><div id="status"></div>
+<div id="transfer"><input type="file" id="upload" accept=".json"><button id="load">选取本地 JSON</button> <button id="apply" hidden>确认载入</button> <button id="cancel" hidden>取消</button><div id="notice" role="status"></div></div>
+<div id="related" class="flow"></div><footer><button id="back">上一步</button><button class="next">下一步 →</button></footer></aside></div>
+<section id="actions"><button id="save">保存可续填 JSON</button><button id="csv">导出 59 根 CSV</button><small>只在本页内存保存。关闭前请导出，文件含你填写的证据编号。</small></section>
+<details open><summary>依据与操作边界</summary><a id="rulePage" href="https://img.sae-china.org/web/2026/04/2026中国大学生方程式系列赛事规则（最终版）.pdf" target="_blank" rel="noopener"></a><p id="notes"></p></details>
+<details id="list"><summary>逐杆清单 · 点击杆号切换</summary><div id="table"></div></details>
+<footer><small>2026 中国赛最终版 · PDF 29、31–34 页。资料齐全仅指当前表单已填，未审核证据、实车或车检。仅录入代号，不填路径、网址或个人信息。</small></footer></main>
+<script>
+// CAD-derived teaching sample. 0.01 mm per unit. Adjusted upper side nodes.
+const framePoints=[[-44000,12570,27000],[-44000,15979,28081],[-44000,19387,29162],[-44000,22796,30243],[-44000,26205,31324],[-44000,29613,32405],[-44000,33022,33486],[-44000,36524,34076],[-44000,39985,33235],[-44000,43374,32097],[-44000,46764,30958],[-44000,50154,29819],[-44000,53173,27959],[-44000,55091,24976],[-44000,55570,21456],[-44000,55570,17880],[-44000,55570,14304],[-44000,55570,10728],[-44000,55570,7152],[-44000,55570,3576],[-44000,55570,0],[-44000,55570,-3576],[-44000,55570,-7152],[-44000,55570,-10728],[-44000,55570,-14304],[-44000,55570,-17880],[-44000,55570,-21456],[-44000,55091,-24976],[-44000,53173,-27959],[-44000,50154,-29819],[-44000,46764,-30958],[-44000,43374,-32097],[-44000,39985,-33235],[-44000,36524,-34076],[-44000,33022,-33486],[-44000,29613,-32405],[-44000,26205,-31324],[-44000,22796,-30243],[-44000,19387,-29162],[-44000,15979,-28081],[-44000,12570,-27000],[-114000,12570,18000],[-82000,34570,26000],[-44000,40030,33220],[-44000,54065,26918],[-114000,48570,18000],[-44000,54065,-26918],[-114000,48570,-18000],[-114000,12570,-18000],[-82000,12570,22114],[31000,34030,33745],[-13200,6570,30000],[31000,65970,25414],[31000,65970,-25414],[-13200,6570,-30000],[31000,6570,30000],[31000,12573,30819],[31000,18576,31637],[31000,24579,32456],[31000,30582,33274],[31000,36584,34093],[31000,42515,33486],[31000,48244,31515],[31000,53972,29543],[31000,59701,27572],[31000,65430,25600],[31000,71158,23629],[31000,76887,21657],[31000,82616,19686],[31000,88344,17714],[31000,94073,15742],[31000,99802,13771],[31000,105530,11799],[31000,111259,9827],[31000,115700,5921],[31000,116570,0],[31000,115700,-5921],[31000,111259,-9827],[31000,105530,-11799],[31000,99802,-13771],[31000,94073,-15742],[31000,88344,-17714],[31000,82616,-19686],[31000,76887,-21657],[31000,71158,-23629],[31000,65430,-25600],[31000,59701,-27572],[31000,53972,-29543],[31000,48244,-31515],[31000,42515,-33486],[31000,36584,-34093],[31000,30582,-33274],[31000,24579,-32456],[31000,18576,-31637],[31000,12573,-30819],[31000,6570,-30000],[31000,81803,19965],[31878,81803,19239],[32756,81803,18512],[33633,81803,17786],[34511,81803,17060],[35389,81803,16333],[36267,81803,15607],[37000,81803,14812],[37000,81803,13673],[37000,81803,12533],[37000,81803,11394],[37000,81803,10255],[37000,81803,9115],[37000,81803,7976],[37000,81803,6836],[37000,81803,5697],[37000,81803,4558],[37000,81803,3418],[37000,81803,2279],[37000,81803,1139],[37000,81803,0],[37000,81803,-1139],[37000,81803,-2279],[37000,81803,-3418],[37000,81803,-4558],[37000,81803,-5697],[37000,81803,-6836],[37000,81803,-7976],[37000,81803,-9115],[37000,81803,-10255],[37000,81803,-11394],[37000,81803,-12533],[37000,81803,-13673],[37000,81803,-14812],[36267,81803,-15607],[35389,81803,-16333],[34511,81803,-17060],[33633,81803,-17786],[32756,81803,-18512],[31878,81803,-19239],[31000,81803,-19965],[84000,33770,25000],[84000,12570,25000],[114000,12570,25000],[114000,33770,25000],[31000,115083,6939],[114000,12570,-25000],[114000,33770,-25000],[84000,33770,-25000],[84000,12570,-25000],[-82000,34570,-26000],[-82000,12570,-22114],[-44000,40030,-33220],[31000,34030,-33745],[31000,115083,-6939]],frameLines=[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40],[41,0],[0,42],[43,42],[44,42],[45,42],[41,42],[44,45],[46,47],[45,47],[45,41],[47,41],[48,41],[47,48],[42,49],[50,51],[52,53],[54,51],[0,51],[51,43],[43,50],[55,51],[55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95],[96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136],[137,55],[137,50],[55,138],[137,138],[138,139],[139,137],[140,139],[140,137],[141,137],[142,139],[143,140],[143,139],[144,137],[145,138],[146,147],[46,146],[47,146],[48,146],[40,146],[148,146],[48,40],[148,149],[95,54],[40,54],[144,149],[144,95],[95,145],[150,144],[143,144],[142,144],[144,145],[145,142],[143,142],[149,54],[54,148]];
+
+const opening=[[0, -200], [500, -275], [600, -175], [600, 175], [500, 275], [0, 200]];
+const cross="M -125 -175 L -50 -175 A 50 50 0 0 0 50 -175 L 125 -175 L 175 -125 L 175 125 L 125 175 L 50 175 A 50 50 0 0 0 -50 175 L -125 175 L -175 125 L -175 -125 Z";
+const parts=[[1, 2.4, 1.4279428859646668, "前环"], [3, 1.25, 0.7057619995437555, "前隔板下撑"], [3, 1.25, 0.4392038251199549, "前隔板斜撑"], [3, 1.8, 0.39063281992172644, "前隔板上撑"], [2, 1.8, 0.4271882195239002, "前环斜撑补杆"], [3, 1.8, 0.3583294573433783, "前隔板上撑"], [3, 1.25, 0.39648455203198013, "前隔板斜撑"], [2, 1.8, 0.7077941613915729, "前环斜撑"], [2, 1.8, 0.7077941613915729, "前环斜撑"], [2, null, 0.36, "前隔板"], [2, 1.8, 0.36, "前隔板"], [3, null, 0.5091168824543142, "前隔板开口斜杆"], [2, null, 0.36, "前隔板"], [2, null, 0.36, "前隔板"], [3, 1.8, 0.2234056839026259, "前隔板中撑"], [2, 1.8, 0.5217007403675022, "侧防撞斜杆"], [1, 2.4, 0.50828, "肩带横杆"], [3, 1.8, 0.6, "底部横杆"], [2, 1.25, 0.315220557705236, "侧防撞下杆"], [2, 1.8, 0.4559144656621459, "侧防撞斜杆"], [2, 1.8, 0.7524144884968657, "侧防撞上杆"], [2, 1.25, 0.442, "侧防撞下杆"], [1, 2.4, 2.417080584992767, "主环"], [null, 1.8, 0.4545907121354545, "头枕附加杆（待定）"], [3, 1.25, 0.5978160252117704, "主撑底部下支撑"], [3, 1.25, 0.5371724699758915, "主撑底部上支撑"], [3, 1.25, 0.535723809439155, "后底架"], [3, 1.25, 0.212, "后部立杆"], [3, 1.25, 0.29999999999999993, "后底架"], [3, 1.25, 0.3673472471654034, "后部三角支撑"], [3, 1.8, 0.212, "后部立杆"], [3, 1.25, 0.29999999999999993, "后部三角支撑"], [2, 1.8, 0.9872691471934085, "主环斜撑"], [3, 1.8, 0.5, "后横杆"], [3, 1.8, 0.5, "后横杆"], [3, 1.8, 0.5430874699346322, "后横杆"], [3, 1.25, 0.5, "后横杆"], [3, 1.25, 0.5, "后横杆"], [3, null, 0.2234056839026259, "前隔板中撑"], [2, 1.8, 0.4271882195239002, "前环斜撑补杆"], [3, 1.8, 0.3583294573433783, "前隔板上撑"], [3, 1.25, 0.39648455203198013, "前隔板斜撑"], [3, 1.25, 0.4392038251199549, "前隔板斜撑"], [3, 1.8, 0.39063281992172644, "前隔板上撑"], [3, 1.25, 0.7057619995437555, "前隔板下撑"], [2, null, 0.7524144884968657, "侧防撞上杆"], [2, 1.25, 0.442, "侧防撞下杆"], [2, 1.25, 0.315220557705236, "侧防撞下杆"], [3, 1.25, 0.5371724699758915, "主撑底部上支撑"], [3, 1.25, 0.5978160252117704, "主撑底部下支撑"], [3, 1.25, 0.535723809439155, "后底架"], [2, 1.8, 0.9872691471934085, "主环斜撑"], [3, 1.25, 0.29999999999999993, "后部三角支撑"], [3, 1.25, 0.3673472471654034, "后部三角支撑"], [3, 1.25, 0.212, "后部立杆"], [3, 1.25, 0.29999999999999993, "后底架"], [3, 1.8, 0.212, "后部立杆"], [2, 1.8, 0.5217007403675022, "侧防撞斜杆"], [2, 1.8, 0.4559144656621459, "侧防撞斜杆"]];
+
+const layoutEngine=(()=>{
+const $=s=>document.querySelector(s),rad=a=>a*Math.PI/180,f=(v,d=2)=>v.toFixed(d),mm=x=>f(x)+' mm';
+const fields={
+ view:['转向观察角 °',18,-35,35],hx:['髋点 x',-100,-160,-40],hy:['髋点高度',180,145,250],angle:['躯干后倾 °',35,20,48,.1],beta:['肩至头后倾 °',0,-8,12,.5],rest:['头枕前表面 x',375,200,540],
+ ax:['前环顶 x',-440,-520,-350],ay:['前环顶高',568.4,480,740,.1],bx:['主环顶 x',310,260,395],by:['主环顶高',1178.4,1050,1300,.1],cx:['后撑底 x',840,710,1000],cy:['后撑底高',337.7,260,440,.1],
+ drop:['主撑连接点下移',14.87,0,210,.01],fd:['前撑连接点下移',15.05,0,90,.01],lean:['前环上段后倾 °',0,0,24],wheel:['方向盘最高点',540,450,660],
+ px:['未踩后端面 x',-1020,-1060,-970],py:['踏面下缘高',120,70,300],travel:['至最前包络总偏移',80,35,110],wall:['前隔板后表面 x',-1127.3,-1160,-1110,.1],hard:['不可挤压件后表面 x',-1135,-1180,-1080],
+ depth:['下降量（起点高出 100）',100,0,150],slide:['开口板向后移（负为前移）',0,-50,80],gap:['局部可用宽度',530,480,580],
+ push:['前推距离',600,0,840],raise:['板中心向上移',0,-50,50],width:['局部通道宽度',342,310,390],column:['柱轴下缘距板初始中心',140,110,200],
+ id:['杆号 M',19,1,59],D:['试选外径',25.4,25,36,.1],t:['试选壁厚',1.25,1,3,.05]
+};
+let step=0;
+const q=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v[1]]));
+const stages=[
+ ['定位','先找到保护车手的结构','把管中心当成外表面，会从第一步就把净距算错。先认识车架，再布置人体，最后才选管。','view','CAD 派生 · 59 根中心线','取车头在左、x 向后增大，竖直向上为正。前隔板 M10/11/13/14，前环 M01、主环 M23，前撑 M08/09、后撑 M33/52。后撑底分别由 M25/26、M49/50 回接。T 4.21.2 要求前隔板每侧至少有上、下和三角支撑。两处上侧连接点经过教学调整，中心线不能证明焊缝和实际外轮廓。'],
+ ['人体','坐得下，头盔也可能越线','把肩圆放在靠背上再找头部。后倾会降低头部，也会把它推向后撑和头枕。先试 35° 与 40°。固定默认几何和肩至头角度，再比较 39.2° 与 39.3°，观察前线何时跨过 50。这个临界角只适用于本例。','angle hx hy beta rest','图 2.7 · T 4.10.6','座椅最后、踏板最前。髋圆与肩圆直径 200，头圆直径 300。圆心按 490、280 两段刚性长度相接，角度从竖直向后量。座底与靠背画为随动相切参考，实际接触仍需用座椅轮廓验证。头枕按竖直平面简化，水平间隙须在 0 到 25.4。还要检查所有正常就座并系带车手的真实盔形。'],
+ ['净空','前线够了，后线仍可能碰盔','调主环会同时移动两条线。先观察标出的最短方向，再试后线不足反例。','angle beta ax ay bx by cx cy','图 2.6a · T 4.10.5','A 前环顶、B 主环顶、C 后撑底。输入代表独立的外轮廓定位点，初值按假设外径 25.4，把环顶中线 555.7 / 1165.7 各加 12.7 得 568.4 / 1178.4，C 取近似点。没有实测偏置。对每条线，令 v=终点−起点，w=头心−起点。两线按法向量最短距离，不能量竖直高度。净空=(vᵧwₓ−vₓwᵧ)/|v|−150；负值表示越界。垂足比例 v·w/|v|² 超出 0 到 1 时另列线段最近距，保留端点复核。两条线各至少 50。前置主撑另核头盔后缘与主环后平面，不能套用本模型。'],
+ ['斜撑','抬高环顶后，重新看撑杆角度','安装点低于环顶太多，或夹角过小，都要回到节点布置。前环后倾超过 10° 还要补撑。','drop fd lean wheel by cx','图 2.8 · T 4.11–4.14','侧视主环在本练习固定竖直，夹角从主环向下方向量至连接点到后撑底的直线。初始下移量借用教学中心线高差，在外顶点模型中独立试设，不能代替实测。T 4.13.4 主撑下移不超过 160，夹角至少 30°。T 4.13.7 每侧底端至少两构件回接。T 4.14.4 前撑下移不超过 50；T 4.14.5 后倾超过 10° 要增加后方支撑。T 4.12.6 上段倾角不超过 20°。两侧直撑、连接及材料另查。T 4.12.4–5 方向盘各转角最高点严格低于前环顶，前环后端至方向盘前端水平距不超过 250，后者须实测。'],
+ ['踏板','够得着踏板，不代表踩到底有空间','未踩时从髋心量 R915。踩到底另从运动包络量 25。改变踏板位置，同时观察两项余量。','px py hx hy travel wall hard','图 2.7 · T 4.20.2 / 4.22.3','最前调整时，将未踩最后端面简化为竖直 120 mm 线段。髋点投影截到段内，勾股求到最近点的直线距离，不能只读 x 差。最大运动包络最前 x=后端面 x−总偏移（含厚度和行程）。假设障碍与踏板在同一高度和横向区域，分别查防侵平板后面、所有前隔板结构和不可挤压件。此处前隔板前表面与防侵板后面重合，假定管深 25.4。未踩接触时脚底还须在前隔板前平面之后。实际需扫过所有调节位置与行程。'],
+ ['开口','最大宽度够，途中仍会卡住','水平放板，竖直下放。沿车长移动，让最宽处避开局部收窄。','depth slide gap','图 2.13 · T 5.1.1–2','俯视，左为车头。长 600，前宽 400，距后端 100 处宽 550，后宽 350。允许前后移动。桁架车下放到上侧防撞杆最低点下方 25。演示从其上方 100 出发。未移动时收窄站在距板前端 500 处，后移 80 后该站板宽为 400 + 150 × 420 / 500 = 526，通宽 530 时每侧余 2，收窄站自下放 80 起生效。方向盘、座椅和防护包裹可按条款拆。实际检查转向柱不拆，绕轴而非支架检查。换挡机构除随方向盘一体拆下外须保留，防火墙不可移除或移动。'],
+ ['前舱','开口过得去，腿部通道还要另查','竖立检测板从转向柱最后部分后方沿车长推进，可上下移动。上一阶段的踏板位置决定终点。','push raise width column px','图 2.14 · T 5.2.1–5','正视，外形 350 × 350，四角 50 倒角，上下 R50 缺口，板厚不超过 7。50 宽中心带可按条文为转向柱留槽，本例保留未另开槽的原形，以中心窄障碍演示。自 x=−200 前推，假定收窄从 400 起连续存在。终点为最前调整、未踩踏板后端面之后 100。座椅保留；只拆方向盘和符合 T 6.8 且车手在内可徒手轻松拆的腿部包裹。两种检测都须复核完整扫掠体。'],
+ ['管材','同一种管，换个用途就可能不合适','先定位杆件，再看记录与试选的差异。换杆号时试选尺寸保持不变，只比较用途。原模型数据不随试选改变。','id D t view','表 2.1 / 2.4 · T 4.4','按教学角色查基准圆钢管，A=π(D²−d²)/4，I=π(D⁴−d⁴)/64，d=D−2t。质量按采样中心线长及 7850 kg/m³ 估计。25.4×1.6 的 I=8508.815，距第二行整数 8509 差约 0.185。表 2.4 列基准试样，T 4.4.2 允许尺寸公差，保留边界复核，不四舍五入认证。M19/22/47/48 记录 1.25，假设外径 25.4 时 A=94.837、I=6932.394，均低于第二行。M10/12/13/14/39/46 共 6 根厚度未知，M24 用途待定。上侧杆弯曲或分段时需另查第 4 行等适用条件。需另查实测、材料、焊接与 SES。'],
+ ['验收','带着未解决的问题回到设计','逐项返回调整。即使所有教学筛查都满足，也要用实车数据补齐证据。','','复核清单 · 2026 中国赛最终版','依据 2026 中国大学生方程式系列赛事规则最终版，PDF 第 29、32、35–40、52–54 页。只处理有人驾驶桁架示例，不沿用无人车例外。交付时另附实际外轮廓测点、车手佩戴装备姿态、两侧连接图、各踏板全行程包络、两板扫掠录像与实测材料记录。']
+];
+function distance(a,b,p){
+ const x=b[0]-a[0],y=b[1]-a[1],u=p[0]-a[0],v=p[1]-a[1],l=Math.hypot(x,y),k=(x*u+y*v)/l**2,t=Math.max(0,Math.min(1,k));
+ return {gap:(y*u-x*v)/l-150,k,foot:[a[0]+x*t,a[1]+y*t],segment:Math.hypot(u-x*t,v-y*t)-150};
+}
+function solve(){
+ const {hx,hy,angle,beta,rest,ax,ay,bx,by,cx,cy,drop,fd,lean,wheel,px,py,travel,wall,hard,slide,depth,gap,push,raise,width,column,id,D,t}=q;
+ const advance=([x,y],l,a)=>[x+l*Math.sin(rad(a)),y+l*Math.cos(rad(a))];
+ const H=[hx,hy],S=advance(H,490,angle),P=advance(S,280,beta),A=[ax,ay],B=[bx,by],C=[cx,cy];
+ const front=distance(A,B,P),rear=distance(B,C,P),pad=rest-P[0]-150;
+ const J=[bx,by-drop],K=[ax-fd*Math.tan(rad(lean)),ay-fd],arc=Math.atan2(cx-bx,J[1]-cy)*180/Math.PI;
+ const near=Math.max(py,Math.min(py+120,hy)),radius=Math.hypot(px-hx,near-hy),tip=px-travel,clear=[tip-wall+25.4,tip-wall,tip-hard],end=px+100;
+ const section=500-slide,span=section<=500?400+.3*section:550-2*(section-500),side=(gap-span)/2;
+ const stop=-200-end,roof=column-raise-125;
+ const row=parts[id-1],limit=[[25,2,173,11320],[25,1.2,114,8509],[25,1.2,91,6695]][row[0]-1];
+ const d=D-2*t,area=Math.PI*t*(D-t),I=Math.PI*(D**4-d**4)/64,mass=area*row[2]*.00785;
+ const edge=row[0]===2&&D===25.4&&t===1.6;
+ const mat=!limit?'用途待定':edge?'精度边界':limit.some((v,i)=>[D,t,area,I][i]<v)?'低于名义值':'名义四项满足';
+ const valid=x=>x.gap>=50&&x.k>=0&&x.k<=1;
+ const checks=[
+ ['髋肩头模板',pad>=0&&pad<=25.4,'头枕间距越界，重定头枕或坐姿。'],
+ ['双线保护',valid(front)&&valid(rear),'净距不足或垂足越界，回查坐姿与保护线。'],
+ ['环与斜撑',drop<=160&&fd<=50&&arc>=30&&lean<=10&&wheel<ay,'检查安装点、角度、附加支撑与方向盘。'],
+ ['踏板两基准',radius>=915&&Math.min(...clear)>=25,'同时调整踏板包络与障碍，别只移动座椅。'],
+ ['水平板',depth>=125&&side>0,'避开收窄处并完成下放。'],
+ ['竖直板',push>=stop&&width>350&&roof>0,'检查侧壁、顶部障碍和推进终点。'],
+ ['所选杆件',mat==='名义四项满足',mat+'，核实用途与公差。']
+ ];
+ return {H,S,P,A,B,C,J,K,front,rear,pad,arc,near,radius,tip,clear,end,span,side,stop,roof,row,limit,area,I,mass,mat,checks};
+}
+
+return {fields, stages, evaluate(p){Object.assign(q,p);return solve()},meta:{units:'mm, °, mm², mm⁴, m（采样长）, kg',status:'仅当前参数，非连续扫掠记录，非认证'}};})();
+const wheelEngine=(()=>{
+// Lengths in mm. For the local plan view x is forward and y is leftward.
+const fields={
+ L:['轴距 L',1525,1450,1850,5],tf:['前轮距 tf',1200,850,1500,5],tr:['后轮距 tr',890,850,1500,5],
+ rim:['轮辋直径',203.2,180,310,.1],travel:['载人跳动行程',50,30,75],height:['载人静态最小离地',30,15,60],
+ M:['指定后轴侧倾力矩 N·m',360,0,720,5],R:['后轴中点目标半径 R',3000,2000,6000,25],
+ lock:['单轮对称查验角上限 °',40,15,50],a:['左前轮当前角 °',0,-50,50],rail:['安装座外侧距中线',390,300,550],station:['安装座纵向 x（前为正）',-110,-400,400,5]
+};
+const q=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v[1]]));
+const rad=a=>a*Math.PI/180,deg=a=>a*180/Math.PI;
+const eps=1e-8;
+function turn({L,tf,tr,R}){
+ const i=R-tf/2,o=R+tf/2;
+ return {inner:deg(Math.atan2(L,i)),outer:deg(Math.atan2(L,o)),paths:[Math.hypot(L,i),Math.hypot(L,o),R-tr/2,R+tr/2]};
+}
+// SAT. Each row represents A + B cos(u) + C sin(u) >= 0, u=|steer|.
+// First two rows use fixed axes. Last four cover both signs of tire-local axes.
+function axes({tf,station:x,rail},dir){
+ const y=rail-12.5-tf/2;
+ const rows=[[40-Math.abs(x),225,100],[12.5-Math.abs(y),100,225]];
+ for(const k of [-1,1])rows.push([225,40+k*x,12.5+k*y*dir],[100,12.5+k*y,40-k*x*dir]);
+ return rows;
+}
+function slack(rows,u){
+ return Math.min(...rows.map(([A,B,C])=>A+B*Math.cos(u)+C*Math.sin(u)));
+}
+function contact(g){return g < -eps?'分离':g>eps?'投影重叠':'边界接触'}
+// All potential separating-axis sign changes, including isolated tangencies.
+function sweep(p,dir){
+ const rows=axes(p,dir),end=rad(p.lock),cuts=[0,end];
+ for(const [A,B,C] of rows){
+  const r=Math.hypot(B,C);
+  if(!r||Math.abs(A)>r+eps)continue;
+  const t=Math.atan2(C,B),d=Math.acos(Math.max(-1,Math.min(1,-A/r)));
+  for(const a of [t-d,t+d])for(const shift of [-2*Math.PI,0,2*Math.PI]){
+   const u=a+shift;
+   if(u>0&&u<end)cuts.push(u);
+  }
+ }
+ cuts.sort((a,b)=>a-b);
+ const intervals=[];
+ let first=null;
+ for(const [j,u] of cuts.entries()){
+  if(first===null&&slack(rows,u)>=-eps)first=dir*deg(u);
+  if(j&&slack(rows,(cuts[j-1]+u)/2)>eps){
+   const a=dir*deg(cuts[j-1]),b=dir*deg(u),last=intervals.at(-1);
+   if(last&&Math.abs(last[1]-a)<eps)last[1]=b;
+   else intervals.push([a,b]);
+  }
+ }
+ return {first,overlap:intervals.length>0,intervals};
+}
+function solve(p=q){
+ const {tf,tr,L,R,M,a,station,rail,lock,rim,travel,height}=p;
+ const c=Math.cos(rad(a)),s=Math.abs(Math.sin(rad(a))),shift=1000*M/tr;
+ const gap=tf/2-rail-225*s-100*c,limit=tf/2-225*Math.sin(rad(lock))-100*Math.cos(rad(lock));
+ const ratio=Math.min(tf,tr)/Math.max(tf,tr),margin=Math.min(tf,tr)-.75*Math.max(tf,tr);
+ const fixed=Math.min(340-Math.abs(station),112.5-Math.abs(rail-12.5-tf/2));
+ const sat=slack(axes(p,a<0?-1:1),rad(Math.abs(a)));
+ const left=sweep(p,1),right=sweep(p,-1),steer=turn(p),minR=tf/2+L/Math.tan(rad(lock));
+ const checks=[
+  ['轴距与轮距',L>=1525&&margin>=0,0,'检查轴距和较小轮距，修改前轮距后重算转角。'],
+  ['轮辋、跳动、离地',rim>=203.2&&travel>=50&&height>=30,0,'核对轮辋直径、载人行程和静态最低点。'],
+  ['直行排除区 · 单座',fixed<0,0,'安装座触及排除区，先移出直行边界。'],
+  ['目标弯半径',R+eps>=minR,2,'增大限位角或接受更大半径，再核对扫掠。'],
+  ['左右扫掠 · 单座',left.first===null&&right.first===null,3,'内收或前后移动安装座，也可收紧限位后再查转弯。']
+ ];
+ return {ratio,margin,shift,inside:1000-shift,outside:1000+shift,difference:2*shift,...steer,minR,gap,limit,staticZone:contact(fixed),current:contact(sat),left,right,checks};
+}
+
+const stages=[
+ ['基准','先画车轮，再留前舱空间','前轮距 1200、后轮距 890，看起来只差一点。先把后轮距增至 900，再确认安装座有没有侵入直行排除区。','L tf tr rim travel height','图 2.1 重绘 · T 2.1.2 / 2.3.1 / 2.4.1 / 2.6.1',
+ '直行时量前后轴线在地面的投影间距。轮距量同轴左右车轮中心线间距，不能量外缘。轴距至少 1525，较小轮距至少为较大轮距的 75%。仍须结合重心验证侧翻稳定性。侧视从干胎前后最外缘各外扩 75 并竖直延伸，俯视仅在胎内外侧面之间，前后轮都要检查。车轮侧面和从正上方看的上半部（上 180°）须无遮挡，空套另查 T 9。轮辋直径至少 203.2，与本例轮胎外径 450 分开。T 3.1.1 载人跳动行程至少 50，不等于上下各 50。T 3.2.1 载人时轮胎外所有部件静态最小离地至少 30，主动悬架取最低位置。跳动和离地分别输入，不互相抵扣。'],
+ ['载荷','轮距变窄，哪一侧卸载更多？','保持同一根后轴的力矩和总轴荷不变。比较 900 和 1200，观察内轮卸掉多少，再看两轮相差多少。','tr M','受控对照 · 后轴自由体',
+ '教学假设为左右初始各 1000 N，指定后轴承担的侧倾力矩 M。外轮增加 Δ，内轮等量减少，力偶臂为整条轮距 t。Δ = 1000 M / t（M 用 N·m，t 用 mm），外减内 = 2Δ。给定正力矩时，窄轴转移更多。真实前后轴力矩分配还与重心、侧倾中心、弹簧、防倾杆、车架与悬架刚度等有关。轮胎对垂向载荷的响应也非线性。不能据此断言哪一轴先滑，或把相同的 M 同时当作两轴实际分担值。'],
+ ['转弯','够得着弯心，代价是多少转角？','从后轴中点量目标半径。缩小半径、加长轴距或加宽前轮距，看看内轮还转不转得到。','R L tf tr lock','低速无侧滑 · Ackermann 几何',
+ '固定前轮转向、后轮无转角。各车轮轴线延长后交于瞬心。tan δ内 = L/(R−tf/2)，tan δ外 = L/(R+tf/2)。轴距增长使两角都增大。前轮距增大令内轮更靠近瞬心、外轮更远，角差增大。后轮距只改变这里的后轮路径。前轮路径半径为 √(L²+(R∓tf/2)²)，后轮为 R∓tr/2。限位对应最小后轴中点半径 tf/2 + L/tan δ限。指车轮角，不是方向盘角。图示目标轨迹不受限位截断，超限时不能按该轨迹行驶。忽略轮胎滑角、侧向力和变形，不能推断赛车最佳转向特性。'],
+ ['扫掠','直行没碰，打到底会不会顶住？','先试 30°、40°，再把安装座移到 x=0。横向余量相同，为什么两次平面结果不同？检查左右全过程后再定前舱宽度。','a lock rail station tf','左前轮局部俯视 · T 3.3.3',
+ '左前轮中心 (0,tf/2)，x 朝车前，y 朝车左。假设绕轮心原地转动，长 450、宽 200。横向余量 = tf/2 − 225|sin δ| − 100|cos δ| − 安装座外侧 y。前轮距每增加 20，同角度单侧多出 10，但同半径所需内轮角也增大，还要回查轮距比。外侧管若左右各内收 25，前舱可用外宽就少 50，须重查踏板和图 2.14 检测板。正值说明横向分开，负值还要查纵向与高度。仅放置一个长 80、宽 25 的假设悬架安装座，外侧 y 也用作前舱外侧管布置基准。沿两矩形各自的长、短轴投影，任一轴分离即平面分离。左右分别求投影边界的三角方程根，检查端点和根间区间；底纹按 1° 示意。试“两端漏检”，再看 25°。直行和 45° 均分离仍可能在途中干涉。对称扫到 ±限位角是保守单轮练习，实际内外角不同。平面重叠不等于真实碰撞。有效限位须防止机构反转，避免轮辋及轮胎接触悬架、车身和车架，静止能左右打到底。不能以限制转角代替机构校核。'],
+ ['复核','把尺寸交给车架和悬架组','先复查未解决项。导出当前假设、计算结果和待实测清单，再决定哪些安装点可以进入三维校核。','','2026 FSC 最终版 · PDF 23–25',
+ '规则依据为《2026 中国大学生方程式系列赛事规则》最终版，PDF 23–25 页（印刷页 17–19）。图 2.1 为直行外露要求。几何与载荷练习为教学推导，参数为合成算例。这里只检查左前一个安装座，不代表其他结构、整车稳定性或车检结论。']
+];
+const pending=[
+ '直行测量前后轴投影、左右轮中心、轮辋与干胎实物外形，查四轮上方及侧向无遮挡、排除区和空套。',
+ '实测四轮静载、重心及侧倾中心，核对弹簧、防倾杆、悬架刚度与轮胎数据，另验侧翻稳定性。',
+ '取得上下臂硬点、转向节与主销轴线、齿条及拉杆位置，检查前束、外倾、主销偏距、轮跳转向与机构反转。',
+ '输入真实胎面、轮辋、前舱管外表面、安装座和车身三维形状，左右全锁叠加跳动、回弹与变形，记录最小间隙、角度和工况。',
+ '载人量跳动和非轮胎部件最低离地，静止左右打到底，确认机械限位先起效且无接触。核对安装点载荷路径、强度和可检查性。'
+];
+const demos=[
+ [['后 890',{tf:1200,tr:890}],['后 900',{tf:1200,tr:900}],['轴距不足',{L:1500}],['轴距下限',{L:1525}]],
+ [['窄轴 900',{tr:900,M:360}],['宽轴 1200',{tr:1200,M:360}]],
+ [['3 m 弯',{R:3000,L:1525,tf:1200}],['缩到 2.5 m',{R:2500}],['前轮距加宽',{tf:1350}]],
+ [['直行',{a:0}],['30°',{a:30,lock:40}],['40°',{a:40,lock:40}],['座移至 x=0',{station:0}],['恢复 x=−110',{station:-110}],['内收到 365',{rail:365}],['限到 30°',{lock:30}],['两端漏检',{tf:1200,station:-200,rail:415,a:45,lock:45}],['看 25°',{a:25,lock:45}],['恢复基准',{tf:1200,station:-110,rail:390,a:0,lock:40}]],[]];
+
+return {fields, stages, evaluate(p){Object.assign(q,p);return solve()},meta:{units:'mm / ° / N / N·m',pathsOrder:'内前、外前、内后、外后',pending:pending.map(item=>({item,status:'待实测',evidence:''}))}};})();
+const rows=[[1427.9428859646669,540.0,2.4,[[true,1,[["M02",92.21],["M03",61.93],["M19",98.78]]],[false,2,[["M43",61.93],["M45",92.21],["M48",98.78]]]]],[705.7619995437556,705.7619995437556,1.2,[[false,1,[["M01",92.21],["M03",30.57],["M19",168.89]]],[true,3,[["M07",34.29],["M11",90.0],["M12",95.17],["M13",97.33]]]]],[439.2038251199549,439.2038251199549,1.2,[[true,1,[["M01",61.93],["M02",30.57],["M19",160.54]]],[false,4,[["M04",39.12],["M05",57.21],["M06",166.77],["M07",115.15],["M15",60.7]]]]],[390.6328199217264,390.6328199217264,1.2,[[false,4,[["M03",39.12],["M05",21.08],["M06",148.8],["M07",154.15],["M15",99.78]]],[true,5,[["M20",122.79],["M21",163.7]]]]],[427.18821952390016,427.18821952390016,1.6,[[false,4,[["M03",57.21],["M04",21.08],["M06",128.38],["M07",167.29],["M15",116.95]]],[true,6,[["M08",23.38]]]]],[358.3294573433783,358.3294573433783,1.2,[[false,4,[["M03",166.77],["M04",148.8],["M05",128.38],["M07",56.7],["M15",110.24]]],[true,7,[["M08",28.24],["M10",102.9],["M11",67.0]]]]],[396.4845520319801,396.4845520319801,1.2,[[true,3,[["M02",34.29],["M11",56.3],["M12",75.54],["M13",101.64]]],[false,4,[["M03",115.15],["M04",154.15],["M05",167.29],["M06",56.7],["M15",54.44]]]]],[707.794161391573,707.794161391573,1.6,[[true,6,[["M05",23.38]]],[false,7,[["M06",28.24],["M10",97.24],["M11",94.45]]]]],[707.794161391573,707.794161391573,1.6,[[true,8,[["M40",23.38]]],[false,9,[["M10",97.24],["M12",98.28],["M14",94.45],["M41",28.24]]]]],[360.0,360.0,1.6,[[true,7,[["M06",102.9],["M08",97.24],["M11",90.0]]],[false,9,[["M09",97.24],["M12",45.0],["M14",90.0],["M41",102.9]]]]],[360.0,360.0,1.6,[[false,3,[["M02",90.0],["M07",56.3],["M12",45.0],["M13",90.0]]],[true,7,[["M06",67.0],["M08",94.45],["M10",90.0]]]]],[509.1168824543142,509.1168824543142,1.2,[[false,3,[["M02",95.17],["M07",75.54],["M11",45.0],["M13",45.0]]],[true,9,[["M09",98.28],["M10",45.0],["M14",45.0],["M41",83.2]]]]],[360.0,360.0,1.6,[[false,3,[["M02",97.33],["M07",101.64],["M11",90.0],["M12",45.0]]],[true,10,[["M14",90.0],["M42",101.64],["M45",97.33]]]]],[360.0,360.0,1.6,[[true,9,[["M09",94.45],["M10",90.0],["M12",45.0],["M41",67.0]]],[false,10,[["M13",90.0],["M42",56.3],["M45",90.0]]]]],[223.40568390262592,223.40568390262592,1.2,[[true,4,[["M03",60.7],["M04",99.78],["M05",116.95],["M06",110.24],["M07",54.44]]]]],[521.7007403675022,521.7007403675022,1.6,[[true,11,[["M21",36.58],["M26",145.25]]],[false,12,[["M18",94.12],["M19",137.26],["M20",100.43],["M22",32.09]]]]],[508.28,508.28,2.4,[]],[600.0,600.0,1.2,[[false,12,[["M16",94.12],["M19",84.54],["M20",94.05],["M22",90.0]]],[true,13,[["M47",90.0],["M48",84.54],["M58",94.12],["M59",94.05]]]]],[315.220557705236,315.220557705236,1.6,[[true,1,[["M01",98.78],["M02",168.89],["M03",160.54]]],[false,12,[["M16",137.26],["M18",84.54],["M20",37.53],["M22",167.71]]]]],[455.91446566214586,455.91446566214586,1.6,[[false,5,[["M04",122.79],["M21",42.99]]],[true,12,[["M16",100.43],["M18",94.05],["M19",37.53],["M22",132.5]]]]],[752.4144884968656,752.4144884968656,1.6,[[true,5,[["M04",163.7],["M20",42.99]]],[false,11,[["M16",36.58],["M26",169.34]]]]],[442.0,442.0,1.6,[[false,12,[["M16",32.09],["M18",90.0],["M19",167.71],["M20",132.5]]],[true,14,[["M23",90.0],["M25",152.44],["M27",171.62]]]]],[2417.080584992767,600.0,2.4,[[true,14,[["M22",90.0],["M25",63.93],["M27",84.36]]],[false,15,[["M47",90.0],["M50",63.93],["M51",84.36]]]]],[454.5907121354545,399.3,null,[]],[597.8160252117704,597.8160252117704,1.2,[[false,14,[["M22",152.44],["M23",63.93],["M27",20.63]]],[true,16,[["M26",27.61],["M28",62.94],["M30",117.48],["M32",152.44],["M33",85.07],["M37",94.8]]]]],[537.1724699758915,537.1724699758915,1.2,[[false,11,[["M16",145.25],["M21",169.34]]],[true,16,[["M25",27.61],["M28",90.28],["M30",143.95],["M32",170.63],["M33",59.74],["M37",99.37]]]]],[535.7238094391549,535.7238094391549,1.2,[[true,14,[["M22",171.62],["M23",84.36],["M25",20.63]]],[false,17,[["M28",96.43],["M29",171.62],["M38",95.36]]]]],[212.0,212.0,1.2,[[true,16,[["M25",62.94],["M26",90.28],["M30",54.75],["M32",90.0],["M33",145.45],["M37",90.0]]],[false,17,[["M27",96.43],["M29",90.0],["M38",90.0]]]]],[299.99999999999994,299.99999999999994,1.2,[[true,17,[["M27",171.62],["M28",90.0],["M38",90.0]]],[false,18,[["M30",35.25],["M31",90.0],["M34",90.0],["M36",90.0]]]]],[367.3472471654034,367.3472471654034,1.2,[[false,16,[["M25",117.48],["M26",143.95],["M28",54.75],["M32",35.25],["M33",156.03],["M37",90.0]]],[true,18,[["M29",35.25],["M31",54.75],["M34",90.0],["M36",76.98]]]]],[212.0,212.0,1.2,[[false,18,[["M29",90.0],["M30",54.75],["M34",90.0],["M36",67.02]]],[true,19,[["M32",90.0],["M35",90.0]]]]],[299.99999999999994,299.99999999999994,1.2,[[false,16,[["M25",152.44],["M26",170.63],["M28",90.0],["M30",35.25],["M33",122.47],["M37",90.0]]],[true,19,[["M31",90.0],["M35",90.0]]]]],[987.2691471934086,987.2691471934086,1.6,[[false,16,[["M25",85.07],["M26",59.74],["M28",145.45],["M30",156.03],["M32",122.47],["M37",79.46]]]]],[500.0,500.0,1.2,[[false,18,[["M29",90.0],["M30",90.0],["M31",90.0],["M36",22.98]]],[true,20,[["M54",90.0],["M56",90.0],["M57",90.0]]]]],[500.0,500.0,1.2,[[false,19,[["M31",90.0],["M32",90.0]]],[true,21,[["M36",22.98],["M53",90.0],["M57",90.0]]]]],[543.0874699346322,543.0874699346322,1.2,[[false,18,[["M29",90.0],["M30",76.98],["M31",67.02],["M34",22.98]]],[true,21,[["M35",22.98],["M53",90.0],["M57",67.02]]]]],[500.0,500.0,1.2,[[false,16,[["M25",94.8],["M26",99.37],["M28",90.0],["M30",90.0],["M32",90.0],["M33",79.46]]],[true,22,[["M49",99.37],["M50",94.8],["M52",79.46],["M53",90.0],["M54",90.0],["M55",90.0]]]]],[500.0,500.0,1.2,[[false,17,[["M27",95.36],["M28",90.0],["M29",90.0]]],[true,23,[["M51",95.36],["M55",90.0],["M56",90.0]]]]],[223.40568390262592,223.40568390262592,1.2,[[true,24,[["M40",116.95],["M41",110.24],["M42",54.44],["M43",60.7],["M44",99.78]]]]],[427.18821952390016,427.18821952390016,1.6,[[true,8,[["M09",23.38]]],[false,24,[["M39",116.95],["M41",128.38],["M42",167.29],["M43",57.21],["M44",21.08]]]]],[358.3294573433783,358.3294573433783,1.2,[[true,9,[["M09",28.24],["M10",102.9],["M12",83.2],["M14",67.0]]],[false,24,[["M39",110.24],["M40",128.38],["M42",56.7],["M43",166.77],["M44",148.8]]]]],[396.4845520319801,396.4845520319801,1.2,[[true,10,[["M13",101.64],["M14",56.3],["M45",34.29]]],[false,24,[["M39",54.44],["M40",167.29],["M41",56.7],["M43",115.15],["M44",154.15]]]]],[439.2038251199549,439.2038251199549,1.2,[[true,2,[["M01",61.93],["M45",30.57],["M48",160.54]]],[false,24,[["M39",60.7],["M40",57.21],["M41",166.77],["M42",115.15],["M44",39.12]]]]],[390.6328199217264,390.6328199217264,1.2,[[false,24,[["M39",99.78],["M40",21.08],["M41",148.8],["M42",154.15],["M43",39.12]]],[true,25,[["M46",163.7],["M59",122.79]]]]],[705.7619995437556,705.7619995437556,1.2,[[false,2,[["M01",92.21],["M43",30.57],["M48",168.89]]],[true,10,[["M13",97.33],["M14",90.0],["M42",34.29]]]]],[752.4144884968656,752.4144884968656,1.6,[[true,25,[["M44",163.7],["M59",42.99]]],[false,26,[["M49",169.34],["M58",36.58]]]]],[442.0,442.0,1.6,[[false,13,[["M18",90.0],["M48",167.71],["M58",32.09],["M59",132.5]]],[true,15,[["M23",90.0],["M50",152.44],["M51",171.62]]]]],[315.220557705236,315.220557705236,1.6,[[true,2,[["M01",98.78],["M43",160.54],["M45",168.89]]],[false,13,[["M18",84.54],["M47",167.71],["M58",137.26],["M59",37.53]]]]],[537.1724699758915,537.1724699758915,1.2,[[true,22,[["M37",99.37],["M50",27.61],["M52",59.74],["M53",170.63],["M54",143.95],["M55",90.28]]],[false,26,[["M46",169.34],["M58",145.25]]]]],[597.8160252117704,597.8160252117704,1.2,[[false,15,[["M23",63.93],["M47",152.44],["M51",20.63]]],[true,22,[["M37",94.8],["M49",27.61],["M52",85.07],["M53",152.44],["M54",117.48],["M55",62.94]]]]],[535.7238094391549,535.7238094391549,1.2,[[true,15,[["M23",84.36],["M47",171.62],["M50",20.63]]],[false,23,[["M38",95.36],["M55",96.43],["M56",171.62]]]]],[987.2691471934086,987.2691471934086,1.6,[[false,22,[["M37",79.46],["M49",59.74],["M50",85.07],["M53",122.47],["M54",156.03],["M55",145.45]]]]],[299.99999999999994,299.99999999999994,1.2,[[true,21,[["M35",90.0],["M36",90.0],["M57",90.0]]],[false,22,[["M37",90.0],["M49",170.63],["M50",152.44],["M52",122.47],["M54",35.25],["M55",90.0]]]]],[367.3472471654034,367.3472471654034,1.2,[[true,20,[["M34",90.0],["M56",35.25],["M57",54.75]]],[false,22,[["M37",90.0],["M49",143.95],["M50",117.48],["M52",156.03],["M53",35.25],["M55",54.75]]]]],[212.0,212.0,1.2,[[true,22,[["M37",90.0],["M49",90.28],["M50",62.94],["M52",145.45],["M53",90.0],["M54",54.75]]],[false,23,[["M38",90.0],["M51",96.43],["M56",90.0]]]]],[299.99999999999994,299.99999999999994,1.2,[[false,20,[["M34",90.0],["M54",35.25],["M57",90.0]]],[true,23,[["M38",90.0],["M51",171.62],["M55",90.0]]]]],[212.0,212.0,1.2,[[false,20,[["M34",90.0],["M54",54.75],["M56",90.0]]],[true,21,[["M35",90.0],["M36",67.02],["M53",90.0]]]]],[521.7007403675022,521.7007403675022,1.6,[[false,13,[["M18",94.12],["M47",32.09],["M48",137.26],["M59",100.43]]],[true,26,[["M46",36.58],["M49",145.25]]]]],[455.91446566214586,455.91446566214586,1.6,[[true,13,[["M18",94.05],["M47",132.5],["M48",37.53],["M58",100.43]]],[false,25,[["M44",122.79],["M46",42.99]]]]]];
+const $=s=>document.querySelector(s),fmt=(n,d=2)=>n.toFixed(d),mid=i=>'M'+String(i+1).padStart(2,'0');
+const schema='FormulaLab/41.1',codes={layout:'FormulaLab v39 教学预筛',wheel:'FormulaLab v40 · 教学预筛，非实车认证'};
+const definitions={
+ D:['实测外径 mm',1,200],t:['实测壁厚 mm',.05,30],lot:['炉批号'],cert:['材质证明编号'],measure:['量具及测点记录号'],
+ drawing:['加工图号及版次'],datum:['工装基准代号'],endA:['A 端修切图号'],endB:['B 端修切图号'],cut:['实测切长 mm',1,10000],fit:['试装间隙记录号'],fixture:['脱胎硬点复测号'],point:['图纸检验尺寸代号'],target:['图纸基准距 mm',.01,10000],tol:['对称公差 ± mm',.001,100],actual:['脱胎基准距 mm',0,10000],
+ E:['材料 E · GPa',1,400],Y:['材料 Sy · MPa',1,3000],U:['材料 Su · MPa',1,3000],WY:['焊点 Sy · MPa',1,3000],WU:['焊点 Su · MPa',1,3000],weld:['焊点性能依据号'],process:['焊接工艺及批次号'],
+ route:['核查路径','基准钢管','替代钢管物测'],base:['本组基准件数',0,999],alt:['本组替代件数',0,999],specimen:['样件与接头对照表号'],curve:['全套失效曲线记录号'],report:['SES 或 SRCF 试验记录号'],
+ ses:['SES 版次号'],model:['SE3D 版次号'],inspection:['尺寸偏差处置记录号']
+};
+const required=Object.keys(definitions).filter(k=>!['base','alt','specimen','curve','report','inspection'].includes(k));
+const group=['base','alt','specimen','curve','report'];
+const state={layout:null,wheel:null,records:{}};
+let selected=0,step=0;
+const current=()=>state.records[mid(selected)]||{};
+const bounds=[[25,2,173,11320],[25,1.2,114,8509],[25,1.2,91,6695]];
+function section(D,t){
+ const d=D-2*t;
+ return [D,t,Math.PI*t*(D-t),Math.PI*(D**4-d**4)/64];
+}
+function rating(i,r){
+ const [row,recorded]=parts[i],limit=bounds[row-1],v=r.D&&r.t?section(r.D,r.t):null;
+ const needsH=r.route==='替代钢管物测',missing=[...required,...(needsH?group:[])].filter(k=>r[k]==null);
+ const flags=[];
+ const delta=r.actual!=null&&r.target!=null?r.actual-r.target:null;
+ const outside=delta!=null&&r.tol!=null&&Math.abs(delta)>r.tol+1e-9;
+ if(outside)flags.push('脱胎尺寸超出图纸公差，隔离复测');
+ if(!limit)flags.push('用途未定');
+ if(r.D!=null&&r.D<25&&r.route==='基准钢管')flags.push('复核基准管外径');
+ if(row===2&&recorded===1.25&&!r.inspection)flags.push('模型 1.25 与第二行差异待解释');
+ if(v&&!needsH&&limit&&v.some((x,j)=>x<limit[j]))flags.push(row===2&&r.D===25.4&&r.t===1.6?'I 取整边界，查公差与表 2.4':'低于基准名义值，复核用途、公差或替代路径');
+ if(needsH&&((r.base??2)<2||(r.alt??2)<2))flags.push('本组每类至少两件');
+ if(needsH&&r.t!=null&&limit&&r.t<(row===1?1.6:.9))flags.push('复核表 2.3 最小壁厚');
+ if(!needsH&&group.some(k=>r[k]!=null))flags.push('已有试验字段，确认路径');
+ const status=flags.length?'需复核':!Object.keys(r).length?'教学':missing.length?'待实测':'资料齐全';
+ return {status,flags,missing,v,delta,outside};
+}
+function check(ok){if(!ok)throw Error('格式、范围或数据一致性检查未通过')}
+const object=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+function keys(o,allowed){check(object(o)&&Object.keys(o).length===allowed.length&&allowed.every(k=>Object.hasOwn(o,k)))}
+function same(a,b){
+ if(a===b)return true;
+ if(typeof b==='number')return Number.isFinite(a)&&Math.abs(a-b)<1e-7;
+ if(!a||!b||typeof b!=='object'||typeof a!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ return Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>Object.hasOwn(a,k)&&same(a[k],b[k]));
+}
+function validateRecord(r){
+ check(object(r));
+ for(const [k,v] of Object.entries(r)){
+  check(Object.hasOwn(definitions,k));
+  const [,lo,hi]=definitions[k];
+  if(k==='route')check(v===lo||v===hi);
+  else if(lo!=null)check(Number.isFinite(v)&&v>=lo&&v<=hi&&(!['base','alt'].includes(k)||Number.isInteger(v)));
+  else check(typeof v==='string'&&/^[A-Za-z0-9\u3400-\u9fff][A-Za-z0-9\u3400-\u9fff ._()（）-]{0,47}$/u.test(v)&&!v.includes('..'));
+ }
+ check(!(r.D&&r.t&&r.D<=2*r.t)&&!(r.Y>r.U)&&!(r.WY>r.WU));
+}
+function upstream(name,inputs){
+ const engine=name==='layout'?layoutEngine:wheelEngine;
+ keys(inputs,Object.keys(engine.fields));
+ for(const [k,v] of Object.entries(inputs)){
+  const [,,lo,hi,inc=1]=engine.fields[k],n=(v-lo)/inc;
+  check(Number.isFinite(v)&&v>=lo&&v<=hi&&Math.abs(n-Math.round(n))<1e-6);
+ }
+ if(name==='wheel')check(Math.abs(inputs.a)<=inputs.lock);
+ return engine.evaluate(inputs);
+}
+function decode(raw){
+ const d=JSON.parse(raw);
+ check(object(d));
+ if(d.schema===schema){
+  keys(d,['schema','selected','layout','wheel','records']);
+  check(Number.isInteger(d.selected)&&d.selected>=0&&d.selected<59&&object(d.records));
+  for(const name of ['layout','wheel'])if(d[name]!=null)upstream(name,d[name]);
+  for(const [id,r] of Object.entries(d.records)){
+   check(/^M(0[1-9]|[1-4][0-9]|5[0-9])$/.test(id));validateRecord(r);
+  }
+  return {name:'all',d};
+ }
+ const name=Object.keys(codes).find(k=>d.version===codes[k]);check(name);
+ const eng=name==='layout'?layoutEngine:wheelEngine;
+ const result=upstream(name,d.inputs);
+ const expected={version:codes[name],inputs:d.inputs,labels:Object.fromEntries(Object.entries(eng.fields).map(([k,v])=>[k,v[0]])),result,basis:eng.stages.map(s=>[s[4],s[5]]),...eng.meta};
+ check(same(d,expected));
+ return {name,d:d.inputs};
+}
+function csv(){
+ const table=[['杆号','教学角色','教学用途行','记录厚度 mm','教学壁厚 mm','采样长 mm 非切长','弦长 mm','资料状态','复核原因','缺项',...Object.values(definitions).map(v=>v[0]),'v39 试选 D×t','v40 安装座 x / y / 限角']];
+ rows.forEach(([l,c,t],i)=>{
+  const r=state.records[mid(i)]||{},{status,flags,missing}=rating(i,r),[row,m,_,role]=parts[i],a=state.layout,b=state.wheel;
+  table.push([mid(i),role,row,m,t,fmt(l),fmt(c),status,flags.join('、'),missing.map(k=>definitions[k][0]).join('、'),...Object.keys(definitions).map(k=>r[k]),a?.id===i+1?a.D+'×'+a.t:'',b?'x '+b.station+' / '+b.rail+' / '+b.lock:'']);
+ });
+ return '\ufeff'+table.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+}
+
+const ink='var(--ink)',sub='var(--sub)',hot='var(--act)',ok='var(--good)',bad='var(--bad)',paper='var(--card)';
+const line=(x,y,X,Y,c=ink,w=2,d='none')=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}"/>`;
+const text=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+const path=(p,c=ink,w=2,b='none',alpha=1)=>`<path d="M${p.join('L')}" fill="${b}" stroke="${c}" stroke-width="${w}" opacity="${alpha}" stroke-linejoin="round"/>`;
+const circle=(x,y,r,c,b=paper)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${b}" stroke="${c}" stroke-width="2"/>`;
+const rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const rad=a=>Math.PI*a/180;
+const demo={view:22,angle:60,host:30,phase:90,stress:220};
+function frame(){
+ const c=Math.cos(rad(demo.view)),s=Math.sin(rad(demo.view));
+ const p=framePoints.map(([x,y,z])=>[326+.00234*(x*c+z*s),321-.00234*(y*.98+(x*s-z*c)*.2)]);
+ let g=frameLines.map(row=>path(row.map(i=>p[i]),sub,2,'none',.38)).join('');
+ const pts=frameLines[selected].map(j=>p[j]);
+ g+=path(pts,hot,6)+circle(...pts[0],6,hot)+circle(...pts.at(-1),6,hot);
+ return g+text(15,31,mid(selected)+' · '+parts[selected][3],'start')+text(320,374,'车头 ←　59 根采样中心线　→ 车尾');
+}
+function member(){
+ const pts=frameLines[selected].map(j=>framePoints[j]),o=pts[0];
+ const dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),unit=a=>a.map(x=>x/Math.hypot(...a));
+ const vectors=pts.map(p=>p.map((u,i)=>u-o[i])),u=unit(vectors.at(-1));
+ const delta=vectors.map(v=>v.map((x,i)=>x-dot(v,u)*u[i])).sort((a,b)=>Math.hypot(...b)-Math.hypot(...a))[0];
+ const v=Math.hypot(...delta)>.01?unit(delta):[0,0,0];
+ const X=vectors.map(p=>dot(p,u)),Y=vectors.map(p=>dot(p,v)),w=Math.max(...X)-Math.min(...X),h=Math.max(...Y)-Math.min(...Y);
+ const k=Math.min(353/w,198/Math.max(h,1));
+ const projected=X.map((x,i)=>[217+k*(x-Math.min(...X)-w/2),155-k*(Y[i]-Math.min(...Y)-h/2)]);
+ const A=projected[0],B=projected.at(-1),[l,ch,t]=rows[selected];
+ let g=path(projected,sub,9)+path(projected,hot,2);
+ if(h>1)g+=line(...A,...B,ok,2,'7 4');
+ g+=line(A[0],286,B[0],286,ok,2)+text(220,316,'弦长 '+fmt(ch));
+ for(const [j,p] of [A,B].entries())g+=circle(...p,5,hot)+line(p[0],p[1]+7,p[0],291,sub,1,'3 5')+text(p[0],p[1]-12,j?'B':'A');
+ const r=current(),D=r.D??25.4,wall=r.t??t;
+ g+=text(220,29,'采样折线 '+fmt(l))+text(517,48,r.D&&r.t?'实测截面':r.D||r.t?'截面待补':'教学截面');
+ if(wall&&Boolean(r.D)===Boolean(r.t)){
+  g+=circle(517,156,82,hot,hot)+circle(517,156,82*(1-2*wall/D),ink)+text(517,270,'Ø'+D+' × '+wall);
+ }else g+=text(517,154,'尺寸不全');
+ return g+text(320,369,'单杆投影 · 截面另行放大 · 不作下料');
+}
+// Surface intersection with the positive branch-axis root. Not a tool path.
+function saddle(phi){
+ const a=rad(demo.angle),r=12.7,R=demo.host/2,z=r*Math.sin(phi);
+ return (r*Math.cos(phi)*Math.cos(a)+Math.sqrt(Math.max(0,R*R-z*z)))/Math.sin(a);
+}
+function notch(){
+ const a=rad(demo.angle),k=4.3,x=150,y=175,r=12.7;
+ const t=[Math.cos(a),-Math.sin(a)],P=u=>[x+u*t[0],y+u*t[1]];
+ let g=line(...P(-145),...P(145),sub,k*demo.host)+line(...P(-137),...P(137),paper,2,'8 5');
+ const p=Array.from({length:101},(_,i)=>{const h=i*Math.PI/100;return [x+k*saddle(h),y-r*k*Math.cos(h)]});
+ g+=path([...p,[405,y+r*k],[405,y-r*k],p[0]],ink,2,paper)+path(p,hot,5);
+ g+=line(45,y,414,y,ink,1,'5 4')+circle(x,y,4,ink);
+ const h=rad(demo.phase),s=saddle(h),j=y-r*k*Math.cos(h);
+ g+=line(x,j,x+k*s,j,ok,3)+circle(x+k*s,j,5,ok,ok);
+ g+=circle(523,y,77,ink)+line(523,y,523+77*Math.sin(h),y-77*Math.cos(h),ok,3)+circle(523+77*Math.sin(h),y-77*Math.cos(h),5,ok,ok);
+ g+=text(520,67,'端视 · '+demo.phase+'°')+text(520,286,'支管 Ø25.4')+text(320,34,'轴夹角 '+demo.angle+'°　主管 Ø'+demo.host);
+ const z=rating(selected,current());
+ const tol=current().tol;
+ if(z.delta!=null&&tol!=null){
+  const marker=320+130*Math.max(-1.6,Math.min(1.6,z.delta/tol));
+  g+=line(190,355,450,355,ok,7)+line(320,345,320,365,ink,2)+circle(marker,355,6,z.outside?bad:ok,z.outside?bad:ok);
+  return g+text(320,323,'s '+fmt(s)+'　脱胎偏差 '+fmt(z.delta,3)+' mm')+text(320,383,'− 公差　　　　0　　　　+ 公差');
+ }
+ return g+text(320,336,'轴交点 → 所选周向的管口　s = '+fmt(s)+' mm')+text(320,373,'理想外表面相贯 · 无间隙与焊缩补偿');
+}
+const materialKeys=['E','Y','U','WY','WU'],rule=[200,305,365,180,300];
+function basis(r){return materialKeys.map((k,i)=>Math.min(r[k]??Infinity,rule[i]))}
+function strength(){
+ const [E,Y,U,W,V]=basis(current()),v=demo.stress,k=1.32;
+ let g=text(320,32,'同一假设应力 '+v+' MPa · 竖线为输入应力');
+ for(const [i,name,a,b] of [[0,'母材',Y,U],[1,'焊点',W,V]]){
+  const y=100+140*i;
+  g+=text(15,y+10,name,'start')+rect(86,y,k*b,26,sub)+rect(86,y,k*a,26,v<=a?ok:bad)+line(86+k*v,y-20,86+k*v,y+43,hot,4);
+  g+=text(320,y+65,'Sy '+a+'　Su '+b+' MPa　应力 / Sy = '+fmt(v/a));
+ }
+ return g+text(320,367,'E '+E+' GPa · 缺证明项暂用规则值演示');
+}
+function specimen(){
+ const k=1.52,x=320,y=171,h=38*k/2,w=25.4*k;
+ let g=rect(x-w/2,y-h,w,2*h,hot);
+ for(const d of [-1,1]){
+  const left=x-(d<0?50:153)*k,z=y+d*h;
+  g+=rect(left,z-w/2,203*k,w,sub)+line(left,z,left+203*k,z,paper,1.5,'6 4');
+  g+=line(x,z+32*d,x+50*k*d,z+32*d,hot,2)+text(x+25*k*d,z+53*d,'50');
+  g+=line(left,z+85*d,left+203*k,z+85*d,ink)+text(left+101.5*k,z+109*d,'203 mm');
+ }
+ g+=line(x,y-78,x,y+78,ink,1,'6 3')+line(204,y-h,204,y+h,hot,3)+text(174,y+6,'38');
+ return g+text(320,370,'图 2.5 · 中心距 38　短管垂直接合　管径示意');
+}
+
+const steps=[
+ ['交接','先确认车轮和车手留给车架的空间','安装座内收会挤占前舱。先从总布置、车轮实训各导出一次 JSON，在这里逐一载入。没有报告时可先用 M01 练习。','设计交接 · 59 根教学中心线','导入前序报告或继续练习','',
+ '点选杆号，沿同一根杆进入选管、修口、焊接和验收。两个前序文件只带入教学参数，重新计算原检查项，不会更改中心线。车轮示例的安装座没有映射到真实车架测点，内收后要重查图 2.14 检测板、踏板行程和悬架硬点。即使两份报告都满足示例条件，也要另核真实结构。\n仅接收本项目的 v39、v40 原始 JSON 或本页续填 JSON。逐个确认载入，复核计算一致性，不验证文件身份。仅保留输入，不收集本地路径。'],
+ ['选管','把杆号变成可核对的备料项','把前环弦长当作管长，会漏掉两侧弯段。切换 M01 和 M23，再看 M19 的壁厚差异。实测值只填在右侧。','T 4.4.1–4 · 表 2.1、2.4','来料与尺寸记录','D t lot cert measure inspection',
+ '采样长为相邻三维点距离之和，弦长只量 A、B 端点。单杆画面投影到弦与最大偏离方向所在的平面，弯曲中心线只能估算展开长度。实际展开需弯曲半径、角度、直段、中性层及试弯数据。工厂切长还受夹持、锯缝、修口余量和焊缩工艺影响。\n基准圆钢管同时查外径、壁厚、面积和截面惯性矩。低碳或合金钢含碳量至少 0.1%。名义四项按教学角色筛查，弯曲或多段上侧杆另查第 4 行。Ø25.4 × 1.6 的 I 为 8508.815 mm⁴，与整数 8509 有取整差，须结合公差及表 2.4 复核。四根下侧杆的模型记录 1.25 需查用途和偏差处置。外径千分尺不能替代管壁测厚，记录量具、校准状态、测点和最薄处。'],
+ ['管端','同一根管，转一圈看鱼嘴深浅','平切口贴到圆管上会留缝。转动端面测点，观察相贯线位置。角度改变后，两端哪一侧长、装配时朝哪边都要重新标。','理想相交轴 · 管端局部示意','加工图与工装记录','drawing datum endA endB cut fit fixture point target tol actual',
+ '这是所选杆端部的几何练习，固定支管外径 25.4，不复制实车端形。支管轴取 s，端面角 φ 从上方向右转，主管与支管轴夹角 α。到主管轴的距离等于半径 R，可得正侧交线 s = (r cosφ cosα + √(R² − r² sin²φ)) / sinα。s 从轴线交点量，不能直接从中心线总长扣减。实际偏置、壁厚、根部间隙、焊缝和刀具均未建模。\n先定 A/B、基准面、周向零线及防镜像标记，图中注明材料、弯段、两端轮廓、公差与检验方法。按批准图纸打样，记录同基准实测切长、四周贴合与间隙。焊后冷却、松夹，在同一坐标系复测硬点。只比较图纸上同一对称公差线性距离，偏差 = 脱胎实测 − 图纸基准距。不能替代位置度或全部检验。超差先隔离，核对量具、工装定位、松夹回弹及焊缩记录，按偏差流程处置。未确认端型不下料。'],
+ ['焊点','母材算得过，为什么接头还要验？','切换假设应力，看同一个数在母材和焊点两栏的位置。材料证明若更低，计算输入也要降低。','T 4.4.3 · SES 强度输入','材料与焊点的对应证明','E Y U WY WU weld process',
+ '钢材计算 E 200 GPa，母材屈服 / 极限强度 305 / 365 MPa，焊接单体壳连接点或焊接钢管焊点 180 / 300 MPa。每项取规则值与对应材料特性文件的较低者。母材证明不自动证明焊点性能。缺文件时图中暂用规则值，不能作为已核实的提交输入。\n彩色段到屈服值，灰段到极限值。比值只比较相同假设正应力与屈服输入，不能视为实测强度、焊缝安全系数或破坏预测。贴合偏差、热影响、偏心、局部载荷和疲劳仍需分析及试验。'],
+ ['试件','替代钢管能否沿用原来的连接？','先确认采用哪条规则路径。替代钢管物测要为相应接头准备基准和替代两组，不能用一张母材证明代替连接试验。','T 4.6.1–7 · 图 2.5、表 2.2–2.4','逐接头留存试验证据','route base alt specimen curve report',
+ '图中两根平行长管各 203 mm，中心距 38 mm，短管垂直，轴线距上管左端与下管右端各 50 mm。最薄壁管作短垂管。每种替换接头按条款及表 2.4 核对组合和同等材料适用条件，每组基准至少 2 件、替代至少 2 件。由车队按实际底盘材料、连接方法和焊后处理制作，装夹端修改一致，不可研磨改变焊缝。\n拉至失效，保留所有样件完整力–变形曲线供 SES 审查，结果记入 SES 或 SRCF，比赛时须能提供实物。T 4.6.7 原文“如果替换管测试样件的最小失效载荷在相应的基准管测试样件的 95%以内，即认为通过物理测试要求。”比较方向及适用口径交官方审核，不自动判定，不生成虚构曲线。替代管还须核对壁厚、EI、惯性矩、屈服与极限抗拉强度。'],
+ ['交付','从一根杆追溯到 SES 和 SE3D','核对炉批、实测、工艺、样件和模型版次。每根杆都能找到对应记录后，再交给负责人审查。','T 4.9.1–8 · 文件准备','关联本杆的提交版次','ses model',
+ '使用官网当季 SES 模板，证明所用材料的性能与 SAE/AISI 1010 中钢材等同。提交结构等同性表格 SES 与结构等同性 3D 模型 SE3D，标清桁架、单体壳及适用结构，包含防滚架、斜撑机械连接细节。若使用实际挠度须高亮可测量实例。油车含进气、油箱、加油颈，电车含 TSAC 和连接点。SE3D 文件小于 40 MB。\n按官方渠道和截止时间提交并核对系统确认。审核通过后按批准材料与过程制造，打印获批 SES 带到车检。本站仅导出整理索引，不生成官方表格、生产图或合规结论。']
+];
+const lessons=[
+ [['study/sections/design','侧防撞直杆复算']],
+ [['machining/m-13','来料检验'],['instruments/micrometer','外径千分尺']],
+ [['machining/m-07','加工图交付'],['machining/m-15','工装与脱胎']],
+ [['machining/m-09','4130 焊前准备'],['instruments/tig-welder','TIG 焊机']],
+ [['machining/m-15','工装复测']],
+ [['study/rig','台架验证']]
+];
+const sliders=[{view:['观察角 °',-35,35]}, {},{angle:['两管轴线夹角 °',35,90],host:['示意主管外径 mm',26,36],phase:['周向测点 °',0,360]}, {stress:['假设应力 MPa',0,400]}, {},{}];
+
+let invalid=false,pending=null;
+const classes=['教学','待实测','资料齐全','需复核'];
+function list(){
+ const k=$('#filter').value,ids=rows.map((_,i)=>i).filter(i=>{
+  const [row,t]=parts[i];
+  return k==='all'||(k==='unknown'&&t==null)||(k==='thin'&&row===2&&t===1.25)||(k==='na'&&!row)||k===String(row)||k===rating(i,state.records[mid(i)]||{}).status;
+ });
+ if(!ids.length){
+  $('#member').innerHTML='<option>无匹配杆件</option>';$('#summary').textContent='无匹配，保留当前 '+mid(selected);
+  $('#table').textContent='无匹配项';return;
+ }
+ const keep=ids.includes(selected);
+ $('#member').innerHTML=(keep?'':'<option value="">请选择</option>')+ids.map(i=>`<option value="${i}">${mid(i)} · ${parts[i][3]}</option>`).join('');
+ $('#member').value=keep?selected:'';
+ $('#summary').textContent=ids.length+' 根 · 采样合计 '+fmt(ids.reduce((s,i)=>s+rows[i][0],0)/1000,3)+' m';
+ $('#table').innerHTML='<table><tr><th>杆号</th><th>用途</th><th>采样 mm</th><th>弦长</th><th>教用 t</th><th>记录 t</th><th>实测 t</th><th>状态</th></tr>'+ids.map(i=>{
+  const [l,c,t]=rows[i],r=state.records[mid(i)]||{};
+  return `<tr class="${selected===i?'active':''}"><td><button data-pick="${i}">${mid(i)}</button></td><td>${parts[i][3]}</td><td>${fmt(l)}</td><td>${fmt(c)}</td><td>${t??'—'}</td><td>${parts[i][1]??'未知'}</td><td>${r.t??'—'}</td><td>${rating(i,r).status}</td></tr>`;
+ }).join('')+'</table>';
+ return ids;
+}
+function linkReport(){
+ return ['layout','wheel'].map((n,i)=>{
+  const p=state[n],label=i?'车轮':'布置';
+  if(!p)return label+' · 未载入';
+  const x=upstream(n,p),todo=x.checks.filter(a=>!a[1]).map(a=>a[0]);
+  const data=i?'安装座 x '+p.station+' / y '+p.rail+'，限角 '+p.lock+'°。'+(p.rail<390?'对称内收后外宽减少 '+2*(390-p.rail)+' mm，复查前舱。':''):mid(p.id-1)+' 试选 Ø'+p.D+' × '+p.t+'，'+x.mat+'。';
+  return label+' · '+data+(todo.length?'待回查 '+todo.join('、'):'示例检查项满足。');
+ }).join('\n');
+}
+function draw(){
+ const i=selected,r=current(),[l,c,t,ends]=rows[i],[row,record,,role]=parts[i],z=rating(i,r),cells=[];
+ const add=(key,value)=>cells.push(`<div class="stat">${key}<b>${value}</b></div>`);
+ let legend='',action='',mini='';
+ if(step===0||step===5){
+  legend=linkReport();
+  if(step===0){
+   add('所选中心线',fmt(l)+' mm');add('教用壁厚',t??'待定');add('记录壁厚',record??'未知');
+   action='26 个精确重合端点簇只说明端点同坐标，不代表 26 处焊点。两处上侧连接为教学调整，不能据此确认真实接合。';
+  }else{
+   const counts=rows.map((_,j)=>rating(j,state.records[mid(j)]||{}).status);
+   for(const s of classes)add(s,counts.filter(a=>a===s).length+' 根');
+   action='当前杆 '+(z.missing.length?'待补 '+z.missing.map(k=>definitions[k][0]).join('、'):'规定字段已填，请人工核对原件。');
+  }
+ }else if(step===1){
+  add('采样 − 弦长',fmt(l-c)+' mm');add('教学用途行',row??'待定');add('教用 / 记录 t',(t??'—')+' / '+(record??'未知'));
+  const v=z.v||(t?section(25.4,t):null);
+  if(v){
+   add('A / mm²',fmt(v[2],3));add('I / mm⁴',fmt(v[3],3));
+   const lim=bounds[row-1];
+   legend=(z.v?'按实测输入计算。':'未取得完整实测，按 Ø25.4 与教用壁厚演示。')+(lim?'基准行 D / t / A / I 下限 '+lim.join(' / ')+'。':'用途待核。');
+  }
+  action=state.layout?.id===i+1?'总布置试选 Ø'+state.layout.D+' × '+state.layout.t+'，仅供对照。':'先核图号、用途和炉批。不能把教用壁厚当作实测。';
+  mini='采样 '+fmt(l)+' · 弦 '+fmt(c);
+ }else if(step===2){
+  add('0° / 180° 的 s',fmt(saddle(0))+' / '+fmt(saddle(Math.PI)));add('实测切长',r.cut??'待测');
+  add('脱胎偏差 mm',z.delta==null?'待测':fmt(z.delta,3));
+  add('图纸对称公差',r.tol==null?'待录':'±'+r.tol);
+  legend=ends.map(([start,n,pairs])=>(start?'A':'B')+' 端 · 簇 '+n+'，'+pairs.map(([id,a])=>id+' '+a+'°').join('、')).join('\n')||'未找到精确重合端点簇。';
+  action='夹角取端点相邻采样段，未计杆中连接或近邻点。上图角度独立试设，不能推定哪根是主管。';
+  if(z.delta!=null&&r.tol!=null)action=(z.outside?'超差，隔离并复查工装与测量基准。':'这一个距离在公差内，仍需检查其他硬点。')+action;
+  mini='周向 '+demo.phase+'° · s '+fmt(saddle(rad(demo.phase)));
+ }else if(step===3){
+  const v=basis(r);
+  materialKeys.forEach((k,j)=>add(['E · GPa','母材 Sy','母材 Su','焊点 Sy','焊点 Su'][j],v[j]+(r[k]==null?' · 暂示':' · 取低')));
+  legend='强度单位 MPa。规则上限 200 / 305 / 365 / 180 / 300。';
+  action=demo.stress>=v[1]?'假设应力达到或超过母材屈服输入。':demo.stress>=v[3]?'母材低于屈服输入，焊点已达到或超过。优先回查接头载荷和验证记录。':'两项均低于屈服输入，仍需核对真实载荷与制造质量。';
+  mini='母材 '+fmt(demo.stress/v[1])+' · 焊点 '+fmt(demo.stress/v[3]);
+ }else{
+  add('基准样件',r.base??'待录');add('替代样件',r.alt??'待录');
+  legend='横管相互错开，连接位置从两根管各自对应的近端量 50。试验数据不作自动判定。';
+  action=r.route==='替代钢管物测'?'还需基准 '+Math.max(0,2-(r.base??0))+' 件、替代 '+Math.max(0,2-(r.alt??0))+' 件才到本组数量下限。数量不能替代失效曲线。':'仅在适用的替代钢管物测路径下准备本组样件，其他程序另核。';
+ }
+ $('svg').innerHTML=[frame,member,notch,strength,specimen,frame][step]();
+ $('#fig').textContent=steps[step][3];$('#stats').innerHTML=cells.join('');
+ $('#legend').textContent=legend;$('#action').textContent=action;$('#compact').textContent=mid(i)+' '+(mini||z.status);
+ $('#status').textContent=mid(i)+' '+role+' · '+z.status+'。'+z.flags.join('。')+(z.missing.length?' 尚缺 '+z.missing.length+' 项。':' 仅检查字段。');
+ $('#status').className=z.flags.length?'fail':'';
+}
+function show(n){
+ step=n;
+ const rulePage=document.getElementById('rulePage'),pageNumber=[29, 29, 31, 29, 31, 33][n];
+ rulePage.hash='page='+pageNumber;
+ rulePage.textContent=(n===2?'接头试件依据，鱼嘴为几何示例 · ':'')+'2026 中国赛最终版 · PDF '+pageNumber+' 页起 ↗（联网）';
+ 
+ const [,title,why,,heading,keysHere,notes]=steps[n];
+ $('nav').innerHTML=steps.map(([t],j)=>`<button data-go="${j}" ${n===j?'aria-current="step"':''}>${j+1} ${t}</button>`).join('');
+ $('h1').textContent=mid(selected)+' · '+title;$('#why').textContent=why;$('h2').textContent=heading;$('#notes').textContent=notes;
+ $('svg').setAttribute('aria-label',title);
+ $('#controls').innerHTML=Object.entries(sliders[n]).map(([k,[t,min,max]])=>`<label>${t}<output>${demo[k]}</output><input id="${k}" type="range" min="${min}" max="${max}" value="${demo[k]}"></label>`).join('');
+ $('#entry').innerHTML=keysHere.split(' ').filter(Boolean).map(k=>{
+  const [name,lo,hi]=definitions[k];
+  const el=k==='route'?`<select id="route"><option value="">待确认</option><option>${lo}</option><option>${hi}</option></select>`:`<input id="${k}" autocomplete="off" ${lo==null?'type="text" maxlength="48" placeholder="编号待填"':'type="number" min="'+lo+'" max="'+hi+'" step="'+(group.includes(k)?1:'any')+'" placeholder="待测"'}>`;
+  return '<label>'+name+el+'</label>';
+ }).join('');
+ for(const e of $('#entry').querySelectorAll('input,select'))e.value=current()[e.id]??'';
+ $('#related').innerHTML=lessons[n].map(([url,t])=>`<a href="index.html#${url}" target="_blank" rel="noopener">${t} ↗</a>`).join(' ');
+ $('#transfer').hidden=n!==0;$('#back').hidden=n===0;$('.next').hidden=n===5;
+ $('#list').open=n===5;list();draw();
+}
+function updateRecord(){
+ const r={...current()};
+ try{
+  for(const e of $('#entry').querySelectorAll('input,select')){
+   check(e.validity.valid);
+   if(!e.value)delete r[e.id];else r[e.id]=e.type==='number'?e.valueAsNumber:e.value;
+  }
+  validateRecord(r);
+  if(Object.keys(r).length)state.records[mid(selected)]=r;else delete state.records[mid(selected)];
+  invalid=false;$('#warning').textContent='';list();draw();
+ }catch{
+  invalid=true;$('#warning').textContent='未保存本次编辑。检查范围、壁厚小于半径、屈服不高于极限。编号限中英文数字开头，勿填路径或公式。';
+ }
+ for(const e of document.querySelectorAll('nav button,#member,#filter,#save,#csv,#back,.next'))e.disabled=invalid;
+}
+$('#entry').oninput=updateRecord;
+$('#controls').oninput=({target:e})=>{demo[e.id]=e.valueAsNumber;e.previousElementSibling.value=demo[e.id];draw()};
+$('#filter').onchange=()=>{const ids=list();if(ids){selected=ids[0];show(step)}};
+$('#member').onchange=e=>{if(e.target.value!==''){selected=+e.target.value;show(step)}};
+$('#theme').onchange=e=>document.body.className=e.target.value;
+document.addEventListener('click',({target:e})=>{
+ if(invalid)return;
+ let n=e.dataset.go;
+ if(e.dataset.pick!=null){selected=+e.dataset.pick;n=step||1}
+ if(e.id==='back')n=step-1;
+ if(e.classList.contains('next'))n=step+1;
+ if(n!=null){show(+n);scrollTo(0,0)}
+});
+
+function stage(data,message){
+ pending=data;
+ $('#notice').textContent=message;
+ $('#apply').hidden=$('#cancel').hidden=!data;
+}
+$('#load').onclick=()=>$('#upload').click();
+$('#cancel').onclick=()=>stage(null,'已取消，原记录不变。');
+$('#upload').onchange=async({target:e})=>{
+ const file=e.files[0];e.value='';
+ if(!file)return;
+ stage(null,'正在检查…');$('#load').disabled=true;
+ try{
+  check(file.size>0&&file.size<=262144&&/\.json$/i.test(file.name));
+  const result=decode(await file.text());
+  const target={all:'全部进度和本页实测记录',layout:'总布置参数及当前选杆',wheel:'车轮参数'}[result.name];
+  stage(result,'检查完成。确认将替换'+target+'，如要保留请先导出。');
+ }catch{stage(null,'拒绝载入。请检查版本、JSON 字段、数值范围及计算结果，文件上限 256 KiB。原记录不变。')}
+ finally{$('#load').disabled=false}
+};
+$('#apply').onclick=()=>{
+ if(!pending||invalid)return;
+ const {name,d}=pending;
+ if(name==='all'){
+  state.layout=d.layout;state.wheel=d.wheel;state.records=d.records;selected=d.selected;
+ }else{
+  state[name]=d;if(name==='layout')selected=d.id-1;
+ }
+ $('#filter').value='all';stage(null,'已载入。请核对交接条件。');show(0);
+};
+function download(type){
+ if(invalid)return;
+ const json=type==='json';
+ const data=json?JSON.stringify({schema,selected,...state},null,2):csv();
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([data],{type:json?'application/json':'text/csv;charset=utf-8'}));
+ a.download='车架制造与验收-资料索引.'+type;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+$('#save').onclick=()=>download('json');
+$('#csv').onclick=()=>download('csv');
+function openStep(){
+ const k=location.hash.slice(1);
+ show(/^[0-5]$/.test(k)?Number(k):0);
+}
+openStep();
+
+
+</script></html>

@@ -1,0 +1,32 @@
+[hidden]{display:none!important}
+#stepSwitch,.rollButtons{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+#stepSwitch button,.rollButtons button{flex:auto;font-size:15px;padding:7px}
+#stepSwitch [aria-pressed=true],.rollButtons [aria-pressed=true]{color:var(--card);background:var(--act);border-color:var(--act)}
+.rollGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(325px,1fr);gap:16px;align-items:start}
+.rollPlot,.rollControls,#rollSteps{padding:16px;background:var(--card);border:1px solid var(--line);border-radius:13px;min-width:0}
+.rollPlot{position:sticky;top:6px;z-index:1}
+#rollScene{max-height:47vh}
+#rollScene text{font-size:19px;font-weight:600}
+#rollMetrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+#rollMetrics div{padding:8px;border-radius:7px;background:var(--bg);font-size:14px}
+#rollMetrics strong{display:block;color:var(--act)}
+#rollState,#rollAction{padding:8px 0;color:var(--act);font-weight:600}
+#rollState.warn,#rollError{color:var(--bad)}
+.rollControls p{font-size:14px;line-height:1.55;margin:9px 0}
+.rollControls label{margin:6px 0}
+#rollSteps{margin-top:14px}#rollSteps h2:not(:first-child){margin-top:22px}
+#rollSteps p{max-width:90ch}
+#rollSteps td,#rollSteps th{width:28%;overflow-wrap:anywhere}#rollSteps td:first-child,#rollSteps th:first-child{width:44%}
+@media(max-width:810px){
+ .rollGrid{grid-template-columns:100%;gap:8px}
+ .rollPlot,.rollControls,#rollSteps{padding:10px}
+ .rollPlot{position:static}#rollScene{max-height:35vh}#rollScene text{font-size:23px}
+ #rollMetrics div{font-size:13px;padding:4px}#rollState{font-size:14px;padding:2px 0}
+ .rollPlot small{font-size:12px;letter-spacing:0}
+ .rollButtons button,#stepSwitch button{font-size:14px;padding:6px}
+}
+@media(max-width:810px) and (min-height:775px){
+ .rollPlot{position:sticky;top:0}#rollScene{max-height:29vh}
+ .rollControls :is(input,button){scroll-margin-top:57vh}
+}
+@media(prefers-reduced-motion:no-preference){.rollButtons button{transition:background .15s}}

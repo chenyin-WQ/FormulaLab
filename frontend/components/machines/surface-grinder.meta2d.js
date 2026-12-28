@@ -14,7 +14,7 @@ instruments.push({
     durationText:'04:08',durationSec:248,pubDate:'2022-06-13',views:19361,favorites:290,likes:136,coins:26,
     url:'https://www.bilibili.com/video/BV1KS4y1q7co'},
   breaks:[0,.16,.32,.50,.68,.86],previews:[.09,.25,.42,.60,.78,.96],
-  cameras:[[-26,20,1],[-18,18,.92],[-20,24,.94],[-24,18,.96],[-16,22,.92],[-26,22,1]],
+  cameras:[[-26,20,1],[-18,18,.92],[-12,12,.46],[-12,12,.46],[-6,10,.38],[-26,22,1]],
   fault:[2,'通磁吸牢 + 挡块防滑 ✓','忘开磁吸盘工件飞出 ✗','⚠ 致命违章预览！磁吸盘未通磁，高速砂轮瞬间将垫片切向甩飞！立即急停退刀并检查护屏。'],
   parts:[
     ['铸铁床身与手轮','重型深灰铸铁底座吸收磨削微振，前置手轮控制纵向与横向微进给。','检查润滑油窗与导轨无干磨划伤。'],
@@ -28,10 +28,10 @@ instruments.push({
   steps:[
     ['查砂轮裂纹与空转','目视检查砂轮端面与防护罩完好，避开切线方向空转测试平稳性。','发现跳动异常或异响必须停机重新平衡。'],
     ['修整砂轮平面','吸牢磁座金刚石笔，微量进给匀速横移修平砂轮表面。','修整量宜小，避免撞裂金刚石笔尖。'],
-    ['通磁吸牢与推拉复核','擦净台面放好垫片与挡块，合上通磁开关后用手推拉确认纹丝不动。','下方可切换预览忘开磁吸盘工件甩飞后果。'],
-    ['合屏对刀开冷却','合上安全护屏，缓缓下移砂轮头至火花轻现处清零 Z 向刻度，开冷却液。','严禁快速砸刀撞击砂轮。'],
-    ['往复精磨与光磨','工作台沿 X 向平稳往复磨削并伴随火花束，末刀不进给空走光磨。','火花均匀渐灭说明表面误差已被磨平。'],
-    ['退刀停稳再退磁','抬高砂轮并关闭冷却液，待砂轮完全退离工件且主轴停稳后断磁取件。','用千分尺多点复测厚度平行度。']
+    ['通磁吸牢与推拉复核','砂轮停稳后放好导磁垫片与挡块，工件跨磁极形成闭合磁路。按规程在停机状态核验吸附与机械限位。','下方可切换预览忘开磁吸盘工件甩飞后果。'],
+    ['合屏对刀开冷却','安全护屏在特写中隐藏。先横移，再在工件外侧示意微量垂直进给。','严禁快速砸刀撞击砂轮。'],
+    ['往复精磨与光磨','工作台沿 X 向平稳往复磨削并伴随火花束，末刀不进给空走光磨。','光磨不再进给。火花减少不能代替测量。'],
+    ['退刀停稳再退磁','抬高砂轮并关闭冷却液，待砂轮完全退离工件且主轴停稳后断磁取件。','多点测厚比较厚度差，再以基准面定位扫表复核平行度。']
   ]
 });
 
@@ -40,12 +40,20 @@ machine2DRegistry['surface-grinder'] = (tool) => {
   const motion = (s) => {
     const p = s.progress, i = s.step;
     const t = (a,b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
-    s.tableX = Math.sin(t(.68, .86) * Math.PI * 4) * 32;
-    s.drop = t(.50, .68) * 18;
-    s.mag = i >= 2 && !s.fault;
-    s.grind = i === 4;
-    s.cue = ['查砂轮裂纹与空转','金刚石笔修整砂轮',s.fault?'⚠ 忘开磁吸 · 工件飞出':'通磁吸牢 · 推拉复核',
-      '合屏对刀开冷却','往复精磨与光磨','退刀停稳再退磁'][i];
+    const pass=t(.68,.86), run=t(.52,.91);
+    s.mag=p>=.36 && p<.96 && !s.fault;
+    s.dress=t(.16,.20)-t(.28,.32);
+    s.sweep=t(.2,.28)-t(.30,.32);
+    s.spin=360*(3*t(.08,.30)+12*run);
+    s.x=-9*t(.50,.58)+9*(1-Math.cos(pass*4*Math.PI))+9*t(.91,.97);
+    s.feed=2.2*(t(.58,.68)-t(.86,.91));
+    // 右行首程，砂轮从垫片右端切入。
+    s.cut=p<.68?0:Math.max(0,Math.min(12,pass>.25?12:6+s.x));
+    s.grind=s.mag && pass<.25 && s.cut>0 && s.cut<12;
+    s.slip=s.fault?t(.32,.42):0;
+    s.cue=[p<.08?'查裂纹':'空转观察','修整轮面',s.fault?'⚠ 无磁吸 · 垫片滑移':s.mag?'磁路闭合 · 挡块限位':'核对吸盘',
+      '移出台面接触区再进给',s.grind?'接触去料 · '+Math.round(s.cut/12*100)+'%':s.cut>=12?'光磨 · 无新增进给':'往复接近',
+      p<.96?'退刀停稳':'退磁 · 多点测厚查平行度'][i];
   };
   const sheet = (proc) => k.partsSheet([
     ['铸铁床身与手轮',126,392,286,312,
@@ -54,13 +62,14 @@ machine2DRegistry['surface-grinder'] = (tool) => {
       k.part('table',k.rect(318,248,284,26,'moving')+k.rect(368,224,184,24,'grip')+
         k.part('magLamp',k.circle(388,236,6,'moving')))],
     ['挡块与精磨垫片',796,296,530,218,
-      k.part('shim',k.rect(418,208,84,16,'paper')+k.rect(396,214,22,10,'steel')+k.rect(502,214,22,10,'steel'))+
+      k.part('shim',k.rect(420,210,84,14,'paper')+k.part('skin',k.rect(420,208,84,2,'moving'))+k.rect(396,214,22,10,'steel')+k.rect(504,214,22,10,'steel')+
+        k.part('flux',k.line('M440 234v-12q0-6 6-6h32q6 0 6 6v12m-5-5 5 5 5-5','edm-blue')))+
       (proc?k.part('throwArrow',k.line('M504 214Q590 156 690 184l-18 -8m18 8-14 14','edm-tilt')+k.label(660,152,'⚠ 工件飞出','small')):'')],
     ['砂轮主轴与护罩',460,44,460,148,
       k.part('head',k.rect(424,96,170,38,'steel')+k.line('M414 152A48 48 0 0 1 510 152Z','paper')+
-        k.circle(462,158,38,'moving')+k.circle(462,158,10,'grip'))],
+        k.part('disc',k.circle(462,158,38,'moving')+k.line('M462 122V144','reference'))+k.circle(462,158,10,'grip'))],
     ['金刚石修整器',126,206,316,216,
-      k.rect(300,204,26,20,'grip')+k.line('M313 204l28-32','reference')],
+      k.part('diamond',k.rect(300,214,26,10,'grip')+k.line('M313 214l28-18','reference'))],
     ['冷却喷嘴与火花',796,122,526,184,
       k.line('M584 156h-32l-48 24','reference')+
       k.part('sparks',k.line('M462 196l-36-10M462 196l-44 4M462 196l-28-20','edm-tilt'))],
@@ -69,13 +78,19 @@ machine2DRegistry['surface-grinder'] = (tool) => {
   ], proc, 'M7130 平面磨床 · 往复精磨示意');
   const seek = (s) => {
     k.write('readout', s.cue);
-    const rd = k.node('readout'); if(rd) rd.setAttribute('class','readout '+(s.fault?'edm-red':'edm-blue-text'));
-    k.move('table', s.tableX, 0);
-    k.move('shim', s.tableX + (s.fault ? 48 : 0), s.fault ? -20 : 0);
-    k.move('head', 0, s.drop);
-    const ml = k.node('magLamp'); if(ml) ml.setAttribute('class', s.fault?'ruby-ball':'moving');
-    k.show('sparks', !!s.grind);
-    k.show('throwArrow', !!s.fault);
+    k.node('readout').classList.toggle('edm-red',!!s.fault);
+    k.move('table',7*s.x);
+    k.move('diamond',121*s.dress+7*s.x,0);
+    k.show('shim',s.progress>=.32);
+    k.show('flux',s.mag);
+    k.move('shim',7*s.x+48*s.slip,-20*s.slip);
+    k.node('skin').setAttribute('transform',`translate(420 0) scale(${1-s.cut/12} 1) translate(-420 0)`);
+    k.move('head',0,14*s.feed/2.2);
+    k.node('disc').setAttribute('transform',`rotate(${-s.spin} 462 158)`);
+    k.move('sparks',0,14);
+    k.show('magLamp',s.mag);
+    k.show('sparks',s.grind);
+    k.show('throwArrow',!!s.fault);
   };
   return {machine:()=>sheet(false), process:()=>sheet(true), motion, cue:s=>s.cue, seek};
 };

@@ -16,6 +16,7 @@ function initChrome() {
 
 function render() {
   setMenu(false);
+  examReadObserver?.disconnect();
   $('#finder')?.close();
   $('#reader')?.close();
   $('#noticeModal')?.close();
@@ -27,7 +28,19 @@ function render() {
   let tab = key || 'home';
   let focusSel = '';
 
-  if (key === 'machining') {
+  if (key === 'exam') {
+    main.innerHTML = renderExam(num,id);
+    mountExam(num,id);
+    tab = 'exam';
+  } else if (key === 'study') {
+    main.innerHTML = renderStudy(num);
+    mountStudy(num);
+    if(num==='sections'){
+      mountSide();
+      if(id==='design') focusSel='#sideDesign h2';
+    }
+    tab = 'articles';
+  } else if (key === 'machining') {
     const guide = machiningGuides.find(g => g.id === num);
     main.innerHTML = guide ? machiningDetail(guide) : renderMachining(num);
     if (/^table[0-2]$/.test(num)) focusSel = '#mach-tables';
@@ -85,6 +98,7 @@ function render() {
     tab = 'videos';
   } else if (key === 'watch' && valid && videoById.has(i)) {
     main.innerHTML = renderWatch(i);
+    if (videoById.get(i).bv===brakeCourse) mountStudy('hydraulic');
     tab = 'videos';
   } else if (key === 'resources') {
     main.innerHTML = renderResources();
@@ -99,6 +113,8 @@ function render() {
     tab = 'home';
   }
 
+  const back=examRuleReturn(location.hash.slice(1));
+  if(back&&key!=='exam'){const first=main.querySelector('.page-header');if(first)first.insertAdjacentHTML('afterend',back);else main.insertAdjacentHTML('beforeend','<div class="wrap">'+back+'</div>');}
   $$('nav a, .save-link').forEach(a => {
     if (a.hash === '#' + tab) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -109,6 +125,15 @@ function render() {
   if (key === 'article') {
     $('.article-toc')?.addEventListener('toggle', updateReadingProgress);
     updateReadingProgress();
+  }
+  if(location.hash==='#series/braking/4/check')focusSel='.hub42 summary';
+  if(key==='watch'&&i===41&&id==='check'){
+    $('.brakeSolve').open=true;
+    focusSel='.brakeSolve summary';
+  }
+  if(key==='watch'&&i===41&&/^c\d+$/.test(id)&&brakeCues[+id.slice(1)]){
+    $('.brake38 details').open=true;
+    focusSel='.brake38 details:first-of-type p:nth-of-type('+(1+Number(id.slice(1)))+')';
   }
   if (focusSel && $(focusSel)) {
     $(focusSel).classList.add('highlight');

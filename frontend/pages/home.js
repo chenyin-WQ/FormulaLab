@@ -10,27 +10,27 @@ function renderHome() {
     <div class="wrap studio-inner">
       <div class="studio-pill"><b>FORMULA LAB</b><span>大学生方程式赛车设计 · 新手百科手账</span></div>
       <h1 class="studio-title">方程式工坊 <em>Formula Lab</em></h1>
-      <p class="studio-sub">从总布置图到赛道测试，读懂设计取舍，动手试算，跟车队学实操。</p>
+      <p class="studio-sub">从总布置到赛道测试，<a style="color:inherit;text-decoration:underline" href="#study">按设计任务入门 →</a></p>
       <div class="studio-stats tabular">
         <span><i></i>原书 ${count(guides.length)} 章 · ${count(toc.length)} 节目录</span>
         <span><i></i>中文精读 ${count(verifiedArtCount)} 篇</span>
         <span><i></i>${tools.length} 个试算器 · 2 张交互图</span>
-        <span><i></i>视频 ${count(videos.length)} 条 · S 级必看 ${count(topVideos.length)} 条</span>
+        <span><i></i>视频 ${count(videos.length)} 条 · 旧版 S 级候选 ${count(topVideos.length)} 条</span>
       </div>
       <button class="studio-search" data-act="search">
         ${icon('search', 18)}
-        <span>搜章节、公式、UP 主或 BV 号</span>
+        <span>搜设计任务、规则条号或 BV 号</span>
         <kbd>Ctrl K</kbd>
         <b>${icon('arrow-right', 18)}</b>
       </button>
 
       <div class="pillars">
         <a class="pillar" href="#articles">
-          <div class="pillar-top"><span class="pillar-num">壹 · 精读</span><small>${verifiedArtCount} 篇已核验</small></div>
+          <div class="pillar-top"><span class="pillar-num">壹 · 精读</span><small>${verifiedArtCount} 篇含原稿复核</small></div>
           <h3>小白入门精读</h3>
           <ul class="pillar-mini">
             <li><span>整车设计 10 大优先级</span><span class="mini-badge soft">零基础</span></li>
-            <li><span>初二数学看懂轮胎抓地</span><span class="mini-badge">必读</span></li>
+            <li><span>速度翻倍与尾翼下压力</span><span class="mini-badge">算例</span></li>
             <li><span>新手该不该装尾翼？</span><span class="mini-badge soft">空动</span></li>
           </ul>
           <span class="pillar-foot">进入精读文章库 ${icon('arrow-right', 14)}</span>
@@ -42,7 +42,7 @@ function renderHome() {
           <ul class="pillar-mini">
             <li><span>轮胎载荷敏感性交互图</span><span class="mini-badge">交互</span></li>
             <li><span>悬架偏频与轮心刚度</span><span class="mini-badge soft">标尺</span></li>
-            <li><span>空套速度回本曲线</span><span class="mini-badge soft">权衡</span></li>
+            <li><span>空套下压力与增重量级</span><span class="mini-badge soft">权衡</span></li>
           </ul>
           <span class="pillar-foot">打开工程计算台 ${icon('arrow-right', 14)}</span>
         </a>
@@ -78,7 +78,7 @@ function renderHome() {
   ${renderBulletins()}
 
   <section class="wrap sec">
-    ${secHead('先选路线', 'QUICK START ROUTES', '刚进车队不知道从哪下手？按你的阶段选一条路线', '每条路线选两篇精读，再配一个原书专题或试算工具。', 'articles', '查看全部精读')}
+    ${secHead('先选路线', 'QUICK START ROUTES', '刚进车队不知道从哪下手？按你的阶段选一条路线', '从车架开始，沿车轮、选管和制造走到交付。也可单独查制动和轮边。', 'study', '按设计任务入门')}
     <div class="route-grid">
       <div class="route-card">
         <div class="route-cover" style="background-image:var(--img-route-1);background-position:center 36%"><span>ROUTE 01</span></div>
@@ -86,6 +86,7 @@ function renderHome() {
         <h3>还没分专业组 / 刚入队第 1 周</h3>
         <p>先搞懂比赛怎么赢、车队怎么运转、为什么读规则比画图更重要，建立整车大局观。</p>
         <div class="route-links">
+          <a href="#exam"><span>抢车号 · 2026规则复习手册</span>${icon('arrow-right', 14)}</a>
           <a href="#onboarding"><span>新队员 7 天零基础入队路线图</span>${icon('arrow-right', 14)}</a>
           <a href="#article/0"><span>${pad(articles[0].order)}. 整车设计的 10 大优先级</span>${icon('arrow-right', 14)}</a>
           <a href="#article/1"><span>${pad(articles[1].order)}. 新队伍怎么活过第一年？</span>${icon('arrow-right', 14)}</a>
@@ -97,10 +98,12 @@ function renderHome() {
         <div class="route-cover" style="background-image:var(--img-route-2);background-position:center 50%"><span>ROUTE 02</span></div>
         <span class="route-tag">其二 · 机械与底盘组</span>
         <h3>车架 / 悬架 / 轮胎 / 制动</h3>
-        <p>跳过枯燥公式推导，直接用直观物理模型看懂载荷转移、车架刚度与刹车安全红线。</p>
+        <p>先定车手与踏板，再查车轮扫掠。空间留够后，复算杆件并交接加工图。</p>
         <div class="route-links">
-          <a href="#article/2"><span>${pad(articles[2].order)}. 初二数学看懂轮胎与调校</span>${icon('arrow-right', 14)}</a>
-          <a href="#article/3"><span>${pad(articles[3].order)}. 极简悬架运动学指南</span>${icon('arrow-right', 14)}</a>
+          <a href="#study"><span>五项设计任务 · 从依据到验收</span>${icon('arrow-right', 14)}</a>
+          <a href="layout.html"  target="_blank" rel="noopener"><span>实训 · 车架总布置 ↗</span>${icon('arrow-right', 14)}</a>
+          <a href="#study/sections/design"><span>实训 · 侧防撞直杆选型与校核</span>${icon('arrow-right', 14)}</a>
+          <a href="#study/brake"><span>实训 · 制动时前轴增载多少</span>${icon('arrow-right', 14)}</a>
           <a href="#series/suspension"><span>专题：轮胎与双叉臂悬架（14 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#series"><span>${Object.keys(seriesWorkflows).length} 大专题 · 查看学习进度</span>${icon('arrow-right', 14)}</a>
           <a href="#series/chassis"><span>专题：车架设计全流程（${seriesWorkflows.chassis.videos.length} 视频 · 8 阶段动画）</span>${icon('arrow-right', 14)}</a>
@@ -111,14 +114,14 @@ function renderHome() {
         <div class="route-cover" style="background-image:var(--img-route-3);background-position:center 35%"><span>ROUTE 03</span></div>
         <span class="route-tag">其三 · 空动 / 电控 / 答辩</span>
         <h3>套件验证 / 测试数采 / 静态答辩</h3>
-        <p>算清楚尾翼何时回本，学会用秒表和低成本温度计拿数据说话，并掌握裁判的提问逻辑。</p>
+        <p>比较尾翼下压力、阻力及增重，学会核算采样率与记录容量，并掌握裁判的提问逻辑。</p>
         <div class="route-links">
           <a href="#series/braking"><span>专题：制动与轮边（9 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#series/ev"><span>专题：电车三电与电气车检（15 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#series/aero"><span>专题：空动套件全流程（11 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#article/7"><span>${pad(articles[7].order)}. 新手到底该不该装尾翼？</span>${icon('arrow-right', 14)}</a>
-          <a href="#article/8"><span>${pad(articles[8].order)}. 从秒表到“厨房温度计”数采</span>${icon('arrow-right', 14)}</a>
-          <a href="#article/9"><span>${pad(articles[9].order)}. 设计答辩与北理工车队实景</span>${icon('arrow-right', 14)}</a>
+          <a href="#study/logger"><span>实训 · 采样率与记录容量</span>${icon('arrow-right', 14)}</a>
+          <a href="#series/testing/5"><span>设计答辩 · 用证据解释方案</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
     </div>
@@ -174,7 +177,7 @@ function renderHome() {
   </section>
 
   <section class="wrap sec home-picks">
-    ${secHead('编辑精选', 'VIDEO CLASSROOM', 'S 级必看视频 Top 3', '按标题、简介、分集与互动数据评分，未逐条完整观影。', 'videos', '查看视频总榜')}
+    ${secHead('编辑精选', 'VIDEO CLASSROOM', '旧版筛选候选 Top 3', '旧版元数据筛选，不代表内容质量已验证。', 'videos', '查看视频总榜')}
     ${podium()}
   </section>
 
@@ -224,7 +227,7 @@ function renderHome() {
     <span class="vstamp accent">车房·共鸣</span>
     ${[
       ['车检铁律', '没过车检的车，跑得再快也进不了赛道。', '先读规则红线与安全结构等效，再画第一个零件。', 'chapter/2'],
-      ['轮胎本质', '你设计的不是悬架和车架，你是在帮四块巴掌大的橡胶干活。', '一切载荷转移与几何设定，最终都回到轮胎附着椭圆。', 'article/2'],
+      ['轮胎本质', '你设计的不是悬架和车架，你是在帮四块巴掌大的橡胶干活。', '一切载荷转移与几何设定，最终都回到轮胎附着椭圆。', 'study/circle'],
       ['工程传承', '赛场上的 0.1 秒，藏在上一届留在仓库里的那本测试笔记里。', '把每次调校、每次失误和实测数采沉淀下来。', 'library']
     ].map(([label, quote, note, route], i) => `
       <a href="#${route}"><h3>${pad(i+1)} · ${label} ${icon('arrow-up-right',14)}</h3>
@@ -254,13 +257,13 @@ function prepLinks() {
     link('library/scrut', '车检模拟', gates.size, scrutGates.length, nextGate ? `第 ${nextGate} 关` : '复查六关'),
     link(nextDay ? 'onboarding/'+nextDay : 'onboarding', '入队打卡', days.filter(Boolean).length, days.length,
       nextDay ? `第 ${nextDay} 天` : '回顾路线'),
-    link('quiz', '裁判快问快答', answered, judgeQuestions.length, answered === judgeQuestions.length ? '回顾答题' : answered ? '继续答题' : '开始答题')
+    link('quiz', '裁判快问快答', answered, judgeQuestions.length, answered === judgeQuestions.length ? '回顾答题' : answered ? '继续答题' : '开始答题'),link('exam', '抢车号规则备考', examDone.size, examAll.length, '从规则到设计与自测')
   ].join('');
 }
 
 window.addEventListener('storage', event => {
   const panel = $('.prep-dashboard > div');
-  if (panel && [null, seriesProgressKey, scrutineeringKey, onboardingKey, quizKey].includes(event.key)) {
+  if (panel && [null, seriesProgressKey, scrutineeringKey, onboardingKey, quizKey,'flab2.exam48.done'].includes(event.key)) {
     panel.innerHTML = prepLinks();
   }
 });

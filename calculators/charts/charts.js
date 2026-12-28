@@ -9,19 +9,19 @@ function renderChartsSection() {
         <div>
           <span class="mini-tag">INTERACTIVE CURVE · 01</span>
           <h3>轮胎载荷敏感性：为什么载荷转移越多越“亏”？</h3>
-          <p>拖动滑块模拟单轴过弯时的左右载荷转移。因为抓地力曲线向下弯曲（斜率递减），外轮变重涨的抓地力，永远补不回内轮变轻丢的抓地力。</p>
+          <p>拖动滑块模拟单轴过弯时的左右载荷转移。因为抓地力曲线向下弯曲（斜率递减），在本例的凹形教学曲线、单轴总载荷固定时，外轮增加的抓地力小于内轮损失；实际需测量轮胎曲线。</p>
         </div>
         <a class="chip-link" href="#article/2">配套精读·其三 →</a>
       </div>
       <div class="chart-body">
         <div class="chart-controls">
           <label class="slider-row">
-            <span>整车总质量（含车手）</span>
+            <span>整车总质量（含车手，假设单轴50%）</span>
             <strong id="ct-mass-val">300 kg</strong>
             <input type="range" id="ct-mass" min="200" max="360" step="10" value="300">
           </label>
           <label class="slider-row">
-            <span>单轴横向载荷转移比例</span>
+            <span>转移量 / 单轮初始载荷</span>
             <strong id="ct-xfer-val">67%</strong>
             <input type="range" id="ct-xfer" min="0" max="88" step="1" value="67">
           </label>
@@ -35,8 +35,8 @@ function renderChartsSection() {
       <div class="chart-head">
         <div>
           <span class="mini-tag">PARETO ENVELOPE · 02</span>
-          <h3>空套速度权衡：多少 km/h 下压力才算“回本”？</h3>
-          <p>下压力和阻力都随车速平方暴涨。把空套自重画成一条水平线，立刻看懂低速弯里为什么装了大尾翼反而可能拖慢车速。</p>
+          <h3>空套速度权衡：下压力、阻力与增重的量级</h3>
+          <p>固定气动系数时，下压力、空气阻力随相对风速平方增长。用增重重力作量级对照；二者相等并不意味着圈速回本，新增惯性和阻力仍须计算。</p>
         </div>
         <a class="chip-link" href="#article/7">配套精读·其八 →</a>
       </div>
@@ -92,12 +92,12 @@ function attachCharts() {
     const lossPct = totalEqual > 0 ? (loss / totalEqual * 100) : 0;
 
     $('#ct-kpis').innerHTML = `
-      <div class="ckpi"><span>内 / 外轮载荷</span><b>${Math.round(fIn / 9.81)} / ${Math.round(fOut / 9.81)} kg</b></div>
+      <div class="ckpi"><span>内 / 外轮等效静载</span><b>${Math.round(fIn / 9.81)} / ${Math.round(fOut / 9.81)} kg</b></div>
       <div class="ckpi"><span>理论总抓地力（转移后）</span><b>${Math.round(totalNow)} N</b></div>
-      <div class="ckpi accent"><span>相比均载损失抓地力</span><b>−${Math.round(loss)} N（${lossPct.toFixed(1)}%）</b></div>
+      <div class="ckpi accent"><span>相比均载损失抓地力</span><b>${Math.round(loss)} N（${lossPct.toFixed(1)}%）</b></div>
     `;
 
-    const W = 560, H = 260, pl = 52, pr = 20, pt = 20, pb = 38;
+    const W = 560, H = 260, pl = 70, pr = 20, pt = 20, pb = 38;
     const maxFz = 2800, maxFy = 3100;
     const sx = x => pl + (x / maxFz) * (W - pl - pr);
     const sy = y => H - pb - (y / maxFy) * (H - pt - pb);
@@ -162,13 +162,13 @@ function attachCharts() {
     $('#ca-kpis').innerHTML = `
       <div class="ckpi"><span>升阻比效率 L/D</span><b>${ld.toFixed(2)}</b></div>
       <div class="ckpi"><span>80 km/h 下压力</span><b>${Math.round(df80)} N（${(df80 / 9.81).toFixed(1)} kg）</b></div>
-      <div class="ckpi accent"><span>抵平自重最低车速</span><b>${vCross.toFixed(1)} km/h</b></div>
+      <div class="ckpi accent"><span>下压力等于增重重力的车速</span><b>${vCross.toFixed(1)} km/h</b></div>
     `;
 
-    const W = 560, H = 260, pl = 52, pr = 20, pt = 20, pb = 38;
-    const vMin = 20, vMax = 120, maxY = 1800;
+    const W = 560, H = 260, pl = 70, pr = 20, pt = 20, pb = 38;
+    const vMin = 20, vMax = 120, maxY = Math.max(400, Math.ceil(Math.max(df(vMax),dr(vMax),wtN)/400)*400);
     const sx = v => pl + ((v - vMin) / (vMax - vMin)) * (W - pl - pr);
-    const sy = y => H - pb - (Math.min(y, maxY) / maxY) * (H - pt - pb);
+    const sy = y => H - pb - (y / maxY) * (H - pt - pb);
 
     let dfD = '', drD = '';
     for (let v = vMin; v <= vMax; v += 2) {
@@ -178,7 +178,7 @@ function attachCharts() {
 
     let grid = '';
     for (let i = 0; i <= 4; i++) {
-      const yVal = i * 450;
+      const yVal = i * maxY/4;
       const yy = sy(yVal);
       grid += `<line x1="${pl}" x2="${W - pr}" y1="${yy}" y2="${yy}" class="svg-grid"/>`;
       grid += `<text x="${pl - 8}" y="${yy + 4}" text-anchor="end" class="svg-axis">${yVal}</text>`;
@@ -191,12 +191,12 @@ function attachCharts() {
     $('#ca-svg-wrap').innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" class="trade-svg" role="img" aria-label="空气动力学下压力与阻力速度曲线">
         <rect x="${sx(35)}" y="${pt}" width="${sx(65) - sx(35)}" height="${H - pt - pb}" class="svg-band"/>
-        <text x="${(sx(35) + sx(65)) / 2}" y="${pt + 14}" text-anchor="middle" class="svg-band-label">FSAE 典型低速弯</text>
+        <text x="${(sx(35) + sx(65)) / 2}" y="${pt + 14}" text-anchor="middle" class="svg-band-label">示例低速区间</text>
         ${grid}
-        <text x="${(pl + W - pr) / 2}" y="${H - 4}" text-anchor="middle" class="svg-label">相对车速 (km/h)</text>
+        <text x="${(pl + W - pr) / 2}" y="${H - 4}" text-anchor="middle" class="svg-label">相对风速 (km/h)</text>
         <text x="14" y="${(pt + H - pb) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(pt + H - pb) / 2})" class="svg-label">气动力 (N)</text>
         <line x1="${pl}" x2="${W - pr}" y1="${sy(wtN)}" y2="${sy(wtN)}" class="svg-ref" stroke-dasharray="6 4"/>
-        <text x="${W - pr - 4}" y="${sy(wtN) - 6}" text-anchor="end" class="svg-note">空套自重 ${Math.round(wtN)} N</text>
+        <text x="${W - pr - 4}" y="${sy(wtN) - 6}" text-anchor="end" class="svg-note">增重重力 ${Math.round(wtN)} N</text>
         <path d="${dfD}" class="svg-curve"/>
         <path d="${drD}" class="svg-curve-alt"/>
         ${crossX > 0 ? `<circle cx="${crossX}" cy="${sy(wtN)}" r="6" class="svg-dot-accent"/><line x1="${crossX}" x2="${crossX}" y1="${sy(wtN)}" y2="${H - pb}" class="svg-loss" stroke-dasharray="3 3"/>` : ''}

@@ -1,0 +1,76 @@
+{
+ "id": "mit-18085-15",
+ "kind": "video",
+ "topic": "车架结构",
+ "role": "原理",
+ "title": "Lecture 15: Trusses and A^T C A",
+ "author": "Gilbert Strang · MIT OCW",
+ "season": "Fall 2008",
+ "reviewed": "2026-12-28",
+ "reviewer": "FormulaLab 模型复核",
+ "wholeReviewed": false,
+ "cuesReviewed": true,
+ "footageReviewed": true,
+ "visual": true,
+ "parts": [
+  2802.01
+ ],
+ "files": [
+  "work/v37/sources/mit.vtt",
+  "work/v37/sources/mit.mp4"
+ ],
+ "references": {
+  "course": "https://ocw.mit.edu/courses/18-085-computational-science-and-engineering-i-fall-2008/resources/lecture-15-trusses-and-a-t-ca/",
+  "media": "https://archive.org/download/MIT18.085F08/ocw-18.085-f08-lec15_300k.mp4",
+  "captions": "https://ocw.mit.edu/courses/18-085-computational-science-and-engineering-i-fall-2008/ebf74919eb4c5193953ad9e8805823a5_ZOBgPxmXeVM.vtt"
+ },
+ "segments": [
+  {
+   "start": 2107.16,
+   "end": 2209.92,
+   "question": "侧移时，哪根杆会被拉长？",
+   "explanation": "原桁架有 5 根杆和 6 个自由位移。讲者在框格补入一根斜杆，对照 6×6 的兼容矩阵 A，解释该布置为什么阻止原来的摆动。",
+   "meaning": "画出节点可能的运动方向，再把相对位移投影到新增杆轴上。投影为零时，这根杆不能在一阶近似下约束该运动。",
+   "verification": "给上节点施加单位水平虚位移，逐杆计算伸长，检查新杆能否捕捉到它。",
+   "evidence": "黑板左侧写出 5×6 和 Au=0，随后在右侧带屋顶的框格内添斜线。",
+   "verifiedFrames": [
+    2117,
+    2147,
+    2180,
+    2200
+   ]
+  },
+  {
+   "start": 2209.92,
+   "end": 2441.06,
+   "question": "加到七根以后就一定稳定吗？",
+   "explanation": "讲者先把原例扩到 7×6，再另画上下两层的框架。新例有 6 根杆和 8 个位移分量，讨论两个独立的摆动方式。",
+   "meaning": "杆数只给出独立约束数的上限。对自由度向量 u，Au=0 若有非零解，就存在一阶无伸长运动。",
+   "verification": "固定底座后分别让上层、下层侧移，找两个线性无关的运动，不要把换方向当作第二个模式。",
+   "evidence": "黑板在 7×6 的原例旁出现双层框架，写出 6×8，并在不同层示意侧移。",
+   "verifiedFrames": [
+    2240,
+    2328,
+    2354,
+    2400
+   ]
+  },
+  {
+   "start": 2441.06,
+   "end": 2498.02,
+   "question": "八根杆对八个位移，为什么仍然能动？",
+   "explanation": "两根斜杆都集中在上层，矩阵变成 8×8。下层仍可侧移，方阵没有自动消除机构。讲者由非零零空间说明 AᵀA 奇异。",
+   "meaning": "即便上层局部很硬，力仍可能传不到支座。若 C 为正定轴向刚度矩阵，Au=0 也推出 AᵀCAu=0。",
+   "verification": "把上层的一根斜杆移到下层，固定同样的支座，比较最低模态和加载点位移。",
+   "evidence": "上格出现交叉撑，下格未加斜撑。末段板书仍保留运动模式。",
+   "verifiedFrames": [
+    2460,
+    2496
+   ]
+  }
+ ],
+ "hashes": {
+  "work/v37/sources/mit.vtt": "2def2ab8547b7c8b8173250fec8934474d626d10442f40f6fe79fc38115f02e5",
+  "work/v37/sources/mit.mp4": "09169728edab8a478fda974f13823e768c9e80752c9706c8b2df4b8866d8d0d8"
+ }
+}

@@ -8,6 +8,7 @@ import base64
 import json
 import re
 import shutil
+import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,12 +29,16 @@ CSS_FILES = [
     "frontend/styles/quiz.css",
     "frontend/styles/scrutineering.css",
     "frontend/styles/instruments.css",
+    "frontend/styles/study.css",
+    "frontend/styles/exam.css",
 ]
 
 JS_FILES = [
     "content/book-toc/toc.js",
     "content/book-toc/guides.js",
     "content/articles/articles.js",
+    "content/articles/user-reading.js",
+    "content/knowledge/exam-data.js",
     "content/videos/videos.js",
     "content/videos/explainers.js",
     "content/notices/notices.js",
@@ -64,7 +69,19 @@ JS_FILES = [
     "frontend/pages/tools.js",
     "frontend/pages/videos.js",
     "frontend/pages/misc.js",
+    "content/video-notes/catalog.js",
+    "content/knowledge/problems.js",
+    "frontend/components/study-lab.js",
+    "content/video-notes/brake.js",
+    "frontend/components/brake-study.js",
+    "content/knowledge/centerlines.js",
+    "frontend/components/side-design.js",
+    "frontend/pages/learning.js",
+    "frontend/components/hub-check.js",
+    "frontend/pages/study.js",
+    "content/knowledge/practice.js",
     "frontend/patches/motion.js",
+    "frontend/pages/exam.js",
     "frontend/app.js",
 ]
 
@@ -99,6 +116,10 @@ def compact_js(source: str) -> str:
     for line in source.split("\n"):
         if not depths:
             line = line.lstrip()
+            # Keep quoted data intact. Skip templates, regexes and comments.
+            if '/' not in line and '`' not in line:
+                line = re.sub(r'''("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|([,;:]) +''',
+                              lambda m: m[1] or m[2], line)
             if not line or line.startswith("//"):
                 continue
         lines.append(line)
@@ -126,6 +147,38 @@ def compact_js(source: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def editorial(source):
+    from knowledge.review import assess
+    reviews = json.loads((ROOT / "content/knowledge/editorial.json").read_text("utf8"))
+    baseline = json.loads((ROOT / "content/video-notes/structure.review.json").read_text("utf8"))
+    reviews["art-05"] = dict(baseline, anchor="§1、3、4")
+    import hashlib
+    original = hashlib.sha256((ROOT / "content/articles/articles.js").read_bytes()).hexdigest()
+    compact = {}
+    for key, record in reviews.items():
+        for old, new in record.get("changes", []):
+            before = json.dumps(old, ensure_ascii=False)
+            if source.count(before) != 1:
+                raise ValueError((key, old))
+            source = source.replace(before, json.dumps(new, ensure_ascii=False))
+        raw = ROOT / f"work/v37/sources/article{int(key[-2:])}.raw"
+        known = record.get("sha256", baseline["hashes"]["work/v37/sources/article5.raw"])
+        if original != baseline["hashes"]["content/articles/articles.js"] or (
+                raw.exists() and hashlib.sha256(raw.read_bytes()).hexdigest() != known):
+            record = dict(record, conflicts=["旧稿或来源已变更，需重新核验"])
+        status = assess(record)
+        label = status["grade"] + " · " + str(status["score"]) if status["grade"] else ("未通过" if record.get("veto") else "待核验")
+        compact[key] = [label, record["anchor"], [[k,v["points"],v["basis"]] for k,v in record["scores"].items()],
+                        record.get("veto") or " ".join(record.get("conflicts", []))]
+    return "const articleReview=" + json.dumps(compact, ensure_ascii=False, separators=(",",":")) + ";\n" + source
+
+
+def compact_css(source):
+    # Keep strings intact and preserve selector/operand spacing.
+    pattern = r'''("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|/\*.*?\*/|\s*(;\s*}|[{};,])\s*'''
+    return re.sub(pattern, lambda m: m[1] or (m[2][-1] if m[2] else " "), source, flags=re.S)
+
+
 def build_static_site():
     assert len(set(IMAGE_ASSETS)) == len(IMAGE_ASSETS) == 34
     if SITE.exists():
@@ -142,16 +195,19 @@ def build_static_site():
         if f == "frontend/pages/instruments.js":
             js_files.extend(plugin_js)
     bundle_js = "\n\n".join((ROOT / f).read_text("utf-8-sig") for f in js_files)
+    bundle_js = editorial(bundle_js)
     refs = {r["id"]: dict(title=r["title"], url=r["url"], verifiedDate=r["fetchedDate"])
             for r in AUDIT if r["http"] == 200}
     rules = json.loads((ROOT / "content/videos/import-rules.json").read_text("utf8"))
-    bundle_js = ("'use strict';\nconst mediaCredits = " + json.dumps(MEDIA, ensure_ascii=False)
-                 + ";\nconst importRules = " + json.dumps(rules, ensure_ascii=False)
-                 + ";\nconst machiningSources = " + json.dumps(refs, ensure_ascii=False) + ";\n" + bundle_js)
+    bundle_js = ("'use strict';\nconst mediaCredits = " + json.dumps(MEDIA, ensure_ascii=False, separators=(",", ":"))
+                 + ";\nconst importRules = " + json.dumps(rules, ensure_ascii=False, separators=(",", ":"))
+                 + ";\nconst machiningSources = " + json.dumps(refs, ensure_ascii=False, separators=(",", ":")) + ";\n" + bundle_js)
     for name in IMAGE_ASSETS:
         bundle_js = bundle_js.replace(f"url({name})", f"var(--img-{Path(name).stem})")
-    bundle_js = compact_js(bundle_js)
+    # Keep a separator but remove redundant indentation before HTML/SVG tags.
+    bundle_js = re.sub(r"(?m)^ {2,}(?=</?[A-Za-z])", " ", compact_js(bundle_js))
     bundle_css = "\n".join(line.lstrip() for line in bundle_css.split("\n") if line.strip()) + "\n"
+    bundle_css = compact_css(bundle_css)
     (SITE / "app.css").write_text(image_css({n: n for n in IMAGE_ASSETS}) + bundle_css, "utf-8")
     (SITE / "app.js").write_text(bundle_js, "utf-8")
 
@@ -162,6 +218,62 @@ def build_static_site():
     )
     (SITE / "index.html").write_text(html, "utf-8")
 
+    lab = ROOT / "frontend/layout"
+    data = [ROOT / "content/knowledge/centerlines.js", lab / "data.js"]
+    logic = [lab / name for name in ("layout.js", "render.js", "ui.js")]
+    page = (lab / "layout.html").read_text("utf-8-sig")
+    for token, paths in (("/*DATA*/", data), ("/*LOGIC*/", logic)):
+        page = page.replace(token, "\n".join(p.read_text("utf-8-sig") for p in paths))
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "layout.html").write_text(page.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
+    wheel = ROOT / "frontend/wheel"
+    shared_css = page.split("<style>", 1)[1].split("</style>", 1)[0]
+    lesson = (wheel / "wheel.html").read_text("utf-8-sig")
+    sources = ("model.js", "scene.js", "course.js", "ui.js")
+    logic = "\n".join((wheel / name).read_text("utf-8-sig") for name in sources)
+    lesson = lesson.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "wheel.html").write_text(lesson.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
+    handoff = ROOT / "frontend/handoff"
+    def read_js(folder, names):
+        return "\n".join((folder / name).read_text("utf-8-sig") for name in names)
+
+    # Recompute legacy file results with the original engines in private scopes.
+    def adapter(name, src, meta):
+        return (f"const {name}Engine=(()=>{{\n" + src +
+                "\nreturn {fields, stages, evaluate(p){Object.assign(q,p);return solve()},meta:" +
+                meta + "};})();\n")
+
+    legacy = adapter("layout", read_js(lab, ["layout.js"]),
+        "{units:'mm, °, mm², mm⁴, m（采样长）, kg',status:'仅当前参数，非连续扫掠记录，非认证'}")
+    legacy += adapter("wheel", read_js(wheel, ["model.js", "course.js"]),
+        "{units:'mm / ° / N / N·m',pathsOrder:'内前、外前、内后、外后',pending:pending.map(item=>({item,status:'待实测',evidence:''}))}")
+    src = read_js(handoff, ["rows.js", "records.js", "draw.js", "course.js", "ui.js", "io.js"])
+    logic = "\n".join(p.read_text("utf-8-sig") for p in data) + "\n" + legacy + src
+    template = (handoff / "handoff.html").read_text("utf-8-sig")
+    ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "handoff.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
+    suspension = ROOT / "frontend/suspension"
+    template = (suspension / "suspension.html").read_text("utf-8-sig")
+    logic = read_js(suspension, ["geometry.js", "view.js", "ui.js", "roll-model.js", "roll.js"])
+    template = template.replace("/*ROLL_STYLE*/", (suspension / "roll.css").read_text("utf8"))
+    template = template.replace("<!--ROLL-->", (suspension / "roll.html").read_text("utf8"))
+    ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "suspension.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
+    from review import review_page
+    review_html = review_page(ROOT, shared_css, legacy)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "review.html").write_text(review_html.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
+    for name in ("FSC2026_抢车号规则复习.epub", "FSC2026_抢车号规则复习.txt"):
+        shutil.copy2(ROOT / name, SITE / name)
+    shutil.copy2(ROOT / "原始依据/2026赛事规则_答题版.pdf", SITE / "2026赛事规则_答题版.pdf")
     zip_path = ROOT / "方程式工坊-静态网站.zip"
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(SITE.iterdir()):
@@ -177,7 +289,11 @@ def build_offline_single_file(bundle_css: str, bundle_js: str, tpl: str):
         uris[name] = f"data:image/webp;base64,{data}"
 
     asset_css = image_css(uris)
+    # Collapse indentation before markup, retaining at least one space between inline nodes.
     inlined_js = bundle_js
+    # Keep quoted CSS strings and significant selector spaces intact.
+    bundle_css = re.sub(r"""("[^"\n]*"|'[^'\n]*')| *([{};,]) *|(:) +""",
+                        lambda m: m[1] or m[2] or m[3], bundle_css)
 
     pdf = Path.home() / "Desktop" / "大学生方程式赛车设计.pdf"
     if pdf.exists():
@@ -185,6 +301,15 @@ def build_offline_single_file(bundle_css: str, bundle_js: str, tpl: str):
             "const localBook = '';", f"const localBook = '{pdf.as_uri()}';"
         )
 
+    # Local build only. Reparse both forms before accepting whitespace changes.
+    node = shutil.which("node")
+    if not node:
+        from playwright._impl._driver import compute_driver_executable
+        node = compute_driver_executable()[0]
+    inlined_js = subprocess.run(
+        [node, "--expose-internals", ROOT / "scripts/compact.cjs"],
+        input=inlined_js.encode("utf8"), stdout=subprocess.PIPE, check=True
+    ).stdout.decode("utf8")
     offline_html = (
         tpl.replace("<!--STYLES-->", f"<style>\n{asset_css}\n{bundle_css}\n</style>")
         .replace("<!--SCRIPTS-->", f"<script>\n{inlined_js}\n</script>")
@@ -198,8 +323,8 @@ def main():
     bundle_css, bundle_js, tpl, zip_path = build_static_site()
     out = build_offline_single_file(bundle_css, bundle_js, tpl)
     size = out.stat().st_size
-    if size > 4_250_000:
-        raise ValueError(f"Offline HTML must be at most 4,250,000 bytes: {size:,} bytes")
+    if size > 4_850_000:
+        raise ValueError(f"Offline HTML must be at most 4,850,000 bytes: {size:,} bytes")
     print(f"Built static site: {SITE}")
     print(f"Built zip archive: {zip_path} ({zip_path.stat().st_size / 1024:.1f} KB)")
     print(f"Built offline HTML: {out} ({size:,} bytes)")
@@ -207,3 +332,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

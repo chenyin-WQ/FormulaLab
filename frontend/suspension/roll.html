@@ -1,0 +1,49 @@
+<section id="rollLab" hidden>
+<h1 tabindex="-1">侧倾变小，前内轮就更重吗？</h1>
+<p>固定左弯 1 g，先把前防倾杆从 80 加到 180 N·m/°。看车身角度和前内轮载荷怎样一起变。所有数值都是教学假设。</p>
+<div class="rollGrid">
+<div class="rollPlot">
+<div class="row"><b>从车后向前看 · 左弯</b><small>轮载 N</small></div>
+<div id="rollState" role="status"></div>
+<svg id="rollScene" viewBox="0 0 560 364" role="img" aria-label="同一车身前后轴的侧倾、内外轮载荷和弹簧压缩"></svg>
+<div id="rollMetrics"></div>
+<small id="rollLegend">柱高表示轮载，短横线是静载。车身倾斜与轮跳放大 3 倍示意。</small>
+</div>
+<div class="rollControls">
+<div class="rollButtons"><button id="rollReset">初始方案</button><button id="rollStiffen">前杆加至 180</button><button id="rollLift">试 3.2 g</button></div>
+<label>左弯横向加速度 · g<output id="ayVal"></output><input type="range" id="ay" min="0" max="3.2" step=".05" value="1"></label>
+<div class="rollButtons"><button data-axis="front" aria-pressed="true">调前轴</button><button data-axis="rear" aria-pressed="false">调后轴</button></div>
+<div id="rollSliders"></div>
+<p id="trialNote"></p><button id="trialPick"></button>
+<p id="ratioSource"></p>
+<button id="usePose">前轴采用硬点页当前 r</button>
+<p id="trackCheck"></p>
+<p id="rollAction"></p>
+<div class="rollButtons"><button id="rollPin">记下作对照</button><button class="next" id="rollExport">导出核查 JSON</button></div>
+<div role="alert" id="rollError"></div>
+</div>
+</div>
+<div id="rollSteps">
+<h2>①　先按偏频选簧，再看防倾杆</h2>
+<p>把每轮弹簧刚度乘局部运动比的平方，得到悬架轮心刚度。单角偏频用该角的簧上质量。理想防倾杆只响应左右相对跳动，对同轴等量同向跳动不增加刚度。试改前杆、再改前簧，比较偏频一行。若假设偏频目标 3 Hz，反求 k簧 = m角(2π × 3)² / (1000 r²)。试选取整仅按滑块步长，不代表有货或推荐值。</p>
+<div id="rateTable"></div>
+<p id="rateNote"></p>
+<h2>②　两轴分同一个力矩，各用自己的轮距</h2>
+<p id="rollBudget"></p>
+<div id="loadTable"></div>
+<p id="rollCheck"></p>
+<h2>③　窄轴一定转移更多吗？</h2>
+<p id="rollTrack"></p>
+<p>点「初始方案」再选「调后轴」，只改后轮距到 890 和 900 mm，比较下方规则与上方轮载。改变轮距也改变弹簧对侧倾的力臂。要先分配力矩，才能计算转移量。</p>
+<p><a target="_blank" rel="noopener" href="https://img.sae-china.org/web/2026/04/2026中国大学生方程式系列赛事规则（最终版）.pdf#page=23">2026 FSC 最终版 · PDF 23 ↗</a>　T2.4.1 较小轮距至少为较大轮距的 75%，轮距还须与重心一起满足侧翻稳定性要求。输入同轴左右轮中心间距。75% 只查几何门槛。<a href="wheel.html" target="_blank" rel="noopener">对照指定单轴力矩和车轮扫掠 ↗</a></p>
+<details><summary>逐轮推导与原书口径 · PDF 153–155</summary>
+<p>《大学生方程式赛车设计》PDF 153 图 4-19、式 4-4/5，书中 MR 是轮跳与弹簧行程幅值之比。站内 r = 弹簧压缩 / 轮跳，本例取正，MR = 1/r。小位移、局部比值近似恒定且忽略预载几何刚度，按储能得到 k轮 = k簧 r²。忽略轮胎柔度和阻尼，按 PDF 154 式 4-6 的单角等效写法，f = √(1000 k轮 / m角) / (2π)。k轮 用 N/mm，m角 用 kg。</p>
+<p>PDF 154–155 第 4.4.3 节，式 4-7 写为 Kφ = Kw B²/4。使用时要先核 Kw 的汇总口径和单位。本页另从左右两轮求和。轮距 t 用 m，共同小侧倾角 φ 用 rad。每轮相对跳动幅值 tφ/2，力乘半轮距，单轮贡献 1000 k轮(t/2)²。两轮相加得到弹簧角刚度 1000 k轮 t²/2，单位 N·m/rad。</p>
+<p>输入的防倾杆数值为安装后整轴抵抗车身侧倾的附加力矩 / 角度，已含杆臂与连杆换算。原杆扭转刚度不能直接填。将 N·m/° 乘 180/π 得 N·m/rad，仅加一次。改轮距时假设该轴折算杆刚度保持不变，真实改点需重算。</p>
+<p>K轴 = K弹簧 + K杆，φ = M / (K前 + K后)，M轴 = K轴 φ。内外轮竖向作用力形成的力偶满足 ΔF × t = M轴。这里的 ΔF 是外轮增加量，外减内是 2ΔF。左右静载相等，无纵向转移。</p></details>
+<details open><summary>④　凭什么决定采用哪套方案？</summary>
+<p>先用实测四轮静载、簧上角质量和目标偏频筛选弹簧，再用滚转试验核对前后轴弹性分配。复测车高、摇臂运动比曲线、减振器可用行程和防倾杆折算刚度。若内轮卸载，停止用四轮接地公式外推。</p>
+<p>本例只算准静态弹性贡献。车架刚性、前后共用侧倾角、侧倾力臂固定。未计几何传力、非簧上质量的横向转移、气动、侧倾中心迁移、重力附加力矩、轮胎柔度与瞬态。改变后轮距或加硬前杆都不能直接判定推头、甩尾、先滑或抓地极限。还需轮胎在不同法向载荷、外倾和滑角下的实测侧向力及整车验证。</p>
+<a href="/*MAIN*/#study/ride">回单角偏频题</a>　<a href="/*MAIN*/#series/suspension/2">回质心与载荷转移课</a></details>
+</div>
+</section>

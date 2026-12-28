@@ -1,0 +1,61 @@
+{
+ "id": "art-05-baseline",
+ "kind": "article",
+ "reviewer": "FormulaLab 模型复核",
+ "reviewed": "2026-12-28",
+ "crossChecked": true,
+ "files": [
+  "content/articles/articles.js",
+  "work/v37/sources/article5.raw"
+ ],
+ "references": {
+  "source": "https://www.designjudges.com/articles/strong-stiff-light-structures",
+  "local": "content/articles/articles.js · art-05 原稿，不含修订和实验"
+ },
+ "scores": {
+  "准确性": {
+   "points": 17,
+   "basis": "§1 未规定十倍和三个方案，§1d 验证阶段缺失",
+   "source": "source"
+  },
+  "工程价值": {
+   "points": 16,
+   "basis": "§3b、4 支持节点传力，缺接头图例复算",
+   "source": "source"
+  },
+  "计算深度": {
+   "points": 2,
+   "basis": "仅提出载荷目标，没有计算步骤",
+   "source": "local"
+  },
+  "教学逻辑": {
+   "points": 12,
+   "basis": "草图到打样清楚，制造后验证未成独立阶段",
+   "source": "local"
+  },
+  "来源": {
+   "points": 9,
+   "basis": "作者和链接匹配，段落未定位",
+   "source": "source"
+  },
+  "信息密度": {
+   "points": 4,
+   "basis": "四条要点短，但绝对化措辞多",
+   "source": "local"
+  },
+  "可视化": {
+   "points": 2,
+   "basis": "正文类比可读，缺原文 §4 的力臂对照",
+   "source": "local"
+  },
+  "独特性": {
+   "points": 3,
+   "basis": "车队耳片案例有针对性，缺实测",
+   "source": "local"
+  }
+ },
+ "hashes": {
+  "content/articles/articles.js": "86f56bb35ba0812a24ed59c15048d2158c647ea6a00059dede8b859d886b6153",
+  "work/v37/sources/article5.raw": "12823288eddd3b8054f5653ceadd9e84f08e04f33c58f64ecc7fa79d46879936"
+ }
+}

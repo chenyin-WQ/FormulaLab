@@ -1,14 +1,21 @@
 // 精读文章库列表与详情阅读页（天工开物 /docs 级体验）
+// 保留原数组下标作为路由与收藏键。只按原稿复核结果排阅读顺序。
+const reviewRank=a=>({S:1,A:2,B:3,C:4})[articleReview[a.id][0][0]] ?? 5;
+const inReadingPath=a=>reviewRank(a)<=3;
+const byReview=(a,b)=>reviewRank(a)-reviewRank(b)||a.id.localeCompare(b.id);
+const readingOrder=articles.filter(inReadingPath).sort(byReview).map(a=>articles.indexOf(a));
 function renderArticles() {
   const cats = ['全部', ...new Set(articles.map(a => a.category))];
   const filtered = articles.filter(a => activeArticleCat === '全部' || a.category === activeArticleCat);
   filtered.sort((a,b) => {
-    if (articleSort === '系统分类') return a.linkedChapter - b.linkedChapter || a.order - b.order;
-    if (articleSort === '零基础优先') return Number(b.level === '零基础') - Number(a.level === '零基础') || b.score - a.score || a.order - b.order;
-    return a.order - b.order;
+    if (articleSort === '系统分类') return a.linkedChapter - b.linkedChapter || byReview(a,b);
+    if (inReadingPath(a)!==inReadingPath(b)) return inReadingPath(a)?-1:1;
+    if (inReadingPath(a) && articleSort === '零基础优先') return Number(b.level === '零基础') - Number(a.level === '零基础') || byReview(a,b);
+    return byReview(a,b);
   });
   return `<div class="wrap page-wrap">
-    ${moduleBanner('cover-articles','READING ROOM','新手精读文章库', articles.length + ' 篇中文精读 · 从整车决策到测试答辩。星越少，入门越容易。', `<a class="btn-pill solid" href="#article/${articles.findIndex(a => a.order === 1)}">从推荐路线第一篇开始 →</a>`)}
+    ${moduleBanner('cover-articles','READING ROOM','新手精读文章库', articles.length + ' 篇中文精读 · 按原稿复核等级排序，校订稿未重评。星越少越易读。', `<a class="btn-pill solid" href="#article/${readingOrder[0]}">从推荐路线第一篇开始 →</a>`)}
+    ${studyEntry}
     <div class="catalog-bar">
       <div class="switches" role="group" aria-label="文章排序">
         ${['推荐阅读顺序','零基础优先','系统分类'].map(label => `<button data-art-sort="${label}" aria-pressed="${articleSort === label}">${label}</button>`).join('')}
@@ -23,7 +30,7 @@ function renderArticles() {
         const idx = articles.indexOf(a);
         return `<a class="article-card" href="#article/${idx}">
           <div class="ac-meta">
-            <strong class="step">STEP ${pad(a.order)}</strong>
+            <strong class="step">${inReadingPath(a)?'原编号 '+a.id.slice(-2):'仅供查阅'}</strong>
             <span class="badge">${a.level === '零基础' ? '★☆☆' : '★★☆'} ${a.level}</span>
             <span class="badge dashed">${a.category}</span>
             <span class="tabular">${icon('clock', 13)} ${a.readMin} 分钟</span>
@@ -31,7 +38,7 @@ function renderArticles() {
           <h3>${a.title}</h3>
           <p>${a.reason}</p>
           <div class="ac-foot">
-            <span><strong>推荐 ${a.score}</strong> / 100 · ${chapterName(a.linkedChapter)}</span>
+            <span><strong>${a.sourceKind ? "观点型精读" : "原稿 " + articleReview[a.id][0]}</strong> · ${a.sourceKind ? "原文已读" : chapterName(a.linkedChapter)}</span>
             <span>精读全文 →</span>
           </div>
         </a>`;
@@ -54,16 +61,24 @@ function updateReadingProgress() {
   bar.setAttribute('aria-valuenow', Math.round(fraction * 100));
 }
 
+function reviewDetails(a){
+  const [grade,section,axes,reason]=articleReview[a.id];
+  return `<details class="knotes"><summary>原稿八维复核 · ${grade}　查看依据</summary>
+    <p>按 [1] ${section} 对照旧稿。校订稿未重新评级。${reason?reason+'，分项只作诊断，不计总分。':''}</p>
+    ${axes.map(([key,n,b],i)=>`<div><b>${key} ${n}/${[25,20,15,15,10,5,5,5][i]}</b>　${b}</div>`).join('')}</details>`;
+}
+
 function renderArticleDetail(idx) {
   const a = articles[idx];
-  const prevIdx = articles.findIndex(x => x.order === (a.order === 1 ? articles.length : a.order - 1));
-  const nextIdx = articles.findIndex(x => x.order === (a.order % articles.length + 1));
+  const pos=readingOrder.indexOf(idx);
+  const prevIdx=readingOrder.at(pos<=0?-1:pos-1);
+  const nextIdx=readingOrder[(pos+1)%readingOrder.length];
   const linkedTool = tools[a.linkedTool];
   const extraSource = a.warnings.find(w => w.startsWith('附加参考出处：'));
   return `<div class="wrap page-wrap article-page">
     ${pageHeader(
       a.stamp,
-      `STEP ${pad(a.order)}　/　${a.category}　/　核验于 ${a.verifiedDate}`,
+      `原编号 ${a.id.slice(-2)}${inReadingPath(a)?'':' · 不作推荐'}　/　${a.category}　/　原收录 ${a.verifiedDate}`,
       a.title,
       a.subtitle,
       'articles', '精读文章库',
@@ -73,9 +88,11 @@ function renderArticleDetail(idx) {
     <div class="meta-strip">
       <div><small>适用对象</small><strong>${a.audience}</strong></div>
       <div><small>阅读门槛与时长</small><strong>${a.level} · 约 ${a.readMin} 分钟</strong></div>
-      <div><small>对应原书系统</small><strong><a href="#chapter/${a.linkedChapter}">${chapterMeta[a.linkedChapter - 1].stamp} · ${chapterName(a.linkedChapter)} →</a></strong></div>
+      <div><small>${a.sourceKind ? "内容性质" : "对应原书系统"}</small><strong>${a.sourceKind ? "工程素养延伸 · 非技术规则" : `<a href="#chapter/${a.linkedChapter}">${chapterMeta[a.linkedChapter - 1].stamp} · ${chapterName(a.linkedChapter)} →</a>`}</strong></div>
     </div>
 
+    ${a.sourceKind ? `<p class="doc-lead">${a.sourceKind} · ${a.sourceEvidence}</p>` : reviewDetails(a)}
+    ${a.sourceKind ? "" : studyRelated(idx)}
     <details class="article-toc">
       <summary>本页目录</summary>
       <div>
@@ -126,7 +143,8 @@ function renderArticleDetail(idx) {
         </section>
 
         <section class="doc-block" id="sec-links">
-          <h2><em>04</em>延伸阅读与原书页码</h2>
+          <h2><em>04</em>${a.sourceKind ? "延伸实践" : "延伸阅读与原书页码"}</h2>
+          ${a.sourceKind ? "<p>本文属于工程素养延伸，不直接对应教材章节。请结合整车设计评审模块实践。</p>" : ""}
           <div class="row-list">
             ${a.linkedPages.map(([id, name, p]) =>
               listRow(`chapter/${parseInt(id)}/${id}`, `${id} ${name}`, `《大学生方程式赛车设计》 · PDF 第 ${p} 页`, 'book-open')
@@ -141,16 +159,16 @@ function renderArticleDetail(idx) {
 
       <aside>
         <div class="side-card">
-          <h3>配套工程试算器</h3>
-          ${listRow('calc/' + a.linkedTool, linkedTool[1], 'FSC 经验标尺 · CSV 导出', linkedTool[2])}
+          <h3>${a.sourceKind ? "工程实践" : "配套工程试算器"}</h3>
+          ${a.sourceKind ? `<a class="primary" href="${a.relatedRoute}" target="_blank" rel="noopener">${a.relatedLabel} →</a>` : listRow('calc/' + a.linkedTool, linkedTool[1], 'FSC 经验标尺 · CSV 导出', linkedTool[2])}
         </div>
         <div class="side-card references">
           <h3>参考原文出处</h3>
           <div class="source-cite">
             <strong id="ref-1" tabindex="-1">[1] ${a.sourceTitle}</strong><br>
             作者：${a.sourceAuthor}<br>
-            核验日期：${a.verifiedDate}<br><br>
-            <a class="primary" href="${a.sourceUrl}" target="_blank" rel="noopener noreferrer" style="width:100%;justify-content:center">查看英文原文 ${icon('arrow-up-right', 15)}</a>
+            原收录日期：${a.verifiedDate}<br><br>
+            <a class="primary" href="${a.sourceUrl}" target="_blank" rel="noopener noreferrer" style="width:100%;justify-content:center">${a.sourceKind ? "查看原文" : "查看英文原文"} ${icon('arrow-up-right', 15)}</a>
             ${extraSource ? `<p id="ref-2" tabindex="-1">${escapeText(extraSource.split('：')[1]).replace(/https:\/\/[\w./-]+/, '<a href="$&" target="_blank" rel="noopener noreferrer">$&</a>')}</p>` : ''}
           </div>
         </div>

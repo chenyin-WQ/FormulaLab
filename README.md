@@ -1,8 +1,29 @@
-# 方程式工坊 · Formula Lab v34
+# 方程式工坊 · Formula Lab v47
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v36–v47 · 车手动画、五大工程子实验室与 2026 规则题库
+
+- **五大独立工程子实验室**（与主站共享四套 AA+ 主题与离线包）：[车架总布置 `layout.html`](./site/layout.html) → [车轮边界与扫掠 `wheel.html`](./site/wheel.html) → [双叉臂硬点与选簧 `suspension.html`](./site/suspension.html) → [制造与验收交接 `handoff.html`](./site/handoff.html) → [跨组设计评审 `review.html`](./site/review.html)。
+- **2026 抢车号规则复习与备考**：新增 `#exam` 题库与规则检索、`#study` 五项设计任务与 `#learning` 导览，并接入首页备赛控制台（5 项进度）和 7 天入队路线图；新增用户精读文章 `art-14`（全站精读共 `14` 篇）。
+- **车手教学动画与工具边界加固**：深化制动平衡、轮胎载荷转移、胎温剖面与轮边轴承校核；加固 `calculators/core/tools.js` 零载/边界校验。
+- **统一总回归入口**：运行 `python qa/run_all.py` 一键串跑 `build.py`、`qa/verify.py`（374 路由、15 台仪器/3D 模型、60.0 fps）以及 `layout39 / wheel40 / handoff41 / suspension45 / roll46 / review47` 全部 6 大专项测试。
+
+离线单文件预算为 `4,850,000` 字节（当前 `4,714,486` 字节）。
+
+## v35 · 锯切、折弯与平面磨削
+
+[仪器实验室](./site/index.html#instruments) 现有 7 种量具和 8 台加工设备。选择「全程操作动画」，拖动进度条观察动作，再切换故障状态对照局部特写。
+
+| 新设备 | 观察重点 |
+| --- | --- |
+| [13 卧式带锯床](./site/index.html#instruments/band-saw) | 看锯弓下降时锯齿怎样接触钢管，对照粗齿打齿。 |
+| [14 液压折弯机](./site/index.html#instruments/press-brake) | 对照上模下行与板材折弯，识别手部误入模口的危险。 |
+| [15 平面磨床](./site/index.html#instruments/surface-grinder) | 观察工作台往复和砂轮接触点，对比吸盘失磁时的工件移动。 |
+
+离线文件上限为 4,250,000 字节。运行 `python scripts/snap_machine.py --ids press-brake surface-grinder band-saw --out work/v35_check --prefix v35` 可生成三组五视图。
 
 ## v34 · 车架课程补全与视频质量审计
 
@@ -201,7 +222,7 @@ python scripts/build.py
 python qa/verify.py
 ```
 
-完整 QA 还需要桌面上的 `大学生方程式赛车设计.pdf`，用于核对原书跳转。截图输出到 `work/v34_preview/`。车架合集见 `series_chassis_grouped.png`。
+完整 QA 还需要桌面上的 `大学生方程式赛车设计.pdf`，用于核对原书跳转。截图输出到 `work/v35_regression/`。车架合集见 `series_chassis_grouped.png`。
 
 ## 目录结构
 

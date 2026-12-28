@@ -1,0 +1,918 @@
+{
+ "art-01": {
+  "id": "art-01",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-01",
+   "original": "https://www.designjudges.com/articles/overall-vehicle-priorities"
+  },
+  "anchor": "Finishing the race / Vehicle performance / Drivability",
+  "scores": {
+   "准确性": {
+    "points": 20,
+    "basis": "三层对应原文，100倍是修辞",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 17,
+    "basis": "能按完赛风险排序",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 4,
+    "basis": "指标未反推",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 13,
+    "basis": "层次清楚",
+    "source": "old"
+   },
+   "来源": {
+    "points": 9,
+    "basis": "作者与三节吻合",
+    "source": "original"
+   },
+   "信息密度": {
+    "points": 4,
+    "basis": "可靠性反复",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 4,
+    "basis": "交互层级明确",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 3,
+    "basis": "适合首年立项",
+    "source": "old"
+   }
+  },
+  "sha256": "534dd4c655476d9cf7acb8be6e7249694efe89cc2b90b00130d7716fbcdec099",
+  "result": {
+   "score": 74,
+   "grade": "B",
+   "eligible": false,
+   "level": null,
+   "reason": "逐项证据评审"
+  },
+  "changes": [
+   [
+    "新手造车最容易陷入“哪个件帅先画哪个”。裁判给出铁律：一切设计决策必须按三层排序——先保【能完赛】（过车检 + 不坏车），再追【极限性能】（轮胎 μ / 质量 / 动力 / 下压力与阻力），最后打磨【车手发挥】（人机操作 / 平衡 / 稳定）。",
+    "把十项优先级分成三组。先查车检与可靠性，再估性能上限，同时确认车手能否稳定发挥。三组要一起迭代。"
+   ],
+   [
+    "原文把【通过车检】和【可靠性】放在最顶层 [1]。作者坦言自己学生时代既经历过耐久跑一半被黑旗罚下，也经历过没读透规则导致赛场连车都没点着——后者比退赛惨 100 倍。建议把读规则做成趣味活动（拆旧车检查、知识抢答），而不是闷头看 PDF。",
+    "作者用退赛经历强调读规则和可靠性 [1]。把规则拆成带条号、责任人和验证方法的清单，估算漏项会影响哪些试验。"
+   ],
+   [
+    "能完赛后，影响圈速的核心只有 5 件事：轮胎摩擦系数 μ、整车质量、可用功率、下压力（Lift/Downforce）、空气阻力（Drag）[1]。每次开会争论“要不要换贵材料/加套件”，都必须回答：它到底让这 5 个数变好了多少？",
+    "原文归纳五项性能因素，包括轮胎、质量、动力、升力和阻力 [1]。比较方案还要看赛道与工况。"
+   ],
+   [
+    "不要写“我们的车要轻、要快”，而要写“整车含车手 ≤ 215 kg”“0–75 m ≤ 4.2 s”这类可验算的顶层指标，再向下拆给悬架、车架、动力各个小组 [1]。",
+    "练习目标示例为含车手 215 kg 以内、75 m 加速不超过 4.2 s。用称重记录和计时数据核验。这两个数值不属于赛事门槛。"
+   ]
+  ]
+ },
+ "art-02": {
+  "id": "art-02",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-02",
+   "original": "https://www.designjudges.com/articles/starting-a-formula-sae-team-from-scratch"
+  },
+  "anchor": "Team Organization / Capital / Project Management",
+  "scores": {
+   "准确性": {
+    "points": 21,
+    "basis": "人数是作者经验",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 16,
+    "basis": "有招募与资源路径",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 2,
+    "basis": "缺工时预算",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 12,
+    "basis": "次序直观",
+    "source": "old"
+   },
+   "来源": {
+    "points": 9,
+    "basis": "章节可定位",
+    "source": "original"
+   },
+   "信息密度": {
+    "points": 4,
+    "basis": "招新重复",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 3,
+    "basis": "三类入口",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 4,
+    "basis": "本地企业拜访场景",
+    "source": "old"
+   }
+  },
+  "sha256": "39e651b1a926211f116e0e4b820a36d0ddce56789c38cd1a1ae4363f06a67f15",
+  "result": {
+   "score": 71,
+   "grade": "B",
+   "eligible": false,
+   "level": null,
+   "reason": "逐项证据评审"
+  },
+  "changes": [
+   [
+    "5–10 个铁杆就能造完一整台车",
+    "5–10 人是起步估计"
+   ],
+   [
+    "新队第一年不需要 50 个挂名成员和天价设备，真正能把整台车敲出来的往往只有 5–10 个靠谱骨干。先把人聚齐、把校内免费资源（教室、商学院、校历）和本地加工圈跑通，比空想碳纤维更要紧。",
+    "作者建议组建 5–10 人稳定核心组 [1]。先列任务、工时和设备可用时间，再决定人数。"
+   ],
+   [
+    "别害羞，把你在做方程式这件事告诉指导老师、校友和本地赛车圈（汽车协会/卡丁车场），很多关键师傅、焊接资源或闲置配件都是顺着一句聊天介绍来的 [1]。",
+    "例：8 人每周各投入 6 小时，按 75% 可用率估算，每周有效工时 36 小时。把考试周单列，检查关键工序是否有人接手。"
+   ]
+  ]
+ },
+ "art-03": {
+  "id": "art-03",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-03",
+   "original": "https://www.designjudges.com/articles/reverse-engineering-tires"
+  },
+  "anchor": "Tire Forces / How Suspension Tuning Works",
+  "scores": {
+   "准确性": {
+    "points": 12,
+    "basis": "阻尼不等于静刚度",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 15,
+    "basis": "能比较两轴分配",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 9,
+    "basis": "kg混写为力",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 10,
+    "basis": "四句口诀绝对化",
+    "source": "old"
+   },
+   "来源": {
+    "points": 8,
+    "basis": "300 kg例可查",
+    "source": "original"
+   },
+   "信息密度": {
+    "points": 4,
+    "basis": "结论重复",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 4,
+    "basis": "两轮可联动",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 4,
+    "basis": "轴荷重分配",
+    "source": "old"
+   }
+  },
+  "sha256": "1cd4806fee4b7e6284a22f2b1d385b92c7c6c26a485175209e19557237e315d7",
+  "veto": "把阻尼等同于静态弹性刚度",
+  "result": {
+   "score": null,
+   "grade": null,
+   "eligible": false,
+   "level": null,
+   "reason": "否决 · 把阻尼等同于静态弹性刚度"
+  },
+  "changes": [
+   [
+    "两台 300 kg 赛车的神级算例",
+    "300 kg 车辆的稳态算例"
+   ],
+   [
+    "假设整车 300 kg、前后 50:50（每轴 150 kg）。过右弯时由于总载荷转移不变，外侧两轮总共变重到 250 kg，内侧两轮总共只剩 50 kg [1]。悬架改硬并不会减少“总的载荷转移”，它只会决定这股侧倾力矩由前轴多扛还是后轴多扛！",
+    "等轮距、无纵向加速度及气动，静态均载。原例外侧合计相当于 250 kg、内侧 50 kg [1]。取 g=9.81 m/s²，外侧法向力为 2452.5 N，内侧 490.5 N，两者和等于车重。"
+   ],
+   [
+    "底盘调校 4 句口诀（加硬哪一轴就会怎样）",
+    "先区分瞬态与稳态"
+   ],
+   [
+    "给某一轴加硬弹簧、防倾杆、提高侧倾中心或加硬阻尼，永远会：① 增加该轴侧倾刚度；② 让该轴多扛一份侧倾载荷转移（总抓地力吃亏更多）；③ 帮另一轴少扛一份转移 [1]。所以前轴变硬 → 容易推头（转向不足）；后轴变硬 → 容易甩尾（转向过度）。",
+    "稳态时，提高前轴弹性侧倾刚度占比通常会增加前轴承担的弹性载荷转移。若轮胎具有载荷敏感性，可能更偏转向不足。阻尼力取决于速度，主要影响过渡过程。侧倾中心还改变几何传力，不能等同于加硬弹簧。"
+   ],
+   [
+    "经典误区：“把防倾杆/悬架做硬就能减少载荷转移”——错！固定质心高度、轮距和弯道 G 值时，左右总转移量改不了，悬架只改变前后分配比例。",
+    "等轮距、固定质心和横向加速度下，准静态总转移由力矩平衡决定。比较两轴分配时还要区分几何和弹性分量。"
+   ]
+  ]
+ },
+ "art-04": {
+  "id": "art-04",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-04",
+   "original": "https://www.designjudges.com/articles/simple-kinematic-philosophies"
+  },
+  "anchor": "Beginners / No Bump Or Roll Steer / Camber",
+  "scores": {
+   "准确性": {
+    "points": 19,
+    "basis": "描图只宜入门",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 16,
+    "basis": "可查运动干涉",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 4,
+    "basis": "无前束曲线",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 12,
+    "basis": "能区分两种转向",
+    "source": "old"
+   },
+   "来源": {
+    "points": 9,
+    "basis": "作者章节吻合",
+    "source": "original"
+   },
+   "信息密度": {
+    "points": 4,
+    "basis": "格言占篇幅",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 4,
+    "basis": "三姿态对比",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 3,
+    "basis": "有硬点迭代",
+    "source": "old"
+   }
+  },
+  "sha256": "66149620abce8e5ad46dcbc153d0a78e60ced07d9eeadb42ab86502daf3b809d",
+  "result": {
+   "score": 71,
+   "grade": "B",
+   "eligible": false,
+   "level": null,
+   "reason": "逐项证据评审"
+  },
+  "changes": [
+   [
+    "如果你是全新的车队，直接在前视图描一套靠谱的 FSAE 双叉臂悬架，保证上下跳动和打满方向时不发生干涉卡死，其实就已经“够用”了！因为运动学在行程很短的赛车上影响往往比你想象得小。",
+    "临摹前视图只用于理解机构。实际硬点需要全行程、全转角干涉检查，还要复核球铰摆角、结构载荷和轮跳前束。"
+   ],
+   [
+    "赛车界著名格言：“只要你不让它动，任何悬架都能凑合用”[1]。这常出现在强空套车为了死守离地间隙、把悬架做得极硬的情况——但也提醒新手：如果悬架动作都在乱歪，不如先搞明白到底想要哪个运动量。",
+    "固定齿条，记录轮跳 −20、0、+20 mm 三个位置的前束角。比较左右轮，再加密极值附近采样。示例行程须换成自己的上下限。"
+   ],
+   [
+    "“Any suspension will work if you don’t let it…”",
+    "从运动图读出变化"
+   ]
+  ]
+ },
+ "art-06": {
+  "id": "art-06",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-06",
+   "original": "https://www.designjudges.com/articles/engineering-a-lighter-chassis-part-1"
+  },
+  "anchor": "Multiple Mindsets / Area Moment of Inertia",
+  "scores": {
+   "准确性": {
+    "points": 17,
+    "basis": "100.1%非固定门槛",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 17,
+    "basis": "区分SES与设计评审",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 6,
+    "basis": "无截面复算",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 12,
+    "basis": "分工明确",
+    "source": "old"
+   },
+   "来源": {
+    "points": 8,
+    "basis": "非中国规则",
+    "source": "original"
+   },
+   "信息密度": {
+    "points": 4,
+    "basis": "审查提醒重复",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 5,
+    "basis": "等面积对照",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 4,
+    "basis": "可制造裕量",
+    "source": "old"
+   }
+  },
+  "sha256": "485de92cbe0deed2aa08ccfe7907714acdcc10afbd359b92a34a59c18fa58040",
+  "result": {
+   "score": 73,
+   "grade": "B",
+   "eligible": false,
+   "level": null,
+   "reason": "逐项证据评审"
+  },
+  "changes": [
+   [
+    "面对【规则车检/SES】和【设计答辩】，你必须切换两种完全不同的大脑：答辩裁判喜欢听你大谈减重和刚度权衡；而 SES 审核员与车检官只看安全与合规——他们最讨厌看到刚刚卡在 100.1% 等效边缘的危险设计！",
+    "等效性文件要证明所选路径满足适用条款。设计答辩还需解释质量、刚度和制造代价。原文为 FSAE 经验，具体尺寸按所报赛事核查。"
+   ],
+   [
+    "等效强度千万别卡 100.1% 钢丝",
+    "等效值接近边界时复核误差"
+   ],
+   [
+    "只要你提交的 SES 计算等效强度刚刚高于 100%，审核员就会把你从头到脚严查一遍——因为只要发现一个小数点或单位填错，掉到 99.9% 你的车架就会被直接驳回、不准发车 [1]。",
+    "作者提醒，略高于 100% 的计算可能因单位或输入错误跌破要求 [1]。用实测壁厚复核，别把 100.1% 当成通用审核阈值。"
+   ],
+   [
+    "同样的钢材重量，薄壁大径管比实心小圆棒抗弯抗扭强得多。先用截面特性把主受力管件选对，再配合空间三角桁架布置，减重效率远比瞎挖减重孔高得多。",
+    "同材等长等面积时，把材料向外移可提高截面惯性矩。圆管 I = π(D⁴−d⁴)/64，外径和内径用 mm。壁厚变薄还需检查局部屈曲、焊接和用途限制。"
+   ]
+  ]
+ },
+ "art-07": {
+  "id": "art-07",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-07",
+   "original": "https://www.designjudges.com/articles/intro-brake-criteria"
+  },
+  "anchor": "开篇 60 mph / Sensitivity",
+  "scores": {
+   "准确性": {
+    "points": 17,
+    "basis": "60 mph与100 km/h不等",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 17,
+    "basis": "关联踏力与热",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 5,
+    "basis": "缺质量与功率推算",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 12,
+    "basis": "对比直观",
+    "source": "old"
+   },
+   "来源": {
+    "points": 9,
+    "basis": "作者例可定位",
+    "source": "original"
+   },
+   "信息密度": {
+    "points": 4,
+    "basis": "功率重复",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 4,
+    "basis": "平衡杆联动",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 3,
+    "basis": "强调主观反馈边界",
+    "source": "old"
+   }
+  },
+  "sha256": "16b6e50e50a009dd6ed396bc8dcd11723ba3884862378a13956b782b97b1661f",
+  "result": {
+   "score": 71,
+   "grade": "B",
+   "eligible": false,
+   "level": null,
+   "reason": "逐项证据评审"
+  },
+  "changes": [
+   [
+    "制动其实比发动机更“暴力”：刹车设计准则",
+    "制动设计要同时检查哪些指标？"
+   ],
+   [
+    "一台 FSAE 赛车 0–100 km/h 加速 3 秒大概需要 75 马力，但从 100–0 刹停只要 2.2 秒——瞬间转化为热量的功率超过 100 马力！制动才是全车功率最猛的系统，而且它不只是“停下来”，还决定进弯速度和四轮分配。",
+    "从轮胎附着、车手可控性和连续制动热负荷三方面定目标。把能量、平均功率和峰值功率分开。"
+   ],
+   [
+    "刹车才是全车“最猛动力源”",
+    "从速度和质量算平均功率"
+   ],
+   [
+    "原文用一组对比震撼所有新人：0–60 mph 3.0s（~75 hp）vs 60–0 mph 2.2s（>100 hp 动能转热能）[1]。在单圈里，比别人晚刹车往往能拉开比多 5 匹马力更夸张的速度差。",
+    "原文举 60 mph 至静止、用时 2.2 s 的例子 [1]。60 mph 约为 26.82 m/s。若另假设 300 kg，平动动能为 ½mv² ≈ 108 kJ，平均下降率约 49.1 kW。不能据此推出峰值或单盘热量。"
+   ]
+  ]
+ },
+ "art-08": {
+  "id": "art-08",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-08",
+   "original": "https://www.designjudges.com/articles/adding-aero-justifying-aero"
+  },
+  "anchor": "Coefficient of Lift / For first year aero",
+  "scores": {
+   "准确性": {
+    "points": 19,
+    "basis": "速度区间缺出处",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 16,
+    "basis": "比较整圈损益",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 6,
+    "basis": "未算阻力损失",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 13,
+    "basis": "先目标后套件",
+    "source": "old"
+   },
+   "来源": {
+    "points": 8,
+    "basis": "首年建议匹配",
+    "source": "original"
+   },
+   "信息密度": {
+    "points": 4,
+    "basis": "多次提醒散热",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 4,
+    "basis": "动压图可调",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 4,
+    "basis": "验证拆装顺序",
+    "source": "old"
+   }
+  },
+  "sha256": "052adb87fd09a5f91e768d37c68582a580ea481cd8e3d46052725d1c97dc1ed0",
+  "result": {
+   "score": 74,
+   "grade": "B",
+   "eligible": false,
+   "level": null,
+   "reason": "逐项证据评审"
+  },
+  "changes": [
+   [
+    "绝大多数赛车空动教材来自高速赛道，而 FSAE 很多弯角速度只有 40–60 km/h 且偏航角极大。如果翼面积效率（Cl·A）不够高，加出来的重量和直道风阻带来的损失，可能比弯道多出来的那点下压力还亏！",
+    "从自己的速度分布选择设计点。低速时下压力减小，增重仍在，需同时评估制动、过弯与直道损益。"
+   ],
+   [
+    "哪怕是不装空套的裸车，内部空气动力学（把足够风量顺畅送进散热器）也极其关键。别为了加侧箱挡风板把发动机搞过热，导致连测试里程都攒不够 [1]。",
+    "检查冷却通道时，比较相同负荷下的进出口温度与流量。仅看翼面升阻比不能证明动力系统的热平衡。"
+   ]
+  ]
+ },
+ "art-09": {
+  "id": "art-09",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-09",
+   "original": "https://www.designjudges.com/articles/low-cost-data-acquisition"
+  },
+  "anchor": "Start with a stopwatch / Low-cost digital thermometers / Analyze",
+  "scores": {
+   "准确性": {
+    "points": 17,
+    "basis": "探针适用条件缺失",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 15,
+    "basis": "有测量记录闭环",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 3,
+    "basis": "无测量误差",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 12,
+    "basis": "工具由简入繁",
+    "source": "old"
+   },
+   "来源": {
+    "points": 9,
+    "basis": "确有温度计段落",
+    "source": "original"
+   },
+   "信息密度": {
+    "points": 4,
+    "basis": "比喻偏多",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 3,
+    "basis": "胎温非液温",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 4,
+    "basis": "低成本方案",
+    "source": "old"
+   }
+  },
+  "sha256": "9209dde97300b9857f12018a8a0cdd2fff31ef8a63fd5a1312c2f91d1e7db678",
+  "result": {
+   "score": 67,
+   "grade": "C",
+   "eligible": false,
+   "level": null,
+   "reason": "逐项证据评审"
+  },
+  "changes": [
+   [
+    "没钱也能做数采：从秒表到“厨房温度计”",
+    "低成本数采怎样做出可比记录？"
+   ],
+   [
+    "提到数据采集，大家常以为非得上昂贵的无线遥测和进口记录仪。其实对年轻车队来说，最值钱的数据是【圈速】——从手机秒表、DIY 光电计时门，到测油温水温的电子厨房肉类温度计，零门槛就能启动科学测试！",
+    "先定义要比较的改动，再规划圈时、环境和测量条件。传感器选择要考虑量程、响应、介质兼容性与标定。"
+   ],
+   [
+    "认真推荐：电子肉类温度计测液温",
+    "通用温度计的适用边界"
+   ],
+   [
+    "赛车最怕过热趴窝。原文直接支招：很多耐高温数字探针厨房温度计（meat thermometers）非常便宜，用来测散热液、机油或表面温度极其管用——“有厨房温度计数据，强过什么数据都没有！”[1]",
+    "作者提到低成本探针 [1]。这不等于具备车用耐压、耐温和密封能力。这里只比较已取得的记录，缺器件规格与标定时不用于判断系统安全。"
+   ]
+  ]
+ },
+ "art-10": {
+  "id": "art-10",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-10",
+   "original": "https://www.designjudges.com/articles/a-field-guide-to-the-design-event",
+   "team": "https://github.com/BITFSAE/.github",
+   "guide": "https://github.com/BITFSAE/.github/blob/main/profile/docs/NEW_MEMBER_GUIDE.md"
+  },
+  "anchor": "Knowledge & Scoring / Media & Presentation / [2] 新成员指南 `2.1",
+  "scores": {
+   "准确性": {
+    "points": 16,
+    "basis": "分组有据，执行效果待核",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 15,
+    "basis": "可做答辩排练",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 3,
+    "basis": "缺算例",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 12,
+    "basis": "追问顺序明确",
+    "source": "old"
+   },
+   "来源": {
+    "points": 6,
+    "basis": "指南列组织权限，未示成效",
+    "source": "guide"
+   },
+   "信息密度": {
+    "points": 4,
+    "basis": "两主题并列",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 3,
+    "basis": "情境互动",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 4,
+    "basis": "交接与答辩结合",
+    "source": "old"
+   }
+  },
+  "sha256": "c95a0b63c88b7c5807f2a257118bcd1966db590f73fd013c0db5ce8888d0910d",
+  "conflicts": [
+   "指南证实分组与权限安排，未证实实际执行及资产传承效果"
+  ],
+  "result": {
+   "score": null,
+   "grade": null,
+   "eligible": false,
+   "level": null,
+   "reason": "缺交叉验证或存在未解决冲突"
+  },
+  "changes": [
+   [
+    "设计答辩怎么聊 + 国内顶级车队协作实景",
+    "设计答辩如何追溯到原始证据？"
+   ],
+   [
+    "裁判在答辩桌上到底想听什么？顺带一窥北理工电车队的真实新人架构。",
+    "从裁判的追问，检查设计记录是否足以复现。"
+   ],
+   [
+    "设计答辩不是背 PPT 表演，裁判想和学生进行一场“基于第一性原理的工程师对话”。同时，国内头部车队（如北理工纯电动方程式 BITFSAE）的公开架构表明，规范的新人梯队和文档/代码协作才是长期出成绩的底座。",
+    "先写出一个可以验证的结论，再沿假设、计算、测量和版本记录回查。北美初审经验不代替中国赛评分规则。"
+   ],
+   [
+    "自检法宝：连问自己 5 个“为什么”",
+    "追问到可核验的依据"
+   ],
+   [
+    "对照国内实景：BITFSAE 新队员如何分层协作",
+    "公开文档能证明什么？"
+   ],
+   [
+    "参考北京理工大学纯电动方程式赛车队（BITFSAE）公开的 GitHub 组织主页 [2]：他们把新人单独划为 rookie（预备组），与 electrical（电控与硬件，再分主力/预备）、vehicle-dynamics（车辆动力学与整车控制）、operations（运营与信息化）隔离协作，并配套《新成员指南》《Git 日常协作对照表》，让每年铁打营盘流水的学生也能把 BMS、仪表、遥测资产稳稳传承下去。",
+    "BITFSAE 指南按预备、电控、动规和运营等组分配权限，电控再分核心与预备 [2]。要证明交接有效，还需版本记录和新人复现证据。"
+   ],
+   [
+    "附加参考出处：[2] 北京理工大学纯电动方程式赛车队开源组织主页 https://github.com/BITFSAE/.github（核验日 2026-12-26）。",
+    "附加参考出处：[2] BITFSAE 新成员指南 `2.1 https://github.com/BITFSAE/.github/blob/main/profile/docs/NEW_MEMBER_GUIDE.md"
+   ]
+  ],
+  "guideSha256": "d45c052e69a09829a64236c7c6cff97243144bd3df981dc142a9a927619e6624"
+ },
+ "art-11": {
+  "id": "art-11",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-11",
+   "original": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation-2/"
+  },
+  "anchor": "Lift / Determining Lift Coefficient",
+  "scores": {
+   "准确性": {
+    "points": 24,
+    "basis": "保持系数与密度固定",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 17,
+    "basis": "能定速度点",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 13,
+    "basis": "30与120 N可复算",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 14,
+    "basis": "先动压后力",
+    "source": "old"
+   },
+   "来源": {
+    "points": 10,
+    "basis": "NASA公式一致",
+    "source": "original"
+   },
+   "信息密度": {
+    "points": 5,
+    "basis": "三步清楚",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 4,
+    "basis": "速度对照",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 3,
+    "basis": "缺真实标定",
+    "source": "old"
+   }
+  },
+  "sha256": "c8efab61be413848b891d423ec2020519c408aa2eb51336f0408254e2dcc70cc",
+  "result": {
+   "score": 90,
+   "grade": "S",
+   "eligible": true,
+   "level": null,
+   "reason": "逐项证据评审"
+  },
+  "changes": []
+ },
+ "art-12": {
+  "id": "art-12",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-12",
+   "original": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/"
+  },
+  "anchor": "Drag Coefficient / Reference Area",
+  "scores": {
+   "准确性": {
+    "points": 24,
+    "basis": "参考面积约定正确",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 18,
+    "basis": "支持跨方案比较",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 13,
+    "basis": "192与180 N可复算",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 14,
+    "basis": "先定义再比较",
+    "source": "old"
+   },
+   "来源": {
+    "points": 10,
+    "basis": "NASA明确面积",
+    "source": "original"
+   },
+   "信息密度": {
+    "points": 5,
+    "basis": "例子集中",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 4,
+    "basis": "面积联动",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 4,
+    "basis": "识别系数反转",
+    "source": "old"
+   }
+  },
+  "sha256": "b69143f24410b8defefa5bdc66c63fd163830e32e2a044d2f28004790fa18884",
+  "result": {
+   "score": 92,
+   "grade": "S",
+   "eligible": true,
+   "level": null,
+   "reason": "逐项证据评审"
+  },
+  "changes": []
+ },
+ "art-13": {
+  "id": "art-13",
+  "kind": "article",
+  "reviewer": "FormulaLab 模型对照",
+  "reviewed": "2026-12-28",
+  "crossChecked": true,
+  "references": {
+   "old": "content/articles/articles.js#art-13",
+   "original": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/pitot-static-tube-speedometer/"
+  },
+  "anchor": "Solve for Velocity / Limitations",
+  "scores": {
+   "准确性": {
+    "points": 24,
+    "basis": "低速边界明确",
+    "source": "original"
+   },
+   "工程价值": {
+    "points": 18,
+    "basis": "能排查堵塞",
+    "source": "old"
+   },
+   "计算深度": {
+    "points": 13,
+    "basis": "60与15 Pa复算",
+    "source": "old"
+   },
+   "教学逻辑": {
+    "points": 14,
+    "basis": "取压再反算",
+    "source": "old"
+   },
+   "来源": {
+    "points": 10,
+    "basis": "NASA推导可查",
+    "source": "original"
+   },
+   "信息密度": {
+    "points": 5,
+    "basis": "故障集中",
+    "source": "old"
+   },
+   "可视化": {
+    "points": 4,
+    "basis": "压差联动",
+    "source": "old"
+   },
+   "独特性": {
+    "points": 4,
+    "basis": "零漂敏感性",
+    "source": "old"
+   }
+  },
+  "sha256": "90c12eccf7ba40f258afa5395c1e1a9ac079b806a86578d7fcd4c1bb4e50d339",
+  "result": {
+   "score": 92,
+   "grade": "S",
+   "eligible": true,
+   "level": null,
+   "reason": "逐项证据评审"
+  },
+  "changes": []
+ }
+}

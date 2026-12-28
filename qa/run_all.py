@@ -1,0 +1,40 @@
+"""Unified Formula Lab regression runner (build + verify.py + active sub-lab suites)."""
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+SUITES = [
+    ("build", [sys.executable, str(ROOT / "scripts/build.py")]),
+    ("verify", [sys.executable, str(ROOT / "qa/verify.py")]),
+    ("layout39", [sys.executable, str(ROOT / "qa/layout39.py")]),
+    ("wheel40", [sys.executable, str(ROOT / "qa/wheel40.py")]),
+    ("handoff41", [sys.executable, str(ROOT / "qa/handoff41.py")]),
+    ("suspension45", [sys.executable, str(ROOT / "qa/suspension45.py")]),
+    ("roll46", [sys.executable, str(ROOT / "qa/roll46.py")]),
+    ("review47", [sys.executable, str(ROOT / "qa/review47.py")]),
+]
+
+
+def main():
+    only = set(sys.argv[1:])
+    total = 0.0
+    for name, cmd in SUITES:
+        if only and name not in only:
+            continue
+        t0 = time.monotonic()
+        print(f"=== [{name}] START ===", flush=True)
+        res = subprocess.run(cmd, cwd=str(ROOT))
+        dt = time.monotonic() - t0
+        total += dt
+        if res.returncode != 0:
+            print(f"=== [{name}] FAIL (exit {res.returncode}, {dt:.1f}s) ===", flush=True)
+            return res.returncode
+        print(f"=== [{name}] PASS ({dt:.1f}s) ===", flush=True)
+    print(f"ALL SUITES PASSED ({total:.1f}s)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

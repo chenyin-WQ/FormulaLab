@@ -72,7 +72,7 @@ const calcVisuals = (() => {
       arrow(x+half,126+half*Math.sin(rotation*Math.PI/180),90,len) +
       label(24,78,'+F','red') + label(307,185,'−F','red') + label(x,222,`±${fmt(F)} N`,'red') +
       label(485,60,'扭转刚度') + label(485,100,`${fmt(k)} N·m/°`,'blue') +
-      ruler(360,143,248,k,0,3000,[[800,'warn'],[2200,'green'],[3000,'blue']]) +
+      ruler(360,143,248,k,0,3000,[[1000,'warn'],[2000,'green'],[3000,'blue']]) +
       label(360,193,'0','ink','start') + label(608,193,'3000+','ink','end');
   }
 
@@ -85,10 +85,10 @@ const calcVisuals = (() => {
       path(coil+'L104 191v7','red',4) + path('M32 199H176m-132 0-13 15m40-15-13 15m40-15-13 15m40-15-13 15m40-15-13 15m37-15-13 15') +
       label(420,40,`偏频  ${fmt(f,2)} Hz`,'blue') +
       label(420,76,`轮心刚度  ${fmt(k,2)} N/mm`) +
-      ruler(216,121,400,f,1,5,[[1.8,'warn'],[3,'green'],[4.5,'blue'],[5,'red']]) +
+      ruler(216,121,400,f,1,5,[[2.0,'warn'],[3,'green'],[4.5,'blue'],[5,'red']]) +
       label(255,174,'偏软','warn') + label(356,174,'无空套合理','green') +
       label(490,174,'强空套','blue') + label(587,174,'过硬','red') +
-      [1.8,3,4.5].map(n=>label(216+100*(n-1),217,n)).join('');
+      [2,3,4.5].map(n=>label(216+100*(n-1),217,n)).join('');
   }
 
   function speed([rpm,...gear],[v]) {
@@ -134,7 +134,7 @@ const calcVisuals = (() => {
       label(229,139,'12 kg 自重','green') + label(229,171,'≈ 118 N','green') +
       label(477,60,'气动效率') + label(477,102,ld == null ? 'L/D  —' : `L/D  ${fmt(ld,2)}`,'blue') +
       (ld == null ? label(477,166,'阻力为零','warn') :
-        ruler(347,146,260,ld,0,4,[[1.8,'warn'],[3,'green'],[4,'blue']]) +
+        ruler(347,146,260,ld,0,4,[[2.0,'warn'],[3,'green'],[4,'blue']]) +
         label(347,194,'0') + label(464,194,'1.8') + label(542,194,'3') + label(607,194,'4+'));
   }
 
@@ -148,7 +148,7 @@ const calcVisuals = (() => {
       arrow(x,94,-90,85*speed/(speed+24),'blue') + arrow(x,115,180,r*g/(g+.55)) +
       label(121,226,`R ${fmt(radius,2)} m`) + label(435,42,`切向速度  ${fmt(speed)} km/h`,'blue') +
       label(435,83,`向心加速度  ${fmt(g,2)} g`,'red') +
-      ruler(264,126,346,g,.5,2.2,[[1.1,'warn'],[1.2,'muted'],[1.7,'green'],[2.2,'blue']]) +
+      ruler(264,126,346,g,.5,2.2,[[1.2,'warn'],[1.7,'green'],[2.2,'blue']]) +
       label(319,184,'磨合','warn') + label(473,184,'常见热熔胎','green') + label(473,218,'1.2–1.7 g','green');
   }
 

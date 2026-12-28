@@ -1,0 +1,875 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计评审与交接 · 方程式工坊</title><style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+svg{display:block;width:100%;background-image:radial-gradient(var(--line) .85px,transparent 1px);background-size:20px 20px;border-radius:10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat{padding:9px;background:var(--bg);border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{max-width:980px;overflow-wrap:anywhere}
+main>section{background:var(--card);border:1px solid var(--line);padding:18px;border-radius:12px;margin-top:14px}
+[hidden]{display:none!important}#sources{line-height:2.1}#sources a{display:inline-block;margin-right:16px}
+input:not([type=file]){border:1px solid var(--line);border-radius:7px;background:var(--bg);height:39px;padding:6px}
+input[type=file]{height:auto;margin:10px 0}
+h2{margin-bottom:6px}h3{font-size:16px;margin:12px 0 6px}#conflicts{border-left:4px solid var(--act)}
+#conflicts p{margin:5px 0}#todo{padding:8px 12px;background:var(--bg);border-radius:8px}
+#labels{display:flex;flex-wrap:wrap;gap:6px}#labels span{font-size:14px;padding:2px 7px;background:var(--bg);border-radius:5px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}nav button{white-space:normal;padding:7px 3px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#notice,#evidenceState{font-weight:bold;color:var(--act)}
+#notice:empty{display:none}#notice{margin:10px 0}#why{color:var(--ink)}
+@media(max-width:670px){main>section{padding:12px}nav{grid-template-columns:1fr 1fr}.fields{grid-template-columns:1fr}.fields label{margin:4px 0}input,button{scroll-margin-top:10px}}
+</style><main>
+<header><a href="方程式工坊.html#study">← 设计任务</a><a href="方程式工坊.html#exam/TS/T4.20.1" target="_blank" rel="noopener">规则与验收 ↗</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<h1>这几份结果，能交给同一辆车吗？</h1>
+<p>先对版本和工况，再交数据。每份文件默认是独立教学算例。相同数字不能证明来自同一台车。</p>
+<section><div class="row"><h2>01　收集本轮资料</h2><button id="demo">试读两份轮距样例</button></div>
+<label for="files">选本地 JSON，可多选不同课程。续填评审单请单独选择。</label>
+<input id="files" type="file" accept=".json,application/json" multiple>
+<div id="notice" role="status"></div><div id="stage" hidden><button id="apply" class="next">确认载入</button> <button id="cancel">取消</button></div>
+<div id="labels"></div>
+<details><summary>第一次用？按例练一次交接</summary>
+<p>试读样例并确认。车轮文件的前后轮距是 1200 / 890 mm，选簧文件是 1200 / 1150 mm。先查实车版本和同一载人姿态的图纸，再决定改哪份。若只练习以 1150 为准，可开车轮页，改后轮距为 1150，重查扫掠后导出，回来替换原文件。差异消失仍需实测。</p>
+<p>支持 39 总布置、40 车轮、41 制造、43 制动、44 轮边、45 硬点、46 选簧原始 JSON。每份最多 256 KiB，续填文件最多 2 MiB。仅在浏览器内存中读取，不导入 CSV、CAD、图片或外部路径。</p></details></section>
+<section id="conflicts"><h2>02　先处理交接差异</h2><div id="alerts" aria-live="polite"></div>
+<details><summary>哪些数不能直接对比？</summary>
+<p>制动课 280 kg 为计算车重用质量，选簧页单角质量与整车簧上质量不是它。未核称重状态前不做一致性判断。车轮课的 R 是转弯半径，rim 是轮辋直径。制动课轮半径与轮边接地半径需确认滚动条件，硬点页的示意胎形也不能拿来替代。总布置踏板 travel 与悬架行程不同。</p>
+<p>轮距只比同轴输入值，不用动态轮距变化。跨课程差异只是待查线索。选择同一车号、装载状态、轮胎、图纸版次和测量基准后，才能决定转用。旧稿和视频不因导入自动升级，#02 为片段核验，#01、#03 原声画待核。</p></details></section>
+<section><h2>03　分工与证据索引</h2><nav aria-label="评审项目"></nav>
+<h3 id="topic"></h3><div id="sources"></div><p id="why"></p><p id="todo"></p>
+<p><a id="rule" rel="noopener" target="_blank">2026 FSC 原件 ↗</a>　<small id="basis"></small></p>
+<p id="evidenceState"></p>
+<form id="entry">
+<div class="fields">
+<label>项目与版次代号 · 全单<input id="code" maxlength="32" placeholder="例如 CAR01-R2"></label>
+<label>责任组代号<input id="owner" maxlength="32"></label>
+<label>实测记录号 · 有原件再填<input id="record" maxlength="32"></label>
+<label>独立复核组代号<input id="reviewer" maxlength="32"></label>
+<label>复核单号 · 须有签核记录<input id="review" maxlength="32"></label>
+</div>
+<small>只填代号，限中文、字母、数字、下划线和短横线。实测记录和签核由团队自报，不代表系统见过原件或车检通过。</small>
+<div class="row"><button id="commit">记录本项</button><button id="undo" type="button">放弃本项修改</button></div>
+<p id="msg" role="status"></p></form></section>
+<footer><button id="save" class="next">导出可续填评审 JSON</button><small>包含所载原始 JSON、证据代号与待办。仅本地保存，请在关闭前导出。</small></footer>
+</main><script>
+'use strict';
+const opening=[[0, -200], [500, -275], [600, -175], [600, 175], [500, 275], [0, 200]];
+const cross="M -125 -175 L -50 -175 A 50 50 0 0 0 50 -175 L 125 -175 L 175 -125 L 175 125 L 125 175 L 50 175 A 50 50 0 0 0 -50 175 L -125 175 L -175 125 L -175 -125 Z";
+const parts=[[1, 2.4, 1.4279428859646668, "前环"], [3, 1.25, 0.7057619995437555, "前隔板下撑"], [3, 1.25, 0.4392038251199549, "前隔板斜撑"], [3, 1.8, 0.39063281992172644, "前隔板上撑"], [2, 1.8, 0.4271882195239002, "前环斜撑补杆"], [3, 1.8, 0.3583294573433783, "前隔板上撑"], [3, 1.25, 0.39648455203198013, "前隔板斜撑"], [2, 1.8, 0.7077941613915729, "前环斜撑"], [2, 1.8, 0.7077941613915729, "前环斜撑"], [2, null, 0.36, "前隔板"], [2, 1.8, 0.36, "前隔板"], [3, null, 0.5091168824543142, "前隔板开口斜杆"], [2, null, 0.36, "前隔板"], [2, null, 0.36, "前隔板"], [3, 1.8, 0.2234056839026259, "前隔板中撑"], [2, 1.8, 0.5217007403675022, "侧防撞斜杆"], [1, 2.4, 0.50828, "肩带横杆"], [3, 1.8, 0.6, "底部横杆"], [2, 1.25, 0.315220557705236, "侧防撞下杆"], [2, 1.8, 0.4559144656621459, "侧防撞斜杆"], [2, 1.8, 0.7524144884968657, "侧防撞上杆"], [2, 1.25, 0.442, "侧防撞下杆"], [1, 2.4, 2.417080584992767, "主环"], [null, 1.8, 0.4545907121354545, "头枕附加杆（待定）"], [3, 1.25, 0.5978160252117704, "主撑底部下支撑"], [3, 1.25, 0.5371724699758915, "主撑底部上支撑"], [3, 1.25, 0.535723809439155, "后底架"], [3, 1.25, 0.212, "后部立杆"], [3, 1.25, 0.29999999999999993, "后底架"], [3, 1.25, 0.3673472471654034, "后部三角支撑"], [3, 1.8, 0.212, "后部立杆"], [3, 1.25, 0.29999999999999993, "后部三角支撑"], [2, 1.8, 0.9872691471934085, "主环斜撑"], [3, 1.8, 0.5, "后横杆"], [3, 1.8, 0.5, "后横杆"], [3, 1.8, 0.5430874699346322, "后横杆"], [3, 1.25, 0.5, "后横杆"], [3, 1.25, 0.5, "后横杆"], [3, null, 0.2234056839026259, "前隔板中撑"], [2, 1.8, 0.4271882195239002, "前环斜撑补杆"], [3, 1.8, 0.3583294573433783, "前隔板上撑"], [3, 1.25, 0.39648455203198013, "前隔板斜撑"], [3, 1.25, 0.4392038251199549, "前隔板斜撑"], [3, 1.8, 0.39063281992172644, "前隔板上撑"], [3, 1.25, 0.7057619995437555, "前隔板下撑"], [2, null, 0.7524144884968657, "侧防撞上杆"], [2, 1.25, 0.442, "侧防撞下杆"], [2, 1.25, 0.315220557705236, "侧防撞下杆"], [3, 1.25, 0.5371724699758915, "主撑底部上支撑"], [3, 1.25, 0.5978160252117704, "主撑底部下支撑"], [3, 1.25, 0.535723809439155, "后底架"], [2, 1.8, 0.9872691471934085, "主环斜撑"], [3, 1.25, 0.29999999999999993, "后部三角支撑"], [3, 1.25, 0.3673472471654034, "后部三角支撑"], [3, 1.25, 0.212, "后部立杆"], [3, 1.25, 0.29999999999999993, "后底架"], [3, 1.8, 0.212, "后部立杆"], [2, 1.8, 0.5217007403675022, "侧防撞斜杆"], [2, 1.8, 0.4559144656621459, "侧防撞斜杆"]];
+
+const layoutEngine=(()=>{
+const $=s=>document.querySelector(s),rad=a=>a*Math.PI/180,f=(v,d=2)=>v.toFixed(d),mm=x=>f(x)+' mm';
+const fields={
+ view:['转向观察角 °',18,-35,35],hx:['髋点 x',-100,-160,-40],hy:['髋点高度',180,145,250],angle:['躯干后倾 °',35,20,48,.1],beta:['肩至头后倾 °',0,-8,12,.5],rest:['头枕前表面 x',375,200,540],
+ ax:['前环顶 x',-440,-520,-350],ay:['前环顶高',568.4,480,740,.1],bx:['主环顶 x',310,260,395],by:['主环顶高',1178.4,1050,1300,.1],cx:['后撑底 x',840,710,1000],cy:['后撑底高',337.7,260,440,.1],
+ drop:['主撑连接点下移',14.87,0,210,.01],fd:['前撑连接点下移',15.05,0,90,.01],lean:['前环上段后倾 °',0,0,24],wheel:['方向盘最高点',540,450,660],
+ px:['未踩后端面 x',-1020,-1060,-970],py:['踏面下缘高',120,70,300],travel:['至最前包络总偏移',80,35,110],wall:['前隔板后表面 x',-1127.3,-1160,-1110,.1],hard:['不可挤压件后表面 x',-1135,-1180,-1080],
+ depth:['下降量（起点高出 100）',100,0,150],slide:['开口板向后移（负为前移）',0,-50,80],gap:['局部可用宽度',530,480,580],
+ push:['前推距离',600,0,840],raise:['板中心向上移',0,-50,50],width:['局部通道宽度',342,310,390],column:['柱轴下缘距板初始中心',140,110,200],
+ id:['杆号 M',19,1,59],D:['试选外径',25.4,25,36,.1],t:['试选壁厚',1.25,1,3,.05]
+};
+let step=0;
+const q=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v[1]]));
+const stages=[
+ ['定位','先找到保护车手的结构','把管中心当成外表面，会从第一步就把净距算错。先认识车架，再布置人体，最后才选管。','view','CAD 派生 · 59 根中心线','取车头在左、x 向后增大，竖直向上为正。前隔板 M10/11/13/14，前环 M01、主环 M23，前撑 M08/09、后撑 M33/52。后撑底分别由 M25/26、M49/50 回接。T 4.21.2 要求前隔板每侧至少有上、下和三角支撑。两处上侧连接点经过教学调整，中心线不能证明焊缝和实际外轮廓。'],
+ ['人体','坐得下，头盔也可能越线','把肩圆放在靠背上再找头部。后倾会降低头部，也会把它推向后撑和头枕。先试 35° 与 40°。固定默认几何和肩至头角度，再比较 39.2° 与 39.3°，观察前线何时跨过 50。这个临界角只适用于本例。','angle hx hy beta rest','图 2.7 · T 4.10.6','座椅最后、踏板最前。髋圆与肩圆直径 200，头圆直径 300。圆心按 490、280 两段刚性长度相接，角度从竖直向后量。座底与靠背画为随动相切参考，实际接触仍需用座椅轮廓验证。头枕按竖直平面简化，水平间隙须在 0 到 25.4。还要检查所有正常就座并系带车手的真实盔形。'],
+ ['净空','前线够了，后线仍可能碰盔','调主环会同时移动两条线。先观察标出的最短方向，再试后线不足反例。','angle beta ax ay bx by cx cy','图 2.6a · T 4.10.5','A 前环顶、B 主环顶、C 后撑底。输入代表独立的外轮廓定位点，初值按假设外径 25.4，把环顶中线 555.7 / 1165.7 各加 12.7 得 568.4 / 1178.4，C 取近似点。没有实测偏置。对每条线，令 v=终点−起点，w=头心−起点。两线按法向量最短距离，不能量竖直高度。净空=(vᵧwₓ−vₓwᵧ)/|v|−150；负值表示越界。垂足比例 v·w/|v|² 超出 0 到 1 时另列线段最近距，保留端点复核。两条线各至少 50。前置主撑另核头盔后缘与主环后平面，不能套用本模型。'],
+ ['斜撑','抬高环顶后，重新看撑杆角度','安装点低于环顶太多，或夹角过小，都要回到节点布置。前环后倾超过 10° 还要补撑。','drop fd lean wheel by cx','图 2.8 · T 4.11–4.14','侧视主环在本练习固定竖直，夹角从主环向下方向量至连接点到后撑底的直线。初始下移量借用教学中心线高差，在外顶点模型中独立试设，不能代替实测。T 4.13.4 主撑下移不超过 160，夹角至少 30°。T 4.13.7 每侧底端至少两构件回接。T 4.14.4 前撑下移不超过 50；T 4.14.5 后倾超过 10° 要增加后方支撑。T 4.12.6 上段倾角不超过 20°。两侧直撑、连接及材料另查。T 4.12.4–5 方向盘各转角最高点严格低于前环顶，前环后端至方向盘前端水平距不超过 250，后者须实测。'],
+ ['踏板','够得着踏板，不代表踩到底有空间','未踩时从髋心量 R915。踩到底另从运动包络量 25。改变踏板位置，同时观察两项余量。','px py hx hy travel wall hard','图 2.7 · T 4.20.2 / 4.22.3','最前调整时，将未踩最后端面简化为竖直 120 mm 线段。髋点投影截到段内，勾股求到最近点的直线距离，不能只读 x 差。最大运动包络最前 x=后端面 x−总偏移（含厚度和行程）。假设障碍与踏板在同一高度和横向区域，分别查防侵平板后面、所有前隔板结构和不可挤压件。此处前隔板前表面与防侵板后面重合，假定管深 25.4。未踩接触时脚底还须在前隔板前平面之后。实际需扫过所有调节位置与行程。'],
+ ['开口','最大宽度够，途中仍会卡住','水平放板，竖直下放。沿车长移动，让最宽处避开局部收窄。','depth slide gap','图 2.13 · T 5.1.1–2','俯视，左为车头。长 600，前宽 400，距后端 100 处宽 550，后宽 350。允许前后移动。桁架车下放到上侧防撞杆最低点下方 25。演示从其上方 100 出发。未移动时收窄站在距板前端 500 处，后移 80 后该站板宽为 400 + 150 × 420 / 500 = 526，通宽 530 时每侧余 2，收窄站自下放 80 起生效。方向盘、座椅和防护包裹可按条款拆。实际检查转向柱不拆，绕轴而非支架检查。换挡机构除随方向盘一体拆下外须保留，防火墙不可移除或移动。'],
+ ['前舱','开口过得去，腿部通道还要另查','竖立检测板从转向柱最后部分后方沿车长推进，可上下移动。上一阶段的踏板位置决定终点。','push raise width column px','图 2.14 · T 5.2.1–5','正视，外形 350 × 350，四角 50 倒角，上下 R50 缺口，板厚不超过 7。50 宽中心带可按条文为转向柱留槽，本例保留未另开槽的原形，以中心窄障碍演示。自 x=−200 前推，假定收窄从 400 起连续存在。终点为最前调整、未踩踏板后端面之后 100。座椅保留；只拆方向盘和符合 T 6.8 且车手在内可徒手轻松拆的腿部包裹。两种检测都须复核完整扫掠体。'],
+ ['管材','同一种管，换个用途就可能不合适','先定位杆件，再看记录与试选的差异。换杆号时试选尺寸保持不变，只比较用途。原模型数据不随试选改变。','id D t view','表 2.1 / 2.4 · T 4.4','按教学角色查基准圆钢管，A=π(D²−d²)/4，I=π(D⁴−d⁴)/64，d=D−2t。质量按采样中心线长及 7850 kg/m³ 估计。25.4×1.6 的 I=8508.815，距第二行整数 8509 差约 0.185。表 2.4 列基准试样，T 4.4.2 允许尺寸公差，保留边界复核，不四舍五入认证。M19/22/47/48 记录 1.25，假设外径 25.4 时 A=94.837、I=6932.394，均低于第二行。M10/12/13/14/39/46 共 6 根厚度未知，M24 用途待定。上侧杆弯曲或分段时需另查第 4 行等适用条件。需另查实测、材料、焊接与 SES。'],
+ ['验收','带着未解决的问题回到设计','逐项返回调整。即使所有教学筛查都满足，也要用实车数据补齐证据。','','复核清单 · 2026 中国赛最终版','依据 2026 中国大学生方程式系列赛事规则最终版，PDF 第 29、32、35–40、52–54 页。只处理有人驾驶桁架示例，不沿用无人车例外。交付时另附实际外轮廓测点、车手佩戴装备姿态、两侧连接图、各踏板全行程包络、两板扫掠录像与实测材料记录。']
+];
+function distance(a,b,p){
+ const x=b[0]-a[0],y=b[1]-a[1],u=p[0]-a[0],v=p[1]-a[1],l=Math.hypot(x,y),k=(x*u+y*v)/l**2,t=Math.max(0,Math.min(1,k));
+ return {gap:(y*u-x*v)/l-150,k,foot:[a[0]+x*t,a[1]+y*t],segment:Math.hypot(u-x*t,v-y*t)-150};
+}
+function solve(){
+ const {hx,hy,angle,beta,rest,ax,ay,bx,by,cx,cy,drop,fd,lean,wheel,px,py,travel,wall,hard,slide,depth,gap,push,raise,width,column,id,D,t}=q;
+ const advance=([x,y],l,a)=>[x+l*Math.sin(rad(a)),y+l*Math.cos(rad(a))];
+ const H=[hx,hy],S=advance(H,490,angle),P=advance(S,280,beta),A=[ax,ay],B=[bx,by],C=[cx,cy];
+ const front=distance(A,B,P),rear=distance(B,C,P),pad=rest-P[0]-150;
+ const J=[bx,by-drop],K=[ax-fd*Math.tan(rad(lean)),ay-fd],arc=Math.atan2(cx-bx,J[1]-cy)*180/Math.PI;
+ const near=Math.max(py,Math.min(py+120,hy)),radius=Math.hypot(px-hx,near-hy),tip=px-travel,clear=[tip-wall+25.4,tip-wall,tip-hard],end=px+100;
+ const section=500-slide,span=section<=500?400+.3*section:550-2*(section-500),side=(gap-span)/2;
+ const stop=-200-end,roof=column-raise-125;
+ const row=parts[id-1],limit=[[25,2,173,11320],[25,1.2,114,8509],[25,1.2,91,6695]][row[0]-1];
+ const d=D-2*t,area=Math.PI*t*(D-t),I=Math.PI*(D**4-d**4)/64,mass=area*row[2]*.00785;
+ const edge=row[0]===2&&D===25.4&&t===1.6;
+ const mat=!limit?'用途待定':edge?'精度边界':limit.some((v,i)=>[D,t,area,I][i]<v)?'低于名义值':'名义四项满足';
+ const valid=x=>x.gap>=50&&x.k>=0&&x.k<=1;
+ const checks=[
+ ['髋肩头模板',pad>=0&&pad<=25.4,'头枕间距越界，重定头枕或坐姿。'],
+ ['双线保护',valid(front)&&valid(rear),'净距不足或垂足越界，回查坐姿与保护线。'],
+ ['环与斜撑',drop<=160&&fd<=50&&arc>=30&&lean<=10&&wheel<ay,'检查安装点、角度、附加支撑与方向盘。'],
+ ['踏板两基准',radius>=915&&Math.min(...clear)>=25,'同时调整踏板包络与障碍，别只移动座椅。'],
+ ['水平板',depth>=125&&side>0,'避开收窄处并完成下放。'],
+ ['竖直板',push>=stop&&width>350&&roof>0,'检查侧壁、顶部障碍和推进终点。'],
+ ['所选杆件',mat==='名义四项满足',mat+'，核实用途与公差。']
+ ];
+ return {H,S,P,A,B,C,J,K,front,rear,pad,arc,near,radius,tip,clear,end,span,side,stop,roof,row,limit,area,I,mass,mat,checks};
+}
+
+return {fields, stages, evaluate(p){Object.assign(q,p);return solve()},meta:{units:'mm, °, mm², mm⁴, m（采样长）, kg',status:'仅当前参数，非连续扫掠记录，非认证'}};})();
+const wheelEngine=(()=>{
+// Lengths in mm. For the local plan view x is forward and y is leftward.
+const fields={
+ L:['轴距 L',1525,1450,1850,5],tf:['前轮距 tf',1200,850,1500,5],tr:['后轮距 tr',890,850,1500,5],
+ rim:['轮辋直径',203.2,180,310,.1],travel:['载人跳动行程',50,30,75],height:['载人静态最小离地',30,15,60],
+ M:['指定后轴侧倾力矩 N·m',360,0,720,5],R:['后轴中点目标半径 R',3000,2000,6000,25],
+ lock:['单轮对称查验角上限 °',40,15,50],a:['左前轮当前角 °',0,-50,50],rail:['安装座外侧距中线',390,300,550],station:['安装座纵向 x（前为正）',-110,-400,400,5]
+};
+const q=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v[1]]));
+const rad=a=>a*Math.PI/180,deg=a=>a*180/Math.PI;
+const eps=1e-8;
+function turn({L,tf,tr,R}){
+ const i=R-tf/2,o=R+tf/2;
+ return {inner:deg(Math.atan2(L,i)),outer:deg(Math.atan2(L,o)),paths:[Math.hypot(L,i),Math.hypot(L,o),R-tr/2,R+tr/2]};
+}
+// SAT. Each row represents A + B cos(u) + C sin(u) >= 0, u=|steer|.
+// First two rows use fixed axes. Last four cover both signs of tire-local axes.
+function axes({tf,station:x,rail},dir){
+ const y=rail-12.5-tf/2;
+ const rows=[[40-Math.abs(x),225,100],[12.5-Math.abs(y),100,225]];
+ for(const k of [-1,1])rows.push([225,40+k*x,12.5+k*y*dir],[100,12.5+k*y,40-k*x*dir]);
+ return rows;
+}
+function slack(rows,u){
+ return Math.min(...rows.map(([A,B,C])=>A+B*Math.cos(u)+C*Math.sin(u)));
+}
+function contact(g){return g < -eps?'分离':g>eps?'投影重叠':'边界接触'}
+// All potential separating-axis sign changes, including isolated tangencies.
+function sweep(p,dir){
+ const rows=axes(p,dir),end=rad(p.lock),cuts=[0,end];
+ for(const [A,B,C] of rows){
+  const r=Math.hypot(B,C);
+  if(!r||Math.abs(A)>r+eps)continue;
+  const t=Math.atan2(C,B),d=Math.acos(Math.max(-1,Math.min(1,-A/r)));
+  for(const a of [t-d,t+d])for(const shift of [-2*Math.PI,0,2*Math.PI]){
+   const u=a+shift;
+   if(u>0&&u<end)cuts.push(u);
+  }
+ }
+ cuts.sort((a,b)=>a-b);
+ const intervals=[];
+ let first=null;
+ for(const [j,u] of cuts.entries()){
+  if(first===null&&slack(rows,u)>=-eps)first=dir*deg(u);
+  if(j&&slack(rows,(cuts[j-1]+u)/2)>eps){
+   const a=dir*deg(cuts[j-1]),b=dir*deg(u),last=intervals.at(-1);
+   if(last&&Math.abs(last[1]-a)<eps)last[1]=b;
+   else intervals.push([a,b]);
+  }
+ }
+ return {first,overlap:intervals.length>0,intervals};
+}
+function solve(p=q){
+ const {tf,tr,L,R,M,a,station,rail,lock,rim,travel,height}=p;
+ const c=Math.cos(rad(a)),s=Math.abs(Math.sin(rad(a))),shift=1000*M/tr;
+ const gap=tf/2-rail-225*s-100*c,limit=tf/2-225*Math.sin(rad(lock))-100*Math.cos(rad(lock));
+ const ratio=Math.min(tf,tr)/Math.max(tf,tr),margin=Math.min(tf,tr)-.75*Math.max(tf,tr);
+ const fixed=Math.min(340-Math.abs(station),112.5-Math.abs(rail-12.5-tf/2));
+ const sat=slack(axes(p,a<0?-1:1),rad(Math.abs(a)));
+ const left=sweep(p,1),right=sweep(p,-1),steer=turn(p),minR=tf/2+L/Math.tan(rad(lock));
+ const checks=[
+  ['轴距与轮距',L>=1525&&margin>=0,0,'检查轴距和较小轮距，修改前轮距后重算转角。'],
+  ['轮辋、跳动、离地',rim>=203.2&&travel>=50&&height>=30,0,'核对轮辋直径、载人行程和静态最低点。'],
+  ['直行排除区 · 单座',fixed<0,0,'安装座触及排除区，先移出直行边界。'],
+  ['目标弯半径',R+eps>=minR,2,'增大限位角或接受更大半径，再核对扫掠。'],
+  ['左右扫掠 · 单座',left.first===null&&right.first===null,3,'内收或前后移动安装座，也可收紧限位后再查转弯。']
+ ];
+ return {ratio,margin,shift,inside:1000-shift,outside:1000+shift,difference:2*shift,...steer,minR,gap,limit,staticZone:contact(fixed),current:contact(sat),left,right,checks};
+}
+
+const stages=[
+ ['基准','先画车轮，再留前舱空间','前轮距 1200、后轮距 890，看起来只差一点。先把后轮距增至 900，再确认安装座有没有侵入直行排除区。','L tf tr rim travel height','图 2.1 重绘 · T 2.1.2 / 2.3.1 / 2.4.1 / 2.6.1',
+ '直行时量前后轴线在地面的投影间距。轮距量同轴左右车轮中心线间距，不能量外缘。轴距至少 1525，较小轮距至少为较大轮距的 75%。仍须结合重心验证侧翻稳定性。侧视从干胎前后最外缘各外扩 75 并竖直延伸，俯视仅在胎内外侧面之间，前后轮都要检查。车轮侧面和从正上方看的上半部（上 180°）须无遮挡，空套另查 T 9。轮辋直径至少 203.2，与本例轮胎外径 450 分开。T 3.1.1 载人跳动行程至少 50，不等于上下各 50。T 3.2.1 载人时轮胎外所有部件静态最小离地至少 30，主动悬架取最低位置。跳动和离地分别输入，不互相抵扣。'],
+ ['载荷','轮距变窄，哪一侧卸载更多？','保持同一根后轴的力矩和总轴荷不变。比较 900 和 1200，观察内轮卸掉多少，再看两轮相差多少。','tr M','受控对照 · 后轴自由体',
+ '教学假设为左右初始各 1000 N，指定后轴承担的侧倾力矩 M。外轮增加 Δ，内轮等量减少，力偶臂为整条轮距 t。Δ = 1000 M / t（M 用 N·m，t 用 mm），外减内 = 2Δ。给定正力矩时，窄轴转移更多。真实前后轴力矩分配还与重心、侧倾中心、弹簧、防倾杆、车架与悬架刚度等有关。轮胎对垂向载荷的响应也非线性。不能据此断言哪一轴先滑，或把相同的 M 同时当作两轴实际分担值。'],
+ ['转弯','够得着弯心，代价是多少转角？','从后轴中点量目标半径。缩小半径、加长轴距或加宽前轮距，看看内轮还转不转得到。','R L tf tr lock','低速无侧滑 · Ackermann 几何',
+ '固定前轮转向、后轮无转角。各车轮轴线延长后交于瞬心。tan δ内 = L/(R−tf/2)，tan δ外 = L/(R+tf/2)。轴距增长使两角都增大。前轮距增大令内轮更靠近瞬心、外轮更远，角差增大。后轮距只改变这里的后轮路径。前轮路径半径为 √(L²+(R∓tf/2)²)，后轮为 R∓tr/2。限位对应最小后轴中点半径 tf/2 + L/tan δ限。指车轮角，不是方向盘角。图示目标轨迹不受限位截断，超限时不能按该轨迹行驶。忽略轮胎滑角、侧向力和变形，不能推断赛车最佳转向特性。'],
+ ['扫掠','直行没碰，打到底会不会顶住？','先试 30°、40°，再把安装座移到 x=0。横向余量相同，为什么两次平面结果不同？检查左右全过程后再定前舱宽度。','a lock rail station tf','左前轮局部俯视 · T 3.3.3',
+ '左前轮中心 (0,tf/2)，x 朝车前，y 朝车左。假设绕轮心原地转动，长 450、宽 200。横向余量 = tf/2 − 225|sin δ| − 100|cos δ| − 安装座外侧 y。前轮距每增加 20，同角度单侧多出 10，但同半径所需内轮角也增大，还要回查轮距比。外侧管若左右各内收 25，前舱可用外宽就少 50，须重查踏板和图 2.14 检测板。正值说明横向分开，负值还要查纵向与高度。仅放置一个长 80、宽 25 的假设悬架安装座，外侧 y 也用作前舱外侧管布置基准。沿两矩形各自的长、短轴投影，任一轴分离即平面分离。左右分别求投影边界的三角方程根，检查端点和根间区间；底纹按 1° 示意。试“两端漏检”，再看 25°。直行和 45° 均分离仍可能在途中干涉。对称扫到 ±限位角是保守单轮练习，实际内外角不同。平面重叠不等于真实碰撞。有效限位须防止机构反转，避免轮辋及轮胎接触悬架、车身和车架，静止能左右打到底。不能以限制转角代替机构校核。'],
+ ['复核','把尺寸交给车架和悬架组','先复查未解决项。导出当前假设、计算结果和待实测清单，再决定哪些安装点可以进入三维校核。','','2026 FSC 最终版 · PDF 23–25',
+ '规则依据为《2026 中国大学生方程式系列赛事规则》最终版，PDF 23–25 页（印刷页 17–19）。图 2.1 为直行外露要求。几何与载荷练习为教学推导，参数为合成算例。这里只检查左前一个安装座，不代表其他结构、整车稳定性或车检结论。']
+];
+const pending=[
+ '直行测量前后轴投影、左右轮中心、轮辋与干胎实物外形，查四轮上方及侧向无遮挡、排除区和空套。',
+ '实测四轮静载、重心及侧倾中心，核对弹簧、防倾杆、悬架刚度与轮胎数据，另验侧翻稳定性。',
+ '取得上下臂硬点、转向节与主销轴线、齿条及拉杆位置，检查前束、外倾、主销偏距、轮跳转向与机构反转。',
+ '输入真实胎面、轮辋、前舱管外表面、安装座和车身三维形状，左右全锁叠加跳动、回弹与变形，记录最小间隙、角度和工况。',
+ '载人量跳动和非轮胎部件最低离地，静止左右打到底，确认机械限位先起效且无接触。核对安装点载荷路径、强度和可检查性。'
+];
+const demos=[
+ [['后 890',{tf:1200,tr:890}],['后 900',{tf:1200,tr:900}],['轴距不足',{L:1500}],['轴距下限',{L:1525}]],
+ [['窄轴 900',{tr:900,M:360}],['宽轴 1200',{tr:1200,M:360}]],
+ [['3 m 弯',{R:3000,L:1525,tf:1200}],['缩到 2.5 m',{R:2500}],['前轮距加宽',{tf:1350}]],
+ [['直行',{a:0}],['30°',{a:30,lock:40}],['40°',{a:40,lock:40}],['座移至 x=0',{station:0}],['恢复 x=−110',{station:-110}],['内收到 365',{rail:365}],['限到 30°',{lock:30}],['两端漏检',{tf:1200,station:-200,rail:415,a:45,lock:45}],['看 25°',{a:25,lock:45}],['恢复基准',{tf:1200,station:-110,rail:390,a:0,lock:40}]],[]];
+
+return {fields, stages, evaluate(p){Object.assign(q,p);return solve()},meta:{units:'mm / ° / N / N·m',pathsOrder:'内前、外前、内后、外后',pending:pending.map(item=>({item,status:'待实测',evidence:''}))}};})();
+
+const $=s=>document.querySelector(s),fmt=(n,d=2)=>n.toFixed(d),mid=i=>'M'+String(i+1).padStart(2,'0');
+const schema='FormulaLab/41.1',codes={layout:'FormulaLab v39 教学预筛',wheel:'FormulaLab v40 · 教学预筛，非实车认证'};
+const definitions={
+ D:['实测外径 mm',1,200],t:['实测壁厚 mm',.05,30],lot:['炉批号'],cert:['材质证明编号'],measure:['量具及测点记录号'],
+ drawing:['加工图号及版次'],datum:['工装基准代号'],endA:['A 端修切图号'],endB:['B 端修切图号'],cut:['实测切长 mm',1,10000],fit:['试装间隙记录号'],fixture:['脱胎硬点复测号'],point:['图纸检验尺寸代号'],target:['图纸基准距 mm',.01,10000],tol:['对称公差 ± mm',.001,100],actual:['脱胎基准距 mm',0,10000],
+ E:['材料 E · GPa',1,400],Y:['材料 Sy · MPa',1,3000],U:['材料 Su · MPa',1,3000],WY:['焊点 Sy · MPa',1,3000],WU:['焊点 Su · MPa',1,3000],weld:['焊点性能依据号'],process:['焊接工艺及批次号'],
+ route:['核查路径','基准钢管','替代钢管物测'],base:['本组基准件数',0,999],alt:['本组替代件数',0,999],specimen:['样件与接头对照表号'],curve:['全套失效曲线记录号'],report:['SES 或 SRCF 试验记录号'],
+ ses:['SES 版次号'],model:['SE3D 版次号'],inspection:['尺寸偏差处置记录号']
+};
+const required=Object.keys(definitions).filter(k=>!['base','alt','specimen','curve','report','inspection'].includes(k));
+const group=['base','alt','specimen','curve','report'];
+const state={layout:null,wheel:null,records:{}};
+let selected=0,step=0;
+const current=()=>state.records[mid(selected)]||{};
+const bounds=[[25,2,173,11320],[25,1.2,114,8509],[25,1.2,91,6695]];
+function section(D,t){
+ const d=D-2*t;
+ return [D,t,Math.PI*t*(D-t),Math.PI*(D**4-d**4)/64];
+}
+function rating(i,r){
+ const [row,recorded]=parts[i],limit=bounds[row-1],v=r.D&&r.t?section(r.D,r.t):null;
+ const needsH=r.route==='替代钢管物测',missing=[...required,...(needsH?group:[])].filter(k=>r[k]==null);
+ const flags=[];
+ const delta=r.actual!=null&&r.target!=null?r.actual-r.target:null;
+ const outside=delta!=null&&r.tol!=null&&Math.abs(delta)>r.tol+1e-9;
+ if(outside)flags.push('脱胎尺寸超出图纸公差，隔离复测');
+ if(!limit)flags.push('用途未定');
+ if(r.D!=null&&r.D<25&&r.route==='基准钢管')flags.push('复核基准管外径');
+ if(row===2&&recorded===1.25&&!r.inspection)flags.push('模型 1.25 与第二行差异待解释');
+ if(v&&!needsH&&limit&&v.some((x,j)=>x<limit[j]))flags.push(row===2&&r.D===25.4&&r.t===1.6?'I 取整边界，查公差与表 2.4':'低于基准名义值，复核用途、公差或替代路径');
+ if(needsH&&((r.base??2)<2||(r.alt??2)<2))flags.push('本组每类至少两件');
+ if(needsH&&r.t!=null&&limit&&r.t<(row===1?1.6:.9))flags.push('复核表 2.3 最小壁厚');
+ if(!needsH&&group.some(k=>r[k]!=null))flags.push('已有试验字段，确认路径');
+ const status=flags.length?'需复核':!Object.keys(r).length?'教学':missing.length?'待实测':'资料齐全';
+ return {status,flags,missing,v,delta,outside};
+}
+function check(ok){if(!ok)throw Error('格式、范围或数据一致性检查未通过')}
+const object=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+function keys(o,allowed){check(object(o)&&Object.keys(o).length===allowed.length&&allowed.every(k=>Object.hasOwn(o,k)))}
+function same(a,b){
+ if(a===b)return true;
+ if(typeof b==='number')return Number.isFinite(a)&&Math.abs(a-b)<1e-7;
+ if(!a||!b||typeof b!=='object'||typeof a!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ return Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>Object.hasOwn(a,k)&&same(a[k],b[k]));
+}
+function validateRecord(r){
+ check(object(r));
+ for(const [k,v] of Object.entries(r)){
+  check(Object.hasOwn(definitions,k));
+  const [,lo,hi]=definitions[k];
+  if(k==='route')check(v===lo||v===hi);
+  else if(lo!=null)check(Number.isFinite(v)&&v>=lo&&v<=hi&&(!['base','alt'].includes(k)||Number.isInteger(v)));
+  else check(typeof v==='string'&&/^[A-Za-z0-9\u3400-\u9fff][A-Za-z0-9\u3400-\u9fff ._()（）-]{0,47}$/u.test(v)&&!v.includes('..'));
+ }
+ check(!(r.D&&r.t&&r.D<=2*r.t)&&!(r.Y>r.U)&&!(r.WY>r.WU));
+}
+function upstream(name,inputs){
+ const engine=name==='layout'?layoutEngine:wheelEngine;
+ keys(inputs,Object.keys(engine.fields));
+ for(const [k,v] of Object.entries(inputs)){
+  const [,,lo,hi,inc=1]=engine.fields[k],n=(v-lo)/inc;
+  check(Number.isFinite(v)&&v>=lo&&v<=hi&&Math.abs(n-Math.round(n))<1e-6);
+ }
+ if(name==='wheel')check(Math.abs(inputs.a)<=inputs.lock);
+ return engine.evaluate(inputs);
+}
+function decode(raw){
+ const d=JSON.parse(raw);
+ check(object(d));
+ if(d.schema===schema){
+  keys(d,['schema','selected','layout','wheel','records']);
+  check(Number.isInteger(d.selected)&&d.selected>=0&&d.selected<59&&object(d.records));
+  for(const name of ['layout','wheel'])if(d[name]!=null)upstream(name,d[name]);
+  for(const [id,r] of Object.entries(d.records)){
+   check(/^M(0[1-9]|[1-4][0-9]|5[0-9])$/.test(id));validateRecord(r);
+  }
+  return {name:'all',d};
+ }
+ const name=Object.keys(codes).find(k=>d.version===codes[k]);check(name);
+ const eng=name==='layout'?layoutEngine:wheelEngine;
+ const result=upstream(name,d.inputs);
+ const expected={version:codes[name],inputs:d.inputs,labels:Object.fromEntries(Object.entries(eng.fields).map(([k,v])=>[k,v[0]])),result,basis:eng.stages.map(s=>[s[4],s[5]]),...eng.meta};
+ check(same(d,expected));
+ return {name,d:d.inputs};
+}
+function csv(){
+ const table=[['杆号','教学角色','教学用途行','记录厚度 mm','教学壁厚 mm','采样长 mm 非切长','弦长 mm','资料状态','复核原因','缺项',...Object.values(definitions).map(v=>v[0]),'v39 试选 D×t','v40 安装座 x / y / 限角']];
+ rows.forEach(([l,c,t],i)=>{
+  const r=state.records[mid(i)]||{},{status,flags,missing}=rating(i,r),[row,m,_,role]=parts[i],a=state.layout,b=state.wheel;
+  table.push([mid(i),role,row,m,t,fmt(l),fmt(c),status,flags.join('、'),missing.map(k=>definitions[k][0]).join('、'),...Object.keys(definitions).map(k=>r[k]),a?.id===i+1?a.D+'×'+a.t:'',b?'x '+b.station+' / '+b.rail+' / '+b.lock:'']);
+ });
+ return '\ufeff'+table.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+}
+
+const studyLabs={};
+const brakeCues=[[0.14,46.58,1,10,"计算表入口","核对车速与下压力曲线。机器转录的“自动”按表格恢复为制动。",[0,10,30]],[46.58,83.42,11,26,"先定设计点","50 km/h、700 N、1.5 g 是讲者示例，不能作为车检阈值。",[60,65]],[83.78,139.26,27,50,"区分输入来源","黄格需跨组取得，蓝格随选型固定，绿格可调。脚力要按车手实测，700 N 不代表全体。",[90,120]],[139.26,200.54,51,75,"部件与缺项","主缸、卡钳与盘参数分开。机器转录的品牌和液体参数缺证据，不用于选型。",[150,180,200]],[200.54,223.1,76,90,"从目标到轮胎力","m a 给总需求，忽略阻力及转动惯量。画面为 4116 N。",[210]],[223.1,276.46,91,115,"静载分配","取后轴力矩求前轴载荷。刚体近似下前移的是法向载荷分配，质心不必在车体内移动。",[240,270]],[276.46,304.34,116,127,"载荷转移","h 是质心高，a 是减速度大小。ΔF=mah/L，同一增量一加一减。",[300]],[304.34,354.62,128,144,"校核气动假设","口述约 420 N。表内两轴分量约 195 和 231 N。讲者指出按静载比分配仅是简化，应另取气动平衡。",[330,350]],[355.62,403.48,145,166,"前后轴比例","同附着近似下按轴荷分配。画面约 75∶25，转录“1.3比1”与之冲突，弃用。",[360,390,400]],[404.08,460.36,167,200,"分到每个车轮","左右对称时每轴再除二。单轮力乘滚动半径得扭矩，前轮约 314 N·m。",[420,430,450,456]],[460.36,500.08,201,215,"找摩擦环带","CAD 盘边界与摩擦片实际扫过范围要分开。均压模型使用后者。",[470,480]],[500.92,545.76,216,235,"发现量纲陷阱","表中约 42.7 mm 小于有效内半径，先判错，再查直径与半径。",[510,540]],[545.76,626.6,236,276,"修正半径公式","讲者改式后表格约 85.45 mm。以半径代入须乘 2/3。以直径代入才乘 1/3。",[550,560,570,580,590,600,610,620,625]],[626.6,657.56,277,289,"从扭矩反推法向力","用两片同摩擦系数的盘式制动器模型。图中约 4373 N 是前轮单片法向力。",[630,640,650]],[657.72,704.68,290,310,"单侧面积","对置活塞按一侧有效面积求压强，配单片法向力。不可再拿两侧总面积相除。",[660,675,690,705]],[705.2,737.24,311,322,"从管压到推杆","前后管压约 4.45、2.96 MPa，推杆约 1335、888 N。口述整数只作量级。",[720,735]],[737.24,798.86,323,345,"踏板力臂","示意三处铰接与力线。700 N 的三倍小于两主缸推力之和。课程没有完成踏板几何验证。",[750,765,780]],[798.86,816.98,346,352,"收尾与数据边界","讲者说明会清除敏感参数。未取得原工作簿或连续音轨，不能验证隐藏公式。",[800,810,815]]];
+// BV19BuC6BEHE — 演示表复算，力单位 N，面积 mm²，压力 MPa。
+const brakeCourse='BV19BuC6BEHE';
+function solveBrake(a,front,ri,mu,foot,Af=285,Ar=285,lever=3,bias=60){
+  const F=280*a,transfer=F*345/1530;
+  const z=280*9.8+425.31,zf=280*9.8*700.4/1530+transfer+425.31*front/100;
+  const R=2/3*(97.7**3-ri**3)/(97.7**2-ri**2);
+  const wheels=[zf/z,1-zf/z].map((share,i)=>{
+    const T=F*share/2*.2032,N=T*1000/(2*mu*R),P=N/([1013,506][i]*.97);
+    const A=i?Ar:Af,drive=foot*lever*(i?100-bias:bias)/100;
+    const supply=drive*.95/A,torque=supply*[1013,506][i]*.97*2*mu*R/1000;
+    return {T,N,P,push:P*A/.95,drive,supply,torque,delta:torque-T};
+  });
+  const total=wheels[0].push+wheels[1].push;
+  return {F,transfer,zf,zr:z-zf,R,wheels,total,ratio:total/foot,grip:F/z,
+    fixed:Math.max(...wheels.map(w=>lever*w.push/w.drive)),split:100*wheels[0].push/total,reserve:foot*lever-total};
+}
+studyLabs.hydraulic=[[
+  {label:'减速度 m/s²',value:14.7,min:4,max:16,step:.1},
+  {label:'前轴下压力 %',value:45.78,min:20,max:80,step:.01},
+  {label:'有效内半径 mm',value:71.9,min:55,max:90,step:.1},
+  {label:'片盘摩擦系数',value:.42,min:.25,max:.6,step:.01},
+  {label:'脚力 N',value:700,min:300,max:900,step:10},
+  {label:'前主缸面积 mm²',value:285,min:200,max:400,step:5},
+  {label:'后主缸面积 mm²',value:285,min:200,max:400,step:5},
+  {label:'试选踏板比',value:3,min:2,max:5,step:.05},
+  {label:'前推力份额 %',value:60,min:30,max:85,step:.5}
+],(...args)=>{
+  const x=solveBrake(...args),{F,transfer,zf,zr,R,wheels:[f,r],total,ratio,grip,split,reserve}=x;
+  const ring=(r,c,w)=>`<circle cx="83" cy="83" r="${r*.76}" fill="none" stroke-width="${w}" class="${c}"/>`;
+  const graphic=ring((97.7+args[2])/2,'ink',.76*(97.7-args[2]))+ring(R,'hot',3)+
+    `<text x="54" y="88">${R.toFixed(2)}</text><text x="182" y="33">前轴 / 后轴 · N</text>${[zf,zr].map((v,i)=>`<path class="${i?'ink':'hot'}" d="M183 ${51+56*i}h${165*v/(zf+zr)}" stroke-width="10"/><text x="182" y="${79+56*i}">${v.toFixed(1)}</text>`).join('')}`;
+  const values={'总力 N':F,'转移 N':transfer,'前轴 %':100*zf/(zf+zr),'等效半径 mm':R,
+    '前轮 N·m':f.T,'后轮 N·m':r.T,'前单片 N':f.N,'后单片 N':r.N,'需前 MPa':f.P,'需后 MPa':r.P,'需前推杆 N':f.push,'需后推杆 N':r.push,'合计 N':total,
+    '所需胎地 μ':grip,'目标前推 %':split,'固定分配下限':x.fixed,'所需理想比':ratio};
+  const note='推力总余量 '+reserve.toFixed(1)+' N。'+(f.delta<0||r.delta<0?
+    (f.delta<0?'前':'')+(r.delta<0?'后':'')+'路不足。先对齐目标前推份额，再核对踏板比。':'两路静力输出覆盖目标，仍须核分配与抱死顺序。');
+  return [graphic,values,note,x];
+}];
+function brakeRecord(args,x=solveBrake(...args)){
+  return {边界:'固定下压力，教学预筛，未实测',输入:Object.fromEntries(studyLabs.hydraulic[0].map((v,i)=>[v.label,args[i]])),
+      假设:'280 kg，轴距1530，质心高345，后轴至质心700.4，轮半径203.2，摩擦外半径97.7 mm；单侧1013/506 mm²，效率钳0.97、主缸0.95，下压力425.31 N',
+      结果:x,说明:'前后单轮依次。T/torque 需/供 N·m，delta 供−需，P/supply 需/供 MPa，N 单片力，push/drive 需/供推力 N，split 目标前推%，grip 所需胎地μ，fixed 固定分配下限，ratio 理想比，reserve 总推力余量 N',
+      来源:[brakeCourse,'2026 中国赛 T7.1–2',...brakeCues.slice(12).map(v=>v.slice(0,5))],
+      待核:['主缸排量和自由行程','脚力、双路实测管压和轮速','制动器热态与轮胎数据','踏板承载及独立回路'],实测:null};
+}
+
+// Right wheel. Reaction of the upright on an ideal rigid rotating assembly.
+let hubTransfer=null;
+const hubFields=[
+ ['支承跨距 b · mm',60,40,80,1],['外伸 e · mm',30,10,50,1],
+ ['接地半径 R · mm',203.2,150,300,.1],['向右 X · N',0,-3000,3000,50],
+ ['向前 Y · N',0,-3000,3000,'any'],['向上 Z · N',-1000,-3000,3000,'any'],
+ ['左转 δ · °',0,-45,45,1],
+ ['肩距 L · mm',40,39.8,40.2,.01],['叠厚 S · mm',39.9,39.7,40.1,.01],
+ ['L 半公差 · mm',.04,0,.1,.01],['S 半公差 · mm',.06,0,.1,.01]
+];
+const hubSeats=['待定','背对背 O','面对面 X','A 定位 · B 浮动','B 定位 · A 浮动'];
+const hubLocks=['车轮固定待定','单安装螺母','多螺栓'];
+function freshHub(){
+ return {v:hubFields.map(f=>f[1]),seat:0,lock:0,source:null};
+}
+let hubState=freshHub();
+function hubSolve([b,e,R,X,Y,Z,d,L,S,l,s],seat=0){
+ const rad=d*Math.PI/180,c=Math.cos(rad),t=Math.sin(rad);
+ const x=b+e,Fx=c*X+t*Y,Fy=-t*X+c*Y,My=-R*Fx;
+ const By=-x*Fy/b,Bz=(My-x*Z)/b,Ay=-Fy-By,Az=-Z-Bz;
+ const um=Math.round(1000*(L-S)),tol=Math.round(1000*(l+s));
+ return {Fx,Fy,Fz:Z,My,Mx:R*Fy/1000,Ay,Az,By,Bz,FrA:Math.hypot(Ay,Az),FrB:Math.hypot(By,Bz),
+   sumAxial:-Fx,Ax:seat===3?-Fx:seat===4?0:null,Bx:seat===4?-Fx:seat===3?0:null,
+   minGap:(um-tol)/1000,maxGap:(um+tol)/1000};
+}
+const hubFmt=n=>Math.abs(n)<.005?'0':String(+n.toFixed(2));
+function hubDiagram(v,q){
+ const [b,e,R]=v,A=44,B=A+b*2.3,C=B+e*2.3,H=78+R*.36;
+ const {Az,Bz,Fz,Fx}=q,f=hubFmt;
+ const scale=30/Math.max(1,...[Az,Bz,Fz,Fx].map(Math.abs));
+ function arrow(x,y,n,h=false){
+  if(Math.abs(n)<.005)return '';
+  const length=7+Math.abs(n)*scale;
+  return `<path transform="translate(${x} ${y}) rotate(${(h?90:0)+(n<0?180:0)})" d="M0 0V-${length}m-4 6 4-6 4 6" stroke="var(--accent-text)" stroke-width="3" fill="none"/>`;
+ }
+ return `<svg viewBox="0 0 400 252" role="img" aria-label="右轮轴向剖面，支承与接地点有向力，箭头示意">
+ <g text-anchor="middle"><path d="M15 78H${C}V${H}" stroke="currentColor" stroke-width="5" fill="none"/>
+ ${[A,B].map(x=>`<rect x="${x-10}" y="63" width="20" height="30" fill="currentColor" opacity=".3"/>`).join('')}
+ <path d="M${C-15} 33h30V${H}h-30Z" fill="var(--accent-text)" opacity=".14"/>
+ ${arrow(A,78,Az)}${arrow(B,78,Bz)}${arrow(C,H,Fz)}${arrow(C,H,Fx,true)}
+ <text x="68" y="19">A ${f(Az)} N</text><text x="${Math.max(206,B)}" y="19">B ${f(Bz)} N</text>
+ <text x="${(A+B)/2}" y="62">b ${b}</text><text x="${Math.max(B+35,(B+C)/2)}" y="48">e ${e}</text>
+ <text x="61" y="143">z ↑　x →</text><text x="59" y="168">R ${R}</text>
+ <text x="80" y="200">x ${b+e} mm</text>
+ <text x="200" y="243">接地 Fx ${f(Fx)}　Fz ${f(Fz)} N</text></g></svg>`;
+}
+function hubView(){
+ const {v,seat,lock,source}=hubState,q=hubSolve(v,seat),f=hubFmt;
+ const {Fx,Fy,Fz,My,Mx,Ay,Az,By,Bz,FrA,FrB,sumAxial,Ax,Bx,minGap,maxGap}=q;
+ const side=source&&solveBrake(...source.args).wheels[source.i];
+ const alt=hubSolve([80,10,...v.slice(2)],seat);
+ const reference=hubSolve([60,30,...v.slice(2)],seat);
+ const compare=`保持轮心 x = 90 mm、A 不动，B 从 60 移到 80 mm（e 从 30 降到 10）。当前载荷下 A 径向 ${f(reference.FrA)} → ${f(alt.FrA)} N，B 径向 ${f(reference.FrB)} → ${f(alt.FrB)} N。单调 b 滑块会保持 e、同时移动轮心。`;
+ const load=`${hubDiagram(v,q)}
+ <div class="h44table"><b>N</b><b>y</b><b>z</b><b>径向合力</b>
+ <b>A</b><span>${f(Ay)}</span><span>${f(Az)}</span><b>${f(FrA)}</b>
+ <b>B</b><span>${f(By)}</span><span>${f(Bz)}</span><b>${f(FrB)}</b></div>
+ Fy ${f(Fy)} N · 倾覆 My ${f(My/1000)} N·m<br>绕轴 Mx ${f(Mx)} N·m · 轴向合计 ${f(sumAxial)} N
+ <p>${Fz<0?'向下台架题，不能当路面支持力。':Fz===0?'法向为零，不能据此假定可传递胎力。':'若全靠胎地摩擦，至少需 μ '+f(Math.hypot(Fx,Fy)/Fz)+'，须对照胎测。'}
+ ${FrA===FrB?'两排径向等大':(FrA>FrB?'A':'B')+' 排径向更大'}。${Az*Bz<0?'两排竖向反向，检查倾覆与支座刚度。':''}</p>
+ ${side?`<p>制动 #02 · ${source.i?'后':'前'}单轮需 ${f(side.T)}，可供 ${f(side.torque)} N·m。${side.delta<0?'供给不足，当前为目标工况，回查液压。':'仍需核胎力与热态。'}</p>`:''}`;
+ const locate=seat<3?['先标两圈各向哪侧被挡住，未定前保留轴向未知。','作用线向外展开，通常提高抗倾覆刚度。','作用线向内收拢，有效跨距可能缩短。'][seat]+' 需接触角、预载与刚度，不能预设轴向均分。':
+ `仅按理想浮动端轴向自由，Ax ${f(Ax)}、Bx ${f(Bx)} N。定位端须能双向承载，浮动端核热伸长余量与滑移。`;
+ const fit=`剩余 ${f(minGap)} 至 ${f(maxGap)} mm。${minGap<0?(maxGap<0?'全域干涉，无法自由装入。':'存在干涉风险，先改肩距或叠厚。'):minGap===0?'极限刚好接触，无装配余量。':'几何可留隙，再核最大窜动与热态。'}`;
+ const retain=['先确定安装方案，不能判防松。','T2.6.2 单安装螺母须有装置固定螺母，松动后仍能固定车轮。双螺母不满足。','多螺栓不套用单螺母条款。逐个核材料、连接与防松适用性。'][lock];
+ return {load,locate,fit,retain,q,compare,section:hubSection(v,seat,q)};
+}
+function hubSection([b,e,,,,,,L,S],seat,q){
+ const A=130-b,B=130+b,W=B+2*e;
+ const contact=seat===1?1:seat===2?-1:0;
+ const gap=200+q.minGap*200,end=200+q.maxGap*200;
+ return `<svg viewBox="0 0 400 239" role="img" aria-label="有效压力中心与盖板最坏间隙区间">
+ <g stroke="currentColor" fill="none">
+ <path d="M18 95H${W}V42" stroke-width="7"/>
+ <path d="M20 28H260" stroke-width="6" opacity=".4"/>
+ ${[A,B].map((x,i)=>{
+  const shift=contact*(i?-1:1)*18,c=x+shift;
+  return `<path d="M${c-15} 34h30m-30 47h30" stroke-width="7"/>
+  <circle cx="${c}" cy="57" r="16"/>
+  <path d="M${x} 98L${x+shift*1.7} 28" stroke="var(--accent-text)" stroke-dasharray="5 3" stroke-width="3"/>
+  <path d="M${x} 90v12" stroke-width="5"/>`;
+ }).join('')}
+ <path d="M45 182H355M200 164v37"/>
+ <path d="M${gap} 182H${end}" stroke="var(--accent-text)" stroke-width="9"/>
+ <path d="M${gap} 172v20M${end} 172v20" stroke="var(--accent-text)" stroke-width="3"/></g>
+ <g text-anchor="middle" fill="currentColor">
+ <text x="${A}" y="121">A${seat===3?' 定位':seat===4?' 浮动':''}</text>
+ <text x="${B}" y="121">B${seat===4?' 定位':seat===3?' 浮动':''}</text>
+ <text x="${Math.min(340,Math.max(295,W))}" y="27">轮心面</text>
+ <text x="200" y="151">盖板剩余区间 · mm</text>
+ <text x="81" y="221">干涉 −</text><text x="200" y="221">0</text><text x="315" y="221">+ 留隙</text></g></svg>`;
+}
+
+const hubTodo=['补齐载荷谱、转速、厂家型号与额定数据再做寿命校核','交付剖面、公差表、紧固依据与装拆顺序','实装记录压装与预载、紧固扭矩和防松照片，测端跳、窜动，复查满舵与跳动干涉'];
+
+
+function rebuildHub(){
+  const {v,source,seat,lock}=hubState,{q,fit,locate,retain,compare}=hubView();
+  return {版本:'FormulaLab v44 右轮教学预检',输入:Object.fromEntries(hubFields.map(([name],i)=>[name,v[i]])),
+    坐标:'右前上为正，轮轴 x 向外。力 N，Mx N·m，My N·mm，间隙 mm。纯偶矩制动，忽略卡钳附加力。',
+    结果:q,固定轮心对比:compare,制动:source?{车轮:source.i?'后':'前',记录:brakeRecord(source.args)}:null,
+    方案:hubSeats[seat],定位:locate,盖板:fit,固定:hubLocks[lock],保持:retain,
+    依据:'2026 FSC T2.5–2.6、T11.2 (PDF 24/70/71)，原书 §7.5 图7-25、27、29',
+    待核:hubTodo,厂家数据:null,寿命:null,实测:null,车检:null,
+    待填记录:{图纸版次:null,轴颈与座孔_mm:null,肩距_mm:null,厂家装配限值:null,预载与测法:null,紧固条件与扭矩_Nm:null,防松证据:null,端跳测量半径_mm:null,端面圆跳动_mm:null,窜动测量载荷_N:null,轴向窜动_mm:null,满舵跳动最小净距_mm:null}};
+  }
+const suspensionContracts=(()=>{
+// Transverse section, right side. Vectors [outward, up] in mm; math angles CCW.
+const A=[265,155],B0=[550,145],C0=[522,345],W0=[600,225],Q=[330,455];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const mul=(a,k)=>[a[0]*k,a[1]*k],J=a=>[-a[1],a[0]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1], cross=(a,b)=>dot(J(a),b),len=a=>Math.hypot(...a);
+const rotate=(a,t)=>add(mul(a,Math.cos(t)),mul(J(a),Math.sin(t)));
+const rad=Math.PI/180,lower=sub(B0,A),upright=sub(C0,B0),offset=sub(W0,B0);
+function circle(D,B,u,v){
+ const axis=sub(B,D),d=len(axis);
+ if(![...D,...B,u,v].every(Number.isFinite)||Math.min(d,u,v)<=1e-8||d>=u+v-1e-7||d<=Math.abs(u-v)+1e-7)
+  throw Error('两圆无唯一可延续的装配支路，检查分离、内含、相切或同心。');
+ const a=(u*u-v*v+d*d)/(2*d),h=Math.sqrt(u*u-a*a);
+ // Static assembly has positive cross(B-D,C-D); never pick the reflected solution.
+ const C=add(D,mul(add(mul(axis,a),mul(J(axis),h)),1/d));
+ if(!(cross(axis,sub(C,D))>1e-5*u*v))throw Error('机构接近死点，停止计算。');
+ return C;
+}
+function pose(H,f,theta){
+ if(![H,f,theta].every(Number.isFinite)||H<290||H>410||f<.5||f>.85||Math.abs(theta)>12)throw Error('超出示例输入域。');
+ const D=[305,H],u=len(sub(C0,D)),arm=rotate(lower,theta*rad),B=add(A,arm);
+ const C=circle(D,B,u,len(upright)),bc=sub(C,B),dc=sub(C,D);
+ const phi=Math.atan2(cross(upright,bc),dot(upright,bc)),bw=rotate(offset,phi);
+ const W=add(B,bw),P=add(A,mul(arm,f)),strut=sub(Q,P);
+ // Differentiate |C-D|² wrt lower arm angle in radians.
+ const dB=J(arm),omega=-dot(dc,dB)/dot(dc,J(bc)),dW=add(dB,mul(J(bw),omega));
+ const dStroke=dot(strut,mul(dB,f))/len(strut);
+ if(!(dW[1]>1e-6&&bc[1]>0&&dc[0]>0))throw Error('轮跳不再单调或姿态翻转，停止计算。');
+ const ratio=dStroke/dW[1];
+ return {A,B,C,D,W,P,Q,H,f,theta,upperAngle:Math.atan2(cross(sub(C0,D),dc),dot(sub(C0,D),dc))/rad,u,camber:-1-phi/rad,travel:W[1]-W0[1],track:2*(W[0]-W0[0]),
+  spring:len(strut),stroke:len(sub(Q,add(A,mul(lower,f))))-len(strut),ratio,
+  bookMR:Math.abs(ratio)<1e-8?null:1/ratio,gain:-omega/(rad*dW[1])};
+}
+function atTravel(H,f,z){
+ let lo=-12,hi=12;
+ if(!Number.isFinite(z)||z<pose(H,f,lo).travel||z>pose(H,f,hi).travel)throw Error('目标轮跳超出本例连续区间，保留上次有效姿态。');
+ if(z===0)return pose(H,f,0);
+ for(let i=0;i<40;i++){
+  const t=(lo+hi)/2;
+  if(pose(H,f,t).travel<z)lo=t;else hi=t;
+ }
+ const p=pose(H,f,(lo+hi)/2);
+ if(Math.abs(p.travel-z)>1e-6)throw Error('目标未收敛。');
+ return p;
+}
+function sweep(H,f){
+ const rows=[];
+ for(let i=-48;i<=48;i++)rows.push(pose(H,f,i/4));
+ if(rows.some((p,i)=>i&&p.travel<=rows[i-1].travel))throw Error('采样轮跳不单调。');
+ return rows;
+}
+
+// Quasi-static elastic budget. Input distances in mm except effective arm h (m).
+const rollLimits={g:[0,3.2],spring:[25,110],bar:[0,250],track:[850,1500],ratio:[.25,1.3],mass:[35,95]};
+const gravity=9.81,armHeight=.28,unsprung=10;
+function rollDefault(){
+ return {g:1,front:{spring:60,bar:80,track:1200,ratio:pose(350,.68,0).ratio,mass:60},
+ rear:{spring:55,bar:60,track:1150,ratio:.7,mass:65}};
+}
+function rollCheck(k,x){
+ const [lo,hi]=rollLimits[k];
+ if(!Number.isFinite(x)||x<lo||x>hi)throw RangeError('参数无效或超出教学范围：'+k);
+}
+function trialSpring(v){
+ rollCheck('mass',v.mass);rollCheck('ratio',v.ratio);
+ const exact=v.mass*(2*Math.PI*3)**2/(1000*v.ratio**2);
+ return {exact,trial:exact<25||exact>110?null:Math.round(exact)};
+}
+function rollSolve(input){
+ rollCheck('g',input.g);
+ const axes=[input.front,input.rear].map((v,i)=>{
+  for(const k of ['spring','bar','track','ratio','mass'])rollCheck(k,v[k]);
+  const t=v.track/1000,kw=v.spring*v.ratio**2;
+  const springRad=2*1000*kw*(t/2)**2,barRad=v.bar/rad,K=springRad+barRad;
+  return {name:i?'后':'前',t,kw,hz:Math.sqrt(1000*kw/v.mass)/(2*Math.PI),bookMR:1/v.ratio,
+   target3Hz:trialSpring(v),springRad,barRad,K,perDeg:K*rad,staticN:(v.mass+unsprung)*gravity};
+ });
+ const sprung=2*(input.front.mass+input.rear.mass),totalK=axes[0].K+axes[1].K;
+ const unitMoment=sprung*gravity*armHeight,demand=unitMoment*input.g;
+ for(const a of axes){
+  a.share=a.K/totalK;
+  a.limitG=a.staticN*a.t/(unitMoment*a.share);
+ }
+ const limitG=Math.min(...axes.map(a=>a.limitG)),beyond=input.g>limitG+1e-10;
+ const state=beyond?'越界':input.g>=limitG-1e-10?'临界':'接地假设内';
+ const shownG=state==='接地假设内'?input.g:limitG,M=unitMoment*shownG,phi=M/totalK;
+ for(const a of axes){
+  a.M=a.K*phi;
+  a.transfer=a.M/a.t;
+  a.inner=Math.abs(a.staticN-a.transfer)<1e-8?0:a.staticN-a.transfer;
+  if(a.inner<0)throw Error('内轮已卸载，停止计算');
+  a.outer=a.staticN+a.transfer;
+  a.difference=2*a.transfer;
+  a.wheelMM=1000*a.t*phi/2;
+  a.springMM=a.wheelMM/a.bookMR;
+ }
+ const ratio=Math.min(input.front.track,input.rear.track)/Math.max(input.front.track,input.rear.track);
+ const budget={shownG,M,phi,deg:phi/rad,axes,forceResidual:axes.reduce((s,a)=>s+a.inner+a.outer-2*a.staticN,0),
+  momentResidual:axes.reduce((s,a)=>s+(a.outer-a.inner)*a.t/2,0)-M};
+ return {sprung,totalK,demand,limitG,state,ratio,trackOK:ratio>=.75,
+  first:axes.filter(a=>Math.abs(a.limitG-limitG)<1e-9).map(a=>a.name).join('、'),
+  actualCase:beyond?null:budget,boundary:beyond?budget:null};
+}
+
+
+const names={A:'下内轴',D:'上内轴',B:'下球心',C:'上球心',W:'轮心',P:'弹簧下眼',Q:'弹簧上眼'};
+
+function hard(current,rows){
+ const {H,f}=current;
+ return {版本:'FormulaLab v45 · 右轮前视教学投影，非制造坐标',坐标:'[x,z] mm，静态地面中线原点，车外和上方正。转角相对静态逆时针正，外倾顶向外正。',
+  定义:names,字段:'H 上内点高度，f 下眼沿 AB 比例，theta 下臂转角 °，upperAngle 上臂转角 °，u 上臂投影长 mm，camber 外倾 °，travel 轮跳 mm，track 镜像轮距变化 mm，spring 眼距 mm，stroke 压缩 mm，ratio 压缩/轮跳局部导数，bookMR 本例倒数，gain °/mm',
+  静态:pose(H,f,0),当前:current,原方案同轮跳:atTravel(350,.68,current.travel),练习目标:{外倾度:-2,上跳25:atTravel(H,f,25)},
+  支路:'cross(B-D,C-D)>0，D 移动重定上臂长；AB 相对静态 ±12°，0.25° 采样。',窗口两端:[rows[0],rows.at(-1)],
+  依据:'原书 PDF 145/148–149/153，2026 FSC PDF25 T3.1.1–2 T3.3.3。目标和尺寸是假设。',
+  待核:{轮胎数据:null,纵向坐标:null,球铰限位:null,减振器行程:null,载人实测:null,转向前束及干涉:null,安装点可见性:null,车检:null}};
+ }
+function roll(setup,picked,reference){
+ return {版本:'FormulaLab v46 左弯弹性教学预检',输入:setup,前轴硬点来源:picked,对照输入:reference,
+  结果:rollSolve(setup),说明:'g 为横向加速度倍数。左右等静载，右外左内。spring N/mm，bar 安装后整轴 N·m/度，track mm，mass 单角簧上 kg，ratio 压缩/轮跳。每角非簧上10 kg仅计静载。g0=9.81 m/s²，有效力臂0.28 m。',
+  单位:'actualCase 是请求工况的教学计算，越界时为 null，仅列 boundary 临界。sprung kg；M、demand、momentResidual N·m；phi rad；deg 度；t m；kw 与 target3Hz 的 exact/整步 trial 单位 N/mm；springRad、barRad、K、totalK N·m/rad；perDeg N·m/度；hz Hz；transfer 单轮转移，difference 外减内，轮载与力残差单位 N，wheelMM、springMM 为外侧行程 mm。',
+  假设:'局部小位移，无预载几何刚度、胎柔度或阻尼，车架刚性，两轴共用侧倾角。忽略气动、几何和非簧上转移、重力附加力矩及瞬态。无轮胎侧力预测。',
+  来源:'原书 PDF 153–155，逐轮弹簧力矩求和。2026 FSC 最终版 PDF23 T2.4.1 仅核轮距比。',待核:{轮载实测:null,运动比曲线:null,防倾杆实测:null,轮胎侧向力:null,行程与干涉:null,稳定性:null,车检:null}};
+ }
+return {hard,roll,atTravel,sweep,rollSolve}})();
+const demoDocs=[{"version":"FormulaLab v40 · 教学预筛，非实车认证","units":"mm / ° / N / N·m","inputs":{"L":1525,"tf":1200,"tr":890,"rim":203.2,"travel":50,"height":30,"M":360,"R":3000,"lock":40,"a":0,"rail":390,"station":-110},"labels":{"L":"轴距 L","tf":"前轮距 tf","tr":"后轮距 tr","rim":"轮辋直径","travel":"载人跳动行程","height":"载人静态最小离地","M":"指定后轴侧倾力矩 N·m","R":"后轴中点目标半径 R","lock":"单轮对称查验角上限 °","a":"左前轮当前角 °","rail":"安装座外侧距中线","station":"安装座纵向 x（前为正）"},"result":{"ratio":0.7416666666666667,"margin":-10,"shift":404.4943820224719,"inside":595.5056179775281,"outside":1404.4943820224719,"difference":808.9887640449438,"inner":32.432557246459346,"outer":22.958055488821433,"paths":[2843.523342615636,3909.6834910258403,2555,3445],"minR":2417.4242287061707,"gap":110,"limit":378.76834350863084,"staticZone":"分离","current":"分离","left":{"first":34.565003482747485,"overlap":true,"intervals":[[34.565003482747485,40]]},"right":{"first":null,"overlap":false,"intervals":[]},"checks":[["轴距与轮距",false,0,"检查轴距和较小轮距，修改前轮距后重算转角。"],["轮辋、跳动、离地",true,0,"核对轮辋直径、载人行程和静态最低点。"],["直行排除区 · 单座",true,0,"安装座触及排除区，先移出直行边界。"],["目标弯半径",true,2,"增大限位角或接受更大半径，再核对扫掠。"],["左右扫掠 · 单座",false,3,"内收或前后移动安装座，也可收紧限位后再查转弯。"]]},"pathsOrder":"内前、外前、内后、外后","basis":[["图 2.1 重绘 · T 2.1.2 / 2.3.1 / 2.4.1 / 2.6.1","直行时量前后轴线在地面的投影间距。轮距量同轴左右车轮中心线间距，不能量外缘。轴距至少 1525，较小轮距至少为较大轮距的 75%。仍须结合重心验证侧翻稳定性。侧视从干胎前后最外缘各外扩 75 并竖直延伸，俯视仅在胎内外侧面之间，前后轮都要检查。车轮侧面和从正上方看的上半部（上 180°）须无遮挡，空套另查 T 9。轮辋直径至少 203.2，与本例轮胎外径 450 分开。T 3.1.1 载人跳动行程至少 50，不等于上下各 50。T 3.2.1 载人时轮胎外所有部件静态最小离地至少 30，主动悬架取最低位置。跳动和离地分别输入，不互相抵扣。"],["受控对照 · 后轴自由体","教学假设为左右初始各 1000 N，指定后轴承担的侧倾力矩 M。外轮增加 Δ，内轮等量减少，力偶臂为整条轮距 t。Δ = 1000 M / t（M 用 N·m，t 用 mm），外减内 = 2Δ。给定正力矩时，窄轴转移更多。真实前后轴力矩分配还与重心、侧倾中心、弹簧、防倾杆、车架与悬架刚度等有关。轮胎对垂向载荷的响应也非线性。不能据此断言哪一轴先滑，或把相同的 M 同时当作两轴实际分担值。"],["低速无侧滑 · Ackermann 几何","固定前轮转向、后轮无转角。各车轮轴线延长后交于瞬心。tan δ内 = L/(R−tf/2)，tan δ外 = L/(R+tf/2)。轴距增长使两角都增大。前轮距增大令内轮更靠近瞬心、外轮更远，角差增大。后轮距只改变这里的后轮路径。前轮路径半径为 √(L²+(R∓tf/2)²)，后轮为 R∓tr/2。限位对应最小后轴中点半径 tf/2 + L/tan δ限。指车轮角，不是方向盘角。图示目标轨迹不受限位截断，超限时不能按该轨迹行驶。忽略轮胎滑角、侧向力和变形，不能推断赛车最佳转向特性。"],["左前轮局部俯视 · T 3.3.3","左前轮中心 (0,tf/2)，x 朝车前，y 朝车左。假设绕轮心原地转动，长 450、宽 200。横向余量 = tf/2 − 225|sin δ| − 100|cos δ| − 安装座外侧 y。前轮距每增加 20，同角度单侧多出 10，但同半径所需内轮角也增大，还要回查轮距比。外侧管若左右各内收 25，前舱可用外宽就少 50，须重查踏板和图 2.14 检测板。正值说明横向分开，负值还要查纵向与高度。仅放置一个长 80、宽 25 的假设悬架安装座，外侧 y 也用作前舱外侧管布置基准。沿两矩形各自的长、短轴投影，任一轴分离即平面分离。左右分别求投影边界的三角方程根，检查端点和根间区间；底纹按 1° 示意。试“两端漏检”，再看 25°。直行和 45° 均分离仍可能在途中干涉。对称扫到 ±限位角是保守单轮练习，实际内外角不同。平面重叠不等于真实碰撞。有效限位须防止机构反转，避免轮辋及轮胎接触悬架、车身和车架，静止能左右打到底。不能以限制转角代替机构校核。"],["2026 FSC 最终版 · PDF 23–25","规则依据为《2026 中国大学生方程式系列赛事规则》最终版，PDF 23–25 页（印刷页 17–19）。图 2.1 为直行外露要求。几何与载荷练习为教学推导，参数为合成算例。这里只检查左前一个安装座，不代表其他结构、整车稳定性或车检结论。"]],"pending":[{"item":"直行测量前后轴投影、左右轮中心、轮辋与干胎实物外形，查四轮上方及侧向无遮挡、排除区和空套。","status":"待实测","evidence":""},{"item":"实测四轮静载、重心及侧倾中心，核对弹簧、防倾杆、悬架刚度与轮胎数据，另验侧翻稳定性。","status":"待实测","evidence":""},{"item":"取得上下臂硬点、转向节与主销轴线、齿条及拉杆位置，检查前束、外倾、主销偏距、轮跳转向与机构反转。","status":"待实测","evidence":""},{"item":"输入真实胎面、轮辋、前舱管外表面、安装座和车身三维形状，左右全锁叠加跳动、回弹与变形，记录最小间隙、角度和工况。","status":"待实测","evidence":""},{"item":"载人量跳动和非轮胎部件最低离地，静止左右打到底，确认机械限位先起效且无接触。核对安装点载荷路径、强度和可检查性。","status":"待实测","evidence":""}]},{"版本":"FormulaLab v46 左弯弹性教学预检","输入":{"g":1,"front":{"spring":60,"bar":180,"track":1200,"ratio":0.6158920663062714,"mass":60},"rear":{"spring":55,"bar":60,"track":1150,"ratio":0.7,"mass":65}},"前轴硬点来源":{"H":350,"f":0.68,"z":0,"ratio":0.6158920663062714},"对照输入":{"g":1,"front":{"spring":60,"bar":80,"track":1200,"ratio":0.6158920663062714,"mass":60},"rear":{"spring":55,"bar":60,"track":1150,"ratio":0.7,"mass":65}},"结果":{"sprung":250,"totalK":47958.42979618492,"demand":686.7,"limitG":2.15543540824469,"state":"接地假设内","ratio":0.9583333333333334,"trackOK":true,"first":"前","actualCase":{"shownG":1,"M":686.7,"phi":0.014318650608836797,"deg":0.820398248208775,"axes":[{"name":"前","t":1.2,"kw":22.759382240340514,"hz":3.0997362438599128,"bookMR":1.6236611164637396,"target3Hz":{"exact":56.20103027726307,"trial":56},"springRad":16386.75521304517,"barRad":10313.240312354817,"K":26699.995525399987,"perDeg":466.00283218598304,"staticN":686.7,"share":0.5567320623062593,"limitG":2.15543540824469,"M":382.3079071857083,"transfer":318.58992265475695,"inner":368.1100773452431,"outer":1005.289922654757,"difference":637.1798453095139,"wheelMM":8.591190365302078,"springMM":5.291245986116427},{"name":"后","t":1.15,"kw":26.949999999999996,"hz":3.240729914909367,"bookMR":1.4285714285714286,"target3Hz":{"exact":47.132396527651224,"trial":47},"springRad":17820.687499999996,"barRad":3437.746770784939,"K":21258.434270784936,"perDeg":371.02967184399694,"staticN":735.75,"share":0.4432679376937407,"limitG":2.779679630233396,"M":304.39209281429174,"transfer":264.6887763602537,"inner":471.0612236397463,"outer":1000.4387763602538,"difference":529.3775527205074,"wheelMM":8.23322410008116,"springMM":5.763256870056812}],"forceResidual":0,"momentResidual":0},"boundary":null},"说明":"g 为横向加速度倍数。左右等静载，右外左内。spring N/mm，bar 安装后整轴 N·m/度，track mm，mass 单角簧上 kg，ratio 压缩/轮跳。每角非簧上10 kg仅计静载。g0=9.81 m/s²，有效力臂0.28 m。","单位":"actualCase 是请求工况的教学计算，越界时为 null，仅列 boundary 临界。sprung kg；M、demand、momentResidual N·m；phi rad；deg 度；t m；kw 与 target3Hz 的 exact/整步 trial 单位 N/mm；springRad、barRad、K、totalK N·m/rad；perDeg N·m/度；hz Hz；transfer 单轮转移，difference 外减内，轮载与力残差单位 N，wheelMM、springMM 为外侧行程 mm。","假设":"局部小位移，无预载几何刚度、胎柔度或阻尼，车架刚性，两轴共用侧倾角。忽略气动、几何和非簧上转移、重力附加力矩及瞬态。无轮胎侧力预测。","来源":"原书 PDF 153–155，逐轮弹簧力矩求和。2026 FSC 最终版 PDF23 T2.4.1 仅核轮距比。","待核":{"轮载实测":null,"运动比曲线":null,"防倾杆实测":null,"轮胎侧向力":null,"行程与干涉":null,"稳定性":null,"车检":null}}];
+// All input is data. Keep imported strings out of HTML, URLs and filenames.
+const types47={layout:'39 总布置',wheel:'40 车轮',all:'41 制造',brake:'43 制动',hub:'44 轮边',hard:'45 硬点',roll:'46 选簧'};
+const schema47='FormulaLab/review-47.1';
+function parse47(text){
+ return JSON.parse(text,(k,v)=>{
+  check(!['__proto__','prototype','constructor'].includes(k));
+  if(typeof v==='number')check(Number.isFinite(v));
+  return v;
+ });
+}
+function range47(v,min,max,step){
+ check(Number.isFinite(v)&&v>=min&&v<=max);
+ if(step&&step!=='any')check(Math.abs((v-min)/step-Math.round((v-min)/step))<1e-6);
+ return v;
+}
+function brake47(d){
+ const fields=studyLabs.hydraulic[0];
+ keys(d.输入,fields.map(x=>x.label));
+ const args=fields.map(x=>range47(d.输入[x.label],x.min,x.max,x.step));
+ check(same(d,brakeRecord(args)));
+ return args;
+}
+function hub47(d){
+ keys(d.输入,hubFields.map(x=>x[0]));
+ const v=hubFields.map(([k,,min,max,step])=>range47(d.输入[k],min,max,step));
+ const seat=hubSeats.indexOf(d.方案),lock=hubLocks.indexOf(d.固定);
+ check(seat>=0&&lock>=0);
+ let source=null;
+ if(d.制动!==null){
+  const args=brake47(d.制动.记录),i=['前','后'].indexOf(d.制动.车轮);
+  check(i>=0);
+  const x=solveBrake(...args);
+  check(same(v.slice(2,7),[203.2,0,-x.wheels[i].T/.2032,(i?x.zr:x.zf)/2,0]));
+  source={args,i};
+ }
+ hubState={v,seat,lock,source};
+ check(same(d,rebuildHub()));
+}
+function pickup47(h,f,z){
+ range47(h,290,410,1);range47(f,.5,.85,.01);
+ range47(z,-50.000001,50.000001);
+ check(Math.abs(z*10-Math.round(z*10))<1e-6);
+ return suspensionContracts.atTravel(h,f,Math.round(z*10)/10);
+}
+function hard47(d){
+ const {H,f,travel}=d.当前;
+ const p=pickup47(H,f,travel);
+ check(same(d,suspensionContracts.hard(p,suspensionContracts.sweep(H,f))));
+}
+function roll47(d){
+ for(const v of [d.输入,d.对照输入]){
+  keys(v,['g','front','rear']);range47(v.g,0,3.2,.05);
+  for(const a of [v.front,v.rear]){
+   keys(a,['spring','bar','track','ratio','mass']);
+   range47(a.spring,25,110,1);range47(a.bar,0,250,5);range47(a.track,850,1500,5);
+   range47(a.mass,35,95,1);range47(a.ratio,.25,1.3);
+  }
+  suspensionContracts.rollSolve(v);
+ }
+ const p=d.前轴硬点来源;
+ if(p!==null){
+  keys(p,['H','f','z','ratio']);
+  const actual=pickup47(p.H,p.f,p.z);
+  check(same(p.ratio,actual.ratio)&&same(p.ratio,d.输入.front.ratio));
+ }
+ check(same(d,suspensionContracts.roll(d.输入,p,d.对照输入)));
+}
+function identify47(d){
+ check(object(d));
+ if(d.schema===schema||d.version===codes.layout||d.version===codes.wheel){
+  const decoded=decode(JSON.stringify(d));return decoded.name;
+ }
+ if(d.版本==='FormulaLab v44 右轮教学预检'){hub47(d);return 'hub'}
+ if(d.版本==='FormulaLab v45 · 右轮前视教学投影，非制造坐标'){hard47(d);return 'hard'}
+ if(d.版本==='FormulaLab v46 左弯弹性教学预检'){roll47(d);return 'roll'}
+ brake47(d);return 'brake';
+}
+const subjects47=[
+ ['布置与车轮','layout','wheel','同一版轴距、前后轮距与载人行程记录','PDF 23–25 · T2.3、T2.4、T3.1、T3.3'],
+ ['管材与制造','all','layout','选定杆号、炉批、尺寸与工装复测记录','PDF 29、31–34 · T4.4、T4.6、T4.9'],
+ ['制动与轮边','brake','hub','同轮同工况的脚力、双路管压与轮端扭矩记录','PDF 24、61–62、70–71 · T2.6、T7、T11.2'],
+ ['硬点与选簧','hard','roll','同一载人基准的轮跳、弹簧行程与四轮静载记录','PDF 25 · T3.1、T3.3；原书 PDF 153–155']
+];
+const empty47=()=>({code:'',files:{},notes:subjects47.map(()=>({owner:'',record:'',reviewer:'',review:''}))});
+function safeID(s){
+ return typeof s==='string'&&(s===''||/^[A-Za-z0-9\u3400-\u9fff][A-Za-z0-9\u3400-\u9fff_-]{0,31}$/u.test(s));
+}
+function validate47(p){
+ keys(p,['code','files','notes']);check(safeID(p.code)&&object(p.files)&&Array.isArray(p.notes)&&p.notes.length===4);
+ for(const [k,d] of Object.entries(p.files))check(Object.hasOwn(types47,k)&&identify47(d)===k);
+ p.notes.forEach(n=>{
+  keys(n,['owner','record','reviewer','review']);check(Object.values(n).every(safeID));
+  if(n.record)check(p.code&&n.owner);
+  if(n.review||n.reviewer)check(n.record&&n.review&&n.reviewer&&n.owner.toLowerCase()!==n.reviewer.toLowerCase());
+ });
+ return p;
+}
+
+let project=empty47(),slot=0,pending47=null,dirty=false,busy=false;
+const links47={layout:'layout.html',wheel:'wheel.html',all:'handoff.html',brake:'方程式工坊.html#watch/41/check',hub:'方程式工坊.html#series/braking/4/check',hard:'suspension.html',roll:'suspension.html#roll'};
+const text47=(id,s)=>$('#'+id).textContent=s;
+const ruleURL='https://img.sae-china.org/web/2026/04/2026中国大学生方程式系列赛事规则（最终版）.pdf';
+function analyse47({files:d,notes}){
+ const {layout,wheel,all,brake,hub,hard,roll}=d,alerts=[],lines=[[],[],[],[]];
+ const l=layout?.inputs||all?.layout,w=wheel?.inputs||all?.wheel,r=roll?.输入;
+ const warn=s=>alerts.push(s);
+ if(w&&r){
+  for(const [ax,t,a] of [['后',w.tr,r.rear.track],['前',w.tf,r.front.track]]){
+   if(t!==a)warn(`${ax}轮距不同：车轮 ${t} mm，选簧 ${a} mm。查同一载况图纸后重做车轮扫掠与两轴力矩分配。`);
+   else lines[0].push(`${ax}轮距输入同为 ${t} mm，仅数值相同。`);
+  }
+ }
+ if(w&&brake&&w.L!==1530)warn(`轴距假设不同：车轮 ${w.L} mm，制动示例固定 1530 mm。核对前后轴投影，按项目轴距与质心重新算轴荷，勿直接沿用管压。`);
+ if(all){
+  for(const k of ['layout','wheel'])if(d[k]&&(!all[k]||!same(all[k],d[k].inputs)))
+   warn(`制造单中的${types47[k]}快照缺失或已变化。回制造页重新导入本轮结果，复查杆件后另存。`);
+  const entries=Object.entries(all.records),flags=entries.filter(([id,x])=>rating(+id.slice(1)-1,x).flags.length);
+  lines[1].push(`制造单含 ${entries.length} 根填写记录，其中 ${flags.length} 根带复核提示。资料齐全不代表实测已审。`);
+  if(flags.length)warn('制造记录需复核：'+flags.map(([id])=>id).join('、')+'。回制造页逐杆核对。');
+ }
+ if(w){
+  const q=upstream('wheel',w),bad=q.checks.filter(x=>!x[1]);
+  lines[0].push(`${wheel?'车轮原文件':'制造单内车轮快照'}：轴距 ${w.L}、前后轮距 ${w.tf} / ${w.tr} mm。较小轮距占 ${fmt(100*q.ratio)}%。未解决：${bad.map(x=>x[0]).join('、')||'未见当前模型报错，仍需实车验证'}。`);
+  if(q.margin<0)warn(`轮距比低于 T2.4.1 的 75%，还差 ${fmt(-q.margin)} mm。先核轮距与重心稳定性。`);
+ }
+ if(l){
+  const q=upstream('layout',l),bad=q.checks.filter(x=>!x[1]);
+  const id=mid(l.id-1),rec=all?.records[id]||{},rat=rating(l.id-1,rec);
+  lines[0].push('总布置预筛待处理：'+(bad.map(x=>x[0]).join('、')||'另备实体模板与车手记录')+'。');
+  lines[1].push(`${id} · ${parts[l.id-1][3]}，试选 Φ${l.D} × ${l.t} mm。${q.mat}。制造索引：${rat.status}。${rat.flags.join('、')}　${rec.D&&rec.t?'已填 D × t '+rec.D+' × '+rec.t+' mm，需核量具和公差。':'缺实测外径或壁厚。'}`);
+ }
+ if(brake){
+  const a=brake.结果;
+  lines[2].push('单轮目标 → 理论供给：'+a.wheels.map((x,i)=>`${i?'后':'前'} ${fmt(x.T)} → ${fmt(x.torque)} N·m`).join('，')+'。');
+  a.wheels.forEach((x,i)=>{if(x.delta<0)warn(`${i?'后':'前'}轮供给比目标少 ${fmt(-x.delta)} N·m。先复查推力分配和踏板比，再用新制动文件重载轮边。`)});
+ }
+ if(hub){
+  lines[2].push(`轮边：${hub.方案}，${hub.固定}。${hub.盖板} 支承反力不能当轴承寿命。`);
+  if(!hub.制动)lines[2].push('没有制动来源，不能按相同轮端工况交接。');
+  else if(!brake)lines[2].push('已有嵌套来源，请补独立制动文件核版。');
+  else if(!same(brake,hub.制动.记录))warn('轮边加载的制动版本与本轮文件不同。重新选取制动 JSON 和前后轮，核对扭矩后再导出。');
+  else lines[2].push(`嵌套制动数据一致。加载的是${hub.制动.车轮}轮目标，并非实测可达值。`);
+ }
+ if(hard){
+  const p=hard.当前;
+  lines[3].push(`硬点 H ${p.H} mm，P ${fmt(p.f*100,0)}%，轮跳 ${fmt(p.travel)} mm，局部 r ${fmt(p.ratio,4)}。仅前视投影。`);
+  if(w&&!same(w.tf,2*hard.静态.W[0]))warn('车轮前轮距与硬点静态镜像宽度 1200 mm 不同。核车身中线与轮心面，再建三维坐标。');
+ }
+ if(roll){
+  const p=roll.前轴硬点来源,a=hard?.当前;
+  lines[3].push(`前轴 r ${fmt(r.front.ratio,4)}，后轴 r ${fmt(r.rear.ratio,4)}。${roll.结果.state}，只算弹性分配。`);
+  if(!p)lines[3].push('前轴为手填比值，无法追溯硬点。');
+  else if(a){
+   if(!same([p.H,p.f,p.z,p.ratio],[a.H,a.f,a.travel,a.ratio]))warn(`选簧来源 H ${p.H} mm、P ${fmt(p.f*100,0)}%、轮跳 ${fmt(p.z)} mm，与硬点文件不一致。回硬点页确认工作点，点“用当前 r 试选前簧”再导出。`);
+   else lines[3].push('前轴 r 来源与硬点的 H、P、轮跳相符，不证明实车运动比。');
+  }
+  if(roll.结果.state!=='接地假设内')warn('内轮达到或超出卸载边界。不能把临界轮载当作请求工况，需降加速度并核实实测行程。');
+  if(!roll.结果.trackOK)warn('选簧模型的轮距也须回车轮页核查 75% 门槛。');
+ }
+ const items=subjects47.map(([name,k,j,task,basis],i)=>{
+  const n=notes[i],missing=[...new Set([k,j,...(i===1?['wheel']:[])])].filter(x=>!d[x]).map(x=>types47[x]);
+  const fromIndex=i===1&&all&&Object.values(all.records).some(x=>x.measure&&x.D&&x.t||x.fixture&&x.actual);
+  const status=n.review?'已核对记录（团队自报）':n.record?'实测待核（团队自报）':fromIndex?'实测待核（制造单填报）':lines[i].length?'教学预检':'缺资料';
+  return {name,status,basis,missing,observations:lines[i],task};
+ });
+ return {boundary:'各来源默认独立。未核同一车辆、工况和测量原件。复核单号仅是团队声明，不证明整车合规。',alerts,items};
+}
+function report47(p){
+ return {schema:schema47,project:p,summary:analyse47(p)};
+}
+function draw47(){
+ const {alerts,items}=analyse47(project);
+ const box=$('#alerts');box.replaceChildren();
+ for(const s of alerts.length?alerts:['暂无可报告的差异。资料不足或数值相同均不能确认同一车型。']){
+  const p=document.createElement('p');p.textContent=s;box.append(p);
+ }
+ $('#labels').replaceChildren(...Object.keys(project.files).map(k=>{
+  const span=document.createElement('span');span.textContent=types47[k];return span;
+ }));
+ if(!Object.keys(project.files).length)text47('labels','尚未载入资料。');
+ const it=items[slot],n=project.notes[slot];
+ $('nav').querySelectorAll('button').forEach((b,i)=>i===slot?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+ text47('topic',it.name+' · '+it.status);
+ const [,a,b]=subjects47[slot];
+ $('#sources').replaceChildren(...[a,b,...(slot===1?['wheel']:[])].map(k=>{
+  const link=document.createElement('a');link.href=links47[k];link.target='_blank';link.rel='noopener';link.textContent=types47[k]+' ↗';return link;
+ }));
+ text47('why',it.observations.join(' ')||'先从原课导出本项教学记录。');
+ text47('todo',(it.missing.length?'缺 '+it.missing.join('、')+'。':'课程文件已收集。')+' 下一步核对'+it.task+'。');
+ $('#rule').href=ruleURL+'#page='+[23,29,61,25][slot];
+ text47('basis',it.basis);
+ text47('evidenceState',n.review?'仅引用团队复核单 '+n.review+'，差异仍须处理。':n.record?'已登记实测记录 '+n.record+'，缺独立复核。':it.status.includes('制造单填报')?'原制造单含尺寸记录，缺本轮独立复核。':'无本轮实测记录号。');
+ for(const k of ['owner','record','reviewer','review'])$('#'+k).value=n[k];
+ $('#code').value=project.code;
+ dirty=false;text47('msg','');
+}
+function stage47(next,msg){
+ pending47=next;$('#stage').hidden=!next;text47('notice',msg);
+}
+function prepare47(docs){
+ check(!dirty&&docs.length>0&&docs.length<=7);
+ if(docs.length===1&&docs[0].schema===schema47){
+  const p=validate47(docs[0].project);check(same(docs[0],report47(p)));
+  stage47(p,'续填将替换整张评审单，含已有证据编号。请先导出保留。');return;
+ }
+ const files={};
+ for(const d of docs){const k=identify47(d);check(!Object.hasOwn(files,k));files[k]=d}
+ const next=JSON.parse(JSON.stringify(project));next.files={...project.files,...files};
+ const touched=Object.keys(files).filter(k=>!same(project.files[k],files[k]));
+ const reset=[];
+ for(const [i,deps] of [['layout','wheel','all'],['layout','wheel','all'],['brake','hub','wheel'],['hard','roll','wheel']].entries()){
+  if(deps.some(k=>touched.includes(k))){
+   const n=next.notes[i];if(n.record)reset.push(subjects47[i][0]);
+   n.record=n.review=n.reviewer='';
+  }
+ }
+ stage47(next,'已按原模型复算：'+Object.keys(files).map(k=>types47[k]).join('、')+'。同类替换，其他文件保留。'+(reset.length?'来源变化将清除以下项目的旧实测与签核引用，请先导出旧单：'+reset.join('、'):'不改变已有签核引用。'));
+}
+$('#files').onchange=async e=>{
+ const list=[...e.target.files];e.target.value='';
+ if(!list.length)return;
+ stage47(null,'检查文件中…');
+ if(dirty){stage47(null,'请先记录或放弃当前修改。');return}
+ busy=true;$('#files').disabled=$('#demo').disabled=true;
+ try{
+  check(list.length<=7);
+  const docs=[];
+  for(const f of list){
+   check(f.size<=2097152);const d=parse47(await f.text());
+   check(f.size<=262144||d.schema===schema47);docs.push(d);
+  }
+  prepare47(docs);
+ }catch{stage47(null,'拒绝载入。请用未改动的原始 JSON，检查版本、单位、数值与重复类型。原单未变。')}
+ finally{busy=false;$('#files').disabled=$('#demo').disabled=false}
+};
+$('#demo').onclick=()=>dirty?stage47(null,'请先记录或放弃当前修改。'):prepare47(demoDocs);
+$('#apply').onclick=()=>{
+ if(!pending47||dirty||busy)return;
+ project=pending47;slot=0;stage47(null,'已载入，未认定同车。');draw47();
+};
+$('#cancel').onclick=()=>stage47(null,'已取消，原单未变。');
+$('#theme').onchange=e=>document.body.className=e.target.value;
+subjects47.forEach(([label],i)=>{
+ const b=document.createElement('button');b.textContent=label;
+ b.onclick=()=>{if(dirty)return text47('msg','请先记录或放弃本项修改。');slot=i;draw47()};
+ $('nav').append(b);
+});
+$('#entry').oninput=()=>{
+ dirty=true;stage47(null,'');text47('msg','尚未记录。若改项目版次，须另起空单。');
+};
+$('#undo').onclick=draw47;
+$('#entry').onsubmit=e=>{
+ e.preventDefault();
+ if(busy||pending47)return text47('msg','请先确认或取消待载入文件。');
+ const next=JSON.parse(JSON.stringify(project));
+ next.code=$('#code').value.trim();
+ if(project.code&&next.code!==project.code&&project.notes.some(n=>n.record))return text47('msg','已有证据绑定旧版次。请先导出，再刷新另起空单。');
+ for(const k of Object.keys(next.notes[slot]))next.notes[slot][k]=$('#'+k).value.trim();
+ try{
+  const prev=project.notes[slot],n=next.notes[slot];
+  if(prev.review&&(prev.record!==n.record||prev.owner!==n.owner)&&prev.review===n.review)throw Error();
+  validate47(next);project=next;draw47();text47('msg','已记录本项，请导出留存。');
+ }catch{text47('msg','未记录。实测须有项目、责任组和记录号。复核须另组与复核单号，换记录应清除旧签核。请勿填写路径或网址。')}
+};
+$('#save').onclick=()=>{
+ if(dirty)return text47('msg','请先记录或放弃本项修改。');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(report47(project),null,2)],{type:'application/json'}));
+ a.download='设计评审与交接-待核.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500);
+};
+draw47();
+
+</script></html>

@@ -89,27 +89,29 @@ function renderSaved() {
 }
 
 function searchResultRow([key, title, type, desc]) {
-  return `<div class="result"><a href="#${key}"><em>${type}</em><span><strong>${title}</strong><small>${desc}</small></span>${icon('arrow-right', 15)}</a>${starBtn(key)}</div>`;
+  if(key.includes('.html'))return `<div class="result"><a ${dest42(key)}><em>${type}</em><span><strong>${title} ↗</strong><small>${desc}</small></span></a></div>`;
+  return `<div class="result"><a href="#${key}"><em>${type}</em><span><strong>${title}</strong><small>${desc}</small></span>${icon('arrow-right', 15)}</a>${key.startsWith('watch/41/c')?'':starBtn(key)}</div>`;
 }
 
 function openSearch(q = '') {
   setMenu(false);
   const finder = $('#finder');
-  finder.innerHTML = `<div class="searchbox">${icon('search', 19)}<input aria-label="搜索全站" placeholder="搜章节、公式、视频、UP 主或 BV 号" maxlength="80"><button class="icon-btn" data-act="close" aria-label="关闭搜索">${icon('x', 18)}</button></div><div class="matches"></div>`;
+  finder.innerHTML = `<div class="searchbox">${icon('search', 19)}<input aria-label="搜索全站" placeholder="搜车架、选管、轮边、T4.6.7 或 BV 号" maxlength="80"><button class="icon-btn" data-act="close" aria-label="关闭搜索">${icon('x', 18)}</button></div><div class="matches"></div>`;
   finder.showModal();
   const input = finder.querySelector('input');
   input.value = q;
   input.focus();
   const runMatch = val => {
-    const norm = s => s.toLowerCase().replace(/\s/g, '');
+    const norm=s=>examNorm(s);
     const term = norm(val).replace('刹车', '制动').replace('悬挂', '悬架').replace('空动', '空气动力学').replace('重心', '质心');
     const found = term
       ? searchIndex.filter(r => norm(r.slice(1).join(' ')).includes(term))
           .sort((a, b) => Number(norm(b[1]).includes(term)) - Number(norm(a[1]).includes(term)))
-      : searchIndex.filter(r => r[2] === '精读文章').slice(0, 10);
+      : readingOrder.map(i=>searchIndex.find(r=>r[0]==='article/'+i));
+    if (term) {rankStudy(found, term, norm);suggest42(found,term,norm)}const seen=new Set();const dedup=found.filter(r=>r&&!seen.has(r[0])&&seen.add(r[0]));
     finder.querySelector('.matches').innerHTML =
-      `<div class="total">${term ? '匹配到 ' + found.length + ' 项资料' : '推荐浏览（精读文章）'}</div>` +
-      (found.length ? found.map(searchResultRow).join('') : '<p class="empty">没有找到匹配项，试试“载荷敏感性”“车架刚度”“偏频”或“2.3.3”。</p>');
+      `<div class="total">${term ? '匹配到 ' + dedup.length + ' 项资料' : '推荐浏览（精读文章）'}</div>` +
+      (dedup.length ? dedup.map(searchResultRow).join('') : '<p class="empty">没有找到匹配项，试试“载荷敏感性”“车架刚度”“偏频”或“2.3.3”。</p>');
   };
   input.oninput = () => runMatch(input.value);
   input.onkeydown = e => {

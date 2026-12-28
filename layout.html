@@ -1,0 +1,339 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>车架总布置实训 · 方程式工坊</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+svg{display:block;width:100%;background-image:radial-gradient(var(--line) .85px,transparent 1px);background-size:20px 20px;border-radius:10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat{padding:9px;background:var(--bg);border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+</style>
+<main><header><b>方程式工坊　/　车架总布置</b><select aria-label="主题" id="theme"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<a href="suspension.html" target="_blank" rel="noopener">双叉臂硬点与轮跳实训 ↗</a>　<a id="studyReturn" target="_blank" rel="noopener"></a>　<a id="ruleReturn" target="_blank" rel="noopener">查看对应规则与验收 ↗</a><nav></nav><h1></h1><p id="why"></p>
+<div class="grid"><article><div class="row"><small id="fig"></small><small>教学预筛 · mm</small></div><div class="model"><svg viewBox="0 0 600 366" role="img"></svg><div id="compact"></div></div><div id="legend"></div><div id="stats"></div><div id="action" aria-live="polite"></div></article>
+<aside><h2>调整方案</h2><div id="controls"></div><div id="examples"></div><a id="wheelLab" href="wheel.html" target="_blank" rel="noopener" hidden>先导出 JSON，再做车轮扫掠与制造交接 ↗</a><footer><button id="back">上一步</button><button class="next">下一步 →</button></footer></aside></div>
+<details open><summary>计算方法与复核边界</summary><a id="rulePage" href="https://img.sae-china.org/web/2026/04/2026中国大学生方程式系列赛事规则（最终版）.pdf" target="_blank" rel="noopener"></a><div id="notes"></div></details>
+<footer><span>2026 中国赛 · 有人驾驶钢管桁架 · 后置主环斜撑</span><button id="save">导出本次校核 JSON</button></footer>
+<small>数值在步骤间共享。导出前请勿关闭页面。模型与算例离线可用，<a target="_blank" rel="noopener" href="https://www.formulastudent.cn/documents">赛事原件索引 ↗</a> 需联网。实际车手、结构外表面、全行程和车检均待核实。</small></main>
+<script>
+// CAD-derived teaching sample. 0.01 mm per unit. Adjusted upper side nodes.
+const framePoints=[[-44000,12570,27000],[-44000,15979,28081],[-44000,19387,29162],[-44000,22796,30243],[-44000,26205,31324],[-44000,29613,32405],[-44000,33022,33486],[-44000,36524,34076],[-44000,39985,33235],[-44000,43374,32097],[-44000,46764,30958],[-44000,50154,29819],[-44000,53173,27959],[-44000,55091,24976],[-44000,55570,21456],[-44000,55570,17880],[-44000,55570,14304],[-44000,55570,10728],[-44000,55570,7152],[-44000,55570,3576],[-44000,55570,0],[-44000,55570,-3576],[-44000,55570,-7152],[-44000,55570,-10728],[-44000,55570,-14304],[-44000,55570,-17880],[-44000,55570,-21456],[-44000,55091,-24976],[-44000,53173,-27959],[-44000,50154,-29819],[-44000,46764,-30958],[-44000,43374,-32097],[-44000,39985,-33235],[-44000,36524,-34076],[-44000,33022,-33486],[-44000,29613,-32405],[-44000,26205,-31324],[-44000,22796,-30243],[-44000,19387,-29162],[-44000,15979,-28081],[-44000,12570,-27000],[-114000,12570,18000],[-82000,34570,26000],[-44000,40030,33220],[-44000,54065,26918],[-114000,48570,18000],[-44000,54065,-26918],[-114000,48570,-18000],[-114000,12570,-18000],[-82000,12570,22114],[31000,34030,33745],[-13200,6570,30000],[31000,65970,25414],[31000,65970,-25414],[-13200,6570,-30000],[31000,6570,30000],[31000,12573,30819],[31000,18576,31637],[31000,24579,32456],[31000,30582,33274],[31000,36584,34093],[31000,42515,33486],[31000,48244,31515],[31000,53972,29543],[31000,59701,27572],[31000,65430,25600],[31000,71158,23629],[31000,76887,21657],[31000,82616,19686],[31000,88344,17714],[31000,94073,15742],[31000,99802,13771],[31000,105530,11799],[31000,111259,9827],[31000,115700,5921],[31000,116570,0],[31000,115700,-5921],[31000,111259,-9827],[31000,105530,-11799],[31000,99802,-13771],[31000,94073,-15742],[31000,88344,-17714],[31000,82616,-19686],[31000,76887,-21657],[31000,71158,-23629],[31000,65430,-25600],[31000,59701,-27572],[31000,53972,-29543],[31000,48244,-31515],[31000,42515,-33486],[31000,36584,-34093],[31000,30582,-33274],[31000,24579,-32456],[31000,18576,-31637],[31000,12573,-30819],[31000,6570,-30000],[31000,81803,19965],[31878,81803,19239],[32756,81803,18512],[33633,81803,17786],[34511,81803,17060],[35389,81803,16333],[36267,81803,15607],[37000,81803,14812],[37000,81803,13673],[37000,81803,12533],[37000,81803,11394],[37000,81803,10255],[37000,81803,9115],[37000,81803,7976],[37000,81803,6836],[37000,81803,5697],[37000,81803,4558],[37000,81803,3418],[37000,81803,2279],[37000,81803,1139],[37000,81803,0],[37000,81803,-1139],[37000,81803,-2279],[37000,81803,-3418],[37000,81803,-4558],[37000,81803,-5697],[37000,81803,-6836],[37000,81803,-7976],[37000,81803,-9115],[37000,81803,-10255],[37000,81803,-11394],[37000,81803,-12533],[37000,81803,-13673],[37000,81803,-14812],[36267,81803,-15607],[35389,81803,-16333],[34511,81803,-17060],[33633,81803,-17786],[32756,81803,-18512],[31878,81803,-19239],[31000,81803,-19965],[84000,33770,25000],[84000,12570,25000],[114000,12570,25000],[114000,33770,25000],[31000,115083,6939],[114000,12570,-25000],[114000,33770,-25000],[84000,33770,-25000],[84000,12570,-25000],[-82000,34570,-26000],[-82000,12570,-22114],[-44000,40030,-33220],[31000,34030,-33745],[31000,115083,-6939]],frameLines=[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40],[41,0],[0,42],[43,42],[44,42],[45,42],[41,42],[44,45],[46,47],[45,47],[45,41],[47,41],[48,41],[47,48],[42,49],[50,51],[52,53],[54,51],[0,51],[51,43],[43,50],[55,51],[55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95],[96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136],[137,55],[137,50],[55,138],[137,138],[138,139],[139,137],[140,139],[140,137],[141,137],[142,139],[143,140],[143,139],[144,137],[145,138],[146,147],[46,146],[47,146],[48,146],[40,146],[148,146],[48,40],[148,149],[95,54],[40,54],[144,149],[144,95],[95,145],[150,144],[143,144],[142,144],[144,145],[145,142],[143,142],[149,54],[54,148]];
+
+const opening=[[0, -200], [500, -275], [600, -175], [600, 175], [500, 275], [0, 200]];
+const cross="M -125 -175 L -50 -175 A 50 50 0 0 0 50 -175 L 125 -175 L 175 -125 L 175 125 L 125 175 L 50 175 A 50 50 0 0 0 -50 175 L -125 175 L -175 125 L -175 -125 Z";
+const parts=[[1, 2.4, 1.4279428859646668, "前环"], [3, 1.25, 0.7057619995437555, "前隔板下撑"], [3, 1.25, 0.4392038251199549, "前隔板斜撑"], [3, 1.8, 0.39063281992172644, "前隔板上撑"], [2, 1.8, 0.4271882195239002, "前环斜撑补杆"], [3, 1.8, 0.3583294573433783, "前隔板上撑"], [3, 1.25, 0.39648455203198013, "前隔板斜撑"], [2, 1.8, 0.7077941613915729, "前环斜撑"], [2, 1.8, 0.7077941613915729, "前环斜撑"], [2, null, 0.36, "前隔板"], [2, 1.8, 0.36, "前隔板"], [3, null, 0.5091168824543142, "前隔板开口斜杆"], [2, null, 0.36, "前隔板"], [2, null, 0.36, "前隔板"], [3, 1.8, 0.2234056839026259, "前隔板中撑"], [2, 1.8, 0.5217007403675022, "侧防撞斜杆"], [1, 2.4, 0.50828, "肩带横杆"], [3, 1.8, 0.6, "底部横杆"], [2, 1.25, 0.315220557705236, "侧防撞下杆"], [2, 1.8, 0.4559144656621459, "侧防撞斜杆"], [2, 1.8, 0.7524144884968657, "侧防撞上杆"], [2, 1.25, 0.442, "侧防撞下杆"], [1, 2.4, 2.417080584992767, "主环"], [null, 1.8, 0.4545907121354545, "头枕附加杆（待定）"], [3, 1.25, 0.5978160252117704, "主撑底部下支撑"], [3, 1.25, 0.5371724699758915, "主撑底部上支撑"], [3, 1.25, 0.535723809439155, "后底架"], [3, 1.25, 0.212, "后部立杆"], [3, 1.25, 0.29999999999999993, "后底架"], [3, 1.25, 0.3673472471654034, "后部三角支撑"], [3, 1.8, 0.212, "后部立杆"], [3, 1.25, 0.29999999999999993, "后部三角支撑"], [2, 1.8, 0.9872691471934085, "主环斜撑"], [3, 1.8, 0.5, "后横杆"], [3, 1.8, 0.5, "后横杆"], [3, 1.8, 0.5430874699346322, "后横杆"], [3, 1.25, 0.5, "后横杆"], [3, 1.25, 0.5, "后横杆"], [3, null, 0.2234056839026259, "前隔板中撑"], [2, 1.8, 0.4271882195239002, "前环斜撑补杆"], [3, 1.8, 0.3583294573433783, "前隔板上撑"], [3, 1.25, 0.39648455203198013, "前隔板斜撑"], [3, 1.25, 0.4392038251199549, "前隔板斜撑"], [3, 1.8, 0.39063281992172644, "前隔板上撑"], [3, 1.25, 0.7057619995437555, "前隔板下撑"], [2, null, 0.7524144884968657, "侧防撞上杆"], [2, 1.25, 0.442, "侧防撞下杆"], [2, 1.25, 0.315220557705236, "侧防撞下杆"], [3, 1.25, 0.5371724699758915, "主撑底部上支撑"], [3, 1.25, 0.5978160252117704, "主撑底部下支撑"], [3, 1.25, 0.535723809439155, "后底架"], [2, 1.8, 0.9872691471934085, "主环斜撑"], [3, 1.25, 0.29999999999999993, "后部三角支撑"], [3, 1.25, 0.3673472471654034, "后部三角支撑"], [3, 1.25, 0.212, "后部立杆"], [3, 1.25, 0.29999999999999993, "后底架"], [3, 1.8, 0.212, "后部立杆"], [2, 1.8, 0.5217007403675022, "侧防撞斜杆"], [2, 1.8, 0.4559144656621459, "侧防撞斜杆"]];
+
+const $=s=>document.querySelector(s),rad=a=>a*Math.PI/180,f=(v,d=2)=>v.toFixed(d),mm=x=>f(x)+' mm';
+const fields={
+ view:['转向观察角 °',18,-35,35],hx:['髋点 x',-100,-160,-40],hy:['髋点高度',180,145,250],angle:['躯干后倾 °',35,20,48,.1],beta:['肩至头后倾 °',0,-8,12,.5],rest:['头枕前表面 x',375,200,540],
+ ax:['前环顶 x',-440,-520,-350],ay:['前环顶高',568.4,480,740,.1],bx:['主环顶 x',310,260,395],by:['主环顶高',1178.4,1050,1300,.1],cx:['后撑底 x',840,710,1000],cy:['后撑底高',337.7,260,440,.1],
+ drop:['主撑连接点下移',14.87,0,210,.01],fd:['前撑连接点下移',15.05,0,90,.01],lean:['前环上段后倾 °',0,0,24],wheel:['方向盘最高点',540,450,660],
+ px:['未踩后端面 x',-1020,-1060,-970],py:['踏面下缘高',120,70,300],travel:['至最前包络总偏移',80,35,110],wall:['前隔板后表面 x',-1127.3,-1160,-1110,.1],hard:['不可挤压件后表面 x',-1135,-1180,-1080],
+ depth:['下降量（起点高出 100）',100,0,150],slide:['开口板向后移（负为前移）',0,-50,80],gap:['局部可用宽度',530,480,580],
+ push:['前推距离',600,0,840],raise:['板中心向上移',0,-50,50],width:['局部通道宽度',342,310,390],column:['柱轴下缘距板初始中心',140,110,200],
+ id:['杆号 M',19,1,59],D:['试选外径',25.4,25,36,.1],t:['试选壁厚',1.25,1,3,.05]
+};
+let step=0;
+const q=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v[1]]));
+const stages=[
+ ['定位','先找到保护车手的结构','把管中心当成外表面，会从第一步就把净距算错。先认识车架，再布置人体，最后才选管。','view','CAD 派生 · 59 根中心线','取车头在左、x 向后增大，竖直向上为正。前隔板 M10/11/13/14，前环 M01、主环 M23，前撑 M08/09、后撑 M33/52。后撑底分别由 M25/26、M49/50 回接。T 4.21.2 要求前隔板每侧至少有上、下和三角支撑。两处上侧连接点经过教学调整，中心线不能证明焊缝和实际外轮廓。'],
+ ['人体','坐得下，头盔也可能越线','把肩圆放在靠背上再找头部。后倾会降低头部，也会把它推向后撑和头枕。先试 35° 与 40°。固定默认几何和肩至头角度，再比较 39.2° 与 39.3°，观察前线何时跨过 50。这个临界角只适用于本例。','angle hx hy beta rest','图 2.7 · T 4.10.6','座椅最后、踏板最前。髋圆与肩圆直径 200，头圆直径 300。圆心按 490、280 两段刚性长度相接，角度从竖直向后量。座底与靠背画为随动相切参考，实际接触仍需用座椅轮廓验证。头枕按竖直平面简化，水平间隙须在 0 到 25.4。还要检查所有正常就座并系带车手的真实盔形。'],
+ ['净空','前线够了，后线仍可能碰盔','调主环会同时移动两条线。先观察标出的最短方向，再试后线不足反例。','angle beta ax ay bx by cx cy','图 2.6a · T 4.10.5','A 前环顶、B 主环顶、C 后撑底。输入代表独立的外轮廓定位点，初值按假设外径 25.4，把环顶中线 555.7 / 1165.7 各加 12.7 得 568.4 / 1178.4，C 取近似点。没有实测偏置。对每条线，令 v=终点−起点，w=头心−起点。两线按法向量最短距离，不能量竖直高度。净空=(vᵧwₓ−vₓwᵧ)/|v|−150；负值表示越界。垂足比例 v·w/|v|² 超出 0 到 1 时另列线段最近距，保留端点复核。两条线各至少 50。前置主撑另核头盔后缘与主环后平面，不能套用本模型。'],
+ ['斜撑','抬高环顶后，重新看撑杆角度','安装点低于环顶太多，或夹角过小，都要回到节点布置。前环后倾超过 10° 还要补撑。','drop fd lean wheel by cx','图 2.8 · T 4.11–4.14','侧视主环在本练习固定竖直，夹角从主环向下方向量至连接点到后撑底的直线。初始下移量借用教学中心线高差，在外顶点模型中独立试设，不能代替实测。T 4.13.4 主撑下移不超过 160，夹角至少 30°。T 4.13.7 每侧底端至少两构件回接。T 4.14.4 前撑下移不超过 50；T 4.14.5 后倾超过 10° 要增加后方支撑。T 4.12.6 上段倾角不超过 20°。两侧直撑、连接及材料另查。T 4.12.4–5 方向盘各转角最高点严格低于前环顶，前环后端至方向盘前端水平距不超过 250，后者须实测。'],
+ ['踏板','够得着踏板，不代表踩到底有空间','未踩时从髋心量 R915。踩到底另从运动包络量 25。改变踏板位置，同时观察两项余量。','px py hx hy travel wall hard','图 2.7 · T 4.20.2 / 4.22.3','最前调整时，将未踩最后端面简化为竖直 120 mm 线段。髋点投影截到段内，勾股求到最近点的直线距离，不能只读 x 差。最大运动包络最前 x=后端面 x−总偏移（含厚度和行程）。假设障碍与踏板在同一高度和横向区域，分别查防侵平板后面、所有前隔板结构和不可挤压件。此处前隔板前表面与防侵板后面重合，假定管深 25.4。未踩接触时脚底还须在前隔板前平面之后。实际需扫过所有调节位置与行程。'],
+ ['开口','最大宽度够，途中仍会卡住','水平放板，竖直下放。沿车长移动，让最宽处避开局部收窄。','depth slide gap','图 2.13 · T 5.1.1–2','俯视，左为车头。长 600，前宽 400，距后端 100 处宽 550，后宽 350。允许前后移动。桁架车下放到上侧防撞杆最低点下方 25。演示从其上方 100 出发。未移动时收窄站在距板前端 500 处，后移 80 后该站板宽为 400 + 150 × 420 / 500 = 526，通宽 530 时每侧余 2，收窄站自下放 80 起生效。方向盘、座椅和防护包裹可按条款拆。实际检查转向柱不拆，绕轴而非支架检查。换挡机构除随方向盘一体拆下外须保留，防火墙不可移除或移动。'],
+ ['前舱','开口过得去，腿部通道还要另查','竖立检测板从转向柱最后部分后方沿车长推进，可上下移动。上一阶段的踏板位置决定终点。','push raise width column px','图 2.14 · T 5.2.1–5','正视，外形 350 × 350，四角 50 倒角，上下 R50 缺口，板厚不超过 7。50 宽中心带可按条文为转向柱留槽，本例保留未另开槽的原形，以中心窄障碍演示。自 x=−200 前推，假定收窄从 400 起连续存在。终点为最前调整、未踩踏板后端面之后 100。座椅保留；只拆方向盘和符合 T 6.8 且车手在内可徒手轻松拆的腿部包裹。两种检测都须复核完整扫掠体。'],
+ ['管材','同一种管，换个用途就可能不合适','先定位杆件，再看记录与试选的差异。换杆号时试选尺寸保持不变，只比较用途。原模型数据不随试选改变。','id D t view','表 2.1 / 2.4 · T 4.4','按教学角色查基准圆钢管，A=π(D²−d²)/4，I=π(D⁴−d⁴)/64，d=D−2t。质量按采样中心线长及 7850 kg/m³ 估计。25.4×1.6 的 I=8508.815，距第二行整数 8509 差约 0.185。表 2.4 列基准试样，T 4.4.2 允许尺寸公差，保留边界复核，不四舍五入认证。M19/22/47/48 记录 1.25，假设外径 25.4 时 A=94.837、I=6932.394，均低于第二行。M10/12/13/14/39/46 共 6 根厚度未知，M24 用途待定。上侧杆弯曲或分段时需另查第 4 行等适用条件。需另查实测、材料、焊接与 SES。'],
+ ['验收','带着未解决的问题回到设计','逐项返回调整。即使所有教学筛查都满足，也要用实车数据补齐证据。','','复核清单 · 2026 中国赛最终版','依据 2026 中国大学生方程式系列赛事规则最终版，PDF 第 29、32、35–40、52–54 页。只处理有人驾驶桁架示例，不沿用无人车例外。交付时另附实际外轮廓测点、车手佩戴装备姿态、两侧连接图、各踏板全行程包络、两板扫掠录像与实测材料记录。']
+];
+function distance(a,b,p){
+ const x=b[0]-a[0],y=b[1]-a[1],u=p[0]-a[0],v=p[1]-a[1],l=Math.hypot(x,y),k=(x*u+y*v)/l**2,t=Math.max(0,Math.min(1,k));
+ return {gap:(y*u-x*v)/l-150,k,foot:[a[0]+x*t,a[1]+y*t],segment:Math.hypot(u-x*t,v-y*t)-150};
+}
+function solve(){
+ const {hx,hy,angle,beta,rest,ax,ay,bx,by,cx,cy,drop,fd,lean,wheel,px,py,travel,wall,hard,slide,depth,gap,push,raise,width,column,id,D,t}=q;
+ const advance=([x,y],l,a)=>[x+l*Math.sin(rad(a)),y+l*Math.cos(rad(a))];
+ const H=[hx,hy],S=advance(H,490,angle),P=advance(S,280,beta),A=[ax,ay],B=[bx,by],C=[cx,cy];
+ const front=distance(A,B,P),rear=distance(B,C,P),pad=rest-P[0]-150;
+ const J=[bx,by-drop],K=[ax-fd*Math.tan(rad(lean)),ay-fd],arc=Math.atan2(cx-bx,J[1]-cy)*180/Math.PI;
+ const near=Math.max(py,Math.min(py+120,hy)),radius=Math.hypot(px-hx,near-hy),tip=px-travel,clear=[tip-wall+25.4,tip-wall,tip-hard],end=px+100;
+ const section=500-slide,span=section<=500?400+.3*section:550-2*(section-500),side=(gap-span)/2;
+ const stop=-200-end,roof=column-raise-125;
+ const row=parts[id-1],limit=[[25,2,173,11320],[25,1.2,114,8509],[25,1.2,91,6695]][row[0]-1];
+ const d=D-2*t,area=Math.PI*t*(D-t),I=Math.PI*(D**4-d**4)/64,mass=area*row[2]*.00785;
+ const edge=row[0]===2&&D===25.4&&t===1.6;
+ const mat=!limit?'用途待定':edge?'精度边界':limit.some((v,i)=>[D,t,area,I][i]<v)?'低于名义值':'名义四项满足';
+ const valid=x=>x.gap>=50&&x.k>=0&&x.k<=1;
+ const checks=[
+ ['髋肩头模板',pad>=0&&pad<=25.4,'头枕间距越界，重定头枕或坐姿。'],
+ ['双线保护',valid(front)&&valid(rear),'净距不足或垂足越界，回查坐姿与保护线。'],
+ ['环与斜撑',drop<=160&&fd<=50&&arc>=30&&lean<=10&&wheel<ay,'检查安装点、角度、附加支撑与方向盘。'],
+ ['踏板两基准',radius>=915&&Math.min(...clear)>=25,'同时调整踏板包络与障碍，别只移动座椅。'],
+ ['水平板',depth>=125&&side>0,'避开收窄处并完成下放。'],
+ ['竖直板',push>=stop&&width>350&&roof>0,'检查侧壁、顶部障碍和推进终点。'],
+ ['所选杆件',mat==='名义四项满足',mat+'，核实用途与公差。']
+ ];
+ return {H,S,P,A,B,C,J,K,front,rear,pad,arc,near,radius,tip,clear,end,span,side,stop,roof,row,limit,area,I,mass,mat,checks};
+}
+
+const ink='var(--ink)',act='var(--act)',sub='var(--sub)',good='var(--good)',bad='var(--bad)';
+const path=(s,c=ink,w=2,fill='none',extra='')=>`<path d="${s}" stroke="${c}" stroke-width="${w}" fill="${fill}" ${extra}/>`;
+const line=(a,b,c,w,opt)=>path('M'+a+'L'+b,c,w,'none',opt);
+const label=(x,y,t,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}">${t}</text>`;
+const circle=([x,y],r,c=ink,fill='none')=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="2" fill="${fill}"/>`;
+const dash='stroke-dasharray="6 5"';
+function frame(){
+ const a=rad(q.view),c=Math.cos(a),s=Math.sin(a);
+ const pts=framePoints.map(([x,y,z])=>[300+.00224*(x*c+z*s),307-.00224*(y*.98+(x*s-z*c)*.2)]);
+ const group=i=>[1,23].includes(i)?act:[8,9,33,52].includes(i)?good:[10,11,13,14].includes(i)?bad:sub;
+ const draw=(i,c,w,o)=>path('M'+frameLines[i-1].map(k=>pts[k]).join('L'),c,w,'none','opacity="'+o+'"');
+ let g=frameLines.map((_,i)=>draw(i+1,sub,2,.39)).join('');
+ if(step===7){
+  g+=draw(q.id,act,6,1);
+  for(const k of frameLines[q.id-1].slice(0,1))g+=circle(pts[k],6,act,act);
+  const r=q.D*1.3;
+  return g+circle([70,69],r,act,'var(--card)')+circle([70,69],r-2.6*q.t,ink)+label(70,137,'截面放大')+label(300,351,'M'+String(q.id).padStart(2,'0')+'　·　'+q.D+' × '+q.t);
+ }
+ for(const i of [10,11,13,14,8,9,33,52,1,23])g+=draw(i,group(i),4,1);
+ return g+label(12,350,'车头 ← 前隔板','start')+label(295,350,'前环 · 主环')+label(583,350,'后撑 →','end');
+}
+function headDetail({A,B,C,P,front,rear}){
+ const map=([x,y])=>[300+(x-P[0])*.52,205-(y-P[1])*.52];
+ const O=map(P);
+ let g=circle(O,78,act,'var(--card)')+circle(O,2,act,act);
+ g+='<g '+dash+'>'+circle(O,104,sub)+'</g>';
+ for(const [a,b,d] of [[A,B,front],[B,C,rear]]){
+  const c=d.gap>=50?good:bad,F=map(d.foot);
+  const v=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...v);
+  const t=[v[0]/l,-v[1]/l],n=[t[1],-t[0]];
+  const point=(p,k,j)=>p.map((z,i)=>z+t[i]*k+n[i]*j);
+  g+=line(map(a),map(b),c,4)+line(O,F,sub,1.5,dash);
+  if(d.k>=0&&d.k<=1){
+   g+=line(point(O,0,78),F,c,5);
+   g+=path('M'+point(F,9,0)+'L'+point(F,9,-9)+'L'+point(F,0,-9),ink,1.5);
+   g+=circle(F,3,c,c);
+  }else g+=circle(F,5,bad);
+ }
+ return g+label(12,29,'前线 AB','start')+label(588,29,'后线 BC','end')+label(300,342,'虚圆 = 盔外 50 mm　·　沿垂线量净空');
+}
+function side(x){
+ const {H,S,P,A,B,C,J,K,front,rear}=x;
+ const pt=([u,v])=>[321+.246*u,336-.246*v];
+ const link=(a,b,...args)=>line(pt(a),pt(b),...args);
+ const dot=(p,r,c)=>circle(pt(p),r*.246,c);
+ const seat=rad(q.angle),tangent=([u,v])=>[u+100*Math.cos(seat),v-100*Math.sin(seat)];
+ const base=[A[0]-(A[1]-350)*Math.tan(rad(q.lean)),350];
+ const low=[base[0],70],main=[B[0],70],bulk=[q.wall,385];
+ let g=link([q.wall,70],main,sub,4)+link([q.wall,70],bulk,sub,5)+link(low,base,ink,5)+link(base,A,ink,5)+link(B,main,ink,5)+link(K,bulk,sub,4)+link(J,C,sub,4)+link(C,main,sub,3)+link(C,[B[0],345],sub,3);
+ g+=link(H,S,act)+link(S,P,act)+dot(H,100,act)+dot(S,100,act)+dot(P,150,act)+link(tangent(H),tangent(S),sub,3)+link([q.hx-120,q.hy-100],[q.hx+100,q.hy-100],sub,3);
+ g+=link([q.rest,P[1]-95],[q.rest,P[1]+95],act,4);
+ g+=link(A,B,front.gap>=50?good:bad,2,dash)+link(B,C,rear.gap>=50?good:bad,2,dash);
+ if(step===3){
+  g+=link(K,bulk,act,5)+link(J,C,act,5)+dot(K,14,act)+dot(J,14,act)+link([-305,q.wheel],[-225,q.wheel-180],q.wheel>=q.ay?bad:good,7);
+  if(q.lean>10)g+=link(A,[-160,350],bad,3,dash);
+  const [u,v]=pt(J),a=rad(x.arc);
+  g+=path(`M${u} ${v+59} A59 59 0 0 0 ${u+59*Math.sin(a)} ${v+59*Math.cos(a)}`,x.arc>=30?good:bad,3);
+  for(const [p,h] of [[A,50],[B,160]]){
+   const [x0,y0]=pt([p[0],p[1]-h]);
+   g+=line([x0-24,y0],[x0+16,y0],ink,2,dash);
+  }
+  g+=label(15,34,'短横线 · 下移限位','start')+label(15,62,'前 50 / 主 160','start');
+  if(q.lean>10)g+=label(15,90,'斜虚线 · 待补撑','start');
+ }else{
+  for(const d of [front,rear]){
+   const l=Math.hypot(d.foot[0]-P[0],d.foot[1]-P[1]);
+   g+=link(P,d.foot,sub,1,dash);
+   if(l)g+=link(P.map((v,i)=>v+150*(d.foot[i]-v)/l),d.foot,d.gap<50?bad:good,4);
+  }
+  g+=label(14,35,'Ø300 头盔','start')+label(14,62,'Ø200 肩 / 髋','start');
+ }
+ return g+label(...[pt(A)[0]-14,pt(A)[1]-13,'A'])+label(pt(B)[0],pt(B)[1]-11,'B')+label(pt(C)[0],pt(C)[1]-14,'C')+label(300,358,'车头 ←　侧视 · 独立布置模型　→ 车尾');
+}
+function pedals(x){
+ const p=([a,b])=>[58+(a+1160)*.44,315-.44*b];
+ const seg=(a,b,...r)=>line(p(a),p(b),...r);
+ const {px,py,wall,hard}=q;
+ let g=seg([wall-25.4,10],[wall-25.4,455],sub,4)+seg([wall,10],[wall,455],ink,4)+seg([hard,py],[hard,py+60],bad,6);
+ g+=seg([px,py],[px,py+120],act,7)+seg([x.tip,py],[x.tip,py+120],x.clear.some(n=>n<25)?bad:good,5)+seg([px,py+60],[x.tip,py+60],sub,2,dash);
+ g+=circle(p(x.H),44,act)+circle(p(x.H),3,act,act)+seg(x.H,[px,x.near],x.radius>=915?good:bad,3)+circle(p([px,x.near]),4,ink);
+ g+=seg([x.end,0],[x.end,450],sub,2,dash);
+ const k=2,u=a=>335+(a+1110)*k;
+ return g+label(15,27,'前 ←','start')+label(320,26,'最大行程 · 局部放大')+line([u(wall),45],[u(wall),91],ink,4)+line([u(hard),47],[u(hard),84],bad,4)+line([u(x.tip),45],[u(x.tip),91],act,4)+line([u(Math.max(wall,hard)),68],[u(x.tip),68],ink,2,dash)+label(315,343,'髋心至未踩踏面　'+mm(x.radius));
+}
+function plate(x){
+ const open=step===5,active=open?q.depth>=80:q.push>=400;
+ const color=!active?sub:(open?x.side>0:q.width>350&&x.roof>0)?good:bad;
+ let g='';
+ if(open){
+  const origin=60+q.slide*.53;
+  g=`<g transform="translate(${origin} 179) scale(.53)">${path('M'+opening.join('L')+'Z',act,4,act,'fill-opacity=".1"')}</g>`;
+  const s=origin+xPosition(),h=q.gap*.265;
+  function xPosition(){return (500-q.slide)*.53}
+  g+=line([s,5],[s,179-h],color,7)+line([s,179+h],[s,352],color,7)+line([s,179-h],[s,179+h],sub,1,dash);
+  g+=label(15,178,'前','start')+label(440,178,'后')+label(506,18,'下放 ↓');
+  g+=line([460,220],[560,220],ink,4)+line([460,270],[560,270],good,2,dash)+line([450,20+q.depth*2],[570,20+q.depth*2],act,7)+label(510,349,q.depth+' mm');
+ }else{
+  g=`<g transform="translate(210 ${177-q.raise*.76}) scale(.76)">${path(cross,act,3,act,'fill-opacity=".12"') }<rect x="-25" y="-175" width="50" height="350" fill="${act}" opacity=".09"/></g>`;
+  for(const side of [-1,1]){
+   const u=210+side*q.width*.38;
+   g+=line([u,33],[u,320],color,4);
+  }
+  g+=line([210,6],[210,177-q.column*.76],color,2)+label(463,84,'向车头推进 ←');
+  g+=line([364,180],[576,180],ink)+line([576-x.stop*.25,130],[576-x.stop*.25,230],good,3,dash)+line([576-q.push*.25,147],[576-q.push*.25,213],act,7)+label(470,265,'已推 '+q.push)+' '+label(470,295,'目标 '+x.stop);
+ }
+ return g;
+}
+function draw(){
+ const x=solve(),{front:F,rear:R,pad,arc,radius,clear,limit,row}=x;
+ const cells=[];
+ const compact=[
+  '中心线 · 59 根　观察角 '+q.view+'°',
+  '头枕 '+f(pad,1)+'　前 '+f(F.gap,1)+'　后 '+f(R.gap,1),
+  '净空 ≥50　前 '+f(F.gap,1)+'　后 '+f(R.gap,1),
+  '主撑 '+f(arc,1)+'°　前撑下移 '+q.fd+'　后倾 '+q.lean+'°',
+  '径向 '+f(radius,1)+' / 915　运动 '+f(Math.min(...clear),1)+' / 25',
+  '单侧 '+f(x.side,1)+'　下降 '+q.depth+' / 125',
+  '单侧 '+f((q.width-350)/2,1)+'　顶部 '+x.roof+'　目标 '+x.stop,
+  'M'+q.id+'　'+x.mat,
+  '仍需处理 '+x.checks.filter(r=>!r[1]).length+' 项'
+ ];
+ $('#compact').textContent=compact[step];
+ $('#compact').className=step>0&&step<8?(x.checks[step-1][1]?'ok':'fail'):'';
+ const add=(k,v,c)=>cells.push(`<div class="stat">${k}<b class="${c==null?'':c?'ok':'fail'}">${v}</b></div>`);
+ const dual=()=>{for(const [name,z] of [['前线 AB',F],['后线 BC',R]]){
+  add(name+' 净空',mm(z.gap),z.gap>=50);
+  if(step===2)add('垂足比例 '+f(z.k,3)+' · 段距',mm(z.segment),z.k>=0&&z.k<=1);
+ }};
+ let action='',legend='',g='';
+ if(step===0||step===7)g=frame();
+ else if(step===2)g=headDetail(x);
+ else if(step<=3)g=side(x);
+ else if(step===4)g=pedals(x);
+ else if(step<7)g=plate(x);
+ else g=side(x);
+ if(step===0){
+  add('前环顶 · 中线','555.7');add('主环顶 · 中线','1165.7');add('隔板至前环中线','700');
+  legend='高亮为两环、隔板与斜撑。旋转只改变观察方向。';
+  action='先定座椅和踏板基准，再调保护线与斜撑，最后检查两板路径和材料。700 mm 不是脚部净距。';
+ }else if(step===1||step===2){
+  dual();add('头圆心 x / 高',x.P.map(v=>f(v,1)).join(' / '));add('头枕间距',mm(pad),pad>=0&&pad<=25.4);
+  legend=step===2?'固定头心放大。实线进入虚圆，表示净空不足。保护线延伸到画面外，垂足比例 0 至 1 表示落在该段内。':'默认环顶 = 中线高 + 假设半径 12.7。彩色圆为模板，实线为侧向投影，环腿分列人体两侧，虚线 AB、BC 为保护线。净空从圆边量起。';
+  action=[!x.checks[0][1]?x.checks[0][2]:'',F.gap<50?'前线不足，调整坐姿或抬高环顶。':'',R.gap<50?'后线不足，回查后倾与后撑底位置。':'',[F,R].some(z=>z.k<0||z.k>1)?'垂足越界，核对端点。':''].filter(Boolean).join(' ')||'两线和头枕的示例条件满足。继续核对斜撑与踏板。';
+ }else if(step===3){
+  add('主撑下移',mm(q.drop),q.drop<=160);add('主撑夹角 ≥30°',f(arc)+'°',arc>=30);add('前撑下移',mm(q.fd),q.fd<=50);add('方向盘顶余量',mm(q.ay-q.wheel),q.ay>q.wheel);
+  legend='原 M33/52 中线侧视角 33.10°。这里改用假设外顶点和试设下移量，夹角随之改变。B 至 C 是保护线，实际主撑从 B 下方的连接点出发。';
+  action=[q.lean>20?'前环上段超过 20°。':'',q.lean>10?'T 4.14.5 须另加后撑。':'',q.fd>50?'T 4.14.4 抬高前撑连接点。':'',q.drop>160?'主撑接点过低。':'',arc<30?'主撑不足 30°，检查底端后移空间。':'',q.wheel>=q.ay?'方向盘过高。':'',!x.checks[1][1]?'双线仍待调整。':''].join(' ').trim()||'连接几何预筛满足，仍须复核两侧节点与方向盘全转角。';
+ }else if(step===4){
+  add('径向 R915 余量',mm(radius-915),radius>=915);
+  clear.forEach((v,i)=>add(['至防侵平板','至前隔板','至硬部件'][i],mm(v),v>=25));
+  add('前舱板终点 x',f(x.end));add('最大包络 x',f(x.tip));
+  legend='斜线或横线为最近径向距离。竖虚线为前舱板终点。放大区黑白线为隔板后面，红线为硬部件，强调色为踏板包络。';
+  action=(radius<915?'径向不足，踏板前移或髋点后移。':'')+(Math.min(...clear)<25?'最大包络余量不足，回查障碍位置和踏板行程。':'')||'所列距离达到示例下限。尚需确认脚底、管路与运动全程。';
+ }else if(step<7){
+  const o=step===5,w=o?x.side:(q.width-350)/2,finish=o?q.depth-125:q.push-x.stop;
+  add(o?'下放距目标余量':'前推距目标余量',mm(finish),finish>=0);
+  add('收窄处单侧余量',mm(w),w>0);
+  if(o)add('该站板宽',mm(x.span));else add('中心线顶部余量',mm(x.roof),x.roof>0);
+  legend=o?'左为俯视原形，右为下放行程。横实线为上侧杆最低点，虚线为目标。':'左为正视原形，右为推进位置。中带只作定位，顶部障碍按无宽度轴线示例。';
+  const gap=Math.min(w,o?Infinity:x.roof);
+  action=(gap<0?'预计干涉，回退调整再检查。':gap===0?'零余量接触，待实物核对。':'示例局部无干涉。')+(finish<0?'尚未到目标位置。':'已到目标深度，仍须验证连续路径。');
+ }else if(step===7){
+  add('教学用途行',row[0]||'待定');add('模型厚度记录',row[1]??'未知');add('A / 限值',f(x.area,3)+' / '+(limit?.[2]??'—'));add('I / 限值',f(x.I,3)+' / '+(limit?.[3]??'—'));add('采样长 m',f(row[2],3));add('试选质量 kg',f(x.mass,3));
+  legend='M'+q.id+' · '+row[3]+'。局部截面独立放大。A 单位 mm²，I 单位 mm⁴。记录厚度不是实测值。';
+  action=x.mat+'。'+(limit?'该行 D≥'+limit[0]+'，t≥'+limit[1]+'。':'')+'导出仅记录当前选杆。';
+ }else{
+  dual();add('径向距',mm(radius));add('运动最小间隙',mm(Math.min(...clear)));
+  legend='仅回顾当前模型。检测板、材料和真实乘坐均需单独提交证据。';
+  action='仍需处理 '+x.checks.filter(a=>!a[1]).length+' 项。没有实车数据，不签发通过结论。';
+  const readings=[
+   '头枕 '+mm(pad)+'，目标 0 至 25.4',
+   '前 '+f(F.gap)+' / 后 '+f(R.gap)+'，均需 ≥50',
+   '主 '+f(q.drop)+' / 前 '+f(q.fd)+'，主撑 '+f(arc)+'°，前环后倾 '+q.lean+'°',
+   '径向 '+f(radius)+'，行程最小 '+mm(Math.min(...clear)),
+   '下降 '+q.depth+' / 125，侧余 '+mm(x.side),
+   '前推 '+q.push+' / '+x.stop+'，侧余 '+f((q.width-350)/2)+'，顶余 '+mm(x.roof),
+   'M'+q.id+' '+row[3]+'　试选 '+q.D+' × '+q.t
+  ];
+  $('#controls').innerHTML=x.checks.map(([name,ok,msg],i)=>`<div class="check"><span>${name}<br><small>${readings[i]}</small><br><small class="${ok?'ok':'fail'}">${ok?'示例条件满足':msg}</small></span><button data-go="${i+1}">复查</button></div>`).join('');
+ }
+ $('svg').innerHTML=g;$('#stats').innerHTML=cells.join('');$('#legend').textContent=legend;$('#action').textContent=action;
+ document.querySelectorAll('input').forEach(e=>{e.previousElementSibling.value=q[e.id];e.value=q[e.id]});
+}
+
+
+const pose={angle:40,beta:0,hx:-100,hy:180,rest:375};
+const demos=[
+ [['转至 0°',{view:0}]],
+ [['35°',{...pose,angle:35}],['40°',pose]],
+ [['后线不足',{...pose,angle:48,beta:12,rest:480,cy:280}],['恢复坐姿与撑底',{...pose,cy:337.7}]],
+ [['前撑过低',{fd:51,lean:10}],['需加撑',{fd:50,lean:11}],['回到边界',{fd:50,lean:10}]],
+ [['斜向 R915',{px:-1010,py:280,hx:-100,hy:180}],['行程过大',{px:-1020,py:120,travel:85}],['缩短总偏移',{px:-1020,py:120,travel:80}]],
+ [['卡在最宽处',{depth:125,slide:0,gap:530}],['回退后后移 80',{depth:0,slide:80,gap:530}],['下放至目标',{depth:125}]],
+ [['侧壁接触',{width:350}],['拓宽后重试',{width:370,raise:0,column:140,push:0}],['推至目标',()=>({push:solve().stop})]],
+ [['M19 记录示例',{id:19,D:25.4,t:1.25}],['取整边界',{id:19,D:25.4,t:1.6}],['试选 1.8',{id:19,D:25.4,t:1.8}],['用途未知',{id:24}]],[]
+];
+function show(n){
+ step=n;
+ const rulePage=document.getElementById('rulePage'),pageNumber=[39, 36, 35, 37, 40, 52, 53, 29, 35][n];
+ rulePage.hash='page='+pageNumber;
+ rulePage.textContent='2026 中国赛最终版 · PDF '+pageNumber+' 页起 ↗（联网）';
+ 
+ const lesson='cockpit cockpit hoops hoops cockpit cockpit cockpit sections -'.split(' ')[n];
+ $('#studyReturn').href='方程式工坊.html#study'+(lesson==='-'?'':'/'+lesson);
+$('#ruleReturn').href='方程式工坊.html#exam/'+(["TS/T4.20.1", "TS/T4.10.5", "TS/T4.10.5", "TS/T4.12.4", "TS/T4.20.1", "TS/T5.1.1", "TS/T5.1.1", "TS/T4.4.1", "TS/T4.27.2"])[n];
+ $('#studyReturn').textContent='← '+(lesson==='-'?'五项设计任务':'回看原理与复算依据');
+ 
+ $('#wheelLab').hidden=n!==8;
+ const [,title,why,keys,fig,notes]=stages[n];
+ $('nav').innerHTML=stages.map(([k],i)=>`<button data-go="${i}" ${n===i?'aria-current="step"':''}>${i+1} ${k}</button>`).join('');
+ $('h1').textContent=title;$('#why').textContent=why;$('#fig').textContent=fig;$('#notes').textContent=notes;
+ $('svg').setAttribute('aria-label',title);
+ $('h2').textContent=n===8?'逐项复查':'调整方案';
+ $('#controls').innerHTML=keys?keys.split(' ').map(k=>{
+  const [name,,min,max,inc=1]=fields[k];
+  return `<label>${name}<output></output><input type="range" id="${k}" min="${min}" max="${max}" step="${inc}"></label>`;
+ }).join(''):'';
+ $('#examples').innerHTML=demos[n].map(([name],i)=>`<button data-try="${i}">${name}</button>`).join(' ');
+ $('#back').hidden=n===0;$('.next').hidden=n===8;
+ draw();window.scrollTo(0,0);
+}
+$('#controls').oninput=({target:e})=>{q[e.id]=e.valueAsNumber;draw()};
+document.onclick=({target:e})=>{
+ if(e.dataset.go!=null)show(+e.dataset.go);
+ if(e.dataset.try!=null){
+  const change=demos[step][e.dataset.try][1];
+  Object.assign(q,typeof change==='function'?change():change);draw();
+ }
+};
+$('#back').onclick=()=>show(step-1);$('.next').onclick=()=>show(step+1);
+$('#theme').onchange=e=>document.body.className=e.target.value;
+$('#save').onclick=()=>{
+ const report={version:'FormulaLab v39 教学预筛',units:'mm, °, mm², mm⁴, m（采样长）, kg',inputs:q,labels:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v[0]])),result:solve(),basis:stages.map(s=>[s[4],s[5]]),status:'仅当前参数，非连续扫掠记录，非认证'};
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.download='车架总布置-教学复核.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+function openStep(){
+ const k=location.hash.slice(1);
+ show(/^[0-8]$/.test(k)?Number(k):0);
+}
+openStep();
+
+
+</script></html>

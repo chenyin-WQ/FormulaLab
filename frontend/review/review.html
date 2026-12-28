@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计评审与交接 · 方程式工坊</title><style>
+/*THEME*/
+main{max-width:980px;overflow-wrap:anywhere}
+main>section{background:var(--card);border:1px solid var(--line);padding:18px;border-radius:12px;margin-top:14px}
+[hidden]{display:none!important}#sources{line-height:2.1}#sources a{display:inline-block;margin-right:16px}
+input:not([type=file]){border:1px solid var(--line);border-radius:7px;background:var(--bg);height:39px;padding:6px}
+input[type=file]{height:auto;margin:10px 0}
+h2{margin-bottom:6px}h3{font-size:16px;margin:12px 0 6px}#conflicts{border-left:4px solid var(--act)}
+#conflicts p{margin:5px 0}#todo{padding:8px 12px;background:var(--bg);border-radius:8px}
+#labels{display:flex;flex-wrap:wrap;gap:6px}#labels span{font-size:14px;padding:2px 7px;background:var(--bg);border-radius:5px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}nav button{white-space:normal;padding:7px 3px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#notice,#evidenceState{font-weight:bold;color:var(--act)}
+#notice:empty{display:none}#notice{margin:10px 0}#why{color:var(--ink)}
+@media(max-width:670px){main>section{padding:12px}nav{grid-template-columns:1fr 1fr}.fields{grid-template-columns:1fr}.fields label{margin:4px 0}input,button{scroll-margin-top:10px}}
+</style><main>
+<header><a href="/*MAIN*/#study">← 设计任务</a><a href="/*MAIN*/#exam/TS/T4.20.1" target="_blank" rel="noopener">规则与验收 ↗</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<h1>这几份结果，能交给同一辆车吗？</h1>
+<p>先对版本和工况，再交数据。每份文件默认是独立教学算例。相同数字不能证明来自同一台车。</p>
+<section><div class="row"><h2>01　收集本轮资料</h2><button id="demo">试读两份轮距样例</button></div>
+<label for="files">选本地 JSON，可多选不同课程。续填评审单请单独选择。</label>
+<input id="files" type="file" accept=".json,application/json" multiple>
+<div id="notice" role="status"></div><div id="stage" hidden><button id="apply" class="next">确认载入</button> <button id="cancel">取消</button></div>
+<div id="labels"></div>
+<details><summary>第一次用？按例练一次交接</summary>
+<p>试读样例并确认。车轮文件的前后轮距是 1200 / 890 mm，选簧文件是 1200 / 1150 mm。先查实车版本和同一载人姿态的图纸，再决定改哪份。若只练习以 1150 为准，可开车轮页，改后轮距为 1150，重查扫掠后导出，回来替换原文件。差异消失仍需实测。</p>
+<p>支持 39 总布置、40 车轮、41 制造、43 制动、44 轮边、45 硬点、46 选簧原始 JSON。每份最多 256 KiB，续填文件最多 2 MiB。仅在浏览器内存中读取，不导入 CSV、CAD、图片或外部路径。</p></details></section>
+<section id="conflicts"><h2>02　先处理交接差异</h2><div id="alerts" aria-live="polite"></div>
+<details><summary>哪些数不能直接对比？</summary>
+<p>制动课 280 kg 为计算车重用质量，选簧页单角质量与整车簧上质量不是它。未核称重状态前不做一致性判断。车轮课的 R 是转弯半径，rim 是轮辋直径。制动课轮半径与轮边接地半径需确认滚动条件，硬点页的示意胎形也不能拿来替代。总布置踏板 travel 与悬架行程不同。</p>
+<p>轮距只比同轴输入值，不用动态轮距变化。跨课程差异只是待查线索。选择同一车号、装载状态、轮胎、图纸版次和测量基准后，才能决定转用。旧稿和视频不因导入自动升级，#02 为片段核验，#01、#03 原声画待核。</p></details></section>
+<section><h2>03　分工与证据索引</h2><nav aria-label="评审项目"></nav>
+<h3 id="topic"></h3><div id="sources"></div><p id="why"></p><p id="todo"></p>
+<p><a id="rule" rel="noopener" target="_blank">2026 FSC 原件 ↗</a>　<small id="basis"></small></p>
+<p id="evidenceState"></p>
+<form id="entry">
+<div class="fields">
+<label>项目与版次代号 · 全单<input id="code" maxlength="32" placeholder="例如 CAR01-R2"></label>
+<label>责任组代号<input id="owner" maxlength="32"></label>
+<label>实测记录号 · 有原件再填<input id="record" maxlength="32"></label>
+<label>独立复核组代号<input id="reviewer" maxlength="32"></label>
+<label>复核单号 · 须有签核记录<input id="review" maxlength="32"></label>
+</div>
+<small>只填代号，限中文、字母、数字、下划线和短横线。实测记录和签核由团队自报，不代表系统见过原件或车检通过。</small>
+<div class="row"><button id="commit">记录本项</button><button id="undo" type="button">放弃本项修改</button></div>
+<p id="msg" role="status"></p></form></section>
+<footer><button id="save" class="next">导出可续填评审 JSON</button><small>包含所载原始 JSON、证据代号与待办。仅本地保存，请在关闭前导出。</small></footer>
+</main><script>
+'use strict';
+/*LOGIC*/
+</script></html>

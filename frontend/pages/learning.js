@@ -1,0 +1,64 @@
+// Each row points to a lesson, a live exercise and its output or check.
+const tasks42=[
+ ['设计车架','先定坐姿，再复查两条保护线。保留总布置窗口，下一步查车轮。','study/cockpit','人体模板','study/hoops','保护线','layout.html','总布置'],
+ ['转向与轮胎','加宽轮距会改变内轮角。左右扫过安装座，再导出车轮 JSON。','study/steer','转角原理','study/circle','轮胎抓地','wheel.html','限位与扫掠'],
+ ['选管与制造','复算后回原总布置窗口选管、导出。将两份 JSON 导入制造页，标 CAD 基准、出清单。','study/sections/design','侧杆复算','study/tube','截面原理','handoff.html','制造交接'],
+ ['制动','制动增载改变前轴需求。对照讲者参数，复算踏板力、油压与轮端力矩，留台架记录。','study/brake','轴荷转移','watch/41/check','制动课复算','calc/3','换车重与轴距'],
+ ['轮边','轮心偏置放大支承反力。画轮毂剖面，标定位肩和防松，检查装配公差链。','series/braking/4/check','支承反力','machining/m-06','轴承配合','study/stack','公差复算']
+];
+const dest42=k=>k.includes('.html')?`href="${k}" target="_blank" rel="noopener"`:`href="#${k}"`;
+function path42(){
+ return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><p class="kentry">汇总本轮文件，核对同车假设与实测证据 → <a href="review.html" target="_blank" rel="noopener">设计评审与交接 ↗</a></p>';
+}
+const nodes42=[
+ ['layout.html','车架总布置','设计车架 车架设计 车架总布置 空间布置 车架入门','先定位 59 根教学中心线，再定车手和踏板'],
+ ['layout.html#1','人体与踏板基准','三圆 人体模板 图2.7 T4.10.6','髋圆到踏板后端面 · 径向距离'],
+ ['layout.html#2','头盔双线保护','图2.6 T4.10.5 头盔净空','两条保护线各查 50 mm'],
+ ['layout.html#3','主环和前环斜撑','T4.14 T4.13 图2.8','接点下移与额外支撑'],
+ ['layout.html#4','踏板运动净距','T4.22.3 T4.20.2 R915 图2.7 25mm','区分未踩位置与最大运动'],
+ ['layout.html#5','座舱开口板','T5.1 图2.13','水平板垂直下放'],
+ ['layout.html#6','前舱通道板','T5.2 图2.14','按踏板位置确定推进终点'],
+ ['layout.html#7','选管与截面','选管 管材 壁厚 钢管 截面惯性矩 表2.1 T4.4 T4.4.1','试选与实测分开 · A 与 I'],
+ ['wheel.html','车轮边界','轮距 轴距 轮辋 T2.6.1 跳动行程 离地间隙 T3.1.1 T3.2.1 图2.1 T2.1.2 T2.3 T2.4 车轮外露','直行排除区与稳定性'],
+ ['wheel.html#1','单轴载荷转移','窄轮距 侧倾力矩 载荷转移','固定力矩，分清转移量和两轮载荷差'],
+ ['wheel.html#2','转向与轮胎','转向 轮胎 转向轮胎 轮胎转向 阿克曼 ackermann 转弯半径','观察内外轮路径与角差'],
+ ['wheel.html#3','轮胎运动包络','轮胎包络 转向限位 扫掠 T3.3.3','查途中干涉，再定安装座位置'],
+ ['handoff.html','制造交接','制造验收 车架交接 管材清单','载入两份 JSON，导出逐杆清单'],
+ ['handoff.html#2','鱼嘴与工装复测','鞍口 鱼嘴 修口 下料 脱胎','采样长不作切长'],
+ ['handoff.html#3','钢管焊点','T4.4.3 焊点强度','材料证明与规则输入取低'],
+ ['handoff.html#4','H 型样件','T4.6 图2.5 95% 焊接试验','核实条文，判据待官方解释'],
+ ['handoff.html#5','SES 与 SE3D','T4.9 结构等同性 SES SE3D','按杆号查材料、图纸与证据编号']
+];
+function suggest42(found,term,norm){
+ const q=term.replace(/^(我想|我要|新手|如何|怎么|怎样|为什么|做|学|查|设计)+|[？?]/g,'').replace(/[／/、与和]/g,'').replace(/^图2[.．]/,'图2.');
+ if(!q)return;
+ const top=key=>{
+  const r=searchIndex.find(a=>a[0]===key);
+  if(!r)return;
+  if(found.includes(r))found.splice(found.indexOf(r),1);
+  found.unshift(r);
+ };
+ for(const [k,t,a,d] of [...nodes42].reverse()){
+  if(q===norm(t)||a.split(' ').some(v=>norm(v)===q||(/^t\d/.test(q)&&v!=='T4.4'&&q.startsWith(norm(v)+'.')))||q==='车架'&&k==='layout.html')
+   found.unshift([k,t,'教学预检',d]);
+ }
+ if(/^(轮边|轮边设计|轮边总成|轮边轴承|轮毂|防松|轴承反力|t2\.6(\.[23])?)$/.test(q))top('series/braking/4');
+ if(/^(制动|制动设计|液压制动|踏板力|制动计算|t7\.1(\.[129])?)$/.test(q))top('watch/41');
+ const needle=term.replace(/^#02/,'');
+ if(needle.length>=2)brakeCues.forEach(([a,b,i,j,title,n],k)=>{
+  if(norm(title+' '+n).includes(needle))found.push(['watch/41/c'+k,title,'L2 片段',clockStudy(a)+' · 转录 '+i+'–'+j+' · '+n]);
+ });
+ const key={'#01':'BV1tf4y1F7RL','#02':brakeCourse,'#03':'BV1VH4y1P72u'}[q];
+ if(typeof key==='string')top('watch/'+videos.find(v=>v.bv===key).id);
+ if(found[0]?.[0].includes('.html')&&!found.some(x=>x[0]==='study'))found.splice(1,0,searchIndex.find(a=>a[0]==='study'));
+ if(/^bv[a-z0-9]{10}$/.test(q)){
+  const v=videos.find(v=>v.bv.toLowerCase()===q);
+  if(v)top('watch/'+v.id);
+  if(found.length){
+   const copy=found[0].slice();
+   if(!copy[0].startsWith('watch/'))copy[2]='索引线索';
+   found[0]=copy;
+  }
+ }
+}
+

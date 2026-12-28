@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双叉臂硬点实训 · 方程式工坊</title>
+<style>
+/*THEME*/
+main{max-width:1160px}header{margin-bottom:12px}header a{font-weight:bold}
+.grid{grid-template-columns:minmax(0,1.55fr) minmax(325px,1fr)}
+article{padding:13px}aside{padding:16px}.model{padding:6px}
+#stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{font-size:13px;overflow-wrap:anywhere}.stat b{color:var(--act);font-size:clamp(15px,1.6vw,20px)}
+#scene{max-height:49vh;min-height:245px}#scene text{font-size:19px}#curve{max-height:220px}
+#legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#legend span:before{content:'';display:inline-block;width:1.4em;margin-right:5px;vertical-align:middle;border-top:3px solid currentColor}
+#legend span:first-child{color:var(--act)}#legend span:nth-child(2):before{border-top-style:dashed}
+#legend span:last-child{color:var(--good)}
+.controls{display:flex;gap:6px;flex-wrap:wrap}.controls button{flex:auto;padding:6px}
+input[type=number]{width:95px;height:37px;background:var(--bg);border:1px solid var(--line);padding:5px;border-radius:5px}
+#ask{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button:disabled{opacity:.6;cursor:default}
+#err{color:var(--bad);font-weight:600}#err:empty{display:none}
+#read{border-left:3px solid var(--act);padding-left:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:5px;text-align:right}td:first-child,th:first-child{text-align:left}
+#action{margin:12px 0}#outputs{margin:18px 0;display:flex;gap:10px;flex-wrap:wrap}
+#path{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}a{overflow-wrap:anywhere}summary{cursor:pointer}
+@media(max-width:810px){.grid{grid-template-columns:100%}article{display:contents}aside{order:2}#bottom{order:3}.model{order:1}
+ #scene{min-height:0;max-height:30vh}#scene text{font-size:28px}.model .row small{display:none}
+ #stats{grid-template-columns:repeat(2,1fr);gap:3px}.stat{padding:3px 6px}.stat b{float:right}
+ #legend{margin:2px 0;gap:7px;font-size:12px}.model{position:static;padding:4px}
+ h1{font-size:22px}header{margin-bottom:6px}label{margin:5px 0}
+ #curve text{font-size:18px}table{font-size:13px}td,th{padding:5px 2px}}
+@media(max-width:810px) and (min-height:740px){.model{position:sticky;top:0;z-index:2;max-height:none}#scene{max-height:29vh}input,button{scroll-margin-top:48vh}}
+@media(min-width:811px){aside{position:sticky;top:8px}}
+/*ROLL_STYLE*/
+</style>
+<main>
+<header><a href="/*MAIN*/#series/suspension/3">← 轮胎与悬架　/　瞬心与外倾</a><a href="/*MAIN*/#exam/TL/T3.1.1" target="_blank" rel="noopener">规则与验收 ↗</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div id="stepSwitch"><button id="toGeo">1　硬点与轮跳</button><button id="toRoll">2　选簧与轮载</button></div>
+<div id="geometryLab"><h1>轮子上跳，轮顶一定向内吗？</h1>
+<p>先点「上跳」，再抬高上臂内点。假设轮胎团队希望上跳 25 mm 时外倾 −2°，试着调到这个目标。它只用于练习，实车目标要看胎测。</p>
+<div class="grid">
+<article>
+<div class="model">
+<div class="row"><b>右轮前视投影 · 向右为车外</b><small>教学几何 / mm</small></div>
+<svg id="scene" viewBox="0 -25 600 590" role="img" aria-label="双叉臂、立柱、轮心和直动弹簧的前视运动"></svg>
+<div id="legend"><span>当前机构</span><span>静态轮位</span><span>弹簧轴线</span></div>
+<div id="stats"></div>
+</div>
+<div id="bottom">
+<p id="read"></p>
+<h2>同一轮跳下，改点前后差多少？</h2>
+<svg id="curve" viewBox="0 0 460 186" role="img" aria-label="轮跳与外倾角曲线，虚线原方案，实线改后"></svg>
+<div id="compare"></div>
+<p id="action"></p>
+</div>
+</article>
+<aside>
+<h2>①　用轮跳驱动机构</h2>
+<label>轮心相对车身 · mm<output id="zVal"></output><input id="z" type="range" min="-50" max="50" step=".1" value="0"></label>
+<div class="controls"><button data-z="-25">回弹</button><button data-z="0">静态</button><button data-z="25">上跳</button><button id="play" aria-pressed="false">往复</button></div>
+<p>硬点就是确定零件运动的连接中心。A、D 是固定在车架上的内铰轴投影，B、C 是立柱球心。W 才是轮心。</p>
+<h2>②　上臂内点 D 往哪移？</h2>
+<label>D 离基准地面高度 · mm<output id="hVal"></output><input id="h" type="range" min="290" max="410" value="350"></label>
+<div class="controls"><button data-h="310">降低 40</button><button data-h="350">原方案</button><button data-h="390">抬高 40</button></div>
+<p id="arm"></p>
+<button id="keep">试装原长上臂</button><p id="check" role="status"></p>
+<h2>③　弹簧跟得上吗？</h2>
+<label>P 沿下臂从 A 到 B 的位置<output id="fVal"></output><input id="f" type="range" min="50" max="85" value="68"></label>
+<div id="spring"></div><button id="carryRatio">用当前 r 试选前簧 →</button>
+<div class="controls"><button id="reset">恢复教学值</button><button class="next" id="save">导出 CAD 核查 JSON</button></div>
+<p id="err" role="alert"></p>
+</aside>
+</div>
+<details open><summary>④　交给 CAD 前，先查支路与行程</summary>
+<p id="range"></p>
+<div id="ask"><label for="askZ">指定轮跳 mm</label><input type="number" step="any" id="askZ" value="75"><button id="solve">核对可达性</button></div>
+<p id="reach" role="status"></p>
+<p>坐标原点为静态地面与车身中线交点，横轴 x 向右、z 向上。车身固定，轮顶向外为正，示意轮胎半径 225 mm，仅表达刚体姿态，不计算胎面接触或实体干涉。静态轮距 1200 mm、外倾 −1°，假定左右镜像同步跳动。轮距变化是右轮横移的两倍。图中的回弹轮位会低于静态地面，表示相对车身的运动。单轮跳动时另一侧不动，只计一次横移。</p>
+<div id="points"></div>
+<ol><li>先按轮胎与包装确定 W、轮轴方向和球心 B/C。在 CAD 中为上下臂各展开前后两个车架安装点。本例假设内铰轴平行车身纵向，D 的移动代表上臂整条轴同移，不能只抬一个耳片。</li>
+<li>按静态距离重定臂长。每步绕 A 旋转下臂，以 D、B 为圆心，上臂长与立柱球心距为半径求 C，保持叉积 (B−D)×(C−D) 为正。两圆分离、内含、相切或翻支就停。轮心随 BC 刚体转动，反求达到目标轮跳的下臂角。</li>
+<li>在三维中补纵向坐标、真实轮辋与球铰摆角、转向拉杆和减振器实体。扫左右满舵、跳动及侧倾组合，查前束变化、干涉、行程止挡和耳片受力。图上弹簧穿过上臂投影，实际须校核叉臂开口与安装空间。</li>
+<li>载人测两端位置、每级轮心高度、轮距、外倾、弹簧眼距和前束，回填到项目记录。无测量和载荷谱时不能放行。</li></ol>
+<button id="csv">导出运动曲线 CSV</button></details>
+<details><summary>复算弹簧与轮心 · 别把运动比倒用</summary>
+<p>Q 固定在车架，P 固定在下臂，示例采用直动弹簧，不含推杆和摇臂。压缩量 s = 静态 QP 长 − 当前 QP 长。对下臂转角求导，再以轮心高度导数相除，得到站内 r = ds/dz。可用曲线相邻两行的压缩量差除以轮跳差复核。</p>
+<p>原书式 4-4 按位移幅值取 MR = |dz/ds|。站内 r 为有符号的反向比值。局部线性且忽略预载几何项时，轮心刚度约为 k簧 × r² = k簧 / MR²。压缩方向、预载、缓冲块、轮胎和阻尼须另查。</p>
+<a href="/*MAIN*/#study/ride">用局部 r 复算偏频 →</a></details>
+<details><summary>2026 规则、教材图号与验证边界</summary>
+<p><a href="https://img.sae-china.org/web/2026/04/2026中国大学生方程式系列赛事规则（最终版）.pdf#page=25" target="_blank" rel="noopener">2026 FSC 最终版 · PDF 25 ↗</a>　T3.1.1 所有车轮须有功能完善且带减震器的悬架，载人时轮胎跳动行程至少 50 mm。T3.1.2 全部悬架安装点须能向裁判呈示，可移除覆盖件。教学 ±25 mm 只是一种分配，未核真实载人行程。</p>
+<p>T3.3.3 须设有效转向限位，防连杆反转及轮辋、轮胎在转向行驶时接触悬架、车身或车架，静止能左右打到底。前视模型不能验证转向限位、三维跳动转向或安全间隙。T3.2 的载人静态离地另查。</p>
+<p>《大学生方程式赛车设计》PDF 145 图 4-4 外倾，148–149 第 4.3.1 节图 4-10、4-11 等效臂，153 图 4-19、式 4-4 与 4-5 运动比。以上坐标、轮跳分配与目标均为自设教学参数。可通过<a href="/*MAIN*/#chapter/4/4.3.1">教材章节</a>关联本地 PDF 查看原图。</p></details>
+<div id="outputs"><b>交叉核对</b><div id="path"><a href="review.html" target="_blank" rel="noopener">设计评审与交接 ↗</a><a href="layout.html" target="_blank" rel="noopener">车架安装空间 ↗</a><a href="wheel.html" target="_blank" rel="noopener">转向扫掠 ↗</a><a href="/*MAIN*/#series/braking/4/check">轮边受力</a><a href="/*MAIN*/#series/suspension/5">弹簧与阻尼</a></div></div>
+<small>仅当前窗口保存试算。刷新前导出。原件外链需要联网。</small>
+</div>
+<!--ROLL-->
+</main><script>
+'use strict';
+/*LOGIC*/
+</script></html>

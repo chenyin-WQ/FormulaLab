@@ -201,7 +201,10 @@ function seriesStage(wf, index, mode = 0) {
     ${stageDiagram(wf,index,mode,'loadcase')}
     <div class="ex-cards">${[['red','规则与交付红线'],['blue','工程师底层逻辑'],['green','小白大白话类比']].map(([key,title]) =>
       `<div><b>${title}</b><p>${s.cards[key]}</p></div>`).join('')}</div>
-    <section class="stage-videos"><h3>本阶段配套视频</h3>
+    ${wf.slug==='braking'&&s.id===4?hubCheck():''}
+    ${wf.slug==='suspension'&&[3,5].includes(s.id)?'<div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">双叉臂硬点与轮跳实训 ↗</a>　站内 r = 弹簧压缩 / 轮跳，原书 PDF 153 用倒数。</div>':''}
+    ${wf.slug==='suspension'&&[2,5].includes(s.id)?'<div class="kentry"><a href="suspension.html#roll" target="_blank" rel="noopener">选簧、侧倾与轮载 ↗</a></div>':''}
+    <section class="stage-videos"><h3>本阶段配套视频 · 索引不代表全片核验</h3>
       ${wf.videos.filter(v => v.stage === s.id).map(v => seriesVideo(v)).join('')}
       <div class="stage-refs">
         ${wf.slug==='machining' && [3,6].includes(s.id) ? '<a href="#instruments">量具动画实验室 · 读数与选型 →</a>' : ''}
@@ -226,6 +229,7 @@ function renderSeriesPage(slug, initialStage = progressFor(seriesWorkflows[slug]
     <div class="series-meta"><span>${wf.videos.length} 条视频</span><span>${seriesDuration(wf.videos)}</span>
       <span>${wf.stages.length} 个交互阶段</span><span>${wf.checks.length} 项交付自查</span>
       ${slug === 'testing' ? '<a href="#quiz">裁判快问快答 →</a>' : ''}</div>
+    ${slug==='chassis'?studyEntry:''}
     <section class="series-studio" data-slug="${slug}">
       <p class="ex-note"><strong>编绘说明　</strong>${wf.notice}</p>
       <div class="series-stepper" style="--steps:${wf.stages.length}" role="group" aria-label="设计阶段">${wf.stages.map((s,i) =>
@@ -391,3 +395,4 @@ function mountSeriesStudio(signal, reduced) {
   signal.addEventListener('abort', stop, {once:true});
   window.addEventListener('pagehide', stop, {signal});
 }
+

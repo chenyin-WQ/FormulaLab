@@ -11,7 +11,8 @@ const navMap = {
   library: '原书专题',
   machining: '机加工艺',
   tools: '工程计算',
-  videos: '视频课堂'
+  videos: '视频课堂',
+  exam: '规则备考'
 };
 const marks = ['car', 'box', 'gauge', 'activity', 'disc-3', 'thermometer', 'settings', 'cpu', 'wind', 'flag'];
 const chapterName = n => guides[n - 1][0];
@@ -127,6 +128,8 @@ function toolRow(i) {
 const searchIndex = [
   ['instruments','测量仪器与量具动画实验室','机加工艺',`${instruments.length} 大仪器 · 10:1 量具选型`,'计量 公差 量具选型 10:1'],
   ...instruments.map(t=>['instruments/'+t.id,t.name,t.kind==='machine'?'车间加工':'量具动画',t.task,t.keywords,t.id.replaceAll('-',' ')]),
+  ["exam","抢车号规则复习手册","规则备考",examBook.chapters.length+"章 · "+examBook.chapters.flatMap(g=>g.cards).length+"知识点 · "+examBook.quiz.length+"原创模拟题","抢车号 规则 备考 电子书 微信读书"],
+  ...examBook.chapters.flatMap(g=>g.cards.map(c=>["exam/"+g.id+"/"+c.id,c.title,"规则备考",c.key,c.refs.map(r=>r.id).join(" ")+" "+c.why+" "+c.trap+" "+(c.detail||"")])),
   ['quiz','静态设计答辩 · 裁判快问快答','答辩自测','8 大系统 · 20 道模拟题 · 错题重做','quiz 快问快答 静态答辩 模拟答辩 错题本 刷题'],
   ['onboarding','新队员 7 天零基础入队通关路线图','学习路线','每天三步，完成自检后打卡','7天 七天 新人 萌新 打卡'],
   ['series','全流程专题合集','视频课堂','车架 · 空动 · 悬架 · 电车 · 制动与轮边 · 机加工艺','全部专题 系列动画 工作室'],
@@ -145,7 +148,7 @@ const searchIndex = [
   ...articles.map((a, i) => ['article/' + i, a.title, '精读文章', `${a.category} · ${a.level} · ${a.readMin} 分钟`, a.subtitle + ' ' + a.tags.join(' ') + ' ' + a.summary]),
   ...guides.map(([name, en, desc, kw, ...tasks], i) => ['chapter/' + (i + 1), name, '原书专题', `${chapterMeta[i].stamp} · ${desc}`, kw + ' ' + en + ' ' + tasks.flat().join(' ')]),
   ...tools.map(([n, name, , id, , formula, desc], i) => ['calc/' + i, name, '工程计算', chapterName(n) + ' · ' + id, desc + ' ' + formula]),
-  ...videos.map(v => ['watch/' + v.id, escapeText(v.title), '视频课堂', `${v.tier} · ${chapterName(v.chapter)} · ${escapeText(v.uploader)}`, [v.bv, v.aid ? 'av'+v.aid : '', v.userPick ? '用户推荐' : '', videoExplainers[v.bv] ? '互动图解 互动动画图解' : '', v.level, v.tags.join(' '), v.editorNote].join(' ')]),
+  ...videos.map(v => ['watch/' + v.id, escapeText(v.title), ({BV19BuC6BEHE:'L2 片段',BV1tf4y1F7RL:'待逐段核验',BV1VH4y1P72u:'待逐段核验'})[v.bv]||'视频索引', `旧档 ${v.tier} · ${chapterName(v.chapter)} · ${escapeText(v.uploader)}`, [v.bv, v.aid ? 'av'+v.aid : '', v.userPick ? '用户推荐' : '', videoExplainers[v.bv] ? '互动图解 互动动画图解' : '', v.level, v.tags.join(' '), v.editorNote].join(' ')]),
   ...toc.map(([id, name, p]) => ['chapter/' + parseInt(id) + '/' + id, name, '原书目录', `${id} · PDF 第 ${p} 页`, chapterName(parseInt(id))]),
   ...sources.map(([t, d], i) => ['resources/' + i, t, '参考资料', d, '']),
   ...curatedSites.map(s => ['resources/' + s.id, s.name, '全球网站', `${s.cat} · ${s.cost} · ${s.domain}`, `${s.bestFor} ${s.summary} ${s.howToUse}`])

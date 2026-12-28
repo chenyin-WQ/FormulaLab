@@ -334,7 +334,7 @@ function createCad3DViewer(container,options) {
   // 正交投影下只在点击时做三角形深度测试，透明罩后面的机构也能选中。
   let projection,down;
   function pick(e) {
-    if(state.process!==false || !projection || !down || Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>4) return;
+    if(state.process || !projection || !down || Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>4) return;
     const r=canvas.getBoundingClientRect(), x=2*(e.clientX-r.left)/r.width-1, y=1-2*(e.clientY-r.top)/r.height;
     let depth=Infinity,part;
     for(const g of model.groups) if(g.visible) for(const item of g.items) {
@@ -386,7 +386,7 @@ function createCad3DViewer(container,options) {
       const mv=rotation.multiply(g.world);
       for(const item of g.items) {
         item.mv=mv.multiply(item.matrix);
-        item.highlight=g.highlight || item.material.highlight || 0;
+        item.highlight=state.chosen===g.part && state.chosen!=null ? .5 : g.highlight || item.material.highlight || 0;
         (item.material.opacity<1?glass:solid).push(item);
         if(g.skipFit) continue;
         for(const corner of item.bounds) {
@@ -401,6 +401,13 @@ function createCad3DViewer(container,options) {
     }
     // 正交 CAD 相机。包围球约束深度，投影包围框在横屏与竖屏下分别留边。
     const radius=Math.hypot(x1-x0,y1-y0,z1-z0)*.55;
+    // 在相机空间平移，保留原深度范围。手动旋转沿用当前焦点。
+    if(model.target && !explode) {
+      const [x,y,z]=model.target, q=rotation.transformPoint({x,y,z});
+      const w=clamp((1-dist)/.42,0,1);
+      const dx=(q.x-(x0+x1)/2)*w, dy=(q.y-(y0+y1)/2)*w;
+      x0+=dx; x1+=dx; y0+=dy; y1+=dy;
+    }
     const center=new DOMMatrix().scaleSelf(1/radius,1/radius,1/radius).translateSelf(-(x0+x1)/2,-(y0+y1)/2,-(z0+z1)/2);
     const scale=Math.min(width*.87/(x1-x0),(height-65)*.92/(y1-y0))/dist;
     const proj=new DOMMatrix().scaleSelf(2*scale*radius/width,2*scale*radius/height,-.8);
