@@ -1,8 +1,12 @@
-# 方程式工坊 · Formula Lab v48
+# 方程式工坊 · Formula Lab v49
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v49 · 主文件减负 280 KB（去冗余 Base64 电子书）
+
+- 移除 `content/knowledge/exam-data.js` 末尾重复内嵌的 `examDownloads` Base64（`280 KB`），`#exam` 改用同目录已有离线文件 `FSC2026_抢车号规则复习.epub / .txt` 直接下载；离线单文件回落至 `4.50 MB` 安全黄线以下，释放 `> 410 KB` 余量。
 
 ## v48 · 共享底座 2× 提质、跨实验室本地接力与 3D 透视解剖
 

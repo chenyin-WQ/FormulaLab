@@ -133,7 +133,7 @@ function renderExam(num, anchor) {
  const current=g?g.id: ['quiz','index','search'].includes(num)?num:'home';
  const saved=storeGet('exam48.last','A'),lastCard=storeGet('exam48.lastCard',''),resume=examById[lastCard]&&examChapterOf(lastCard).id===saved?'/'+lastCard:'';
  const common='<div class="eb-toolbar"><label class="eb-search">全书检索<input id="eb-search" type="search" placeholder="例如 75 mm、T4.4、雨胎" aria-label="复习内容搜索"><button type="button" data-eb-search>搜索</button></label><div class="eb-font"><button type="button" data-eb-font="-1" aria-label="缩小正文">A−</button><button type="button" data-eb-font="1" aria-label="放大正文">A+</button></div><details class="eb-mobile-toc"><summary>章节目录</summary>'+examNav(current)+'</details></div>';
- const downloads='<div class="eb-download"><a class="btn-pill solid" href="#exam" data-eb-download="epub">下载 EPUB 电子书</a><a class="btn-pill" href="#exam" data-eb-download="txt">纯文本 TXT</a></div>';
+ const downloads='<div class="eb-download"><a class="btn-pill solid" href="FSC2026_抢车号规则复习.epub" download="FSC2026_抢车号规则复习.epub">下载 EPUB 电子书</a><a class="btn-pill" href="FSC2026_抢车号规则复习.txt" download="FSC2026_抢车号规则复习.txt">纯文本 TXT</a></div>';
  let content='';
  if(g){
   const i=examBook.chapters.indexOf(g);
@@ -194,7 +194,6 @@ let examReadObserver;function mountExam(num,anchor,jumpOnMount=true){
   const pending=page.querySelector('[data-draft-status="'+i+'"]');if(pending)pending.textContent='已修改，待检查';
  });
  page.addEventListener('click',e=>{
-  const d=e.target.closest('[data-eb-download]');if(d){e.preventDefault();e.stopPropagation();const ext=d.dataset.ebDownload,raw=Uint8Array.from(atob(examDownloads[ext]),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([raw],{type:ext==='epub'?'application/epub+zip':'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='FSC2026_抢车号规则复习.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);return;}
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-eb-search')){search($('#eb-search').value);return;}
   if(b.dataset.ebMark){
