@@ -75,3 +75,16 @@
 }
 
 .h44section{max-width:510px;margin:auto}.hub42 summary,.hub42 .klab{scroll-margin-top:82px}.hub42 .h44section text{font-size:17px;fill:var(--ink)}
+.labhub59{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.labhub59-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+.labhub59-head h2{margin:0;font-size:19px}
+.labhub59-count{font-weight:700;color:var(--accent-text);font-size:14px}
+.labhub59-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.labhub59-card{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:baseline;border:1px solid var(--line);border-radius:9px;padding:9px 11px;text-decoration:none;color:var(--ink);font-size:14px;overflow-wrap:anywhere}
+.labhub59-card:hover,.labhub59-card:focus-visible{border-color:var(--accent-text)}
+.labhub59-card b{color:var(--accent-text);font-size:13px;grid-row:span 2}
+.labhub59-card small{color:var(--muted);font-size:12px}
+.labhub59-card.done{border-color:var(--ok)}
+.labhub59-card.done small{color:var(--ok);font-weight:700}
+@media(max-width:900px){.labhub59-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.labhub59{padding:12px}.labhub59-grid{grid-template-columns:1fr}}

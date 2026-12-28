@@ -29,6 +29,33 @@ function renderEvidence(v){
 function clipNav(){
   return trussClips.map(([a,b,q],i)=>`<a href="#study/clip-${i+1}">${clockStudy(a)}　${q}</a>`).join('');
 }
+function renderLabHub59(){
+  let relay={},n=0;
+  try{
+    const r=JSON.parse(localStorage.getItem('fl_lab_relay_v1'));
+    if(r&&typeof r==='object'&&!Array.isArray(r))relay=r;
+  }catch{}
+  const link='target="_blank" rel="noopener"';
+  const cards=[
+    ['layout','总布置'],['wheel','车轮边界'],['suspension','双叉臂悬架','hard'],
+    ['handoff','制造交接','all'],['review','跨组评审',null],['partflow','零件实战'],
+    ['evpack','电车三电'],['aero','空动套件'],['brake','制动液压'],
+    ['powertrain','动力冷却'],['testing','赛道测试'],['static','静态总分']
+  ].map(([id,title,key=id],i)=>{
+    const e=key&&relay[key],done=e&&typeof e==='object'&&Object.keys(e).length>0;
+    if(done)n++;
+    let status=!key?'总控':!done?'待开始':i<4?'已导出':'已签核';
+    if(done&&typeof e.code==='string')status+=' '+escapeText(e.code.slice(0,20));
+    return `<a class="labhub59-card${done?' done':''}" href="${id}.html" ${link}><b>${pad(i+1)}</b><strong>${title}</strong><small>${status}</small></a>`;
+  }).join('');
+  return `<section class="labhub59" aria-label="十二大工程实验室进度"><div class="labhub59-head"><h2>十二大工程实验室 · 本机实战进度</h2><span class="labhub59-count">${n} / 11 已保存本机记录</span><a href="review.html" ${link}>汇总与导出总包 ↗</a></div><div class="labhub59-grid">${cards}</div></section>`;
+}
+window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='fl_lab_relay_v1'){
+    const el=document.querySelector('.labhub59');
+    if(el)el.outerHTML=renderLabHub59();
+  }
+});
 function renderStudy(id){
   const drill=practice.find(x=>x[0]===id);
   if(drill)return renderPractice(drill);
@@ -46,7 +73,7 @@ function renderStudy(id){
       <div class="kentry"><a href="#study/brace">改变斜撑位置 →</a>${clipNav()}</div></article>`);
   }
   if(!p)return shell(pageHeader('专题','FORMULALAB　/　DESIGN','工程问题实验室','车架按 01 → 02 → 03。每项从左往右做，实训另开窗口。点击和收藏只记录学习，不代表实测。','articles','精读文章库')+
-    `${path42()}<h2>车架设计 · 从布置到试验</h2><div class="kgrid">${studyProblems.map((x,i)=>(i===10?'</div><h2>底盘与车辆动力学</h2><div class="kgrid">':'')+`<a href="#study/${x.id}"><b>${pad(i+1)}</b>${x.title}</a>`).join('')}</div>
+    `${path42()}${renderLabHub59()}<h2>车架设计 · 从布置到试验</h2><div class="kgrid">${studyProblems.map((x,i)=>(i===10?'</div><h2>底盘与车辆动力学</h2><div class="kgrid">':'')+`<a href="#study/${x.id}"><b>${pad(i+1)}</b>${x.title}</a>`).join('')}</div>
     <h2>MIT 桁架课 · 三段板书</h2><div class="kentry">${clipNav()}</div>
     <h2>跨专业练习 · 每次只改一个量</h2><div class="kgrid">${practice.map(([key,area,title])=>`<a href="#study/${key}"><b>${area}</b>${title}</a>`).join('')}</div>
     <details class="knotes"><summary>资料分级与使用边界</summary>规则以注明赛事及赛季的原件为准。教材与课程解释原理，车队报告提供案例，社区视频作为线索。L1 只有索引，L2 已查部分内容，L3 需全片分析。旧榜分数不可与逐项评审混用。算例为教学假设，外部原件需联网。</details>`);

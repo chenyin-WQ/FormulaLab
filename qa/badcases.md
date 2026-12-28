@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v59 · `#study` 十二大工程实验室实时进度总览卡（2026-12-28）
+
+- 在 `#study` 概览页新增 `.labhub59` 实时 12 卡进度总览（监听 `storage`、纯 `escapeText` 转义、不改动 `.learn42 a == 15` 与 `nodes42`）。
+- `py qa/run_all.py` 18/18 套件一次全绿（`315.4s`，含 XSS 与四主题八档宽度校验 `study59`）；目检 `work/v59_check/v59_*.png` 全部 3 张截图清晰无溢出。离线单文件 `4,459,207` 字节（距 `4.50 MB` 黄线余量 `40.8 KB`）。
+
 ## v58 · 静态三赛 325 分与 1000 分整赛季策略工作台（2026-12-28）
 
 - 新增第 12 独立子实验室 `static.html`（`frontend/static/{static.html,presets.js,model.js,view.js,ui.js}`），内置新队/强队两套预设 × 5 关交互与 SVG 图解、4 类故障反例（验证不足、迟交 8 天 DQ、低价亏损、动态失分）、跨实验室导入 `testing.dynamicTotal`、6 文档清单与双人签核（`fl_lab_relay_v1.static`）。全站 `.lab-bar` 升至 12 项，`review.html` 汇总面板与 `qa/hub56.py` 升至 7 项，`exam.js` `S1.1` 与 `Ctrl+K` 接入直链。

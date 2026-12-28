@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v58
+# 方程式工坊 · Formula Lab v59
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v59 · `#study` 十二大工程实验室本机实时进度总览卡
+
+- 在 `#study` 概览页新增 `十二大工程实验室 · 本机实战进度` 4×3 总览卡（[study.js](./frontend/pages/study.js)），实时读取并监听 `localStorage['fl_lab_relay_v1']`（11 个可导出/签核实验室 + `05 跨组评审` 总控），纯 `escapeText` 防 XSS，一键直达对应工作台或 `review.html` 导出总包。
+- 新增 [qa/study59.py](./qa/study59.py) 并入 `qa/run_all.py`（18/18 套件一次全绿，`.learn42 a == 15` 保持不变）；主离线单文件现 **`4,459,207` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v58 · 静态三赛 325 分与 1000 分整赛季策略工作台 `static.html`
 
