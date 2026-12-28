@@ -332,6 +332,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "electronics.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    scrut = ROOT / "frontend/scrut"
+    template = (scrut / "scrut.html").read_text("utf-8-sig")
+    logic = read_js(scrut, [shared_js, "presets.js", "model.js", "view.js", "ui.js"])
+    ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "scrut.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

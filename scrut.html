@@ -1,0 +1,388 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛场车检记录表 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:19px;stroke-width:3px}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+.docs{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.docs input{display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:6px}
+input[type=text]{width:100%;margin-top:4px}
+input[type=text]{height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="brake.html">制动液压</a><a href="evpack.html">电车三电</a><a href="review.html">评审总控</a><a href="electronics.html">低压电控</a><a href="scrut.html" aria-current="page">车检记录</a></div>
+<h1>赛场车检 <small>/ 六关实测与放行贴纸</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FSAE / FS Rules 2026 教学记录演练，正式放行资格与贴纸以赛场裁判现场检测签字为准。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const scrutSteps=['01 逃生与称重','02 45°/60° 倾斜','03 动力专项关','04 制动与 BSPD','05 放行贴纸签核'];
+const scrutCommon={
+ rideMm:35,trackMm:1200,leak45Ok:true,noiseIdleDb:90,noiseTestDb:95,
+ insulOhmPerV:650,rainPass:true,ebsMs:145,ebsDecel:11.8,
+ lock4:true,noPull:true,brakeLight:true,bspdOk:true
+};
+const scrutPresets={
+ scrutCv:{mode:'cv',name:'FSCC 燃油组车检',sub:'含噪声 103/110 dB(C)',
+  defaults:{...scrutCommon,egressS:4.1,helmetMm:62,rideMm:36,frontKg:118,rearKg:142,cgMm:280,noiseIdleDb:98,noiseTestDb:106}},
+ scrutEv:{mode:'ev',name:'FSEC 电动组车检',sub:'含淋雨与绝缘 ≥500 Ω/V',
+  defaults:{...scrutCommon,egressS:4.3,helmetMm:58,frontKg:136,rearKg:154,cgMm:265}},
+ scrutAv:{mode:'av',name:'FSAC 无人组车检',sub:'含 EBS ≤200 ms 与 >10 m/s²',
+  defaults:{...scrutCommon,egressS:4.2,helmetMm:60,frontKg:132,rearKg:150,trackMm:1180,cgMm:270,insulOhmPerV:620}}
+};
+
+function validScrutCode(v){
+ return typeof v==='string'&&/^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+function evaluateScrut(s,mode){
+ const totalKg=s.frontKg+s.rearKg,frontPct=s.frontKg/Math.max(1,totalKg)*100;
+ const tiltDeg=Math.atan(s.trackMm/(2*Math.max(1,s.cgMm)))*180/Math.PI;
+ const s0Checks=[s.egressS<=5,s.helmetMm>=50,s.rideMm>=30];
+ const s1Checks=[!!s.leak45Ok,tiltDeg>=60];
+ const s2Checks={
+  cv:[s.noiseIdleDb<=103,s.noiseTestDb<=110],
+  ev:[s.insulOhmPerV>=500,!!s.rainPass],
+  av:[s.ebsMs<=200,s.ebsDecel>=10]
+ }[mode];
+ const s3Checks=[!!s.lock4,!!s.noPull,!!s.brakeLight,!!s.bspdOk];
+ const stages=[s0Checks,s1Checks,s2Checks,s3Checks].map(checks=>checks.every(Boolean));
+ const allPass=stages.every(Boolean);
+ return {totalKg,frontPct,tiltDeg,s0Checks,s1Checks,s2Checks,s3Checks,allPass,stages:[...stages,allPass]};
+}
+
+function drawScrutView(s,r,mode,step){
+ const ink='var(--ink)',sub='var(--sub)',act='var(--act)',bg='var(--bg)',card='var(--card)';
+ const color=ok=>ok?'var(--good)':'var(--bad)';
+ const label=(x,y,value,fill=ink,anchor='start')=>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" style="fill:${fill};stroke:none">${value}</text>`;
+ const rect=(x,y,w,h,fill,rx=6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
+ const pill=(x,y,w,title,ok)=>rect(x,y,w,48,color(ok),24)+label(x+w/2,y+31,title+(ok?' · 通过':' · 待查'),card,'middle');
+ function gauge(y,title,value,limit,max,unit,ok){
+  const mark=32+796*limit/max;
+  return label(32,y,title)+label(828,y,value+' '+unit,color(ok),'end')+
+   rect(32,y+15,796,14,bg)+rect(32,y+15,796*value/max,14,color(ok))+
+   rect(mark-2,y+8,4,28,ink,1);
+ }
+ let body='';
+ if(step===0){
+  const [a,b,c]=r.s0Checks,w=796*r.frontPct/100;
+  body=gauge(50,'逃生 ≤5.0 s',s.egressS,5,10,'s',a)+
+   gauge(119,'头盔净空 ≥50 mm',s.helmetMm,50,100,'mm',b)+
+   gauge(188,'静态离地 ≥30 mm',s.rideMm,30,80,'mm',c)+
+   label(32,273,`前轴 ${s.frontKg} kg`,act)+label(430,273,`合计 ${r.totalKg} kg`,ink,'middle')+
+   label(828,273,`后轴 ${s.rearKg} kg`,sub,'end')+rect(32,292,w-2,22,act)+rect(34+w,292,794-w,22,sub);
+ }else if(step===1){
+  const angle=Math.min(r.tiltDeg,72)*Math.PI/180;
+  const dx=280*Math.cos(angle),dy=280*Math.sin(angle),ratio=s.cgMm/s.trackMm;
+  const x=180+dx/2-dy*ratio,y=308-dy/2-dx*ratio;
+  body=`<path d="M50 308H465" stroke="${sub}" stroke-width="2"/>
+   <path d="M180 308l${dx} -${dy}V308Z" fill="${act}" fill-opacity=".09"/>
+   <path d="M180 308L340 30.87" stroke="${sub}" stroke-dasharray="7 6" stroke-width="3"/>
+   <path d="M180 308L${x} ${y}L${180+dx} ${308-dy}Z" fill="none" stroke="${act}" stroke-width="3"/>
+   <path d="M180 308l${dx} -${dy}" stroke="${color(r.s1Checks[1])}" stroke-width="9"/>
+   <path d="M${x} ${y}V316m-8 -10l8 12 8 -12" stroke="${ink}" fill="none" stroke-width="3"/>
+   <circle cx="${x}" cy="${y}" r="9" fill="${ink}"/>`+
+   label(368,52,'60°',sub)+label(505,85,'理论侧翻角 / 质心铅垂线')+
+   label(505,131,r.tiltDeg.toFixed(2)+'°',color(r.s1Checks[1]))+
+   label(505,184,`轮距 ${s.trackMm} · 质心高 ${s.cgMm} mm`,sub)+pill(505,230,306,'45° 无泄漏',s.leak45Ok);
+ }else if(step===2){
+  const [a,b]=r.s2Checks;
+  if(mode==='cv') body=gauge(98,'怠速噪声 ≤103 dB(C)',s.noiseIdleDb,103,125,'dB(C)',a)+
+   gauge(234,'测试噪声 ≤110 dB(C)',s.noiseTestDb,110,125,'dB(C)',b);
+  if(mode==='ev') body=gauge(98,'绝缘 ≥500 Ω/V',s.insulOhmPerV,500,1200,'Ω/V',a)+pill(32,208,796,'淋雨试验',b);
+  if(mode==='av') body=gauge(98,'EBS 响应 ≤200 ms',s.ebsMs,200,400,'ms',a)+
+   gauge(234,'减速度 ≥10 m/s²',s.ebsDecel,10,20,'m/s²',b);
+ }else if(step===3){
+  body=`<path d="M210 77H650M210 211H650M430 77V211" stroke="${sub}" stroke-width="7"/>
+   <path d="M395 34H465L493 160V245H367V160Z" fill="${bg}" stroke="${sub}" stroke-width="3"/>`+
+   label(430,91,'车头 ↑',ink,'middle')+label(430,155,s.noPull?'直线':'跑偏',color(s.noPull),'middle')+
+   label(430,215,s.brakeLight?'灯亮':'灯异常',color(s.brakeLight),'middle');
+  for(const [i,pos] of ['左前','右前','左后','右后'].entries()){
+   const x=i%2?650:210,y=i<2?77:211;
+   body+=rect(x-77,y-42,154,84,color(s.lock4),16)+label(x,y+7,pos+(s.lock4?' · 抱死':' · 复查'),card,'middle');
+  }
+  body+=pill(133,285,594,'BSPD ≥500 ms',s.bspdOk);
+ }else{
+  const tags=['TECH','TILT','SPEC','BRAKE','EGRESS','READY'];
+  const passed=[r.s0Checks[1]&&r.s0Checks[2],...r.stages.slice(1,4),r.s0Checks[0],r.allPass];
+  body=label(32,52,'TECH INSPECTION   /   2026')+label(828,52,mode.toUpperCase()+'   ·   '+passed.filter(Boolean).length+' / 6',sub,'end');
+  tags.forEach((tag,i)=>{
+   const x=32+i%3*270,y=i<3?77:213,ok=passed[i],fg=ok?card:sub;
+   body+=`<rect x="${x}" y="${y}" width="256" height="114" rx="12" fill="${ok?color(true):bg}" stroke="${ok?color(true):sub}" stroke-width="2" stroke-dasharray="${ok?'none':'8 5'}"/>`+
+    label(x+128,y+46,tag,fg,'middle')+label(x+128,y+84,ok?'✓ 通过':'待检',fg,'middle');
+  });
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${scrutSteps[step]}">${body}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...scrutPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='scrutCv',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const specs={
+  cv:{ranges:[['noiseIdleDb','怠速 / dB(C)',70,125,1],['noiseTestDb','测试转速 / dB(C)',70,125,1]],
+   fault:{noiseTestDb:114},errors:['怠速超过 103 dB(C)','测试噪声超过 110 dB(C)'],rule:'分别记录怠速与指定测试转速下的读数，两项都要达标。'},
+  ev:{ranges:[['insulOhmPerV','绝缘 / Ω/V',0,1200,10]],
+   fault:{insulOhmPerV:320,rainPass:false},errors:['绝缘低于 500 Ω/V','淋雨未通过'],rule:'绝缘读数与淋雨结果分开记录。请由具备资质的人员核对电检记录。'},
+  av:{ranges:[['ebsMs','EBS 响应 / ms',0,400,5],['ebsDecel','减速度 / m/s²',0,20,.1]],
+   fault:{ebsMs:260,ebsDecel:8.2},errors:['响应超过 200 ms','减速度低于 10 m/s²'],rule:'记录紧急制动的响应时间与减速度幅值。本演练按 ≥10 m/s² 判定。'}
+ };
+ const previous=[];
+ const plan=()=>evaluateScrut(s,scrutPresets[presetId].mode);
+ function render(){
+  const {mode,name}=scrutPresets[presetId],spec=specs[mode];
+  const docs=[[],[['leak45Ok','45° 无泄漏']],mode==='ev'?[['rainPass','淋雨通过']]:[],
+   [['lock4','四轮抱死'],['noPull','无跑偏'],['brakeLight','制动灯正常'],['bspdOk','BSPD 正常']],[]];
+  const rules=[
+   '按车手实测时间记录逃生结果。前后轴称重用于计算配重，净空和离地高度分别核对。',
+   '虚线为 60° 界限。按质心横向居中估算侧翻角，未计悬架变形。45° 泄漏须独立检查。',
+   spec.rule,'四轮同时抱死且车辆不跑偏。另行确认制动灯和制动系统合理性装置（BSPD）的测试记录。',
+   'TECH 对应头盔净空与离地高度，EGRESS 对应逃生时间。全部通过后由两人签核。'
+  ];
+  const sliders=[
+   [['egressS','逃生 / s',1,10,.1],['helmetMm','头盔净空 / mm',0,100,1],['rideMm','静态离地 / mm',0,80,1],
+    ['frontKg','前轴 / kg',50,250,1],['rearKg','后轴 / kg',50,250,1]],
+   [['trackMm','轮距 / mm',900,1600,10],['cgMm','质心高 / mm',150,550,5]],spec.ranges,[],[]
+  ];
+  const demos=[
+   ['demoEgressFault','逃生超时与净空不足',{egressS:6.2,helmetMm:38}],
+   ['demoTiltFault','质心过高与泄漏',{cgMm:380,leak45Ok:false}],
+   ['demoSpecFault','专项不合格',spec.fault],['demoBrakeFault','未同时抱死',{lock4:false}]
+  ];
+  function controls(){
+   let html=sliders[step].map(([id,name,min,max,inc])=>
+    `<label>${name} · <output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(docs[step].length) html+='<div class="docs">'+docs[step].map(([k,name])=>
+    `<label><input type="checkbox" id="${k}">${name}</label>`).join('')+'</div>';
+   if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+   return html+`<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function valid(r){
+   return r.stages.every(Boolean)&&fields.every(k=>validScrutCode(s[k]))&&s.owner!==s.reviewer;
+  }
+  function validate(r){
+   for(const k of fields){
+    const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+    el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validScrutCode(s[k])||duplicate)));
+   }
+   for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+   el('receipt').textContent='';
+  }
+  function sign(format){
+   const r=plan();
+   if(!valid(r)) return;
+   const report={presetId,mode,...s,...r};
+   saveRelay('scrut', report);
+   el('receipt').textContent='已签核 · '+s.code;
+   if(format==='sign') return;
+   const csv=format==='csv';
+   const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+   const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+   const link=document.createElement('a');
+   link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+   link.download=`SCRUT-PASS-${s.code}.${format}`;
+   link.click();
+   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  }
+  function update(){
+   const r=plan();
+   el('diagram').innerHTML=drawScrutView(s,r,mode,step);
+   for(const [k] of sliders[step]) el(k+'Val').textContent=+s[k].toFixed(2);
+   const reasons=[
+    ['逃生超过 5 秒','净空不足 50 mm','离地不足 30 mm'],['45° 泄漏检查未通过','侧翻角不足 60°'],spec.errors,
+    ['未四轮抱死','车辆跑偏','制动灯异常','BSPD 未通过'],scrutSteps.slice(0,4)
+   ];
+   const checks=[r.s0Checks,r.s1Checks,r.s2Checks,r.s3Checks,r.stages][step];
+   const failures=reasons[step].filter((_,i)=>checks[i]===false);
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   status.textContent=failures.length?'红线 · '+failures.join('，'):'通过 · '+scrutSteps[step];
+   el('detail').textContent=[
+    `总重 ${r.totalKg} kg · 前轴占比 ${r.frontPct.toFixed(1)}%`,
+    `理论侧翻角 ${r.tiltDeg.toFixed(2)}° · 相对 60° 余量 ${(r.tiltDeg-60).toFixed(2)}°`,
+    name+' · '+scrutPresets[presetId].sub,
+    '制动检查通过 '+r.s3Checks.filter(Boolean).length+' / 4 项',
+    name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+   ][step];
+   if(step<4) el(demos[step][0]).textContent=previous[step]?'恢复演示前参数':'演示'+demos[step][1];
+   if(step===4){
+    el('summary').innerHTML=scrutSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${scrutSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="方程式工坊.html#library/scrut">车检资料</a><a href="方程式工坊.html#exam/S/S2.7.1">倾斜条款</a><a href="brake.html">制动液压</a><a href="evpack.html">电车三电</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  function change(k,value){
+   s[k]=value;
+   if(step<4&&k in demos[step][2])previous[step]=null;
+   update();
+  }
+  for(const [k] of sliders[step]) el(k).oninput=()=>change(k,+el(k).value);
+  for(const [k] of docs[step]){
+   el(k).checked=s[k];
+   el(k).onchange=()=>change(k,el(k).checked);
+  }
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   if(previous[step]){
+    Object.assign(s,previous[step]);
+    previous[step]=null;
+   }else{
+    const fault=demos[step][2];
+    previous[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(plan())};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().scrut;
+   update();
+   if(validScrutCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }else update();
+ }
+ el('presets').innerHTML=Object.entries(scrutPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=scrutSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  previous.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

@@ -113,6 +113,7 @@ function renderHome() {
           <a href="#calc/2"><span>工具：悬架偏频 + 经验标尺</span>${icon('arrow-right', 14)}</a>
           <a href="composites.html" target="_blank" rel="noopener"><span>专项 · 复材夹层 SES 与工艺 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="electronics.html" target="_blank" rel="noopener"><span>专项 · 低压线束、CAN 与数采 ↗</span>${icon('arrow-right', 14)}</a>
+          <a href="scrut.html" target="_blank" rel="noopener"><span>专项 · 赛场车检六关记录表 ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
       <div class="route-card">

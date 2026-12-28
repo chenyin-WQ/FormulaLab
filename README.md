@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v61
+# 方程式工坊 · Formula Lab v62
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v62 · 赛场车检六关记录与放行贴纸工作台 `scrut.html`
+
+- 新增专项工程工作台 [赛场车检实战 `scrut.html`](./site/scrut.html)（保持主 12 项 `.lab-bar` 零膨胀），覆盖 **FSCC 燃油组（噪声 103/110 dB(C)）**、**FSEC 电动组（绝缘 ≥500 Ω/V + 淋雨）** 与 **FSAC 无人组（EBS ≤200 ms + ≥10 m/s²）** 三套预设，串起 5 关：`逃生 ≤5 s/头盔净空/离地与称重 → 45° 泄漏与 60° 倾斜角 → 动力专项关 → 四轮抱死与 BSPD ≥500 ms → 六枚放行贴纸（TECH/TILT/SPEC/BRAKE/EGRESS/READY）双人签核（JSON/CSV + fl_lab_relay_v1.scrut）`。
+- `S2.7.1`、`#home` 路线 01、`#study` 与 `Ctrl+K` 直达；新增 [qa/scrut62.py](./qa/scrut62.py) 并入 `qa/run_all.py`（21/21 套件一次全绿）。主离线单文件现 **`4,461,117` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v61 · 低压线束压降、CAN 总线与数采防混叠工作台 `electronics.html`
 
