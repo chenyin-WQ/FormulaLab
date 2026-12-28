@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v55 · 动力传动齿比、75 m 加速与冷却热平衡工作台（2026-12-28）
+
+- 新增第 10 独立子实验室 `powertrain.html`（`frontend/powertrain/{powertrain.html,presets.js,model.js,view.js,ui.js}`），内置 CV 600 cc / EV 单级减速两套预设 × 5 关交互与 SVG 图解、4 类故障反例（终传比过大、低附着、散热不足、限流阀/噪声/热超限）、双人签核与 `fl_lab_relay_v1.powertrain`；全站 `.lab-bar` 升至 10 项，`exam.js` `CV1.1.1 / CV2.1.1` 与 `Ctrl+K` 接入直链。
+- `py qa/run_all.py` 14/14 套件一次全绿（`292.2s`）；逐张目检 `work/v55_check/v55_*.png` 全部 7 张截图，SVG 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,455,291` 字节（距 `4.50 MB` 黄线余量 `44.7 KB`）。
+
 ## v54 · 制动双回路液压、I-曲线与抱死车检工作台（2026-12-28）
 
 - 新增第 9 独立子实验室 `brake.html`（`frontend/brake/{brake.html,presets.js,model.js,view.js,ui.js}`），内置油车/电车两套预设 × 5 关交互与 SVG 图解、4 类故障反例（偏置过小后轮先锁、主缸超压、低摩擦不抱死、薄盘热衰退）、BSPD 500 ms + 四轮抱死复核与 `fl_lab_relay_v1.brake`；全站 `.lab-bar` 升至 9 项，`exam.js` `T7.1.1` 与 `Ctrl+K` 接入直链。

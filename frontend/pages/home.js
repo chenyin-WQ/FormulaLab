@@ -128,6 +128,7 @@ function renderHome() {
           <a href="evpack.html" target="_blank" rel="noopener"><span>实训 · 电车三电与高压安全回路 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="aero.html" target="_blank" rel="noopener"><span>实训 · 空气动力学与规则包络 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="brake.html" target="_blank" rel="noopener"><span>实训 · 制动液压与抱死车检 ↗</span>${icon('arrow-right', 14)}</a>
+          <a href="powertrain.html" target="_blank" rel="noopener"><span>实训 · 动力齿比与冷却热平衡 ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
     </div>

@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v54
+# 方程式工坊 · Formula Lab v55
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v55 · 动力传动齿比、75 m 加速与冷却热平衡工作台 `powertrain.html`
+
+- 新增第 10 个独立工程子实验室 [动力冷却实战 `powertrain.html`](./site/powertrain.html)，内置 **FSCC 油车 · 600 cc 链传动（260 kg）** 与 **FSEC 电车 · 单级减速电驱（290 kg）** 两套预设，串起 5 关：`95–130 km/h 极速窗与牵引曲线 → 75 m 加速与轮胎附着截断 → 三工况散热器热平衡 → CV 20 mm 限流阀/噪声 / EV 电机电控热裕度 → 双人签核（JSON/CSV + fl_lab_relay_v1.powertrain）`。
+- **十大工程实验室全员贯通**（`① 总布置` … `⑩ 动力冷却`），`#exam/CV/CV1.1.1`、`CV2.1.1` 与 `Ctrl+K` 直达 `powertrain.html`；新增 [qa/powertrain55.py](./qa/powertrain55.py) 并入 `qa/run_all.py`（14/14 套件一次全绿）。主离线单文件现 **`4,455,291` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v54 · 制动双回路液压、I-曲线与抱死车检工作台 `brake.html`
 

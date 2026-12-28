@@ -1,0 +1,418 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动力冷却实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:19px;stroke-width:3px}
+input[type=text]{width:100%;margin-top:4px}
+input[type=text]{height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="十大工程实验室"><a href="layout.html">① 总布置</a><a href="wheel.html">② 车轮</a><a href="suspension.html">③ 悬架</a><a href="handoff.html">④ 制造</a><a href="review.html">⑤ 评审</a><a href="partflow.html">⑥ 零件实战</a><a href="evpack.html">⑦ 电车三电</a><a href="aero.html">⑧ 空动套件</a><a href="brake.html">⑨ 制动液压</a><a href="powertrain.html" aria-current="page">⑩ 动力冷却</a></div>
+<h1>动力冷却 <small>/ 齿比加速与热平衡预检</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FSAE / FS Rules 2026 教学估算模型，牵引曲线与散热负荷为简化示例，不替代台架标定、噪音实测与正式车检。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const ptSteps=['01 传动比与极速','02 75 m 加速','03 散热器热平衡','04 规则与热裕度','05 汇总与签核'];
+const ptPresets={
+ ptCv:{
+  mode:'cv',name:'FSCC 油车 · 600 cc 链传动',sub:'260 kg · 20 mm 限流阀 · 12000 rpm',
+  defaults:{
+   massKg:260,frontPct:46,cgMm:280,wbMm:1530,maxRpm:12000,primaryRatio:2.1,finalRatio:4.2,
+   tireRadiusMm:228,peakTorqueNm:60,peakPowerKw:58,tireMu:1.45,coreArea:0.14,ambientC:30,
+   targetC:90,vFanMs:4.5,qIdle:7,qAuto:18,qFull:34,restrictorMm:20,noiseIdleDb:99,
+   noiseTestDb:107,motorTempC:95,invTempC:70,chainDeflMm:16
+  }
+ },
+ ptEv:{
+  mode:'ev',name:'FSEC 电车 · 单级减速电驱',sub:'290 kg · 78 kW · 5500 rpm',
+  defaults:{
+   massKg:290,frontPct:47,cgMm:265,wbMm:1530,maxRpm:5500,primaryRatio:1,finalRatio:4.1,
+   tireRadiusMm:228,peakTorqueNm:210,peakPowerKw:78,tireMu:1.45,coreArea:0.14,ambientC:30,
+   targetC:60,vFanMs:5,qIdle:2,qAuto:7,qFull:14,restrictorMm:20,noiseIdleDb:90,
+   noiseTestDb:95,motorTempC:92,invTempC:68,chainDeflMm:15
+  }
+ }
+};
+
+function validPtCode(v){
+ return typeof v==='string'&&/^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+
+function evaluatePt(s,mode){
+ const G=9.81,EFF=0.92,RHO=1.225,CDA=0.85,KRAD=11;
+ const totalRatio=s.primaryRatio*s.finalRatio;
+ const tireCircM=2*Math.PI*s.tireRadiusMm/1000;
+ const vMaxKmh=s.maxRpm/totalRatio*tireCircM*60/1000;
+ const wheelTorquePeakNm=s.peakTorqueNm*totalRatio*EFF;
+ const fPeakDriveN=wheelTorquePeakNm/(s.tireRadiusMm/1000);
+ const s0Checks=[vMaxKmh>=95&&vMaxKmh<=130];
+
+ const wrStatic=s.massKg*G*(1-s.frontPct/100);
+ const fTracMax=s.tireMu*wrStatic/Math.max(0.25,1-s.tireMu*s.cgMm/s.wbMm);
+ const wheelPowerW=s.peakPowerKw*1000*EFF;
+ const dt=0.02,pts=[];
+ let x=0,v=0,t=0;
+ for(let i=1;x<75&&t<12;i++){
+  const fPwr=wheelPowerW/Math.max(v,0.5);
+  const fDrive=Math.min(fTracMax,fPwr,fPeakDriveN);
+  const fDrag=0.5*RHO*CDA*v*v;
+  const a=Math.max(0,(fDrive-fDrag)/s.massKg);
+  v=Math.min(v+a*dt,vMaxKmh/3.6);
+  x+=v*dt;
+  t=i*dt;
+  if(i%10===0) pts.push({t,v,a,limited:fDrive===fTracMax?'grip':'power'});
+ }
+ const t75=t,s1Checks=[t75<=4.8];
+ const dT=Math.max(5,s.targetC-s.ambientC);
+ const capAt=vAir=>s.coreArea*KRAD*(dT/50)*(vAir+2.5);
+ const capIdle=capAt(s.vFanMs),capAuto=capAt(9),capFull=capAt(20);
+ const s2Checks=[capIdle>=s.qIdle,capAuto>=s.qAuto,capFull>=s.qFull];
+ const chainOK=s.chainDeflMm>=10&&s.chainDeflMm<=25;
+ const s3Checks=mode==='cv'
+  ?[s.restrictorMm<=20,s.noiseIdleDb<=103,s.noiseTestDb<=110,chainOK]
+  :[s.motorTempC<=110,s.invTempC<=85,chainOK];
+ const s4Checks=[s0Checks,s1Checks,s2Checks,s3Checks].map(checks=>checks.every(Boolean));
+ const s4OK=s4Checks.every(Boolean);
+ return {totalRatio,tireCircM,vMaxKmh,wheelTorquePeakNm,fPeakDriveN,wrStatic,fTracMax,wheelPowerW,
+  t75,x,v,pts,dT,capIdle,capAuto,capFull,s0Checks,s1Checks,s2Checks,s3Checks,s4Checks,s4OK,
+  stages:[...s4Checks,s4OK]};
+}
+
+function drawPtView(s,r,mode,step){
+ const label=(x,y,value,color='ink',anchor='middle')=>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" style="fill:var(--${color})">${value}</text>`;
+ const box=(x,y,w,h,color='bg',opacity=1)=>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--${color})" opacity="${opacity}"/>`;
+ const line=(x,y,X,Y,color='line',dash='none')=>
+  `<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="var(--${color})" stroke-width="2" stroke-dasharray="${dash}"/>`;
+ const state=ok=>ok?'good':'bad';
+ let g='';
+ if(step<2){
+  const accel=step===1,end=accel?5:150,limit=accel?r.t75:r.vMaxKmh;
+  const top=accel?Math.max(120,Math.ceil(r.v*3.6/20)*20):Math.ceil(r.fPeakDriveN/1000)*1000;
+  const x=n=>98+690*n/end,y=n=>284-188*n/top;
+  const color=state(r.stages[step]),mark=x(Math.min(limit,end));
+  const value=accel?(r.x<75?'12 s 未达 75 m':'75 m · '+limit.toFixed(2)+' s'):'极速 '+limit.toFixed(1)+' km/h';
+  g+=label(120,50,accel?'车速 / km/h':'轮端牵引力 / N','act');
+  g+=label(415,50,accel?'附着上限 '+Math.round(r.fTracMax)+' N':'目标 95–130 km/h','good');
+  g+=label(708,50,value+(limit>end?' →':''),color);
+  for(let i=0;i<=4;i++){
+   const n=top*i/4;
+   g+=line(98,y(n),788,y(n))+label(84,y(n)+6,n,'sub','end');
+  }
+  for(let i=0;i<=5;i++) g+=label(x(i*end/5),327,i*end/5+(i===5?(accel?' s':' km/h'):''),'sub');
+  let data=[[0,0]];
+  if(accel){
+   // Force has its own scale, independent of the speed axis.
+   const band=94-25*r.fTracMax/6000;
+   g+=box(98,band-5,690,10,'good',.2)+line(98,band,788,band,'good');
+   for(const p of r.pts) if(p.t<=end) data.push([p.t,p.v*3.6]);
+   if(limit<=end) data.push([limit,r.v*3.6]);
+  }else{
+   g+=box(x(95),96,x(130)-x(95),188,'good',.15);
+   const last=Math.min(limit,end);
+   data=Array.from({length:101},(_,i)=>{
+    const speed=last*i/100;
+    return [speed,Math.min(r.fPeakDriveN,r.wheelPowerW/Math.max(.5,speed/3.6))];
+   });
+  }
+  g+=`<polyline points="${data.map(([u,w])=>x(u)+','+y(w)).join(' ')}" stroke="var(--act)" stroke-width="5" fill="none"/>`;
+  g+=line(mark,94,mark,284,color,'7 5');
+  if(limit>end) g+=`<path d="M790 175h30l-10 -9m10 9l-10 9" fill="none" stroke="var(--bad)" stroke-width="3"/>`;
+ }else if(step===2){
+  const needs=[s.qIdle,s.qAuto,s.qFull],caps=[r.capIdle,r.capAuto,r.capFull];
+  const scale=166/Math.max(...needs,...caps);
+  g+=label(260,50,'排热需求 kW','act')+label(600,50,'散热能力 kW','good')+line(40,278,820,278);
+  ['原地怠速','低速绕桩','高速全油门'].forEach((name,i)=>{
+   const cx=165+i*265;
+   [needs[i],caps[i]].forEach((v,j)=>{
+    const x=cx+(j?47:-47),y=278-v*scale,color=j?'good':'act';
+    g+=box(x-36,y,72,278-y,color)+label(x,y-12,v.toFixed(1),color);
+   });
+   g+=label(cx,321,name,state(r.s2Checks[i]));
+  });
+ }else if(step===3){
+  const rows=mode==='cv'
+   ?[['限流阀 ≤20 mm',s.restrictorMm,20],['怠速 ≤103 dB',s.noiseIdleDb,103],['测试 ≤110 dB',s.noiseTestDb,110]]
+   :[['电机 ≤110 °C',s.motorTempC,110],['电控 ≤85 °C',s.invTempC,85]];
+  rows.push(['链条挠度 10–25 mm',s.chainDeflMm,25,10]);
+  g+=label(145,49,'预检范围')+label(480,49,'绿色区间为允许值','good')+label(750,49,'当前值');
+  rows.forEach(([name,v,max,min=0],i)=>{
+   const y=111+i*(rows.length===4?65:94),color=state(r.s3Checks[i]);
+   const x=n=>270+260*n/max;
+   g+=label(145,y+6,name)+box(270,y-9,390,18)+box(x(min),y-9,x(max)-x(min),18,'good',.35);
+   g+=box(x(v)-4,y-18,8,36,color)+label(750,y+6,v,color);
+  });
+ }else{
+  const values=[r.vMaxKmh.toFixed(1)+' km/h',r.x<75?'未达 75 m':r.t75.toFixed(2)+' s',
+   r.s2Checks.filter(Boolean).length+' / 3 工况',r.s3Checks.filter(Boolean).length+' / '+r.s3Checks.length+' 项'];
+  g+=label(170,50,'预检项目')+label(455,50,'计算结果')+label(726,50,'状态');
+  r.s4Checks.forEach((ok,i)=>{
+   const y=109+i*64;
+   g+=box(36,y-29,788,51)+label(170,y+5,ptSteps[i])+label(455,y+5,values[i])+label(726,y+5,ok?'通过':'红线',state(ok));
+  });
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${ptSteps[step]}">${g}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...ptPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='ptCv',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const mode=()=>ptPresets[presetId].mode;
+ const rules=[
+  '目标极速为 95–130 km/h。增大终传比可提高轮端牵引力，同时降低转速上限对应的车速。图中未扣除风阻与打滑损失。',
+  '75 m 目标用时 ≤ 4.80 s。起步时比较轮端牵引力与附着上限，提速后还要考虑功率限制和风阻。绿色横带表示恒定附着力上限，数值见图顶。',
+  '三种工况都要满足散热能力 ≥ 排热需求。原地靠风扇送风，绕桩和全油门分别按 9 和 20 m/s 估算。计算温差下限为 5 °C。',
+  '油车核对汽油限流阀和两档噪声，电车检查电机和电控温度。链条挠度与温度限值为教学目标，实车按部件规格复核。',
+  '前四关通过后，填写项目编号，由两人分别签核。更改参数后请重新导出。'
+ ];
+ const sliders=[
+  [['maxRpm','转速上限 / rpm',3000,15000,100],['primaryRatio','初级传动比',1,3,.05],
+   ['finalRatio','终传比',2,7,.05],['tireRadiusMm','轮胎半径 / mm',180,280,1],
+   ['peakTorqueNm','峰值扭矩 / N·m',30,300,1],['peakPowerKw','峰值功率 / kW',20,100,1]],
+  [['massKg','整车质量 / kg',180,360,1],['frontPct','静态前轴占比 / %',35,55,1],
+   ['cgMm','质心高 / mm',180,350,5],['wbMm','轴距 / mm',1400,1800,5],['tireMu','轮胎摩擦系数',.5,2,.05]],
+  [['coreArea','散热器面积 / m²',.05,.25,.01],['ambientC','环境温度 / °C',10,45,1],
+   ['targetC','冷却液目标温度 / °C',50,105,1],['vFanMs','风扇风速 / (m/s)',0,10,.5],
+   ['qIdle','原地排热 / kW',1,15,.5],['qAuto','绕桩排热 / kW',2,35,.5],['qFull','全油门排热 / kW',5,60,.5]],
+  [],[]
+ ];
+ const demos=[
+  ['demoRatioFault','终传比过大',{finalRatio:6.2}],
+  ['demoGripFault','低附着起步',{tireMu:.75}],
+  ['demoCoolFault','散热不足',{coreArea:.08,vFanMs:1.5}],
+  ['demoRuleFault','预检超限']
+ ];
+ function configureMode(){
+  sliders[3]=mode()==='cv'
+   ?[['restrictorMm','限流阀直径 / mm',16,24,.1],['noiseIdleDb','怠速噪声 / dB',80,120,1],['noiseTestDb','测试噪声 / dB',85,125,1]]
+   :[['motorTempC','电机温度 / °C',50,145,1],['invTempC','电控温度 / °C',40,115,1]];
+  sliders[3].push(['chainDeflMm','链条挠度 / mm',5,36,1]);
+  demos[3][2]=mode()==='cv'?{restrictorMm:22,noiseTestDb:114}:{motorTempC:128,chainDeflMm:34};
+ }
+ function demoActive(){
+  return Object.entries(demos[step][2]).every(([k,v])=>s[k]===v);
+ }
+ function controls(){
+  let html=sliders[step].map(([id,name,min,max,inc])=>
+   `<label>${name} · <output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+  if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+  return `<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+   ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+   <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+   <small id="receipt" role="status"></small>`;
+ }
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validPtCode(s[k]))&&s.owner.toLowerCase()!==s.reviewer.toLowerCase();
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner.toLowerCase()===s.reviewer.toLowerCase();
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validPtCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluatePt(s,mode());
+  if(!valid(r)) return;
+  const report={presetId,mode:mode(),...s,...r};
+  saveRelay('powertrain',report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`PT-PRECHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function update(){
+  const r=evaluatePt(s,mode());
+  el('diagram').innerHTML=drawPtView(s,r,mode(),step);
+  for(const [k] of sliders[step]) el(k+'Val').textContent=s[k];
+  const reasons=[
+   ['极速超出目标窗口'],['75 m 用时超过 4.80 s'],
+   ['原地散热不足','绕桩散热不足','全油门散热不足'],
+   mode()==='cv'?['限流阀过大','怠速噪声超限','测试噪声超限','链条挠度超限']:['电机过热','电控过热','链条挠度超限'],
+   ptSteps.slice(0,4)
+  ];
+  const checks=[r.s0Checks,r.s1Checks,r.s2Checks,r.s3Checks,r.s4Checks][step];
+  const failures=reasons[step].filter((_,i)=>!checks[i]);
+  const status=el('status');
+  status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+  status.textContent=failures.length?'红线 · '+failures.join('，'):'通过 · '+ptSteps[step];
+  el('detail').textContent=[
+   `总传动比 ${r.totalRatio.toFixed(2)} · 轮端峰值 ${r.wheelTorquePeakNm.toFixed(1)} N·m · 极速 ${r.vMaxKmh.toFixed(1)} km/h`,
+   `${r.x<75?'12 s 未跑完 75 m':'75 m 用时 '+r.t75.toFixed(2)+' s'} · 轮端峰值 ${Math.round(r.fPeakDriveN)} N · 附着上限 ${Math.round(r.fTracMax)} N`,
+   '散热余量（原地 / 绕桩 / 全油门） · '+[r.capIdle-s.qIdle,r.capAuto-s.qAuto,r.capFull-s.qFull].map(v=>v.toFixed(2)).join(' / ')+' kW',
+   `${mode().toUpperCase()} · ${r.s3Checks.filter(Boolean).length} / ${r.s3Checks.length} 项达标 · 链条挠度 ${s.chainDeflMm} mm`,
+   r.s4OK?'五关通过':'请返回标红的关卡调整参数'
+  ][step];
+  if(step<4) el(demos[step][0]).textContent=demoActive()?'恢复预设参数':'演示'+demos[step][1];
+  if(step===4){
+   el('summary').innerHTML=ptSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+   validate(r);
+  }
+ }
+ function render(){
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${ptSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="方程式工坊.html#series/powertrain">动力系列</a><a href="方程式工坊.html#exam/CV/CV1.1.1">规则自测</a><a href="方程式工坊.html#calc/4">计算器 04</a></article>
+   <aside>${controls()}</aside>`;
+  for(const [k] of sliders[step]) el(k).oninput=()=>{s[k]=+el(k).value;update()};
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   const restore=demoActive();
+   for(const [k,v] of Object.entries(demos[step][2])) s[k]=restore?ptPresets[presetId].defaults[k]:v;
+   render();
+  };
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluatePt(s,mode()))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().powertrain;
+   update();
+   if(validPtCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }else update();
+ }
+ el('presets').innerHTML=Object.entries(ptPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=ptSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;configureMode();render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ configureMode();
+ render();
+})();
+
+</script></html>
