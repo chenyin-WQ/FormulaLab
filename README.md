@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v64
+# 方程式工坊 · Formula Lab v65
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v65 · 阿克曼转向几何、主销偏移距与跳动转向工作台 `steering.html`
+
+- 新增专项工程工作台 [转向几何实战 `steering.html`](./site/steering.html)（保持主 12 项 `.lab-bar` 零膨胀），内置 **避障高响应调校（AutoX · 60% 阿克曼）** 与 **耐久省力稳态调校（Endurance · 35% 阿克曼）** 两套预设，串起 5 关：`阿克曼比例与 T2.3.1 轴距/转弯半径 → 主销内倾/偏移距与机械拖距 → 转向力矩与 T3.1.1 ≤7° 自由行程/机械限位 → ±25 mm 跳动转向（bump steer）曲线 → 双人签核（JSON/CSV + fl_lab_relay_v1.steering）`。
+- `T2.3.1`、`T3.1.1`、`#home` 路线 02 与 `Ctrl+K` 直达；新增 [qa/steering65.py](./qa/steering65.py) 并入 `qa/run_all.py`（24/24 套件一次全绿）。主离线单文件现 **`4,463,439` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v64 · 无人驾驶感知视场、EBS、循迹计分与 ASSI 工作台 `autonomous.html`
 
