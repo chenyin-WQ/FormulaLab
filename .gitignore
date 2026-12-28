@@ -1,6 +1,7 @@
 # Local-only build outputs & archives (single-file HTML contains local desktop PDF URI)
 方程式工坊.html
 *.zip
+!skills/*.zip
 work/
 backup_gpt_v1/
 

@@ -184,7 +184,7 @@ TIG 工位按 v33 规范与 `m-11` 双向互链。现有 `m-11` 讲阳极氧化�
 - **联网查合集**在项目根目录运行 `python scripts/import_video.py BV1aByXzAEPe --json`。支持多个参数、`--md` 和 `--save-json 新文件.json`。加 `--dry-run` 只做离线提取和分类。命令行工具只依赖 Python 标准库。
 - **可复用 Skills（均同步于 `.agents/skills/` 与 `skills/`）**：
   - `fsae-video-series-studio`：沉淀 B 站短链/合集解析 → 工程阶段拆解 → 交互 SVG 蓝图 → 三色精讲 → 构建与 QA 验收的标准流程。
-  - `formula-lab-iterative-craft`：沉淀多轮迭代 8 条原则、Codex 思考强度分级（`high` / `medium` / `low`）、双门禁验收与额度熔断止损规范。
+  - `formula-lab-iterative-craft`（v5.0）：沉淀多轮迭代 **9 条原则 + 5 道硬锁 + v5 极省 Token 与 RealView 100/100 质量门禁**（[SKILL.md](./skills/formula-lab-iterative-craft/SKILL.md) · [v5 流水线与门禁手册](./skills/formula-lab-iterative-craft/references/v5-pipeline-and-gates.md) · [一键导入包 `formula-lab-iterative-craft.zip`](./skills/formula-lab-iterative-craft.zip)）。
 - **全球核验网站库（25 个 HTTP 200 站点）**：涵盖赛事官网与规则、翼型材料库、开源仿真与车队代码、免费 CAD/CAE/PCB 授权与数采轴承工具。
 
 ## v21 · 5 篇精读交互图解
@@ -234,7 +234,10 @@ TIG 工位按 v33 规范与 `m-11` 双向互链。现有 `m-11` 讲阳极氧化�
 # 重新构建 site/、静态压缩包及离线单文件版（若桌面存在原书 PDF 将自动关联页码跳转）
 python scripts/build.py
 
-# 运行全量自动化验收测试
+# 运行全量统一回归验收（串联 build + verify + 7 大子实验室专项 QA）
+python qa/run_all.py
+
+# 或单独运行主站验收测试
 python qa/verify.py
 ```
 
@@ -249,6 +252,7 @@ python qa/verify.py
 ├── frontend/                 # 模块化样式（含水墨风、图解动画）、组件与路由页面
 ├── qa/                       # Chrome 自动化验收脚本 verify.py 与验收记录 badcases.md
 ├── scripts/                  # build.py 构建器与资料/视频/机加工/网站审计脚本
+├── skills/                   # 可复用工程 Skill（含 .agents/skills/ 镜像与便携 .zip 包）
 └── site/                     # 可直接部署的纯静态站点产物
 ```
 
