@@ -1,0 +1,397 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>制动液压实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:19px;stroke-width:3px}
+input[type=checkbox]{display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:8px}
+#work select,input[type=text]{width:100%;margin-top:4px}
+input[type=text]{height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="九大工程实验室"><a href="layout.html">① 总布置</a><a href="wheel.html">② 车轮</a><a href="suspension.html">③ 悬架</a><a href="handoff.html">④ 制造</a><a href="review.html">⑤ 评审</a><a href="partflow.html">⑥ 零件实战</a><a href="evpack.html">⑦ 电车三电</a><a href="aero.html">⑧ 空动套件</a><a href="brake.html" aria-current="page">⑨ 制动液压</a></div>
+<h1>制动液压 <small>/ 双回路分配与抱死车检</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FSAE / FS Rules 2026 教学估算模型，液压与温升为简化示例，不替代台架实测与现场四轮抱死车检。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const brakeSteps=['01 I-曲线与偏置','02 踏板与双主缸','03 四轮抱死判定','04 制动盘温升','05 车检与签核'];
+const brakeMaterials={iron:['铸铁 (460)',460],ss420:['420 不锈钢 (500)',500],carbon:['碳陶 (710)',710]};
+const brakePresets={
+ brakeCv:{name:'油车 · 平衡杆双主缸方案',sub:'260 kg · 前后 Ø15.9 mm 主缸',
+  defaults:{massKg:260,wbMm:1530,cgMm:280,frontStaticPct:46,decelG:1.2,biasPct:70,
+   pedalRatio:5.2,mcFrontMm:15.9,mcRearMm:15.9,pedalStructRatedN:2400,
+   calPistonsF:4,calPistonsR:2,calDiaMm:25.4,discEffRadiusMm:86,padMu:0.45,tireMu:1.45,
+   tireRadiusMm:228,discMat:'ss420',discMassKg:1.1,stops:16,coolEff:0.45}},
+ brakeEv:{name:'电车 · 双主缸与大盘方案',sub:'290 kg · Ø92 mm 等效制动半径',
+  defaults:{massKg:290,wbMm:1530,cgMm:265,frontStaticPct:47,decelG:1.2,biasPct:70,
+   pedalRatio:5.5,mcFrontMm:15.9,mcRearMm:15.9,pedalStructRatedN:2500,
+   calPistonsF:4,calPistonsR:2,calDiaMm:25.4,discEffRadiusMm:92,padMu:0.45,tireMu:1.45,
+   tireRadiusMm:228,discMat:'ss420',discMassKg:1.2,stops:16,coolEff:0.45}}
+};
+
+function validBrakeCode(v){
+ return typeof v==='string'&&/^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+
+function evaluateBrake(s){
+ const G=9.81,OP_PEDAL_N=400,AMBIENT_C=30;
+ const wf=s.massKg*G*(s.frontStaticPct/100+s.decelG*s.cgMm/s.wbMm);
+ const wr=s.massKg*G-wf,idealBeta=wf/(s.massKg*G)*100;
+ const s0Checks=[s.biasPct>=idealBeta,s.biasPct<=idealBeta+14];
+
+ const fBar=OP_PEDAL_N*s.pedalRatio;
+ const fFrontMc=fBar*s.biasPct/100,fRearMc=fBar*(1-s.biasPct/100);
+ const areaMcF=Math.PI*(s.mcFrontMm/2)**2,areaMcR=Math.PI*(s.mcRearMm/2)**2;
+ const pFrontMPa=fFrontMc/areaMcF,pRearMPa=fRearMc/areaMcR;
+ const s1Checks=[pFrontMPa<=12,pRearMPa<=12,s.pedalStructRatedN>=2000,s.pedalRatio>=3.5&&s.pedalRatio<=7];
+
+ const areaPiston=Math.PI*(s.calDiaMm/2)**2;
+ const tBrakeF=pFrontMPa*s.calPistonsF*areaPiston*s.padMu*s.discEffRadiusMm/1000;
+ const tBrakeR=pRearMPa*s.calPistonsR*areaPiston*s.padMu*s.discEffRadiusMm/1000;
+ const tLockF=wf/2*s.tireMu*s.tireRadiusMm/1000,tLockR=wr/2*s.tireMu*s.tireRadiusMm/1000;
+ const fLockFrontN=OP_PEDAL_N*tLockF/Math.max(0.01,tBrakeF);
+ const fLockRearN=OP_PEDAL_N*tLockR/Math.max(0.01,tBrakeR);
+ const s2Checks=[fLockFrontN<=fLockRearN,fLockRearN<=450];
+
+ const cp=(brakeMaterials[s.discMat]||brakeMaterials.ss420)[1];
+ const eStopJ=0.5*s.massKg*(80/3.6)**2,eFrontDiscJ=eStopJ*(s.biasPct/100)/2;
+ const tempRiseAt=n=>AMBIENT_C+eFrontDiscJ*n*(1-s.coolEff)/(s.discMassKg*cp);
+ const tDiscC=tempRiseAt(s.stops),s3Checks=[tDiscC<=550];
+ const s4Checks=[!!s.chkLockup,!!s.chkBspd];
+ const stages=[s0Checks,s1Checks,s2Checks,s3Checks,s4Checks].map(checks=>checks.every(Boolean));
+ return {wf,wr,idealBeta,fBar,fFrontMc,fRearMc,areaMcF,areaMcR,pFrontMPa,pRearMPa,
+  areaPiston,tBrakeF,tBrakeR,tLockF,tLockR,fLockFrontN,fLockRearN,cp,eStopJ,eFrontDiscJ,
+  tempRiseAt,tDiscC,s0Checks,s1Checks,s2Checks,s3Checks,s4Checks,stages};
+}
+
+function drawBrakeView(s,r,step){
+ const label=(x,y,value,color='ink',anchor='middle')=>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" style="fill:var(--${color})">${value}</text>`;
+ const line=(x,y,X,Y,color='line',width=2,dash='none')=>
+  `<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="var(--${color})" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+ const box=(x,y,w,h,color='bg')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="var(--${color})"/>`;
+ const dot=(x,y,color)=>`<circle cx="${x}" cy="${y}" r="7" fill="var(--${color})" stroke="var(--card)" stroke-width="3"/>`;
+ const state=ok=>ok?'good':'bad';
+ let g='';
+ if(step===0||step===3){
+  const heat=step===3,end=heat?24:1.6,live=heat?s.stops:s.decelG;
+  const top=heat?Math.max(650,r.tempRiseAt(24)*1.05):1;
+  const x=n=>90+710*n/end,y=v=>286-206*v/top;
+  const ideal=n=>n*(1-s.frontStaticPct/100-n*s.cgMm/s.wbMm);
+  const actual=n=>n*(1-s.biasPct/100);
+  const value=heat?r.tDiscC:actual(live);
+  g+=label(30,50,heat?'前盘温度 / °C':'后轴制动力 / 车重','ink','start');
+  g+=label(420,50,heat?'热衰退线 550 °C':'理想 I-曲线以上 · 后轮先锁风险','bad');
+  g+=label(830,50,heat?`${value.toFixed(1)} °C`:`实际 β = ${s.biasPct}%`,'act','end');
+  for(let i=0;i<=4;i++){
+   const n=i*end/4;
+   g+=line(x(n),80,x(n),286)+label(x(n),327,(heat?n:n.toFixed(1))+(heat?' 次':' g'));
+  }
+  g+=line(90,286,800,286,'sub')+label(65,292,'0','sub','end');
+  g+=line(x(live),y(value),x(live),286,'sub',2,'4 5');
+  if(heat){
+   g+=label(72,y(550)+6,'550','bad','end')+line(90,y(550),800,y(550),'bad',3,'10 7');
+   g+=line(90,y(r.tempRiseAt(0)),800,y(r.tempRiseAt(24)),'act',4);
+  }else{
+   const curve=`M90 286 Q445 ${y(end/2*(1-s.frontStaticPct/100))} 800 ${y(ideal(end))}`;
+   g+=`<path d="${curve} V80 H90 Z" fill="var(--bad)" opacity=".12"/>
+    <path d="${curve}" fill="none" stroke="var(--good)" stroke-width="4"/>`;
+   for(const v of [.2,.4,.6,.8,1]) g+=label(75,y(v)+6,v,'sub','end');
+   g+=line(90,286,800,y(actual(end)),'act',4,'12 5')+dot(x(live),y(ideal(live)),'good');
+  }
+  g+=dot(x(live),y(value),'act');
+ }else if(step===1){
+  g+=label(100,54,'踏板')+label(263,54,'平衡杆')+label(439,54,'双主缸')+label(692,54,'压力表 · 上限 12 MPa');
+  const pivot=113+140*(1-s.biasPct/100);
+  g+=line(60,125,118,251,'ink',9)+line(54,125,118,pivot,'ink',5);
+  g+=line(118,pivot,263,pivot,'act',5)+line(263,106,263,260,'ink',9)+dot(263,pivot,'act');
+  g+=label(95,302,'400 N')+label(263,302,`前 ${s.biasPct}%`,'act');
+  [r.pFrontMPa,r.pRearMPa].forEach((p,i)=>{
+   const y=113+140*i,c=state(r.s1Checks[i]);
+   g+=line(263,y,562,y,c,5)+box(351,y-29,175,58)+box(359,y-22,9,44,c);
+   g+=label(444,y+7,`${i?'后':'前'} Ø${i?s.mcRearMm:s.mcFrontMm} mm`);
+   g+=box(562,y-9,250,18,'line')+box(562,y-9,250*p/26,18,c);
+   const limit=562+250*12/26;
+   g+=line(limit,y-17,limit,y+17,'bad',3)+label(688,y+47,`${p.toFixed(2)} MPa`,c);
+  });
+ }else if(step===2){
+  const scale=360/Math.max(r.tBrakeF,r.tBrakeR,r.tLockF,r.tLockR);
+  g+=label(205,50,'单轮力矩 / N·m · 脚力 400 N')+label(711,50,'抱死脚力 / 限值 450 N');
+  [[r.tBrakeF,r.tLockF,r.fLockFrontN],[r.tBrakeR,r.tLockR,r.fLockRearN]].forEach(([brake,lock,force],i)=>{
+   const y=104+i*136,c=state(force<=450&&(i===0||r.s2Checks[0]));
+   g+=box(605,y-26,214,100)+label(712,y+31,`${force.toFixed(1)} N`,c);
+   g+=label(82,y+7,i?'后轮制动':'前轮制动','act')+label(82,y+55,'抱死阈值','sub');
+   g+=box(150,y-10,scale*brake,20,'act')+box(150,y+38,scale*lock,20,'sub');
+   g+=label(590,y+7,brake.toFixed(1),'act','end')+label(590,y+55,lock.toFixed(1),'sub','end');
+  });
+ }else{
+  g+=label(144,55,'车检项目')+label(440,55,'现场确认条件')+label(730,55,'记录状态');
+  r.s4Checks.forEach((ok,i)=>{
+   const y=132+122*i,c=state(ok);
+   g+=box(35,y-44,790,88)+box(35,y-44,8,88,c);
+   g+=label(144,y+7,i?'BSPD':'四轮抱死')+label(440,y+7,i?'≥500 ms 锁存断电':'直线制动 · 不跑偏');
+   g+=dot(661,y,c)+label(738,y+7,ok?'已确认':'待确认',c);
+  });
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${brakeSteps[step]}">${g}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...brakePresets[id].defaults,chkLockup:false,chkBspd:false,code:'',owner:'',reviewer:''});
+ let presetId='brakeCv',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const rules=[
+  '前轴偏置应介于理想值与理想值加 14 个百分点之间。绿线为理想分配，虚线按后轴占比 100% − β 计算。红区提示后轮先抱死风险。',
+  '以 400 N 脚力计算两路压力，教学上限 12 MPa。T7.1 的 2000 N 用于踏板结构校核。踏板比取 3.5–7。',
+  '按每轮活塞总面积计算。前轮应先于后轮或同时抱死，后轮抱死脚力应 ≤ 450 N。实际顺序还受主缸和卡钳尺寸影响。',
+  '每次从 80 km/h 刹停，按偏置分配动能。图示单侧前盘温度，超过 550 °C 提示热衰退风险。',
+  '现场确认四轮抱死和 BSPD 动作。五关通过后，由负责人和复核人共同签核。'
+ ];
+ const sliders=[
+  [['massKg','整车质量 / kg',180,360,1],['wbMm','轴距 / mm',1400,1800,5],['cgMm','质心高 / mm',180,350,5],
+   ['frontStaticPct','静态前轴占比 / %',35,55,1],['decelG','减速度 / g',0,1.6,.05],['biasPct','前轴偏置 β / %',40,90,1]],
+  [['pedalRatio','踏板比',3,8,.1],['mcFrontMm','前主缸直径 / mm',12,22,.1],['mcRearMm','后主缸直径 / mm',12,22,.1],
+   ['pedalStructRatedN','踏板额定承载 / N',1500,3000,50]],
+  [['calPistonsF','前卡钳活塞数',2,6,2],['calPistonsR','后卡钳活塞数',2,6,2],['calDiaMm','活塞直径 / mm',20,35,.1],
+   ['discEffRadiusMm','有效盘半径 / mm',65,120,1],['padMu','摩擦片摩擦系数',.2,.65,.01],
+   ['tireMu','轮胎摩擦系数',.8,2,.05],['tireRadiusMm','轮胎半径 / mm',180,280,1]],
+  [['discMassKg','单盘质量 / kg',.5,2,.05],['stops','重刹次数',0,24,1],['coolEff','散热比例',0,.9,.05]],[]
+ ];
+ const demos=[
+  ['demoBiasFault','后轴偏置过大',{biasPct:55}],
+  ['demoHydFault','前路超压',{mcFrontMm:12.7,pedalRatio:6.8}],
+  ['demoLockFault','摩擦片低摩擦',{padMu:.22}],
+  ['demoHeatFault','轻盘连续重刹',{discMassKg:.55,stops:24}]
+ ];
+ function demoActive(){
+  return Object.entries(demos[step][2]).every(([k,v])=>s[k]===v);
+ }
+ function controls(){
+  let html=sliders[step].map(([id,name,min,max,inc])=>
+   `<label>${name} · <output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+  if(step===3) html+=`<label>盘材 · 比热 / J/(kg·K)<select id="discMat">${Object.entries(brakeMaterials).map(([key,[name]])=>
+   `<option value="${key}" ${key===s.discMat?'selected':''}>${name}</option>`).join('')}</select></label>`;
+  if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+  return html+`<label><input type="checkbox" id="chkLockup">已确认四轮直线抱死不跑偏</label>
+   <label><input type="checkbox" id="chkBspd">已确认 BSPD ≥500 ms 锁存断电</label>
+   <div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+   ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+   <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+   <small id="receipt" role="status"></small>`;
+ }
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validBrakeCode(s[k]))&&s.owner.toLowerCase()!==s.reviewer.toLowerCase();
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner.toLowerCase()===s.reviewer.toLowerCase();
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validBrakeCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluateBrake(s);
+  if(!valid(r)) return;
+  const report={presetId,...s,...r};
+  saveRelay('brake',report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`BRAKE-PRECHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function update(){
+  const r=evaluateBrake(s);
+  el('diagram').innerHTML=drawBrakeView(s,r,step);
+  for(const [k] of sliders[step]) el(k+'Val').textContent=s[k];
+  const reasons=[
+   ['前轴偏置低于理想值','前轴偏置超出上限'],
+   ['前路超过 12 MPa','后路超过 12 MPa','踏板承载不足 2000 N','踏板比超出范围'],
+   ['后轮先抱死','后轮抱死脚力超过 450 N'],['盘温超过 550 °C'],
+   ['待确认四轮抱死','待确认 BSPD']
+  ];
+  const checks=[r.s0Checks,r.s1Checks,r.s2Checks,r.s3Checks,r.s4Checks][step];
+  const failures=reasons[step].filter((_,i)=>!checks[i]);
+  const status=el('status');
+  status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+  status.textContent=failures.length?'红线 · '+failures.join('，'):'通过 · '+brakeSteps[step];
+  el('detail').textContent=[
+   `动态轴荷 · 前 ${r.wf.toFixed(0)} N / 后 ${r.wr.toFixed(0)} N · 理想前轴占比 ${r.idealBeta.toFixed(1)}%`,
+   `平衡杆推力 ${r.fBar.toFixed(0)} N · 前路 ${r.pFrontMPa.toFixed(2)} MPa / 后路 ${r.pRearMPa.toFixed(2)} MPa`,
+   `抱死脚力 · 前 ${r.fLockFrontN.toFixed(1)} N / 后 ${r.fLockRearN.toFixed(1)} N`,
+   `单侧前盘每次分配 ${(r.eFrontDiscJ/1000).toFixed(1)} kJ · ${s.stops} 次后 ${r.tDiscC.toFixed(1)} °C`,
+   r.stages.every(Boolean)?'五关通过':'待完成：'+brakeSteps.filter((_,i)=>!r.stages[i]).join('、')
+  ][step];
+  if(step<4) el(demos[step][0]).textContent=demoActive()?'恢复预设参数':'演示'+demos[step][1];
+  if(step===4){
+   el('summary').innerHTML=brakeSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+   validate(r);
+  }
+ }
+ function render(){
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${brakeSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="方程式工坊.html#series/braking">制动系列</a><a href="方程式工坊.html#exam/TT/T7.1.1">规则自测</a><a href="方程式工坊.html#calc/3">轴荷转移试算</a></article>
+   <aside>${controls()}</aside>`;
+  for(const [k] of sliders[step]) el(k).oninput=()=>{s[k]=+el(k).value;update()};
+  if(step===3) el('discMat').onchange=()=>{s.discMat=el('discMat').value;update()};
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   const restore=demoActive();
+   for(const [k,v] of Object.entries(demos[step][2])) s[k]=restore?brakePresets[presetId].defaults[k]:v;
+   render();
+  };
+  if(step===4){
+   for(const k of ['chkLockup','chkBspd']){
+    el(k).checked=s[k];
+    el(k).onchange=()=>{s[k]=el(k).checked;update()};
+   }
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluateBrake(s))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().brake;
+   update();
+   if(validBrakeCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }else update();
+ }
+ el('presets').innerHTML=Object.entries(brakePresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=brakeSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>
