@@ -1,5 +1,11 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v52 · `#exam` 规则精讲升级与 FSC「模拟抢车号」（2026-12-28）
+
+- 新增 `frontend/components/exam-diagrams.js`（6 张规则 SVG 图解：`T4.10.5 / T5.1.1 / T9.3.1 / EV5.3.1 / EV4.6.1 / D6.4.1`）与 `frontend/components/exam-rush.js`（`#exam/rush` 模拟抢车号考场），升级 `exam.js` / `exam.css`（车型筛选、遮罩背诵、`EV5.3.1 / EV6.1.1` 直链 `evpack.html`）。未改动 `exam-data.js` 与任何 SHA-256 保护文件。
+- 首轮 `qa/run_all.py` 前 10 套件全绿，`exam52.py` 检出车号牌 SVG 中 `E07` 大字与上下行文字间距过近；本地将车号牌扩至 `viewBox="0 0 420 200"` 并拉大行距后，`build + exam52` 立即通过（`exam52 OK 4453484`）。
+- 逐张目检 `work/v52_check/v52_*.png` 全部 6 张截图，SVG 图解零重叠、遮罩交互清晰、错误提示未透露具体错题、夜墨靛青车号牌与 `390px` 移动端排版均清晰无溢出。离线单文件 `4,453,484` 字节（距 `4.50 MB` 黄线余量 `46.5 KB`）。
+
 ## v51 · FSEC 电车三电与高压安全回路实战工作台（2026-12-28）
 
 - 新增独立子实验室 `evpack.html`（`frontend/evpack/{evpack.html,presets.js,model.js,view.js,ui.js}`），内置 `pack400`（96S8P）与 `pack500`（120S4P）两套预设、5 关交互与 SVG 图解、3 类故障反例（4 分段超限、熔断大于载流、放电超 5 s）、9 节点 SDC 与 AIR 粘连/IMD 故障/锁存复核、22 km 能耗估算及双人签核导出（`fl_lab_relay_v1.evpack`）。

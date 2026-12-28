@@ -81,6 +81,8 @@ JS_FILES = [
     "frontend/pages/study.js",
     "content/knowledge/practice.js",
     "frontend/patches/motion.js",
+    "frontend/components/exam-diagrams.js",
+    "frontend/components/exam-rush.js",
     "frontend/pages/exam.js",
     "frontend/app.js",
 ]
