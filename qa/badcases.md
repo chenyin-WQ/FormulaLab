@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v64 · 无人驾驶感知视场、EBS、循迹计分与 ASSI 工作台（2026-12-29）
+
+- 新增独立专项工作台 `autonomous.html`（`frontend/autonomous/{autonomous.html,presets.js,model.js,view.js,ui.js}`），内置高速循迹/EBS 认证两套预设 × 5 关交互与 SVG 图解（双传感器扇区俯视与停车距弧线、反应/制动叠条与双阈值尺、D9.4 循迹得分曲线、ASSI 三灯与五态状态机、FSAC 任务签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.autonomous`；主 12 项 `.lab-bar` 零改动。
+- `py qa/run_all.py` 23/23 套件一次全绿（`363.8s`）；逐张目检 `work/v64_check/v64_*.png` 全部 7 张截图，SVG 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,462,863` 字节（距 `4.50 MB` 黄线余量 `37.1 KB`）。
+
 ## v63 · 紧固件预紧、公差叠加、焊缝与轴承寿命工作台（2026-12-29）
 
 - 新增独立专项工作台 `workshop.html`（`frontend/workshop/{workshop.html,presets.js,model.js,view.js,ui.js}`），内置钢吊耳/铝立柱两套预设 × 5 关交互与 SVG 图解（预紧力保证载荷窗、螺纹旋合剖面、WC/RSS 四件公差带、角焊缝喉厚与轴承 L10h 对数刻度、装配签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.workshop`；主 12 项 `.lab-bar` 零改动。

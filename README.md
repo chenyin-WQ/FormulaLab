@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v63
+# 方程式工坊 · Formula Lab v64
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v64 · 无人驾驶感知视场、EBS、循迹计分与 ASSI 工作台 `autonomous.html`
+
+- 新增专项工程工作台 [无人驾驶实战 `autonomous.html`](./site/autonomous.html)（保持主 12 项 `.lab-bar` 零膨胀），内置 **高速循迹稳态配置（12 m/s）** 与 **EBS 急刹认证工况（16 m/s）** 两套预设，串起 5 关：`LiDAR/Camera 视场与停车距余量 → EBS 触发响应 ≤200 ms / 平均减速度 >10 m/s² / 15% 坡度驻车 → 循迹 D9.4 官方计分曲线与 1.5 m/s 均速红线 → ASSI 三灯指示与 5 状态安全转换机（含 ASR+ESO 在场要求） → 双人签核（JSON/CSV + fl_lab_relay_v1.autonomous）`。
+- `AV2.3.1`、`AV4.1.1`、`D9.1.1`、`#home` 路线 03 与 `Ctrl+K` 直达；新增 [qa/autonomous64.py](./qa/autonomous64.py) 并入 `qa/run_all.py`（23/23 套件一次全绿）。主离线单文件现 **`4,462,863` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v63 · 紧固件预紧、公差叠加、焊缝与轴承寿命工作台 `workshop.html`
 

@@ -115,6 +115,7 @@ function renderHome() {
           <a href="electronics.html" target="_blank" rel="noopener"><span>专项 · 低压线束、CAN 与数采 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="scrut.html" target="_blank" rel="noopener"><span>专项 · 赛场车检六关记录表 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="workshop.html" target="_blank" rel="noopener"><span>专项 · 紧固件、公差与焊缝轴承 ↗</span>${icon('arrow-right', 14)}</a>
+          <a href="autonomous.html" target="_blank" rel="noopener"><span>专项 · 无人驾驶感知、EBS 与 ASSI ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
       <div class="route-card">

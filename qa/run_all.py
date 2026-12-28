@@ -25,6 +25,7 @@ SUITES = [
     ("electronics61", [sys.executable, str(ROOT / "qa/electronics61.py")]),
     ("scrut62", [sys.executable, str(ROOT / "qa/scrut62.py")]),
     ("workshop63", [sys.executable, str(ROOT / "qa/workshop63.py")]),
+    ("autonomous64", [sys.executable, str(ROOT / "qa/autonomous64.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("hub56", [sys.executable, str(ROOT / "qa/hub56.py")]),
     ("study59", [sys.executable, str(ROOT / "qa/study59.py")]),
