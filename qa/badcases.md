@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v58 · 静态三赛 325 分与 1000 分整赛季策略工作台（2026-12-28）
+
+- 新增第 12 独立子实验室 `static.html`（`frontend/static/{static.html,presets.js,model.js,view.js,ui.js}`），内置新队/强队两套预设 × 5 关交互与 SVG 图解、4 类故障反例（验证不足、迟交 8 天 DQ、低价亏损、动态失分）、跨实验室导入 `testing.dynamicTotal`、6 文档清单与双人签核（`fl_lab_relay_v1.static`）。全站 `.lab-bar` 升至 12 项，`review.html` 汇总面板与 `qa/hub56.py` 升至 7 项，`exam.js` `S1.1` 与 `Ctrl+K` 接入直链。
+- `py qa/run_all.py` 17/17 套件一次全绿（`313.6s`）；逐张目检 `work/v58_check/v58_*.png` 全部 7 张截图，SVG 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,456,531` 字节（距 `4.50 MB` 黄线余量 `43.5 KB`）。
+
 ## v57 · 赛道测试、G-G 附着圆与动态赛官方计分工作台（2026-12-28）
 
 - 新增第 11 独立子实验室 `testing.html`（`frontend/testing/{testing.html,presets.js,model.js,view.js,ui.js}`），内置油电/无人两套预设 × 5 关交互与 SVG 图解、4 类故障反例（连续倒桶、超附着圆、换手/油耗超限、胎温异常）、双人签核与 `fl_lab_relay_v1.testing`（含 `dynamicTotal`）。全站 `.lab-bar` 升至 11 项，`review.html` 汇总面板与 `qa/hub56.py` 同步升至 6 项，`exam.js` `D6.4.1 / D8.18.1` 与 `Ctrl+K` 接入直链。

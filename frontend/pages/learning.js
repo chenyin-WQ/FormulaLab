@@ -8,7 +8,7 @@ const tasks42=[
 ];
 const dest42=k=>k.includes('.html')?`href="${k}" target="_blank" rel="noopener"`:`href="#${k}"`;
 function path42(){
- return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a><a href="evpack.html" target="_blank" rel="noopener">实训 · 电车三电与高压安全回路 ↗</a><a href="aero.html" target="_blank" rel="noopener">实训 · 空气动力学与规则包络 ↗</a><a href="brake.html" target="_blank" rel="noopener">实训 · 制动液压与抱死车检 ↗</a><a href="powertrain.html" target="_blank" rel="noopener">实训 · 动力齿比与冷却热平衡 ↗</a><a href="testing.html" target="_blank" rel="noopener">实训 · 赛道动态计分与胎温诊断 ↗</a></div>';
+ return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a><a href="evpack.html" target="_blank" rel="noopener">实训 · 电车三电与高压安全回路 ↗</a><a href="aero.html" target="_blank" rel="noopener">实训 · 空气动力学与规则包络 ↗</a><a href="brake.html" target="_blank" rel="noopener">实训 · 制动液压与抱死车检 ↗</a><a href="powertrain.html" target="_blank" rel="noopener">实训 · 动力齿比与冷却热平衡 ↗</a><a href="testing.html" target="_blank" rel="noopener">实训 · 赛道动态计分与胎温诊断 ↗</a><a href="static.html" target="_blank" rel="noopener">实训 · 静态三赛与千分策略 ↗</a></div>';
 }
 const nodes42=[
  ['layout.html','车架总布置','设计车架 车架设计 车架总布置 空间布置 车架入门','先定位 59 根教学中心线，再定车手和踏板'],
@@ -71,5 +71,6 @@ searchIndex.push(
   ['aero.html','空气动力学与规则包络','工程实训','T9.3.1 外包络、攻角失速、CoP 平衡与下压力增重权衡','空动 尾翼 前翼 下压力 风阻 CoP 压力中心 T9.3.1 攻角 失速'],
   ['brake.html','制动液压与抱死车检','工程实训','I-曲线、平衡杆双主缸、四轮抱死与盘温升','制动 液压 平衡杆 主缸 卡钳 抱死 I曲线 BSPD T7.1'],
   ['powertrain.html','动力齿比与冷却热平衡','工程实训','95–130 km/h 极速窗、75 m 加速、散热器热平衡与 CV/EV 红线','动力 传动 齿比 加速 75m 冷却 散热器 限流阀 20mm 噪声 110dB 链条'],
-  ['testing.html','赛道测试与动态计分','工程实训','动态赛计分、G-G 附着圆、耐久换手与三点胎温诊断','赛道测试 动态计分 GG图 附着圆 八字绕环 胎温 耐久效率 DOO 罚时']
+  ['testing.html','赛道测试与动态计分','工程实训','动态赛计分、G-G 附着圆、耐久换手与三点胎温诊断','赛道测试 动态计分 GG图 附着圆 八字绕环 胎温 耐久效率 DOO 罚时'],
+  ['static.html','静态三赛与千分策略','工程实训','设计 150、成本迟交 100、商业盈亏 75 与 1000 分总策略','静态 设计答辩 成本 BOM 迟交扣分 A8.3 商业答辩 盈亏平衡 千分策略']
 );

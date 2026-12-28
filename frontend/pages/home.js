@@ -130,6 +130,7 @@ function renderHome() {
           <a href="brake.html" target="_blank" rel="noopener"><span>实训 · 制动液压与抱死车检 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="powertrain.html" target="_blank" rel="noopener"><span>实训 · 动力齿比与冷却热平衡 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="testing.html" target="_blank" rel="noopener"><span>实训 · 赛道动态计分与胎温诊断 ↗</span>${icon('arrow-right', 14)}</a>
+          <a href="static.html" target="_blank" rel="noopener"><span>实训 · 静态三赛与千分策略 ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
     </div>
