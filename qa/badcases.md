@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v53 · 空气动力学套件与 T9.3.1 规则包络工作台（2026-12-28）
+
+- 新增第 8 独立子实验室 `aero.html`（`frontend/aero/{aero.html,presets.js,model.js,view.js,ui.js}`），内置两套预设 × 5 关交互与 SVG 图解、4 类故障反例（包络超限、18° 失速、CoP 前移、低速增重）、双人签核与 `fl_lab_relay_v1.aero`；全站 `.lab-bar` 升至 8 项，`exam.js` `T9.3.1` 与 `Ctrl+K` 接入直链。
+- `py qa/run_all.py` 12/12 套件一次全绿（`276.2s`）；逐张目检 `work/v53_check/v53_*.png` 全部 7 张截图，SVG 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,453,968` 字节（仅增 `+484 B`）。
+
 ## v52 · `#exam` 规则精讲升级与 FSC「模拟抢车号」（2026-12-28）
 
 - 新增 `frontend/components/exam-diagrams.js`（6 张规则 SVG 图解：`T4.10.5 / T5.1.1 / T9.3.1 / EV5.3.1 / EV4.6.1 / D6.4.1`）与 `frontend/components/exam-rush.js`（`#exam/rush` 模拟抢车号考场），升级 `exam.js` / `exam.css`（车型筛选、遮罩背诵、`EV5.3.1 / EV6.1.1` 直链 `evpack.html`）。未改动 `exam-data.js` 与任何 SHA-256 保护文件。

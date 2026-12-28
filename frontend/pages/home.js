@@ -126,6 +126,7 @@ function renderHome() {
           <a href="#study/logger"><span>实训 · 采样率与记录容量</span>${icon('arrow-right', 14)}</a>
           <a href="#series/testing/5"><span>设计答辩 · 用证据解释方案</span>${icon('arrow-right', 14)}</a>
           <a href="evpack.html" target="_blank" rel="noopener"><span>实训 · 电车三电与高压安全回路 ↗</span>${icon('arrow-right', 14)}</a>
+          <a href="aero.html" target="_blank" rel="noopener"><span>实训 · 空气动力学与规则包络 ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
     </div>
