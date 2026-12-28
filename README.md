@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v60
+# 方程式工坊 · Formula Lab v61
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v61 · 低压线束压降、CAN 总线与数采防混叠工作台 `electronics.html`
+
+- 新增专项工程工作台 [低压电控实战 `electronics.html`](./site/electronics.html)（保持主 12 项 `.lab-bar` 零膨胀），内置 **12 V 赛用主线束 + CAN（500 kbps）** 与 **24 V 电车/无人车双 CAN（1000 kbps）** 两套预设，串起 5 关：`AWG 线规压降与载流 → 双绞线 CAN 60 Ω 终端电阻与负载率 → 数采 Nyquist/2.5× 防混叠与存储容量 → 90 min 低压电源续航 → 压接拉拔/阻燃波纹管双人签核（JSON/CSV + fl_lab_relay_v1.electronics）`。
+- `EV6.1.1`、`#home` 路线 03、`#study` 与 `Ctrl+K` 直达；新增 [qa/electronics61.py](./qa/electronics61.py) 并入 `qa/run_all.py`（20/20 套件一次全绿）。主离线单文件现 **`4,460,451` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v60 · 复材夹层 SES 三点弯与真空袋工艺专项工作台 `composites.html`
 

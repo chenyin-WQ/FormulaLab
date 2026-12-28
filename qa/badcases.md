@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v61 · 低压线束压降、CAN 总线与数采防混叠工作台（2026-12-28）
+
+- 新增独立专项工作台 `electronics.html`（`frontend/electronics/{electronics.html,presets.js,model.js,view.js,ui.js}`），内置 12 V / 24 V 两套预设 × 5 关交互与 SVG 图解（含双绞线 CAN 终端电阻拓扑、压降载流标尺、防混叠频率条、电流堆叠续航）、4 类故障反例、双人签核与 `fl_lab_relay_v1.electronics`；主 12 项 `.lab-bar` 零改动。
+- `py qa/run_all.py` 20/20 套件一次全绿（`335.1s`）；逐张目检 `work/v61_check/v61_*.png` 全部 7 张截图，SVG 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,460,451` 字节（距 `4.50 MB` 黄线余量 `39.5 KB`）。
+
 ## v60 · 复材夹层 SES 三点弯与真空袋工艺工作台（2026-12-28）
 
 - 新增独立专项工作台 `composites.html`（`frontend/composites/{composites.html,presets.js,model.js,view.js,ui.js}`），内置单体壳/空动翼两套预设 × 5 关交互与 SVG 图解（含铝蜂窝截面、铺层方向与翘曲箭头、三点弯剪切与真空压差仪表）、4 类故障反例、双人签核与 `fl_lab_relay_v1.composites`；主 12 项 `.lab-bar` 零改动。
