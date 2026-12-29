@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>车架的设计顺序 · 方程式工坊</title>
+<style>
+:root{color-scheme:dark;--gold:#facc15;--ice:#22d3ee;--soft:#94a3b8;--line:#223249;--night:#060b14}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body#cinema{margin:0;background:var(--night);color:#f8fafc;font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+#cinema :is(button,a,select){color:inherit;font:inherit;letter-spacing:normal;text-decoration:none;border:0;background:none;border-radius:0;padding:0;box-shadow:none;cursor:pointer;white-space:nowrap}
+#cinema :is(button,a):hover{color:white;text-shadow:0 0 12px #38bdf8}
+#cinema :focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+#cinema header,#steps,#console,#transport,.tools,#links,#grade{display:flex;align-items:center;justify-content:center}
+#cinema header{position:static;flex-wrap:wrap;justify-content:space-between;background:#060b14;color:#d5dfed;gap:6px;padding:10px 3.6vw;border-bottom:1px solid var(--line);font-size:13px}
+#cinema header nav{display:flex;gap:clamp(10px,2.5vw,40px)}
+#cinema header>a{font-weight:bold;color:#f8fafc}
+#steps{background:#0a1424;gap:clamp(12px,3vw,56px);border-bottom:1px solid var(--line);padding:0 10px;color:var(--soft)}
+#steps button{position:relative;font-size:clamp(12px,1.12vw,16px);font-weight:600;min-height:54px}
+#steps .done,#segments .done{color:var(--ice)}
+#steps [aria-current],#segments [aria-current]{color:var(--gold)}
+#steps [aria-current]::after,#steps.complete button::after{content:"";position:absolute;left:32%;right:32%;height:3px;bottom:0;background:var(--gold);box-shadow:0 0 13px #facc1588}
+#cinema main{margin:0;padding:0;max-width:none;display:flex;flex:1;flex-direction:column;width:100%;background:#080f1c}
+#stage{flex:1;min-height:410px;position:relative;isolation:isolate;overflow:hidden}
+#view{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab;display:block}
+#view:active{cursor:grabbing}
+#headline{position:absolute;left:4%;top:5%;pointer-events:none;text-shadow:0 2px 12px #060b14,0 1px 4px #060b14}
+#headline h1{font:800 clamp(24px,min(3vw,4.8vh),58px)/1.22 "Microsoft YaHei",sans-serif;margin:0;letter-spacing:.01em;color:#f8fafc}
+#headline p{margin:.32em 0 0;font-size:clamp(17px,min(2vw,3.4vh),36px);line-height:1.25;font-weight:700;color:#38bdf8}
+#inset{position:absolute;width:clamp(170px,21vw,350px);right:3%;top:52%;transform:translateY(-50%);pointer-events:none}
+#hint{position:absolute;bottom:12px;right:3.6%;color:#a3b4c9;pointer-events:none;font-size:12px;letter-spacing:.08em}
+#panel{border-top:1px solid var(--line);background:#0a1424;padding:13px 4%;color:#e2e8f0}
+.tools,#grade,#links{gap:12px 24px;flex-wrap:wrap}
+#panel input{accent-color:var(--gold);width:clamp(160px,27vw,460px);margin:0;height:30px;cursor:ew-resize}
+#panel output,#counter,#sectionData{font:600 14px/1.6 Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--gold)}
+#panel .result,#links a{color:#67e8f9}
+#panel .fault{color:#ff9292}
+#panel :is(select,button){background:#13253c;border:1px solid #3b506c;padding:6px 12px;border-radius:6px}
+#panel option{background:#13253c}
+#grade{margin-top:8px;font-size:13px}
+#sectionData{color:#cbd5e1;font-size:13px;text-align:center}
+#console{background:#060b14;border-top:1px solid var(--line);padding:12px 3.6% 16px;display:grid;grid-template-columns:1fr minmax(455px,48%) 1fr;color:#cbd5e1}
+#brand{font:bold 11px/1.6 Arial,sans-serif;color:var(--soft);letter-spacing:.24em}
+#brand i{font-style:normal;color:var(--ice)}
+#counter{text-align:right;letter-spacing:.08em;color:var(--soft)}
+#counter b{color:#f8fafc;font-size:20px}
+#segments{display:flex;gap:5px;color:#354660}
+#segments button{flex:1;height:24px;position:relative}
+#segments button::after{content:"";position:absolute;inset:10px 0;border-radius:8px;background:currentColor}
+#segments [aria-current]::after{box-shadow:0 0 8px #facc1570}
+#transport{gap:clamp(14px,2.3vw,35px);margin-top:5px}
+#transport button{font-size:13px;min-height:34px}
+#transport #play{border-radius:24px;background:var(--gold);color:#111827;font-weight:bold;min-width:80px;text-shadow:none}
+#transport button:disabled{color:#718096;cursor:default;text-shadow:none}
+#rules{background:#0a1424;color:#e2e8f0;border:1px solid #334862;padding:0;margin:0 0 0 auto;width:min(480px,100%);height:100%;max-height:100%;max-width:100%;overscroll-behavior:contain}
+#rules::backdrop{background:#02061799}
+#rules .drawerTitle{position:sticky;top:0;background:#0a1424;border-bottom:1px solid var(--line);padding:18px 20px;display:flex;align-items:center;justify-content:space-between}
+#rules h2{font-size:16px;margin:0;color:white}
+#rules #closeRules{padding:4px 8px;color:var(--ice)}
+#clauses,#rules footer{padding:0 22px 20px}
+#rules footer{color:#a2b4cc;font-size:12px}
+#clauses h3{color:#67e8f9;font:600 15px Consolas,monospace;margin:22px 0 8px}
+#clauses p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;margin:0}
+#rules mark{background:#71303b66;color:#ff9a9a;border-radius:2px}
+#rules mark.hl-num{color:#fde047;background:#facc1515}
+@media(max-width:900px){
+ #console{grid-template-columns:1fr minmax(435px,63%) 1fr}
+ #brand{max-width:100px}
+ #steps{gap:1.9vw}
+ #transport{gap:15px}
+}
+@media(max-width:700px){
+ #cinema header{font-size:12px;padding:10px 12px}
+ #cinema header nav{gap:10px;font-size:11px}
+ #steps{display:flex;flex-wrap:wrap;gap:0 15px;padding:5px 8px}
+ #steps button{min-height:32px;font-size:12px}
+ #stage{min-height:326px}
+ #headline{top:6%;left:5%}
+ #headline h1{font-size:clamp(21px,5.6vw,26px)}
+ #headline p{font-size:clamp(16px,4.3vw,20px)}
+ #hint{font-size:11px;bottom:8px}
+ #panel{padding:10px 4%;font-size:13px}
+ .tools,#grade,#links{gap:6px 14px}
+ #panel input{width:auto;min-width:78px;flex:1}
+ #panel .result{width:100%;text-align:center}
+ #panel #brace{font-size:12px;padding:8px}
+ #grade,#sectionData{font-size:12px}
+ #links{display:grid;grid-template-columns:repeat(2,max-content)}
+ #console{display:flex;flex-wrap:wrap;justify-content:space-between;padding:6px 4% 10px}
+ #brand{max-width:none;font-size:9px}
+ #counter,#counter b{font-size:13px}
+ #player{order:-1;width:100%;margin-bottom:8px}
+ #transport{gap:4px;justify-content:space-between}
+ #transport button{font-size:12px}
+ #transport #play{min-width:54px}
+ #rules{margin:auto 0 0;height:74svh;border-radius:16px 16px 0 0}
+}
+@media(max-width:640px){#inset{display:none}}
+</style>
+<body id="cinema">
+<header>
+ <a href="index.html">← 方程式工坊</a>
+ <nav aria-label="相关工坊"><a href="atlas.html">车架图谱</a><a href="materials.html">材料专馆</a><a href="template.html">检测板动画</a><a href="labs.html">工坊目录</a></nav>
+</header>
+<nav id="steps" aria-label="五个设计阶段"></nav>
+<main>
+ <section id="stage" aria-labelledby="title">
+  <canvas id="view" tabindex="0" aria-label="三维车架，拖动旋转，滚轮或双指缩放，方向键切换幕次" aria-describedby="subtitle hint"></canvas>
+  <div id="headline" aria-live="polite"><h1 id="title"></h1><p id="subtitle"></p></div>
+  <canvas id="inset" hidden role="img"></canvas>
+  <span id="hint">拖动旋转 · 滚轮或双指缩放</span>
+ </section>
+ <section id="panel" aria-label="本幕操作" hidden>
+  <div class="tools" id="adjust" hidden>
+   <label for="slider" id="quantity"></label><input id="slider" type="range"><output for="slider" id="value"></output><span id="result" class="result" role="status"></span>
+  </div>
+  <div id="grade" hidden><label for="tube">T4.4.1 管壁截面</label><select id="tube"></select><span id="sectionData"></span></div>
+  <div class="tools" id="bracing" hidden><button id="brace" aria-pressed="false">切换：错误半腰斜撑 / 合规角点三角</button><span id="load" class="result" role="status"></span></div>
+  <nav id="links" hidden aria-label="复核设计"><a href="atlas.html">车架尺寸图谱 →</a><a href="materials.html">材料与等效专馆 →</a><a href="template.html">座舱检测板动画 →</a><a id="study">高危规则精读 →</a></nav>
+ </section>
+</main>
+<footer id="console">
+ <div id="brand">FORMULA <i>/</i> STUDENT</div>
+ <div id="player">
+  <nav id="segments" aria-label="选择幕次"></nav>
+  <div id="transport">
+   <button id="prev">◀ 上一幕</button><button id="play">播放</button><button id="next">下一幕 ▶</button>
+   <button id="reset">重置视角</button><button id="openRules" aria-haspopup="dialog" aria-controls="rules" aria-label="查看当前幕 2026 规则原文">规则原文</button>
+  </div>
+ </div>
+ <div id="counter">M <b id="number">01</b> / 10</div>
+</footer>
+<dialog id="rules" aria-labelledby="drawerLabel">
+ <div class="drawerTitle"><h2 id="drawerLabel">查看当前幕 2026 规则原文</h2><button id="closeRules" autofocus>关闭 ×</button></div>
+ <div id="clauses"></div>
+ <footer>本交互三维影院视觉语言致敬 B 站《车架的设计顺序是如何的》(BV1MuUPzYEHx)，杆件坐标复用本站 59 杆中心线教学样本；规则尺寸以当季官方规则书为准。</footer>
+</dialog>
+<script>
+// CAD-derived teaching sample. 0.01 mm per unit. Adjusted upper side nodes.
+const framePoints=[[-44000,12570,27000],[-44000,15979,28081],[-44000,19387,29162],[-44000,22796,30243],[-44000,26205,31324],[-44000,29613,32405],[-44000,33022,33486],[-44000,36524,34076],[-44000,39985,33235],[-44000,43374,32097],[-44000,46764,30958],[-44000,50154,29819],[-44000,53173,27959],[-44000,55091,24976],[-44000,55570,21456],[-44000,55570,17880],[-44000,55570,14304],[-44000,55570,10728],[-44000,55570,7152],[-44000,55570,3576],[-44000,55570,0],[-44000,55570,-3576],[-44000,55570,-7152],[-44000,55570,-10728],[-44000,55570,-14304],[-44000,55570,-17880],[-44000,55570,-21456],[-44000,55091,-24976],[-44000,53173,-27959],[-44000,50154,-29819],[-44000,46764,-30958],[-44000,43374,-32097],[-44000,39985,-33235],[-44000,36524,-34076],[-44000,33022,-33486],[-44000,29613,-32405],[-44000,26205,-31324],[-44000,22796,-30243],[-44000,19387,-29162],[-44000,15979,-28081],[-44000,12570,-27000],[-114000,12570,18000],[-82000,34570,26000],[-44000,40030,33220],[-44000,54065,26918],[-114000,48570,18000],[-44000,54065,-26918],[-114000,48570,-18000],[-114000,12570,-18000],[-82000,12570,22114],[31000,34030,33745],[-13200,6570,30000],[31000,65970,25414],[31000,65970,-25414],[-13200,6570,-30000],[31000,6570,30000],[31000,12573,30819],[31000,18576,31637],[31000,24579,32456],[31000,30582,33274],[31000,36584,34093],[31000,42515,33486],[31000,48244,31515],[31000,53972,29543],[31000,59701,27572],[31000,65430,25600],[31000,71158,23629],[31000,76887,21657],[31000,82616,19686],[31000,88344,17714],[31000,94073,15742],[31000,99802,13771],[31000,105530,11799],[31000,111259,9827],[31000,115700,5921],[31000,116570,0],[31000,115700,-5921],[31000,111259,-9827],[31000,105530,-11799],[31000,99802,-13771],[31000,94073,-15742],[31000,88344,-17714],[31000,82616,-19686],[31000,76887,-21657],[31000,71158,-23629],[31000,65430,-25600],[31000,59701,-27572],[31000,53972,-29543],[31000,48244,-31515],[31000,42515,-33486],[31000,36584,-34093],[31000,30582,-33274],[31000,24579,-32456],[31000,18576,-31637],[31000,12573,-30819],[31000,6570,-30000],[31000,81803,19965],[31878,81803,19239],[32756,81803,18512],[33633,81803,17786],[34511,81803,17060],[35389,81803,16333],[36267,81803,15607],[37000,81803,14812],[37000,81803,13673],[37000,81803,12533],[37000,81803,11394],[37000,81803,10255],[37000,81803,9115],[37000,81803,7976],[37000,81803,6836],[37000,81803,5697],[37000,81803,4558],[37000,81803,3418],[37000,81803,2279],[37000,81803,1139],[37000,81803,0],[37000,81803,-1139],[37000,81803,-2279],[37000,81803,-3418],[37000,81803,-4558],[37000,81803,-5697],[37000,81803,-6836],[37000,81803,-7976],[37000,81803,-9115],[37000,81803,-10255],[37000,81803,-11394],[37000,81803,-12533],[37000,81803,-13673],[37000,81803,-14812],[36267,81803,-15607],[35389,81803,-16333],[34511,81803,-17060],[33633,81803,-17786],[32756,81803,-18512],[31878,81803,-19239],[31000,81803,-19965],[84000,33770,25000],[84000,12570,25000],[114000,12570,25000],[114000,33770,25000],[31000,115083,6939],[114000,12570,-25000],[114000,33770,-25000],[84000,33770,-25000],[84000,12570,-25000],[-82000,34570,-26000],[-82000,12570,-22114],[-44000,40030,-33220],[31000,34030,-33745],[31000,115083,-6939]],frameLines=[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40],[41,0],[0,42],[43,42],[44,42],[45,42],[41,42],[44,45],[46,47],[45,47],[45,41],[47,41],[48,41],[47,48],[42,49],[50,51],[52,53],[54,51],[0,51],[51,43],[43,50],[55,51],[55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95],[96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136],[137,55],[137,50],[55,138],[137,138],[138,139],[139,137],[140,139],[140,137],[141,137],[142,139],[143,140],[143,139],[144,137],[145,138],[146,147],[46,146],[47,146],[48,146],[40,146],[148,146],[48,40],[148,149],[95,54],[40,54],[144,149],[144,95],[95,145],[150,144],[143,144],[142,144],[144,145],[145,142],[143,142],[149,54],[54,148]];
+
+const frameOrderRawClauses={"T4.1.1":[{"id":"T4.1.1","page":27,"text":"车队能够自行选择设计他们并满足如下任一要求：\n•\nT 4 驾驶员单元定义；\n•\n第三章及FSC 网站其他要求。"},{"id":"T4.2.1","page":27,"text":"赛车的结构必须包括两个带有支撑的防滚架、带有支撑结构和缓冲结构的前隔板、侧边防撞结构。"},{"id":"T4.3.1","page":27,"text":"下列定义在整个规则资料中应用：\n• 车架（Chassis，有时译为底盘）——支持所有功能车辆系统的组装结构。这种组合可以是单个组合结构、多个组合结构或复合结构和焊接结构的组合。\n• 单体壳——一种由外部板承受载荷的底盘结构。\n• 主环——位于车手旁边或是身后的一个防滚架。\n• 前环——位于车手双腿之上，接近方向盘的防滚架。\n• 防滚架——主环、前环均被归为防滚架。\n• 防滚架斜撑支撑——从主、前环支承的末端引出到主、前环上的结构。\n• 车架单元——最短的未切割的、连续的单个管件。\n• 车身（Bodywork）——底盘或者任何整流罩部件和遮盖部分的外表面。\n• 基本结构——基本结构包括以下车架部件：\n• 前隔板和前隔板支撑结构；\n• 主环、前环、防滚架斜撑及其支撑结构；\n• 侧边防撞结构；\n•\n[仅电车和无人车] 动力系统保护结构和后部碰撞保护结构；\n• 所有的能将车手束缚系统的负荷传递到基本结构的车架单元；\n• 防侵平板\n• 基本结构包络面——被多个平面所包围的空间。“平面”为与所有车架基本结构单元的最外面相切的平面。\n• 车架主体结构——已定义的车架基本结构所包围的车架部分为车架主体结构。主环上部在上侧边防撞杆顶端做一水平面，主环高于此平面的部分和主环斜撑不包括在该定义中。\n• 前隔板——车架主体结构前端的一个平面结构。其功能是保护车手双脚。\n• 前端缓冲结构——位于前隔板前方的可变形的吸能装置。\n• 侧边防撞区域——座舱管件下表面的最低点或单体壳底板外表面往上290 mm 到345 mm，从前环到主环间的车辆侧面区域。详见T 4.27 及T 4.38 的要求。"},{"id":"T4.10.2","page":35,"text":"当赛车发生翻车事故时，车手的头部和手部不能与地面接触。"},{"id":"T4.10.4","page":35,"text":"各防滚架斜撑下方的任何正视或侧视过程中可见的防滚架弯折处至少满足下列要求之一：\n• 在侧视图弯折处为三角结构；\n• 距离连接点小于25 mm。见T 4.39 , T 4.40 。"}],"T4.4.1":[{"id":"T4.4.1","page":29,"text":"基准钢铁材料：赛车的基本结构材料必须满足以下条件之一：\na) 低碳钢或合金钢（含碳量至少为0.1 %）制造的圆管（最小尺寸规格要求如下表，每种管材必须满足表格中所有四项要求）；\nb)"},{"id":"T4.4.2","page":29,"text":"管件存在尺寸公差是规则所允许的。"},{"id":"T4.4.3","page":29,"text":"SES 中用于计算钢材弯曲和屈服强度等的性能参数必须如下或依据材料特性文件中记载的特性，以较低者为准。\n• 杨氏模量（E）= 200 GPa（29,000 ksi）；\n• 屈服强度(Sy) = 305 MPa (44.2 ksi)；\n• 极限强度（Su）= 365 MPa（52.9 ksi）。\n• [焊接单体壳连接点或焊接钢管焊点]屈服强度（Sy）= 180 MPa（26 ksi）；\n• [焊接单体壳连接点或焊接钢管焊点]极限强度（Su）= 300 MPa（43.5 ksi）。"},{"id":"T4.4.4","page":29,"text":"所有外径小于25.0 mm 或壁厚小于1.2 mm 的钢管不认为具有结构性，在评定是否符合规则时不予考虑。"},{"id":"T4.6.7","page":32,"text":"测试样件在拉力测试中必须测试到失效为止。在SES 中必须提交所有样件的力与变形曲线进行审查。如果替换管测试样件的最小失效载荷在相应的基准管测试样件的95%以内，即认为通过物理测试要求。测试结果必须记录在SES 或SRCF。在比赛时测试样件必须能够提供给技术检查员。"}],"T4.10.5":[{"id":"T4.10.5","page":35,"text":"在正常乘坐并系好安全带的情况下，所有车手的头盔和男性第95 百分位模板的头部必须符合下列要求：\n• 必须与前环顶端和主环顶端的连线有至少50 mm 的距离（图2.6 a）；\n• 如果主环斜撑后置，主环顶端和主环斜撑底端的连线与头盔必须至少有50 mm 的距离（图2.6 a）；\n• 如果主环斜撑前置，头盔后方不可以超过主环后平面（图2.6 b）。\n图2.6\n防滚架位置要求"},{"id":"T4.10.6","page":35,"text":"男性第95 百分位模板\n• 男性第95 百分位模板的二维尺寸如下：\n• 用直径为200 mm 的圆代表髋部和臀部；\n• 用直径为200 mm 的圆代表肩膀及颈部区域；\n• 用直径为300 mm 的圆代表佩戴有头盔的头部；\n• 用一条长为490 mm 的直线连接两个直径为200 mm 圆的圆心；\n• 用一条280 mm 的直线连接位于上方的直径为200 mm 和300 mm 的头部圆的圆心。\n• 男性第95 百分位模板将按照如下方法放置（图2.7 ）\n• 将座椅调整到最靠后的位置；\n• 将踏板调整到最靠前的位置；\n• 将底部直径为200mm 的圆放置到座椅底部以使得该圆圆心到踏板最后端面的距离不少于915mm；\n• 若踏板前放置了无人驾驶系统的转向、制动等驱动器的情况下，允许此规则的距离减少为865mm，但当拆除无人驾驶系统驱动器时，则要满足这条规则原电动方程式赛车的标准（915mm）的描述；\n• 将中部直径为200mm 的圆，代表肩部，放置到椅背上；\n• 将上部直径为300mm 的圆放置在距离头枕不超过25.4mm 的位置，即通常情况下车手头盔所处的位置。\n图2.7\n男性第95 百分位模板位置\n• 管件弯曲处的最小弯曲半径（从管件中心线处计量），必须至少是管件外径的三倍。\n弯曲处必须光滑连续，并且没有任何褶皱或壁面损坏。\n• 前环和主环必须用正确的三角结构安全可靠地与主体结构连接在一起。"},{"id":"T4.11.6","page":36,"text":"正视图中，主环与车架主体结构两侧连接处的内侧距离至少为380 mm）。"}],"T4.11.1":[{"id":"T4.11.1","page":36,"text":"主环必须由一根未切割的、连续的、截面形状封闭的钢管构成（见T 4.4.1 ）。"},{"id":"T4.11.2","page":36,"text":"禁止使用铝合金、钛合金或其他复合材料制作主环。"},{"id":"T4.11.4","page":36,"text":"从车的侧视图看，主环位于车架主体结构的安装点（连接侧边防撞结构上管件安装点）以上的部分与竖直方向所成倾斜角必须在10° 范围以内。"},{"id":"T4.12.1","page":36,"text":"前环必须由截面形状封闭的金属管件构成，见T 4.4.1 。"},{"id":"T4.12.2","page":36,"text":"前环必须从车架一侧的最低处向上延伸，越过车架，再到达另一侧的车架最低处。"},{"id":"T4.12.3","page":37,"text":"若采用合适的三角结构，允许前环由多段组合的管件制成。"},{"id":"T4.12.6","page":37,"text":"侧视图时，前环的任何一个高于侧边防撞结构的部分与垂直方向所成的角度不得超过20°。"},{"id":"T4.14.4","page":38,"text":"前环斜撑和前环的连接点应尽量接近前环顶端，连接点低于前环顶端的距离不得超过50 mm。（图2.8 ）"},{"id":"T4.11.3","page":36,"text":"主环必须从车架一侧的最低处向上延伸，越过车架，再到达另一侧的车架最低处。"},{"id":"T4.11.5","page":36,"text":"在上述情况下，从车的侧视图看，主环位于侧边防撞结构上管件安装点以下时，下述条件满足其一：\n• 前倾角度不限；\n• 后倾角度必须小于10°。"}],"T4.12.4":[{"id":"T4.12.4","page":37,"text":"方向盘在任何转角下的最高点都必须低于前环最高点。"},{"id":"T4.12.5","page":37,"text":"前环与方向盘前的距离不得超过250 mm。该距离是沿赛车中心线、从前环后端到方向盘前端水平测量得到，方向盘处于任何位置均需满足。"},{"id":"T4.13.4","page":37,"text":"主环斜撑和主环的连接点应尽量接近主环顶端，连接点低于主环顶端的距离不得超过160 mm。主环和主环斜撑所成夹角至少为30°。（图2.8 ）图2.8防滚架位置要求"},{"id":"T4.14.3","page":38,"text":"赛车必须装有前环斜撑结构。前环斜撑必须延伸至前隔板或一个三角结构连接点，其作用是保护车手腿部。"},{"id":"T4.14.4","page":38,"text":"前环斜撑和前环的连接点应尽量接近前环顶端，连接点低于前环顶端的距离不得超过50 mm。（图2.8 ）"},{"id":"T4.14.5","page":38,"text":"如果前环在垂直方向上向后倾斜超过了10°，在前环后方必须用另外的斜撑支撑，斜撑的材料见T 4.4.1 。"},{"id":"T4.14.2","page":38,"text":"前环必须由两个分别位于前环两侧向前延伸的斜撑支撑。"}],"T4.13.3":[{"id":"T4.13.3","page":37,"text":"从侧视图上看，主环和主环斜撑禁止布置在过主环顶端垂线的同侧。也就是说，若主环前倾，斜撑必须在主环之前；若主环后倾，斜撑必须在主环之后。"},{"id":"T4.13.6","page":37,"text":"主环斜撑必须安全地连接到车架上，并且能够成功地把所有来自主环的载荷传递到主体结构上。"},{"id":"T4.13.7","page":37,"text":"主环斜撑底端必须在赛车每边使用至少两个车架构件来支撑回到主环，上方构件和下方构件要采用合适的三角结构。\n• 上支撑构件必须连接到主环与上侧防撞构件的连接点上。\n• 下支撑构件必须连接到主环与下侧防撞构件的连接点上。\n[备注] 上述构件可以是满足T 4.5.6 的多根管或弯管。"},{"id":"T4.13.8","page":38,"text":"主环斜撑管件底端应当斜接在主环斜撑支撑管件上以形成连续的载荷传递路径。"},{"id":"T4.14.6","page":38,"text":"车手的髋部必须完全包裹在车架的主体结构之中。当车手的脚接触踏板时，从赛车侧面和前面看，车手位于主环之前的脚或腿部的任意部分都不准伸出或高于结构钢管或等同结构。"},{"id":"T4.13.1","page":37,"text":"主环斜撑必须由封闭的钢制管件构成，见T 4.4.1 。"},{"id":"T4.13.2","page":37,"text":"主环必须由两个在主环两侧开且向前或向后延伸的斜撑支撑。"},{"id":"T4.13.5","page":37,"text":"主环斜撑必须是直的，即没有任何弯曲。"},{"id":"T4.13.9","page":38,"text":"上述主环斜撑支撑结构的所有车架构件必须是满足T 4.4.1 的截面封闭的管件。"},{"id":"T4.5.6","page":30,"text":"如果使用了弯管（或者是由不在一条直线上的多段管件组成），\na) 在管中心线测量的任何弯曲的最小半径，必须至少是管外径的三倍。\nb) 弯管必须是光滑的，连续的，没有卷曲或壁破裂的迹象。\nc) 如果在基本结构（主环前环除外）中使用，则必须使用额外的管件与其相连作为支承。并且满足以下要求：\n• 连接点必须是弯管上与其两端连线偏离最远的点。\n• 支撑管件必须与弯管有同样的直径和厚度，其另一端要必须连接在车架的节点上，且与弯管平面的角度不能超过30°。\n• 与上侧边防撞杆相连接的斜撑不需要满足与弯管平面夹角小于30° 的要求。\n• 如果使用多个管件组成的弯管，杆端需要斜接在一起形成连续的载荷传递路径，在限定的载荷传递路径里不能出现开口的杆端。"}],"T4.20.1":[{"id":"T4.20.1","page":39,"text":"前隔板必须由截面形状封闭的管件构成，见T 4.4.1 。"},{"id":"T4.21.2","page":39,"text":"在赛车的每一侧，前隔板都必须使用至少3 个车架单元来向后支撑到前环，一个位于顶部，一个位于底部，以及一个用来形成三角结构:\n• 上支撑构件的顶部必须连接在距离前隔板顶端50 mm 范围内，连接到前环上距离上侧边防撞构件上表面以下不超过50 mm 的范围内。如果上支撑构件的顶部连接在高于上侧边防撞构件100 mm 的区域，那么需要合适的三角结构，把载荷转移到主环，可以通过上侧边防撞杆，或者另外增加符合T 4.4 尺寸要求的杆件，来传递前隔板支撑上支撑构件与前环连接点处的载荷。\n• 下支撑构件必须连接前隔板的底部和前环的底部。\n• 斜撑必须在上、下支撑构件中形成正确的三角结构。\n• 在满足T 4.5.6 的要求的前提下，上述的所有构件可以是多根管或者弯管。"},{"id":"T4.22.3","page":40,"text":"踏板在最大行程和调整时必须与下列结构至少保留25 mm 间隙：\n• 防侵平板的后端面；\n• 所有前隔板结构，参考T 4.20 及T 4.23.3 ；\n• 基本结构内的所有不可挤压的部件。不可挤压的部件包括但不限于：电池、制动主缸缸体、液压系统储液罐等。"},{"id":"T4.23.5","page":41,"text":"基本结构内所有不可挤压部件与下列结构至少保留25 mm 间隙：\n• 防侵平板的后表面；\n• 前隔板最后方的表面；\n• 调整至最前位置并踏至最大行程的踏板。\n[备注] 不可挤压部件包括但不限于：电池、制动主缸缸体、液压系统储液罐等（不包括传感器和空气动力学装置）"},{"id":"T4.20.2","page":39,"text":"当车手脚部接触但没有踩下踏板时（可调节的踏板须位于最靠前的位置），前隔板平面（前隔板管件最前端表面所构成的一个平面）必须位于车手脚底之前。"}],"T4.22.1":[{"id":"T4.22.1","page":40,"text":"在前视图中，防侵平板前方允许放置的物品只有防撞块、紧固件头和非承载车身或鼻头（对于无人赛车，允许放置传感器）。紧固件的螺母应朝向后方。"},{"id":"T4.23.1","page":40,"text":"在前隔板之前必须安装缓冲部件，包括缓冲结构和防侵平板，缓冲块和防侵板以及防侵板和前隔板的所有的连接方式都必须能在受到偏轴撞击下能提供适当的横向和垂直载荷传递路径。"},{"id":"T4.23.2","page":40,"text":"防侵平板必须满足以下要求：\n• 厚度为1.5 mm（0.060 inch）的钢板，或厚度为4.0 mm（0.157 inch）的铝板，或符合复合材料防侵平板要求且被批准的替代件。\n• 安全地直接连接到前隔板。\n• 满足T 4.23.3 对于外轮廓的要求。\n• 使用粘合剂的部件在任何方向上都必须能承受至少60 kN 的荷载。\n• 用于将标准缓冲结构安装到防侵平板上的粘合剂必须具备至少24 MPa 的剪切强度。\n• 螺栓连接需要至少2 mm 厚的钢垫板。如果SES 中记录的物理测试中螺栓连接在任何方向上都能承受15 kN 的载荷，则可以作为例外使用盲孔预埋件。"},{"id":"T4.23.3","page":40,"text":"防侵平板外轮廓与其连接到前隔板的方式有关：\n• 如果缓冲部件是焊接在前隔板上的，那么它们必须越过各个方向上的前隔板管件的轴线；\n• 如果缓冲部件是通过螺栓连接、粘合、层压至前隔板，则必须大于或和前隔板的外轮廓尺寸完全相同。"},{"id":"T4.23.4","page":40,"text":"对于钢管车架前隔板，防侵平板与前隔板的连接方式必须与车队提交的结构等同性报告中一致，可以接受的连接方式如下：\n• 焊接，焊缝可以是连续的或间断的。如果焊缝是间断的，那么焊缝/未焊接长度比至少为1:1。每条焊缝长度都要大于25 mm（1 inch）。\n• 螺栓连接，使用至少8 个有效防松的公制8.8 级M8（5/16 inch SAE 5 级）螺栓。任意两螺栓中心距不得少于50 mm（2 inch）。每个螺栓连接点必须具有15 kN 的抗拉伸、断裂和弯曲能力。\n• 粘合，前隔板必须没有开口，且防侵平板的整个表面必须被粘合，其剪切和剥离强度应大于120 kN。\n• 层压，防侵平板必须在前隔板的外表面之前，且层压板必须完全包围防侵平板，其抗剪能力大于120 kN。"},{"id":"T4.23.6","page":41,"text":"所有传感器和空气动力学装置的安装点必须固定于防侵入平板之后。吊耳向前延伸至防侵入平板前方不得超过25 mm。正面碰撞时，所有不可挤压部件必须能够全部向后移动至防侵入平板之后。"},{"id":"T4.25.1","page":44,"text":"缓冲结构总成和作用于其他位于防侵平板之前的物件使之压溃或分离的力，其组合的减速度不能超过T 4.24.2 规定的峰值减速度。忽略轻型车体、轻型鼻头和外侧车轮总成。"},{"id":"T4.26.1","page":44,"text":"禁止车身前部有锐边或其它突出的部件。"},{"id":"T4.22.2","page":40,"text":"前翼和车身附件（含无人赛车传感器）：\n• 前翼和前翼固定装置必须能够完全移到防侵平板的后方，并且在正面撞击时不会接触到前隔板；\n• 前翼和车身固定装置的连接点应位于防侵平板后方；\n• 翼片和车身固定装置的连接点不得超出防侵平板前方25 mm。"},{"id":"T4.23.8","page":41,"text":"缓冲结构必须满足以下要求：\n• 沿赛车前后方向至少长200 mm；\n• 在前隔板之前200 mm 范围内，至少高100 mm，宽200 mm；\n• 缓冲结构安全地与防侵平板相连，或直接连接在前隔板上\n• 多块的泡沫缓冲结构必须使所有分块相连接以防止其滑移或产生平行四边形变形。"}],"T4.27.2":[{"id":"T4.27.2","page":44,"text":"桁架式车架的侧边防撞结构必须由车手（车手以正常驾驶姿势乘坐）两侧各至少3 根管件构成，如图2.9 所示。"},{"id":"T4.27.4","page":44,"text":"上述三根管件的位置如下：\n• 上部的侧边防撞杆必须和主环及前环相连接。当体重为77 kg 的车手以正常姿势乘坐时，该防撞杆的顶部在前环和主环间必须位于下部的侧边防撞杆下表面最低点往上290 mm 到345 mm 之间的区域；如果上部的车架管件满足高度、直径和壁厚的要求，可作为上部侧边防撞杆。\n图2.9\n桁架式车架的侧边防撞结构\n• 下部的侧边防撞杆必须和主环底部以及前环底部相连接。\n• 对角侧边防撞杆必须将主环前部和前环后部，以及上部和底部的侧边防撞杆连接起来。侧边防撞结构的上部、下部侧边防撞杆创建的区域必须严格是三角形的。"},{"id":"T4.27.3","page":44,"text":"上述三根管件必须由T 4.4 要求的材料制成。"},{"id":"T4.27.5","page":45,"text":"在正确的三角结构下，可以使用多根管件代替一根侧边防撞杆。"},{"id":"T4.27.6","page":45,"text":"侧边防撞结构（T 4.27.4 、T 4.38 ）的最低点与地面的距离不可超过90 mm，建议不超过75 mm。"}],"T5.1.1":[{"id":"T5.1.1","page":53,"text":"为了保证驾驶舱的开口有足够的尺寸，图2.13 所示的模板将被放入驾驶舱内来测试其开口的尺寸。模板须保持以水平姿态竖直地向下放入驾驶舱，直至通过上部侧边防撞杆的最低点以下的25 mm 处，且低于单体壳座舱最低点向上320 mm 的高度。模板的前后移动在测试中是允许的。"},{"id":"T5.2.1","page":53,"text":"要求：\n• 驾驶舱内必须有足够的横截面尺寸；\n•\n图2.14 所示的模板必须能够通过驾驶舱内。\n•\n[仅无人车] 为了能够通过无人驾驶系统的驱动器，可以使用高度减少50 mm 的模板在一段200 mm 空间内代替原电动方程式赛车标准模板。模板将以竖直的姿态沿水平方向放入驾驶舱，直至到达距离踏板后端面（可调节的踏板必须位于车头最前端的位置，且踏板未被踩踏）之后100 mm 处的位置。\n[备注] 转向柱和有关部件可以穿过检测板的50 mm 宽的中心带。为了便于检测，检测板可以在图中的阴影区域中包含完整或部分的凹槽。对于无人驾驶赛车，仅在一段200 mm 空间内可以使用减少高度的模板，以保证车手的操作空间与驾驶舱内部安全。200 mm 以外的空间需要符合原电动方程式标准模板与规定。"},{"id":"T5.8.1","page":56,"text":"所有车手必须能够在5 s 内从车辆一侧逃离。车手以正常驾驶姿势坐入赛车，准备好全部安全装备，方向盘安装到位，双手以正常驾驶方式握住方向盘，方开始计算逃生时间。当车手双脚完全着地时，逃生时间的计时停止。逃生时间包括驾驶员模拟拍停驾驶舱中的主开关的时间。\nT 6\n车手安全设备（安全带和驾驶舱防护包裹物）"},{"id":"T5.2.2","page":53,"text":"检测板可被从转向柱最后部分后方，竖直地插入座舱。在检测过程中模板的上下沿垂直方向移动是允许的。"},{"id":"T5.2.3","page":53,"text":"该测试中，允许拆除的部件仅包括方向盘和T 6.8 “车手腿部保护”中规定的包裹物，并且该包裹物应能在车手在驾驶舱内的情况下不借助工具轻松被拆除。不得拆除座椅。\n图2.14\n前舱检测板"}]};
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+// One camera target per act. Angles in degrees, pan in model millimetres.
+const frameOrder = (() => {
+ const phases = ['① 脚定前隔板','② 手眼卡前环','③ 头盔斜线撑主环','④ 引擎车轮定后框','⑤ 三角织网长管'];
+ const acts = [
+  [0,'先画架子，再往里塞？','头盔碰管，脚还够不到踏板',[24,12,1,0,510], 'T4.10.5 T4.20.1',8],
+  [0,'先安排车手和发动机','坐姿定了，才知道手脚在哪',[11,7,1.07,-40,465], 'T4.10.5 T5.1.1',9],
+  [0,'脚能把踏板踩到底','前隔板还得挡在脚尖前面',[32,16,2.12,-905,300], 'T4.20.1 T4.22.1',9,['踏板净距',10,60,30]],
+  [1,'前环太低，转向可能顶肚子','太高，又可能挡住视线',[10,6,1.34,-370,490], 'T4.12.4 T5.1.1',10,['前环高度偏置',-80,80,0]],
+  [2,'把前环和主环的顶连起来','抬高主环，给头盔留空隙',[0,0,1.12,-60,628], 'T4.10.5 T4.11.1 T4.13.3',10,['主环高度偏置',-120,80,0]],
+  [3,'按发动机和传动位置画后框','再找出四轮摆臂的安装点',[-32,21,1.07,165,441], 'T4.1.1 T4.13.3',8],
+  [4,'四道框和十六个点怎么连？','先画中心线，共用端点',[27,16,1,0,490], 'T4.1.1 T4.20.1',9],
+  [4,'斜撑顶在半腰，横管容易弯','改接角点，让三角形分担力',[3,5,2.15,-65,235], 'T4.27.2 T4.13.3',8],
+  [4,'沿着中心线长出钢管','受力任务不同，管壁有厚有薄',[31,18,1,0,510], 'T4.4.1 T4.27.2',11,['钢管生长',0,100,0]],
+  [4,'完整 59 根空间桁架车架','从坐姿出发，回到规则复核',[-27,16,1,0,500], 'T4.1.1 T4.10.5 T4.4.1 T5.1.1',7]
+ ].map(([phase,title,subtitle,camera,keys,duration,control]) =>
+  ({phase,title,subtitle,camera,keys:keys.split(' '),duration,control}));
+
+ const points = framePoints.map(p=>p.map(n=>n/100));
+ const ids = frameLines.map((_,i)=>i+1);
+ const groups = {
+  main:[23], front:[1], bulk:[10,11,12,13,14],
+  rear:ids.filter(id=>frameLines[id-1].every(i=>framePoints[i][0]>=80000)),
+  frontBraces:[5,8,9,40], bulkSupports:[2,3,4,6,7,15,39,41,42,43,44,45],
+  mainBraces:[33,52], returns:[25,26,49,50], side:[16,19,20,21,22,46,47,48,58,59]
+ };
+ const order=Object.values(groups).flat();
+ groups.ties=ids.filter(id=>!order.includes(id));
+ order.push(...groups.ties);
+ const members=order.map(id=>{
+  const path=frameLines[id-1].map(i=>points[i]);
+  const lengths=path.slice(1).map((p,i)=>Math.hypot(...p.map((n,j)=>n-path[i][j])));
+  return {id,path,lengths,length:lengths.reduce((a,b)=>a+b,0)};
+ });
+ const zs=points.map(p=>p[2]), centerZ=(Math.min(...zs)+Math.max(...zs))/2;
+ // On a flat crown use the centre-plane sample for the helmet construction.
+ const top=id=>frameLines[id-1].map(i=>points[i]).reduce((a,b)=>
+  b[1]>a[1]||(b[1]===a[1]&&Math.abs(b[2]-centerZ)<Math.abs(a[2]-centerZ))?b:a);
+ const frontHoopTop=top(groups.front[0]), mainHoopTop=top(groups.main[0]);
+ const frontBulkheadX=Math.min(...groups.bulk.flatMap(id=>frameLines[id-1].map(i=>points[i][0])));
+ const rearX=Math.max(...points.map(p=>p[0])), floorY=Math.min(...points.map(p=>p[1]));
+ const bulkCorner=points[frameLines[groups.bulk[0]-1][0]];
+ const at=(x,y,z=0)=>[x,y,centerZ+z];
+ const hip=at(mainHoopTop[0]-478,floorY+110);
+ const shoulder=at(hip[0]+380,hip[1]+Math.sqrt(490**2-380**2));
+ const helmet=at(shoulder[0]-72,shoulder[1]+Math.sqrt(280**2-72**2));
+ const visor=at(helmet[0]-135,helmet[1]+24);
+ const wheel=at(frontHoopTop[0]+167,frontHoopTop[1]-165);
+ const wheelTop=wheel[1]+130, sightY=frontHoopTop[1]+45;
+ const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ function geometry(act,value){
+  const front=frontHoopTop.slice(), main=mainHoopTop.slice();
+  if(act===3) front[1]+=value;
+  if(act===4) main[1]+=value;
+  const dx=main[0]-front[0], dy=main[1]-front[1];
+  const t=((helmet[0]-front[0])*dx+(helmet[1]-front[1])*dy)/(dx*dx+dy*dy);
+  const foot=mix(front,main,t);
+  const clearance=((front[1]-helmet[1])*dx+(helmet[0]-front[0])*dy)/Math.hypot(dx,dy)-150;
+  const gap=act===2?value:30;
+  const pedalX=frontBulkheadX+12.7+gap;
+  const warning=front[1]<=wheelTop?'盘顶触及前环高度':front[1]>=sightY?'前环遮挡视线':'';
+  return {front,main,foot,clearance,gap,pedalX,warning};
+ }
+ // Rule minima and nominal annulus properties are different quantities.
+ const grades=[
+  ['第一类',25.4,2.4,11320,173],['第二类',25.4,1.6,8509,114],
+  ['第三类',25.4,1.2,6695,91],['弯曲上杆',35,1.2,18015,126]
+ ].map(([name,D,t,minI,minA])=>{
+  const d=D-2*t;
+  return {name,D,t,minI,minA,size:D.toFixed(1)+'×'+t,
+   I:Math.PI*(D**4-d**4)/64,A:Math.PI*(D**2-d**2)/4};
+ });
+ return {phases,acts,groups,points,members,frontHoopTop,mainHoopTop,frontBulkheadX,rearX,floorY,
+  centerZ,bulkCorner,at,hip,shoulder,helmet,visor,wheel,wheelTop,sightY,mix,geometry,grades};
+})();
+
+// The model, driver and reference car share one pinhole camera and one unit (mm).
+function createFrameStudio(canvas,inset){
+ const {groups,points,members,frontHoopTop,mainHoopTop,frontBulkheadX,rearX,floorY,centerZ,
+  at,hip,shoulder,helmet,visor,wheel,wheelTop,sightY,mix,grades}=frameOrder;
+ const gold='#facc15', cyan='#22d3ee', red='#f43f5e', white='#f1f5f9', steel='#cbd5e1';
+ const tau=Math.PI*2, {cos,sin}=Math;
+ const ctx=canvas.getContext('2d',{alpha:false});
+ let c=ctx,W,H,S,project,small,phase,scene,state;
+ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
+ function resize(el,g,w,h){
+  const ratio=window.devicePixelRatio||1;
+  if(el.width!==Math.round(w*ratio)||el.height!==Math.round(h*ratio)){
+   el.width=Math.round(w*ratio); el.height=Math.round(h*ratio);
+  }
+  g.setTransform(ratio,0,0,ratio,0,0);
+  g.lineCap=g.lineJoin='round';
+ }
+ function gradient(g,stops){
+  stops.forEach(([pos,col])=>g.addColorStop(pos,col));
+  return g;
+ }
+ function line(path,color,width=1,fill=null,dash=[]){
+  c.beginPath();
+  path.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+  if(color){c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])}
+ }
+ function circle([x,y],r,fill,color,width=1){
+  c.beginPath();c.arc(x,y,r,0,tau);
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(color){c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+ }
+ function halo([x,y],r,col){
+  circle([x,y],r,gradient(c.createRadialGradient(x,y,0,x,y,r),[[0,col+'88'],[.38,col+'40'],[1,col+'00']]));
+ }
+ function dot(p,col=cyan,r=3){
+  halo(p,r*4,col);circle(p,r,col);circle(p,r*.46,white);
+ }
+ function cross(p){
+  const [x,y]=p, r=small?9:13;
+  halo(p,3.3*r,red);circle(p,r*1.12,'#450d21cc',red,1.5);
+  for(const k of [-1,1]) line([[x-r*.48,y-k*r*.48],[x+r*.48,y+k*r*.48]],'#ff6478',3);
+ }
+ function text(str,x,y,col,px=small?12:15,align='center'){
+  c.font='bold '+px+'px "Microsoft YaHei",sans-serif';
+  c.textAlign=align;c.textBaseline='middle';
+  c.strokeStyle='#081323';c.lineWidth=4;c.strokeText(str,x,y);
+  c.fillStyle=col;c.fillText(str,x,y);
+ }
+ function label(v,str,col,dx,dy){
+  const [x,y]=project(v), size=small?12:15;
+  if(x<0||x>W||y<0||y>H)return;
+  c.font='bold '+size+'px "Microsoft YaHei",sans-serif';
+  const half=c.measureText(str).width/2;
+  const tx=clamp(x+dx*(small?.6:1),half+10,W-half-10);
+  const ty=clamp(y+dy*(small?.68:1),small?92:90,H-36);
+  const edge=tx+(x<tx?-1:1)*half;
+  line([[x,y],[edge,ty+11],[2*tx-edge,ty+11]],col,1);
+  dot([x,y],col,2.5);text(str,tx,ty,col);
+ }
+ const path3=(path,...args)=>line(path.map(project),...args);
+ function ray(a,b,col,width=2){
+  const path=[project(a),project(b)];
+  line(path,col+'22',width+8);line(path,col+'55',width+3);line(path,col,width);
+ }
+ function camera([yaw,pitch,zoom,panX,panY],cx,cy,scale){
+  const u=yaw*tau/360,v=pitch*tau/360, a=cos(u),b=sin(u),h=cos(v),k=sin(v);
+  S=scale*zoom;
+  project=([x,y,z])=>{
+   x-=panX;y-=panY;z-=centerZ;
+   const depth=z*a-x*b, d=depth*h+y*k, s=S*5200/Math.max(900,5200-d);
+   return [cx+(x*a+z*b)*s,cy+(depth*k-y*h)*s,d,s];
+  };
+ }
+ function background(){
+  const g=gradient(c.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,Math.hypot(W,H)*.55),
+    [[0,'#0e1d33'],[.62,'#0a1729'],[1,'#060b14']]);
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.globalCompositeOperation='lighter';
+  for(const [x,slope] of [[.19,.28],[.57,-.13],[.9,-.39]]){
+   c.save();c.transform(1,0,slope,1,x*W,0);
+   const w=W*.145;
+   c.scale(w,H);
+   const light=gradient(c.createRadialGradient(0,-.15,0,0,-.15,1.13),
+    [[0,'#70beff21'],[.36,'#76c7ff10'],[1,'#82c0ff00']]);
+   c.fillStyle=light;c.fillRect(-1.2,0,2.4,1);c.restore();
+  }
+  c.restore();
+  const floor=gradient(c.createLinearGradient(0,H*.4,0,H),[[0,'#4b9ad300'],[.58,'#65b9ff2a'],[1,'#4b9ad306']]);
+  for(let i=-3600;i<=3600;i+=200){
+   path3([at(i,0,-3400),at(i,0,3400)],floor,.8);
+   path3([at(-3600,0,i),at(3600,0,i)],floor,.8);
+  }
+  const [x,y]=project(at(0,0));
+  c.save();c.translate(x,y);c.scale(Math.max(1,1600*S),Math.max(1,260*S));
+  circle([0,0],1,gradient(c.createRadialGradient(0,0,0,0,0,1),[[0,'#448acc32'],[1,'#4386ac00']]));
+  c.restore();
+  for(const {path} of members){
+   path3(path.map(([x,y,z])=>[x,-y,z]),'#8adaff0a',Math.max(1,18*S));
+  }
+ }
+ function ring(center,r,axis=2,n=48){
+  return Array.from({length:n+1},(_,i)=>{
+   const p=center.slice(),a=i*tau/n;
+   p[(axis+1)%3]+=r*cos(a);p[(axis+2)%3]+=r*sin(a);return p;
+  });
+ }
+ function car(){
+  c.save();c.globalAlpha*=.52;
+  const outline='#77add774',shade='#5d96c824';
+  for(const sign of [-1,1]){
+   const panel=(coords,z)=>path3(coords.map(([x,y])=>at(x,y,z*sign)),outline,1,shade);
+   panel([[-1460,92],[-1390,175],[-1120,322],[-545,481],[-335,466],[-158,346],
+    [206,355],[358,732],[476,718],[714,463],[1085,299],[1190,95],[725,44],[-590,53]],225);
+   panel([[-491,86],[-336,309],[165,343],[677,290],[793,128],[447,64]],405);
+   panel([[-1550,41],[-1490,152],[-1260,182],[-1180,65],[-1295,28]],630);
+   panel([[1100,667],[1190,853],[1440,907],[1465,631]],490);
+   path3([at(858,263,sign*182),at(1270,737,sign*182)],outline,3);
+   for(const axle of [frontBulkheadX+320,rearX-215]){
+    const wheelAt=z=>at(axle,247,z*sign);
+    const face=wheelAt(655),rear=wheelAt(466);
+    const rim=ring(face,244),back=ring(rear,244);
+    path3(back,outline,1,'#030c1c66');
+    for(let i=0;i<48;i+=2)path3([rim[i],back[i]],'#85caf828',1);
+    path3(rim,outline,2,'#02081698');
+    for(const r of [232,175,158,90,42])path3(ring(face,r),outline,r===158?3:1);
+    for(let j=0;j<10;j++){
+     const a=j*tau/10;
+     const pt=(r,t)=>at(axle+r*cos(t),247+r*sin(t),655*sign);
+     path3([pt(36,a),pt(155,a+.13),pt(158,a+.24),pt(32,a+.37)],outline,1,shade);
+    }
+    for(const offset of [-148,148])path3([at(axle+offset,165,sign*258),wheelAt(567),at(axle+offset,330,sign*258)],outline,2);
+   }
+  }
+  for(const [x,y,l,w] of [[-1550,37,260,630],[-1480,89,215,630],[-1430,136,155,630],[1090,675,325,490],[1200,805,227,490]]){
+   path3([at(x,y,-w),at(x,y,w),at(x+l,y+52,w),at(x+l,y+52,-w)],outline,1,shade);
+  }
+  c.restore();
+ }
+ const finishes={
+  silver:['#50627b','#cbd5e1','#f1f5f9','#a9bdd3','#52657e','#b0c7dd'],
+  suit:['#8295aa','#cbd5e1','#ffffff','#dbe7f4','#93a6ba','#74869b'],
+  gold:['#99520b','#f5c518','#fff5aa','#facc15','#be740b','#ffe374'],
+  cyan:['#047b9b','#22d3ee','#c7fcff','#38bdf8','#0b719f','#67e8f9'],
+  dark:['#0d1524','#344963','#65778b','#27384e','#0a1121','#324055']
+ };
+ function rod(a,b,d=25.4,finish='silver',smooth=false){
+  const p=project(a),q=project(b),dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy)||1;
+  const w=Math.max(small?2.6:3.6,d*(p[3]+q[3])*.5);
+  const nx=-dy/len*w*.5,ny=dx/len*w*.5;
+  const colors=finishes[finish],axis=ny<0?-1:1;
+  const g=c.createLinearGradient(p[0]-axis*nx,p[1]-axis*ny,p[0]+axis*nx,p[1]+axis*ny);
+  const stops=[0,.14,.28,.42,.82,1];
+  colors.forEach((color,i)=>g.addColorStop(stops[i],color));
+  if(!smooth)line([p,q],finish==='gold'?'#f5c51835':finish==='cyan'?'#22d3ee33':'#030915be',w+(finish==='silver'?1.6:3));
+  line([p,q],g,w);
+ }
+ function ball(v,r,finish='suit'){
+  const p=project(v),R=r*p[3],colors=finishes[finish];
+  const g=gradient(c.createRadialGradient(p[0]-R*.3,p[1]-R*.48,0,p[0],p[1],R),
+   [[0,colors[2]],[.54,colors[3]],[.94,colors[4]],[1,colors[5]]]);
+  circle(p,R,g,'#101c30',1);
+ }
+ function frame(ids,finish='silver',progress=1,side=0){
+  const pieces=[];
+  members.forEach(({id,path,lengths,length},i)=>{
+   if(ids&&!ids.includes(id))return;
+   let left=length*clamp(progress*members.length-i,0,1);
+   const lift=p=>{
+    const base=id===1?frontHoopTop:mainHoopTop;
+    const dy=(id===1?scene.front:scene.main)[1]-base[1];
+    return !dy||!(id===1||id===23)?p:[p[0],p[1]+dy*(p[1]-floorY)/(base[1]-floorY),p[2]];
+   };
+   for(let j=0;j<lengths.length&&left>0;j++){
+    const a=lift(path[j]),b=lift(mix(path[j],path[j+1],Math.min(1,left/lengths[j])));
+    left-=lengths[j];
+    const depth=(project(a)[2]+project(b)[2])/2;
+    if(!side||side===(depth>0?1:-1))pieces.push({a,b,depth,smooth:path.length>2});
+   }
+  });
+  pieces.sort((a,b)=>a.depth-b.depth);
+  for(const {a,b,smooth} of pieces)rod(a,b,finish==='silver'?25.4:30,finish,smooth);
+ }
+ function wire(shift=0,broken=false,glints=true){
+  const joint=frameLines[2][1], nodes=new Map();
+  for(const {id,path} of members){
+   const moved=path.map((v,i)=>{
+    if(v!==points[joint]||(broken&&id===5))return v;
+    return [v[0]+shift*.42,v[1]+shift,v[2]];
+   });
+   const path2=moved.map(project);
+   line(path2,'#22d3ee26',4);line(path2,cyan,small?1:1.45);
+   nodes.set(path[0],path2[0]);nodes.set(path.at(-1),path2.at(-1));
+  }
+  if(glints)for(const p of nodes.values())dot(p,cyan,small?1.65:2.6);
+  if(broken)cross(project(points[joint]));
+ }
+
+ function block(center,dx,dy,dz,tint=false){
+  const corners=Array.from({length:8},(_,i)=>project(center.map((v,k)=>v+([dx,dy,dz][k]*((i>>k&1)-.5)))));
+  const faces=[[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]]
+   .map((face,i)=>({i,pts:face.map(j=>corners[j]),z:face.reduce((sum,j)=>sum+corners[j][2],0)}));
+  const palette=tint?['#d5980b','#facc15','#8a530f','#ffe87c','#a26109','#f5b719']:
+   ['#556981','#899eb5','#233951','#d3dfeb','#495c74','#667c96'];
+  for(const f of faces.sort((a,b)=>a.z-b.z).slice(3))line(f.pts,'#132238',1,palette[f.i]);
+ }
+ function engine(detailed){
+  c.save();if(!detailed)c.globalAlpha=.48;
+  const x=mainHoopTop[0]+288,y=floorY+198;
+  block(at(x,y),363,284,380);
+  block(at(x-24,y+170),295,122,405);
+  for(let i=-2;i<=2;i++)block(at(x-24,y+172+i*19),309,8,429);
+  block(at(x-24,y+247),307,38,418,true);
+  for(let i=-1.5;i<=1.5;i++){
+   const z=i*86;
+   rod(at(x-76,y+265,z),at(x-113,y+363,z),57,'dark');
+   rod(at(x-113,y+357,z),at(x-116,y+370,z),75);
+   const exhaust=[at(x+125,y+214,z),at(x+204,y+201,z),at(x+229,y+109,z),at(x+334,y+73,z/3)];
+   for(let j=1;j<exhaust.length;j++)rod(exhaust[j-1],exhaust[j],32);
+  }
+  for(const sign of [-1,1]){
+   const center=at(x+31,y-8,sign*209);
+   ball(center,91,'dark');path3(ring(center,68),gold,2);
+   for(let i=-2;i<=2;i++)rod(at(x-151,y+i*24,sign*195),at(x-55,y+i*24,sign*195),9);
+   rod(at(rearX-215,247,sign*41),at(rearX-215,247,sign*523),34);
+  }
+  block(at(rearX-215,247),124,141,141,true);
+  for(const offset of [-1,1]){
+   path3([at(x+31,y+offset*68,218),at(rearX-215,247+offset*72,218)],gold,2,null,[4,3]);
+  }
+  if(detailed){
+   for(const z of [-226,226]){
+    path3([at(x-210,0,z),at(x-210,y+408,z),at(x+266,y+408,z),at(x+266,0,z)],'#96e6ff',1,null,[5,5]);
+   }
+  }
+  c.restore();
+ }
+ function driver(bad=false){
+  const head=bad?at(mainHoopTop[0]-75,helmet[1]+58):helmet;
+  const toe=scene.pedalX+(bad?149:0),knee=at(-594,bad?443:301);
+  const lateral=(v,z)=>[v[0],v[1],centerZ+z];
+  rod(at(hip[0]-115,floorY+29),at(hip[0]+92,floorY+28),54,'dark');
+  rod(at(hip[0]+92,floorY+28),at(shoulder[0]+99,shoulder[1]),82,'dark');
+  rod(shoulder,head,110,'dark');
+  for(const sign of [-1,1]){
+   const z=sign*86,ankle=at(toe+93,191,z);
+   block(at(scene.pedalX-6,263,z),12,142,90);
+   rod(at(scene.pedalX-6,195,z),at(scene.pedalX+45,135,z),16,'dark');
+   rod(lateral(hip,z),lateral(knee,z),130,'suit');
+   rod(lateral(knee,z),ankle,99,'suit');
+   ball(lateral(knee,z),62);
+   rod(ankle,at(toe+38,303,z),73,'dark');
+   rod(at(toe+47,283,z),at(toe+38,303,z),69,'suit');
+   rod(at(toe+20,260,z),at(toe+50,196,z),10,'cyan');
+  }
+  rod(hip,shoulder,198,'suit');ball(hip,105);ball(shoulder,103);
+  for(const sign of [-1,1]){
+   const z=sign*147;
+   const upper=lateral(shoulder,z),elbow=at(43,295,sign*205),hand=at(wheel[0],wheel[1]+18,sign*128);
+   rod(upper,elbow,93,'suit');rod(elbow,hand,74,'suit');ball(elbow,46,'dark');
+   rod(lateral(mix(hip,shoulder,.12),z*.67),upper,23,'cyan');
+   ball(upper,57);ball(hand,49,'gold');
+  }
+  const rim=ring(wheel,130,0);
+  rod(at(wheel[0]-191,wheel[1]-54),wheel,28,'dark');
+  path3(rim,'#030916',Math.max(5,S*32));path3(rim,'#92abc6',Math.max(1,S*8));
+  for(const i of [12,24,36])rod(wheel,rim[i],20,'dark');
+  ball(wheel,32,'gold');
+  ball(head,150);
+  // Spherical visor clipped to the visible helmet hemisphere.
+  const shell=(lon,lat,r)=>[head[0]-r*cos(lon)*cos(lat),head[1]+r*sin(lat),head[2]+r*sin(lon)*cos(lat)];
+  const p=project(head);
+  for(const [lat,h,col] of [[-.21,.54,'#081729'],[.15,.075,'#2d617d'],[.28,.033,'#87d8ef'],[-.33,.045,cyan]]){
+   for(let j=-18;j<18;j++){
+    const a=j*.077,b=a+.077;
+    if(project(shell(a,lat,150))[2]<p[2])continue;
+    path3([shell(a,lat,150),shell(b,lat,150),shell(b,lat+h,150),shell(a,lat+h,150)],col,.6,col);
+   }
+  }
+  if(bad)return [at(scene.pedalX+56,261,86),lateral(knee,128),at(mainHoopTop[0],head[1]+38,138)];
+ }
+ function template(){
+  const track=at(hip[0],floorY,285);
+  path3([hip,shoulder,helmet],cyan,1.6,null,[4,3]);
+  for(const v of [hip,shoulder,helmet]){
+   path3(ring(v,v===helmet?150:100),cyan,1.5,'#22d3ee12');dot(project(v));
+  }
+  const start=frontBulkheadX,end=rearX;
+  ray(at(start,floorY,285),at(end,floorY,285),gold);
+  for(let x=start;x<=end;x+=50)path3([at(x,floorY,285),at(x,floorY+((x-start)%250?12:32),285)],gold,1.2);
+  label(track,'髋部尽量放低',gold,59,47);
+  label(helmet,'第 95 百分位男性模板 · 头盔圆 Ø 300 mm',cyan,126,-82);
+ }
+ function pedalBox(){
+  const x=frontBulkheadX, toe=at(scene.pedalX,262,92);
+  frame(groups.bulk,'gold');
+  const col=scene.gap<25?red:cyan;
+  label(frameOrder.bulkCorner,'前隔板在前',gold,-86,-47);
+  label(toe,'脚尖在后',col===red?'#ff7d7d':cyan,89,58);
+  const a=at(x+12.7,375,92),b=at(scene.pedalX,375,92);
+  ray(a,b,col);
+  for(const v of [a,b])path3([v,at(v[0],256,92)],col,1,null,[4,3]);
+  if(scene.gap<25)cross(project(toe));else dot(project(toe));
+ }
+ function vision(){
+  const col=scene.warning?red:cyan;
+  const target=at(frontHoopTop[0],sightY);
+  ray(visor,mix(visor,target,2.38),col);dot(project(visor),col);
+  label(mix(visor,target,1.49),'视线',scene.warning?'#ff7d7d':cyan,-53,-62);
+  label(at(wheel[0],wheelTop),'盘顶',gold,48,58);
+  if(scene.warning)cross(project(scene.front));
+ }
+ function diagonal(){
+  const {front,main,foot,clearance}=scene,col=clearance<50?red:cyan;
+  ray(front,main,cyan);
+  for(const p of [front,main])dot(project(p),cyan,4);
+  path3(ring(helmet,150),col,2,'#22d3ee12');
+  const tangent=mix(helmet,foot,150/(clearance+150));
+  path3([helmet,tangent],cyan,1,null,[3,4]);ray(tangent,foot,col,3);
+  dot(project(tangent),col);dot(project(foot),col);
+  label(foot,'头盔与连线留出净空 ≥50 mm',clearance<50?'#ff7d7d':cyan,small?-145:193,small?-60:-34);
+  if(clearance<50)cross(project(foot));
+ }
+ function rear(){
+  c.save();c.globalAlpha=.23;
+  driver();frame([...groups.front,...groups.main,...groups.bulk]);c.restore();
+  engine(true);frame(groups.rear,'gold');
+  label(at(mainHoopTop[0]+222,612),'先前留出的发动机位置',cyan,-91,-61);
+  label(points[frameLines[30][0]],'让传动有地方装',gold,52,-78);
+  for(const id of [4,44,26,49]){
+   const v=points[frameLines[id-1].find(i=>Math.abs(points[i][0])>700)];
+   const hub=at(v[0]<0?frontBulkheadX+320:rearX-215,247,Math.sign(v[2]-centerZ)*575);
+   path3([v,hub],cyan,1.5,null,[5,4]);dot(project(v),cyan,5);
+  }
+ }
+ function split(cam){
+  const stacked=W<640;
+  const top=Math.max(95,H*.22),w=stacked?W:W/2,h=(H-top-20)/(stacked?2:1);
+  const shift=147+44*sin(phase*2);
+  for(let i=0;i<2;i++){
+   const x=stacked?0:i*w,y=top+(stacked?i*h:0);
+   c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+   const col=i?cyan:'#ff7d7d';
+   c.fillStyle=i?'#1cafd908':'#ef444407';c.fillRect(x,y,w,h);
+   camera(cam,x+w*.5,y+h*.55,Math.min(w/2800,(h-26)/1540));
+   car();wire(shift,!i);
+   text(i?'共用端点，一起移动':'没设关联，管端脱开',x+w*.5,y+17,col,small?13:17);
+   c.restore();
+  }
+  line(stacked?[[18,top+h],[W-18,top+h]]:[[w,top],[w,H-34]],'#66829b77');
+ }
+ function bay(){
+  const [a,b]=frameLines[20].map(i=>points[i]);
+  const l=points[frameLines[18][0]],r=points[frameLines[21][0]],m=points[frameLines[21][1]];
+  const ok=state.braced,end=ok?b:mix(a,b,.56),col=ok?cyan:red;
+  for(const [v,k] of [[a,b],[a,l],[l,m],[m,r],[r,b]])rod(v,k);
+  if(ok)ray(a,m,cyan,4);
+  ray(m,end,col,4);
+  for(const v of [a,b,l,r,m])dot(project(v),ok?cyan:steel,4);
+  const [x,y]=project(end);
+  if(!ok){
+   const h=small?40:68;
+   line([[x,y-h],[x,y-16]],red,3);
+   line([[x-6,y-26],[x,y-15],[x+6,y-26]],red,3);
+   cross([x,y]);
+  }
+  label(mix(end,m,.45),ok?'轴向拉压传力':'弯矩 M = F × e',ok?cyan:'#ff7d7d',ok?-140:121,66);
+ }
+
+ function detail(){
+  const w=inset.clientWidth;
+  if(!w||inset.hidden)return;
+  c=inset.getContext('2d');
+  inset.style.height=w+'px';resize(inset,c,w,w);c.clearRect(0,0,w,w);
+  c.save();c.scale(w/300,w/300);
+  const mid=[150,150],pov=state.index===3;
+  c.shadowBlur=16;c.shadowColor='#38bdf84d';
+  circle(mid,136,'#091727','#527da3',1.5);c.shadowBlur=0;
+  circle(mid,130,null,'#295275',1);
+  for(let j=0;j<80;j++){
+   const a=j*tau/80;
+   line([132,j%5?135:139].map(r=>[150+r*cos(a),150+r*sin(a)]),j%5?'#486989':cyan,1);
+  }
+  c.save();circle(mid,129,'#091523');c.clip();
+  if(pov){
+   const warn=scene.warning,bar=131-(scene.front[1]-sightY)*.72;
+   const rimY=131+(sightY-wheelTop)*.72+90;
+   c.fillStyle=gradient(c.createLinearGradient(0,66,0,218),[[0,'#0a182a'],[.47,'#335577'],[1,'#0a1929']]);
+   c.fillRect(0,0,300,300);
+   for(const s of [-1,1]){
+    line([[150+s*13,131],[150+s*166,274]],'#83a2b9',2);
+    line([[150+s*58,151],[150+s*105,190],[150+s*136,205]],'#162332',17);
+   }
+   line([[0,131],[300,131]],cyan,1.6,null,[7,5]);
+   circle([150,131],12,null,cyan,1.2);
+   line([[150,112],[150,150]],cyan,1.2);
+   const hoop=[[24,235],[38,bar+13],[52,bar],[248,bar],[262,bar+13],[276,235]];
+   line(hoop,'#030914',15);line(hoop,warn?red:gold,10);line(hoop,'#fff4af',2);
+   circle([150,rimY],90,null,'#020611',21);circle([150,rimY],90,null,'#66778e',10);
+   line([[68,rimY-22],[150,rimY-5],[232,rimY-22]],steel,12);
+   for(const x of [61,239])circle([x,rimY-15],16,gold);
+   text(warn||'转过 90°，手还能动',150,236,warn?'#ff9292':white,16);
+  }else{
+   const g=grades[state.grade],r=73*g.D/35,inner=r*(1-2*g.t/g.D);
+   const metal=gradient(c.createLinearGradient(90,90,210,210),[[0,'#fff6b0'],[.32,gold],[.64,'#b97800'],[1,'#ffe971']]);
+   for(const a of [0,tau/4])line([[-88,0],[88,0]].map(([d])=>[150+d*cos(a),144+d*sin(a)]),'#6086a3',1,null,[9,5]);
+   circle([150,144],r,metal,'#ffe574',1);circle([150,144],inner,'#0b192a','#f5c518',.8);
+   text(g.size,150,143,white,18);
+   text('I ≥ '+g.minI+' mm⁴',150,231,gold,16);
+   text('A ≥ '+g.minA+' mm²',150,251,white,15);
+  }
+  text(pov?'车手视角':'管壁截面',150,53,white,20);
+  c.restore();c.restore();c=ctx;
+ }
+ function render(model){
+  state=model;phase=model.clock;
+  const {index,value,cam,fade}=model;
+  scene=frameOrder.geometry(index,value);
+  W=canvas.clientWidth;H=canvas.clientHeight;small=W<=640;
+  if(!W||!H)return;
+  resize(canvas,ctx,W,H);
+  const available=(!small&&(index===3||index===8))?W*.74:W;
+  const span=[2850,2900,2540,2610,1810,3010,2800,2420,2770,2830][index];
+  const height=[1600,1580,1540,1580,1630,1710,1650,1440,1700,1740][index];
+  const scale=Math.min(available/span,(H-Math.max(75,H*.13))/height);
+  camera(cam,available*.5,H*.565,scale);
+  background();
+  if(index===6){split(cam);return}
+  car();
+  switch(index){
+   case 0:{
+    frame(null,'silver',1,-1);
+    const faults=driver(true);
+    frame(null,'silver',1,1);
+    label(faults[2],'头盔碰到防滚架','#ff7d7d',144,-76);
+    faults.forEach(cross);break;
+   }
+   case 1:
+    engine(false);driver();template();
+    if(fade<1){c.save();c.globalAlpha=1-fade;frame();c.restore()}
+    break;
+   case 2:driver();pedalBox();break;
+   case 3:driver();frame(groups.front,'gold');vision();break;
+   case 4:driver();frame(groups.front,'gold');frame(groups.main,'cyan');diagonal();break;
+   case 5:rear();break;
+   case 7:bay();break;
+   case 8:wire(0,false,value<100);frame(null,'silver',value/100);break;
+   case 9:{
+    frame();
+    const ends=new Set(members.flatMap(({path})=>[path[0],path.at(-1)]));
+    let j=0;
+    for(const v of ends)dot(project(v),cyan,(small?1.9:3)+.42*sin(phase*2+j++));
+   }
+  }
+  detail();
+ }
+ return render;
+}
+
+;(() => {
+ const byId=id=>document.getElementById(id);
+ const view=byId('view'), inset=byId('inset'), slider=byId('slider'), rules=byId('rules');
+ const {acts,phases,grades,geometry,mix}=frameOrder;
+ window.frameOrder=frameOrder;
+ const render=createFrameStudio(view,inset);
+ const baseHref=document.querySelector('header a')?.getAttribute('href') || 'index.html';
+ byId('study').href=baseHref+'#exam/TS/T4.1.1';
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=()=>media.matches||document.documentElement.dataset.motion==='reduced';
+ const state={index:0,value:0,grade:0,braced:false,cam:acts[0].camera.slice(),clock:0,fade:1};
+ let playing=!reduced(), previous=0, pending=0, origin=state.cam;
+ const tones=['#ff9292','#67e8f9','#facc15','#facc15','#67e8f9','#38bdf8','#22d3ee','#ff9292','#facc15','#67e8f9'];
+
+ function button(parent,label,index){
+  const node=document.createElement('button');
+  node.setAttribute('aria-label',label);
+  node.title=label;
+  node.onclick=()=>go(index);
+  parent.append(node);
+  return node;
+ }
+ const steps=phases.map((label,i)=>{
+  const node=button(byId('steps'),label,acts.findIndex(a=>a.phase===i));
+  node.textContent=label;
+  return node;
+ });
+ const segments=acts.map((act,i)=>button(byId('segments'),'第 '+(i+1)+' 幕 · '+act.title,i));
+ function progress(nodes,current){
+  nodes.forEach((node,i)=>{
+   node.classList.toggle('done',i<current);
+   if(i===current)node.setAttribute('aria-current','step');
+   else node.removeAttribute('aria-current');
+  });
+ }
+ grades.forEach((g,i)=>byId('tube').add(new Option(g.name+' · '+g.size+' mm',i)));
+ function section(){
+  const g=grades[state.grade];
+  byId('sectionData').textContent='规则下限 I = '+g.minI+' mm⁴ · A = '+g.minA+' mm²';
+ }
+ function status(node,message,fault){
+  node.textContent=message;
+  node.classList.toggle('fault',fault);
+ }
+ function readout(){
+  const {index,value}=state;
+  slider.value=value;
+  byId('value').textContent=value+(index===8?'%':' mm');
+  const result=byId('result');
+  if(index===8){
+   status(result,'已完成 '+Math.floor(value*frameOrder.members.length/100)+' / 59 根',false);
+   return;
+  }
+  const {gap,warning,clearance}=geometry(index,value);
+  if(index===2)status(result,gap<25?'净距 < 25 mm':'净距 ≥ 25 mm',gap<25);
+  if(index===3)status(result,warning||'盘顶低于前环，视线畅通',!!warning);
+  if(index===4)status(result,'头盔净空 '+clearance.toFixed(1)+(clearance<50?' < 50 mm':' ≥ 50 mm'),clearance<50);
+ }
+ function bracing(){
+  byId('brace').setAttribute('aria-pressed',String(state.braced));
+  status(byId('load'),state.braced?'角点成三角，杆件承受轴向拉压':'斜撑接在半腰，横管承受弯矩',!state.braced);
+  byId('subtitle').style.color=state.braced?'#67e8f9':tones[7];
+ }
+ function go(index){
+  const act=acts[index];
+  if(!act)return;
+  origin=state.cam.slice();
+  state.fade=reduced()||index===state.index?1:0;
+  state.index=index;
+  state.clock=0;
+  state.value=act.control?.[3]??0;
+  state.braced=false;
+  if(state.fade===1)state.cam=act.camera.slice();
+  progress(steps,act.phase);
+  progress(segments,index);
+  byId('steps').classList.toggle('complete',index===9);
+  byId('number').textContent=String(index+1).padStart(2,'0');
+  byId('title').textContent=act.title;
+  byId('subtitle').textContent=act.subtitle;
+  byId('subtitle').style.color=tones[index];
+  byId('prev').disabled=index===0;
+  byId('next').disabled=index===9;
+  byId('panel').hidden=!act.control&&index!==7&&index!==9;
+  byId('adjust').hidden=!act.control;
+  byId('grade').hidden=index!==8;
+  byId('bracing').hidden=index!==7;
+  byId('links').hidden=index!==9;
+  inset.hidden=index!==3&&index!==8;
+  inset.setAttribute('aria-label',index===3?'车手视角':'管壁截面');
+  if(act.control){
+   const [label,min,max]=act.control;
+   byId('quantity').textContent=label;
+   slider.min=min;
+   slider.max=max;
+   readout();
+  }
+  if(index===7)bracing();
+  if(index===8)section();
+  render(state);
+  playback(playing);
+ }
+
+ function schedule(){
+  if(!pending&&(playing||state.fade<1))pending=requestAnimationFrame(tick);
+ }
+ function playback(on){
+  playing=on;
+  previous=performance.now();
+  byId('play').textContent=playing?'暂停':'播放';
+  schedule();
+ }
+ function tick(now){
+  pending=0;
+  const dt=Math.max(0,Math.min(.1,(now-previous)/1000));
+  previous=now;
+  const {index}=state, act=acts[index];
+  let dirty=state.fade<1;
+  if(dirty){
+   const t=state.fade=Math.min(1,state.fade+dt/.85);
+   state.cam=mix(origin,act.camera,t*t*(3-2*t));
+  }
+  if(playing){
+   state.clock+=dt;
+   if(!reduced()){
+    if(index===8){
+     const value=Math.min(100,Math.floor(100*state.clock/(act.duration-1)));
+     if(value!==state.value){
+      state.value=value;
+      readout();
+      dirty=true;
+     }
+    }
+    if(index===9&&state.fade===1)state.cam[0]+=dt*5;
+    if(index===6||index===9)dirty=true;
+   }
+   if(state.clock>=act.duration){
+    if(index<9)return go(index+1);
+    playback(false);
+   }
+  }
+  if(dirty)render(state);
+  schedule();
+ }
+ function toggle(){
+  if(!playing&&state.index===9&&state.clock>=acts[9].duration)go(0);
+  playback(!playing);
+ }
+ function reset(){
+  state.fade=1;
+  state.cam=acts[state.index].camera.slice();
+  render(state);
+ }
+ function motionChanged(){
+  if(!reduced())return;
+  playback(false);
+  if(state.fade<1)reset();
+ }
+ media.addEventListener('change',motionChanged);
+ new MutationObserver(motionChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+ byId('play').onclick=toggle;
+ byId('prev').onclick=()=>go(state.index-1);
+ byId('next').onclick=()=>go(state.index+1);
+ byId('reset').onclick=reset;
+ slider.oninput=()=>{
+  playback(false);
+  state.value=slider.valueAsNumber;
+  if(state.index===8)state.clock=state.value*(acts[8].duration-1)/100;
+  readout();
+  render(state);
+ };
+ byId('tube').onchange=event=>{
+  state.grade=event.target.selectedIndex;
+  section();
+  render(state);
+ };
+ byId('brace').onclick=()=>{
+  state.braced=!state.braced;
+  bracing();
+  render(state);
+ };
+
+ const pointers=new Map();
+ function distance(){
+  const [a,b]=pointers.values();
+  return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+ }
+ function zoom(factor){
+  const base=acts[state.index].camera[2];
+  state.cam[2]=Math.max(base*.45,Math.min(base*3,state.cam[2]*factor));
+ }
+ view.onpointerdown=e=>{
+  if(e.button!==0||pointers.size>=2)return;
+  view.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,e);
+  playback(false);
+  if(state.fade<1)reset();
+ };
+ view.onpointermove=e=>{
+  const last=pointers.get(e.pointerId);
+  if(!last)return;
+  const span=pointers.size===2?distance():0;
+  pointers.set(e.pointerId,e);
+  if(span)zoom(distance()/span);
+  else{
+   state.cam[0]+=(e.clientX-last.clientX)*.35;
+   state.cam[1]=Math.max(-85,Math.min(85,state.cam[1]+(e.clientY-last.clientY)*.3));
+  }
+  render(state);
+ };
+ view.onlostpointercapture=e=>pointers.delete(e.pointerId);
+ view.addEventListener('wheel',e=>{
+  e.preventDefault();
+  if(state.fade<1)reset();
+  zoom(Math.exp(-e.deltaY*(e.deltaMode ? .04 : .001)));
+  render(state);
+ },{passive:false});
+
+ function highlight(parent,text){
+  const pattern=/必须|禁止|不得|不能|不允许|至少|不小于|不超过|[≥≤<>]?\d+(?:[.,]\d+)*(?:\s*(?:mm[²⁴]?|MPa|GPa|kN|°|%))?/g;
+  let start=0;
+  for(const match of text.matchAll(pattern)){
+   parent.append(document.createTextNode(text.slice(start,match.index)));
+   const mark=document.createElement('mark');
+   mark.className=/\d/.test(match[0])?'hl-num':'hl-must';
+   mark.append(document.createTextNode(match[0]));
+   parent.append(mark);
+   start=match.index+match[0].length;
+  }
+  parent.append(document.createTextNode(text.slice(start)));
+ }
+ byId('openRules').onclick=()=>{
+  playback(false);
+  const list=byId('clauses');
+  list.replaceChildren();
+  for(const key of acts[state.index].keys){
+   for(const {id,page,text} of frameOrderRawClauses[key]||[]){
+    if(id!==key)continue;
+    const heading=document.createElement('h3'), paragraph=document.createElement('p');
+    heading.append(document.createTextNode(id+' · 第 '+page+' 页'));
+    highlight(paragraph,text);
+    list.append(heading,paragraph);
+   }
+  }
+  rules.showModal();
+  rules.scrollTop=0;
+ };
+ byId('closeRules').onclick=()=>rules.close();
+ document.addEventListener('keydown',e=>{
+  if(rules.open){
+   if(e.key==='Escape')rules.close();
+   return;
+  }
+  if(e.target.closest('input,select,button,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowLeft')go(state.index-1);
+  else if(e.key==='ArrowRight')go(state.index+1);
+  else if(e.code==='Space'||e.key===' '){if(!e.repeat)toggle()}
+  else return;
+  e.preventDefault();
+ });
+ go(0);
+ new ResizeObserver(()=>render(state)).observe(view);
+})();
+
+</script>
+</body></html>

@@ -6242,6 +6242,7 @@ return `<div class="wrap page-wrap">
       'videos', '视频课堂', starBtn('series/' + slug))}
     ${seriesSwitch(slug)}
  <div class="series-meta"><span>${wf.videos.length} 条视频</span><span>${seriesDuration(wf.videos)}</span><span>${wf.stages.length} 个交互阶段</span><span>${wf.checks.length} 项交付自查</span>
+      ${slug==='chassis'?'<a class="btn-pill" href="frame-order.html">车架设计顺序 3D 影院 →</a>':''}
       ${slug === 'testing' ? '<a href="#quiz">裁判快问快答 →</a>' : ''}</div>
     ${slug==='chassis'?studyEntry:''}
  <section class="series-studio" data-slug="${slug}"><p class="ex-note"><strong>编绘说明　</strong>${wf.notice}</p><div class="series-stepper" style="--steps:${wf.stages.length}" role="group" aria-label="设计阶段">${wf.stages.map((s,i) =>

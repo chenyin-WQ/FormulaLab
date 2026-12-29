@@ -12,6 +12,7 @@ const labGroups=[
   ['atlas','车架尺寸图谱','车架 规则 尺寸 基准 正误量法 35图',null],
   ['template','座舱检测板动画','开口板 内部板 逃生 T5.1 T5.2 动画',null],
   ['materials','规则材料与等效专馆','材料 钢管 碳钢 SES 阻燃 铝板 复材 紧固件 H形试样',null],
+  ['frame-order','车架设计顺序3D影院','车架 设计顺序 10幕 空间桁架 中心线 长管 动画 BV1MuUPzYEHx',null],
  ],
  [
   ['wheel','车轮边界','轮辋 轮毂'],

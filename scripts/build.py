@@ -501,6 +501,17 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "materials.html").write_text(mready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    frame_order = ROOT / "frontend/frame-order"
+    fo_tpl = (frame_order / "frame-order.html").read_text("utf-8-sig")
+    fo_center = (ROOT / "content/knowledge/centerlines.js").read_text("utf-8-sig")
+    fo_keys = ["T4.1.1","T4.4.1","T4.10.5","T4.11.1","T4.12.4","T4.13.3","T4.20.1","T4.22.1","T4.27.2","T5.1.1"]
+    fo_raw = {k: exam_raw[k] for k in fo_keys if k in exam_raw}
+    fo_raw_js = "const frameOrderRawClauses=" + json.dumps(fo_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    fo_logic = fo_center + "\n" + fo_raw_js + read_js(frame_order, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    fo_ready = fo_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", fo_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "frame-order.html").write_text(fo_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

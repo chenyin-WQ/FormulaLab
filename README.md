@@ -1,8 +1,14 @@
-# 方程式工坊 · Formula Lab v102
+# 方程式工坊 · Formula Lab v103
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v103 · 《车架设计顺序 · 10 幕三维交互影院》（`frame-order.html`，61 套件里程碑）
+
+- **1:1 暗场 CAD 影棚视觉复刻**：致敬 B 站《车架的设计顺序是如何的》（`BV1MuUPzYEHx`），新增独立离线影院 [frame-order.html](./site/frame-order.html)（`frontend/frame-order/`，主包仅增 **`+112` B**），复用真实 **59 根空间桁架中心线**（`centerlines.js`），完整实现顶部 5 阶段步进条、双行强对比标题、10 幕分段胶囊进度条、右侧圆形 **`车手视角` POV 放大窗**与 **`T4.4.1` 管壁截面圆环**、`M07` 左右分屏节点对比、`M09` 沿中心线逐批长管动画及 360° 自由拖动旋转/缩放。
+- **全站联动**：挂接 [labs.html](./site/labs.html)（**46 入口 / 39 可追踪**）、[atlas.html](./site/atlas.html) 及 `#series/chassis`，内置当前幕 2026 规则原文高亮抽屉与 `reduced-motion` 支持。
+- **回归验收**：新增 [frame_order103.py](./qa/frame_order103.py) 并入 `qa/run_all.py`，全量 **61/61 套件并发全绿**；主离线单文件 **`4,491,355` B**（稳守 `4,500,000` B 黄线），`exam-diagrams.js` 保持 **`25,142` B**。
 
 ## v102 · 尺寸约束 vs 材料要求分模块拆解（`materials.html`）+ `T3.4.1 / T3.6.1` 精解图（60 套件里程碑）
 

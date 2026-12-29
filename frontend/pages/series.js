@@ -228,6 +228,7 @@ function renderSeriesPage(slug, initialStage = progressFor(seriesWorkflows[slug]
     ${seriesSwitch(slug)}
     <div class="series-meta"><span>${wf.videos.length} 条视频</span><span>${seriesDuration(wf.videos)}</span>
       <span>${wf.stages.length} 个交互阶段</span><span>${wf.checks.length} 项交付自查</span>
+      ${slug==='chassis'?'<a class="btn-pill" href="frame-order.html">车架设计顺序 3D 影院 →</a>':''}
       ${slug === 'testing' ? '<a href="#quiz">裁判快问快答 →</a>' : ''}</div>
     ${slug==='chassis'?studyEntry:''}
     <section class="series-studio" data-slug="${slug}">
