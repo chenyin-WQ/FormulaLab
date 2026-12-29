@@ -202,9 +202,11 @@ def build_static_site():
     refs = {r["id"]: dict(title=r["title"], url=r["url"], verifiedDate=r["fetchedDate"])
             for r in AUDIT if r["http"] == 200}
     rules = json.loads((ROOT / "content/videos/import-rules.json").read_text("utf8"))
+    exam_raw = json.loads((ROOT / "content/knowledge/exam-raw.json").read_text("utf8"))
     bundle_js = ("'use strict';\nconst mediaCredits = " + json.dumps(MEDIA, ensure_ascii=False, separators=(",", ":"))
                  + ";\nconst importRules = " + json.dumps(rules, ensure_ascii=False, separators=(",", ":"))
-                 + ";\nconst machiningSources = " + json.dumps(refs, ensure_ascii=False, separators=(",", ":")) + ";\n" + bundle_js)
+                 + ";\nconst machiningSources = " + json.dumps(refs, ensure_ascii=False, separators=(",", ":"))
+                 + ";\nconst examRawClauses = " + json.dumps(exam_raw, ensure_ascii=False, separators=(",", ":")) + ";\n" + bundle_js)
     for name in IMAGE_ASSETS:
         bundle_js = bundle_js.replace(f"url({name})", f"var(--img-{Path(name).stem})")
     # Keep a separator but remove redundant indentation before HTML/SVG tags.
@@ -460,7 +462,11 @@ def build_static_site():
 
     atlas = ROOT / "frontend/atlas"
     template = (atlas / "atlas.html").read_text("utf-8-sig")
-    logic = read_js(atlas, [shared_js, "data.js", "render.js", "ui.js"])
+    atlas_data_src = (atlas / "data.js").read_text("utf-8-sig")
+    atlas_rules = set(re.findall(r"plate\(\d+,'([^']+)'", atlas_data_src))
+    atlas_raw = {k: exam_raw[k] for k in sorted(atlas_rules) if k in exam_raw}
+    atlas_raw_js = "const atlasRawClauses=" + json.dumps(atlas_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    logic = atlas_raw_js + read_js(atlas, [shared_js, "data.js", "render.js", "ui.js"])
     ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "atlas.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
@@ -479,6 +485,58 @@ def build_static_site():
             if f.is_file():
                 z.write(f, f.name)
     return bundle_css, bundle_js, tpl, zip_path
+
+
+def _pack_offline_data(inlined_js: str, node: str) -> str:
+    """Losslessly pack standalone JSON data constants into RFC 1951 deflate-raw + base64
+    decoded synchronously by frontend/patches/inflate.js during single-file startup.
+    """
+    import zlib
+
+    exam_raw_obj = json.loads((ROOT / "content/knowledge/exam-raw.json").read_text("utf8"))
+    raw_exam_book = (ROOT / "content/knowledge/exam-data.js").read_text("utf-8-sig")
+    raw_inst = (ROOT / "content/machining/instruments.js").read_text("utf-8-sig")
+    raw_videos = (ROOT / "content/videos/videos.js").read_text("utf-8-sig")
+    raw_toc = (ROOT / "content/book-toc/toc.js").read_text("utf-8-sig")
+    raw_articles_post = editorial((ROOT / "content/articles/articles.js").read_text("utf-8-sig"))
+    art_body = raw_articles_post.split(";\n", 1)[1]
+
+    dump_script = "\n".join([
+        raw_exam_book,
+        raw_inst,
+        raw_videos,
+        raw_toc,
+        art_body,
+        "console.log(JSON.stringify({examBook,instruments,gaugeCases,videos,toc,icons,chapterMeta,articles}));",
+    ])
+    dumped = subprocess.run(
+        [node], input=dump_script.encode("utf8"), stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True
+    ).stdout.decode("utf8")
+    data_map = json.loads(dumped)
+    data_map["examRawClauses"] = exam_raw_obj
+
+    names = ["examRawClauses", "examBook", "instruments", "gaugeCases", "videos", "toc", "icons", "chapterMeta", "articles"]
+    payload_bytes = json.dumps([data_map[k] for k in names], ensure_ascii=False, separators=(",", ":")).encode("utf8")
+    comp = zlib.compressobj(9, zlib.DEFLATED, -15)
+    b64 = base64.b64encode(comp.compress(payload_bytes) + comp.flush()).decode("ascii")
+    inflate_src = (ROOT / "frontend/patches/inflate.js").read_text("utf-8-sig")
+    unpack_block = inflate_src + f"\nconst [{','.join(names)}]=_unpackB64(\"{b64}\");\n"
+
+    def replace_span(text: str, start_pat: str, end_pat: str, replacement: str, label: str) -> str:
+        m1 = re.search(start_pat, text, re.M)
+        assert m1, f"Missing start marker for {label}"
+        m2 = re.search(end_pat, text[m1.start():], re.M)
+        assert m2, f"Missing end marker for {label}"
+        end_idx = m1.start() + m2.start()
+        return text[:m1.start()] + replacement + text[end_idx:]
+
+    out = replace_span(inlined_js, r"^const examRawClauses = ", r"^const articleReview=", unpack_block, "examRawClauses")
+    out = replace_span(out, r"^const toc = ", r"^const guides = ", "", "toc")
+    out = replace_span(out, r"^const articles = ", r"^const userReading = ", "", "articles")
+    out = replace_span(out, r'^const examBook=\{"title":"抢车号', r"^const videos = ", "", "examBook")
+    out = replace_span(out, r"^const videos = ", r"^const videoExplainers = ", "", "videos")
+    out = replace_span(out, r"^const instruments = ", r"^const siteCategories = ", "", "instruments")
+    return out
 
 
 def build_offline_single_file(bundle_css: str, bundle_js: str, tpl: str):
@@ -507,6 +565,7 @@ def build_offline_single_file(bundle_css: str, bundle_js: str, tpl: str):
     if not node:
         from playwright._impl._driver import compute_driver_executable
         node = compute_driver_executable()[0]
+    inlined_js = _pack_offline_data(inlined_js, node)
     inlined_js = subprocess.run(
         [node, "--expose-internals", ROOT / "scripts/compact.cjs"],
         input=inlined_js.encode("utf8"), stdout=subprocess.PIPE, check=True

@@ -436,3 +436,10 @@
 - 实时通过 GitHub CLI 检索核验并提炼 4 个高星上游仓库的 5 份 `SKILL.md`：`tt-a1i/archify`（114,412★）、`cathrynlavery/diagram-design`（84,199★）、`emilkowalski/skills`（68,436★）、`K-Dense-AI/scientific-agent-skills`（61,826★），沉淀新 Skill **`fsae-metrology-instrument-animator`**（已同步至 `skills/`、`.agents/skills/` 与全局目录）。
 - 新增独立互动栏目 **`#instruments`**（7 大真数学驱动 SVG 动画仪器：游标卡尺 / 外径千分尺 / 百分表 / 内径百分表 / 高度尺 / 通止规 / 三坐标 CMM）+ **`10:1` 量具选型决策器（6 大 FSAE 公差场景）**，与 `#machining`（`m-06/m-07/m-14`）、`#series/machining`（Stage 03/06）及 `Ctrl+K` 搜索全面互链。
 - Codex 在完成编码与动画实测后触达额度上限（重置 `11:30 AM`）；本地独立运行 `python scripts/build.py` 与 `python qa/verify.py` 全部退出 0：**365 条路由**、八档视口零横向溢出、四主题 AA 对比度通过、`60.0 fps` 风洞、浏览器零外网请求、顶部 6 项导航与 34 张 WebP、三份受保护数据 SHA-256 不变、离线 HTML `3,944.3 KB`。截图见 `work/v27_preview/`。
+
+## v96 · `#exam` 与 `atlas.html` 内联「查看规则原文」折叠展开（2026-12-29）
+- 新增 `scripts/extract_exam_raw.py` → `content/knowledge/exam-raw.json`（201,684 B，111 张卡片 / 671 条真实规则原文，零伪造）。
+- 新增纯 JS 同步 `inflateRaw` 解码器 `frontend/patches/inflate.js`，离线单文件 `方程式工坊.html` 塞入全量原文后反降至 **4,475,907 B**（低于 4,500,000 B 黄线 24,093 B），零 `fetch`/`eval`。
+- `#exam` 全部 111 张卡片新增展开/收起按钮与 26 个图注快捷跳转；`atlas.html` 全部 35 幅图版 / 21 条 TS 规则新增安全 DOM 原文面板与切图实时同步。`exam-diagrams.js` 为 **25,002 B**（≤ 26,000 B）。
+- 验收首轮捕获两处 1 行细节并已修复：① `frontend/atlas/ui.js` 的 `pdfHref()` 改为判 `!== 'index.html'`，保持 `root_bytes.replace('方程式工坊.html','index.html') == site_bytes`；② `qa/raw_toggle96.py` 切主题后等待 `CSSTransition` 结束再测 AA 对比度（对齐 `exam52.py`）。
+- 全量 `py qa/run_all.py`：**52/52 PASS（wall `227.0s`，sum `866.0s`，`3.8×`，`jobs=6`）**。6 张实拍截图已逐张人工目检通过。

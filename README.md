@@ -1,8 +1,17 @@
-# 方程式工坊 · Formula Lab v95
+# 方程式工坊 · Formula Lab v96
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v96 · `#exam`（111 张卡片）与 `atlas.html`（35 图版）内联「查看规则原文」折叠展开
+
+- **真实原文确定性提取**：新增 [extract_exam_raw.py](./scripts/extract_exam_raw.py)，从 `原始依据/2026赛事规则_答题版.pdf`（198 页）零改写提取全部 **111 张规则卡片 / 671 条真实规则原文** 至 [exam-raw.json](./content/knowledge/exam-raw.json)。
+- **双端一键展开/收起**：
+  - `#exam` 全部 111 张卡片新增「查看规则原文 / 收起规则原文」按钮（默认收起、懒加载缓存、`aria-expanded`、可点击 PDF 页码链接），并在 `#exam/TS` 全部 **26 幅尺寸图注**旁提供「查看原文」快捷跳转展开。
+  - [atlas.html](./site/atlas.html) 全部 **35 幅图版 / 21 条 TS 规则**同步加入「查看规则原文 / 收起规则原文」按钮与安全 DOM 原文面板，切图实时联动更新。
+- **纯 JS 无损同步压缩**：新增 [inflate.js](./frontend/patches/inflate.js)（RFC 1951 inflate-raw 同步解码，零 `fetch`、零 `eval`），在 [build.py](./scripts/build.py) 离线打包阶段将独立静态数据无损压缩，塞入 201 KB 原文后主离线单文件反降至 **`4,475,907` B**（较 v95 净减 `24,051` B，稳守 `4,500,000` B 黄线）。
+- **回归验收**：新增 [qa/raw_toggle96.py](./qa/raw_toggle96.py) 并入 `qa/run_all.py`，全量 **52/52 套件并发全绿（wall `227.0s`，sum `866.0s`，`3.8×`）**；`exam-diagrams.js` 为 **`25,002` B**（≤ `26,000` B）。
 
 ## v95 · `#series/chassis` Stage 2 头枕三角支撑结构修复 + `atlas.html` 并入全景目录
 

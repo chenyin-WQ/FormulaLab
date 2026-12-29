@@ -3,6 +3,40 @@ const byId=id=>document.getElementById(id);
 const search=byId('search'),indexList=byId('index'),jump=byId('jump'),field=byId('value');
 const readings=new Map();
 let selected=plates[0],matches=plates,category=groups[0],wrong=false;
+let rawOpen = false;
+
+function pdfHref(page){
+ const rootLink=document.querySelector('header a');
+ const isRoot=rootLink&&rootLink.getAttribute('href')!=='index.html';
+ return (isRoot?'原始依据/2026赛事规则_答题版.pdf':'2026赛事规则_答题版.pdf')+'#page='+page;
+}
+
+function renderRaw(p){
+ const items=(typeof atlasRawClauses!=='undefined'&&atlasRawClauses[p.rule])||[];
+ const box=byId('raw-box');
+ function add(parent,tag,className,text){
+  const el=document.createElement(tag);
+  if(className)el.className=className;
+  if(text!==undefined)el.textContent=text;
+  parent.append(el);
+  return el;
+ }
+ box.replaceChildren();
+ const head=add(box,'div','raw-head');
+ add(head,'span','',p.rule+' · 2026 赛事规则（答题版）原文摘录');
+ add(head,'span','',items.length+' 条摘录');
+ if(!items.length)add(box,'div','raw-text','暂无原文摘录，请查阅赛事规则答题版。');
+ for(const item of items){
+  const clause=add(box,'div','raw-clause');
+  const meta=add(clause,'div','raw-meta');
+  add(meta,'b','',item.id);
+  const link=add(meta,'a','','PDF 第 '+item.page+' 页 ↗');
+  link.href=pdfHref(item.page);
+  link.target='_blank';
+  link.rel='noopener';
+  add(clause,'div','raw-text',item.text);
+ }
+}
 
 function evaluateReading(p,value){
  if(value===undefined)return {value:null,status:'未测',margin:null};
@@ -55,6 +89,7 @@ function selectPlate(p){
  byId('refs').textContent=(matches.indexOf(p)+1)+' / '+matches.length+'　'+p.refs;
  field.value=readings.get(p.id)??'';
  showReading();
+ if(rawOpen)renderRaw(p);
 }
 
 function searchText(text){
@@ -101,6 +136,14 @@ for(const [id,step] of [['prev',-1],['next',1]]){
  byId(id).onclick=()=>selectPlate(matches[(matches.indexOf(selected)+step+matches.length)%matches.length]);
 }
 byId('mode').onclick=()=>{wrong=!wrong;showMode()};
+byId('raw-toggle').onclick=()=>{
+ rawOpen=!rawOpen;
+ const btn=byId('raw-toggle'),box=byId('raw-box');
+ btn.setAttribute('aria-expanded',String(rawOpen));
+ btn.textContent=rawOpen?'收起规则原文':'查看规则原文';
+ box.hidden=!rawOpen;
+ if(rawOpen)renderRaw(selected);
+};
 field.oninput=()=>{
  if(!field.value&&!field.validity.badInput)readings.delete(selected.id);
  else readings.set(selected.id,field.valueAsNumber);

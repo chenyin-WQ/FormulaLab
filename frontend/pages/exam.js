@@ -133,8 +133,15 @@ function examPdfPage(x){
 }
 function examLinksToPdf(c){return c.refs.map(x=>'<a href="'+examPdfPage(x)+'" target="_blank" rel="noopener">'+examEnc(x.id)+' · PDF '+x.page+'页 ↗</a>').join('　')}
 
+function examRenderRaw(c){
+ const items=(typeof examRawClauses!=='undefined'&&examRawClauses[c.id])||[];
+ const head='<div class="eb-raw-head"><span>2026 赛事规则（答题版）原文摘录</span><span>'+examLinksToPdf(c)+'</span></div>';
+ if(!items.length)return head+'暂无原文摘录，请点击上方 PDF 链接查看。';
+ return head+items.map(it=>'<div class="eb-raw-clause"><div class="eb-raw-meta"><span class="eb-raw-id">'+examEnc(it.id)+'</span><a href="'+examPdfPage({page:it.page})+'" target="_blank" rel="noopener">PDF 第 '+it.page+' 页 ↗</a></div><div class="eb-raw-text">'+examEnc(it.text)+'</div></div>').join('');
+}
+
 function examCard(c) {
-  return '<section class="eb-lesson" id="eb-'+c.id+'"><div class="eb-lesson-top"><h2><span class="eb-clause-id">'+examEnc(c.id)+'</span>'+examEnc(c.title)+'</h2><button type="button" data-eb-mark="'+c.id+'" aria-pressed="'+examDone.has(c.id)+'">'+(examDone.has(c.id)?'✓ 已掌握':'标记掌握')+'</button></div><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+examDiagram(c.id)+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<details><summary>原文位置</summary><p>'+examLinksToPdf(c)+'。页码为PDF阅读器页码；完整文件夹或便携ZIP含答题版PDF。</p></details>'+examDecision(c)+examQuizBack(c)+'</section>';
+  return '<section class="eb-lesson" id="eb-'+c.id+'"><div class="eb-lesson-top"><h2><span class="eb-clause-id">'+examEnc(c.id)+'</span>'+examEnc(c.title)+'</h2><button type="button" data-eb-mark="'+c.id+'" aria-pressed="'+examDone.has(c.id)+'">'+(examDone.has(c.id)?'✓ 已掌握':'标记掌握')+'</button></div><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+examDiagram(c.id)+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<div class="eb-raw-wrap"><div class="eb-raw-bar"><button type="button" class="eb-raw-toggle" data-eb-raw="'+c.id+'" aria-expanded="false" aria-controls="eb-raw-'+c.id+'">查看规则原文</button><span class="eb-raw-refs">'+examEnc(examRef(c))+'</span></div><div class="eb-raw-panel" id="eb-raw-'+c.id+'" hidden></div></div>'+examDecision(c)+examQuizBack(c)+'</section>';
 }
 function examMindmap(g){
   return '<section class="eb-map" aria-label="本章思维导图"><div class="eb-maphead"><small>本章路线 · 先读后答</small><h2>'+examEnc(g.title)+'</h2><p>顺着箭头回忆规则对象与判断次序，点节点直接读该知识点。</p></div><div class="eb-mapbranches">'+g.mindmap.map(([label,ids])=>'<div class="eb-branch"><h3>'+examEnc(label)+'</h3><div class="eb-nodes">'+ids.map((id,i)=>(i?'<span class="eb-arrow" aria-hidden="true">→</span>':'')+'<a href="#exam/'+g.id+'/'+id+'">'+examEnc(examById[id].title)+'</a>').join('')+'</div></div>').join('')+'</div></section>';
@@ -220,6 +227,27 @@ let examReadObserver;function mountExam(num,anchor,jumpOnMount=true){
  });
  page.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ebRaw){
+   const id=b.dataset.ebRaw,panel=document.getElementById('eb-raw-'+id);
+   if(!panel)return;
+   const open=panel.hidden;
+   panel.hidden=!open;
+   b.setAttribute('aria-expanded',String(open));
+   b.textContent=open?'收起规则原文':'查看规则原文';
+   if(open&&!panel.dataset.loaded){
+    panel.innerHTML=examRenderRaw(examById[id]);
+    panel.dataset.loaded='1';
+   }
+   return;
+  }
+  if(b.dataset.ebRawJump){
+   const btn=page.querySelector('[data-eb-raw="'+b.dataset.ebRawJump+'"]');
+   if(btn){
+    if(btn.getAttribute('aria-expanded')!=='true')btn.click();
+    btn.closest('.eb-raw-wrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+   }
+   return;
+  }
   if(b.hasAttribute('data-dim-zoom'))return examDimensionZoom(b);
   if(b.dataset.ebCls){
    examClassFilter=b.dataset.ebCls;storeSet('exam52.cls',examClassFilter);

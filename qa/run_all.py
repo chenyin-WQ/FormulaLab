@@ -55,6 +55,7 @@ SUITES = [
     ("regen91", [sys.executable, str(ROOT / "qa/regen91.py")]),
     ("judge92", [sys.executable, str(ROOT / "qa/judge92.py")]),
     ("atlas94", [sys.executable, str(ROOT / "qa/atlas94.py")]),
+    ("raw_toggle96", [sys.executable, str(ROOT / "qa/raw_toggle96.py")]),
     ("chassis_diagrams76", [sys.executable, str(ROOT / "qa/chassis_diagrams76.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("exam_rush77", [sys.executable, str(ROOT / "qa/exam_rush77.py")]),

@@ -30,7 +30,16 @@ button[aria-pressed=true],#export{background:var(--act);color:var(--card);border
 #sheet{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:12px;min-width:0}
 #code{color:var(--act);font:700 15px/1.6 ui-monospace,monospace}
 h2{margin:0;font-size:clamp(18px,2vw,23px)}
-#mode{font-size:14px;padding:7px 10px}
+.strip-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#mode,#raw-toggle{font-size:14px;padding:7px 10px}
+#raw-toggle[aria-expanded=true]{background:var(--good);color:var(--card);border-color:var(--good)}
+.raw-box{margin:12px 0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--act);border-radius:8px;font-size:15px;line-height:1.72;overflow-wrap:anywhere}
+.raw-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
+.raw-clause+.raw-clause{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.raw-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:13px;color:var(--sub)}
+.raw-meta b{color:var(--act);font:700 13px/1.4 ui-monospace,monospace}
+.raw-meta a{color:var(--act);text-decoration:underline;text-underline-offset:2px}
+.raw-text{white-space:pre-line;color:var(--ink)}
 #mode[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
 #drawing{margin:12px 0 8px}
 #drawing svg{height:auto;max-height:none;background-color:var(--card)}
@@ -55,7 +64,7 @@ footer,#empty{font-size:14px;color:var(--sub)}
 }
 @media(max-width:560px){
  main{padding:10px}#search{width:100%}#filters{gap:5px}
- #filters button,.paging button,#export,#mode,select{padding:5px 7px;font-size:14px}
+ #filters button,.paging button,#export,#mode,#raw-toggle,select{padding:5px 7px;font-size:14px}
  #count{font-size:13px}h1{font-size:21px}#drawing text{font-size:28px}
  #sheet p{font-size:15px}.paging span{width:100%;order:3}
 }
@@ -82,10 +91,11 @@ footer,#empty{font-size:14px;color:var(--sub)}
  <section id="sheet" aria-labelledby="title">
   <div class="strip">
    <div><b id="code"></b><h2 id="title"></h2></div>
-   <button id="mode" aria-pressed="false" aria-label="切换正确双基准点与常见错误量法"></button>
+   <div class="strip-actions"><button id="raw-toggle" type="button" aria-expanded="false" aria-controls="raw-box">查看规则原文</button><button id="mode" aria-pressed="false" aria-label="切换正确双基准点与常见错误量法"></button></div>
   </div>
   <div id="drawing"></div>
   <p id="method"></p><p id="warning" hidden></p><p id="note"></p>
+  <section id="raw-box" class="raw-box" hidden aria-label="规则原文摘录"></section>
   <div class="measure">
    <label for="value" id="metric"></label>
    <input id="value" type="number" step="any" placeholder="实测值" aria-describedby="result">

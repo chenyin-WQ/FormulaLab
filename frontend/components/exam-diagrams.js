@@ -103,7 +103,7 @@ function examDiagram(cardId){
   const svg=examDimensionSvg(id,title,...drawing);
   return `<figure class="${i===0?'eb-dim-figure eb-diagram':'eb-dim-figure eb-dim-sub'}"><div class="eb-dim-head"><b>${title}</b><button type="button" data-dim-zoom aria-label="放大查看${title}" aria-haspopup="dialog">放大</button></div>
 <div class="eb-dim-scroll" tabindex="0" role="region" aria-label="${title}">${svg}</div>
-<figcaption>${examEnc(caption)}<br>${refs.map(page=>`<a href="${examPdfPage({page})}" target="_blank" rel="noopener">PDF ${page} 页 ↗</a>`).join('　')}</figcaption></figure>`;
+<figcaption>${examEnc(caption)}<br>${refs.map(page=>`<a href="${examPdfPage({page})}" target="_blank" rel="noopener">PDF ${page} 页 ↗</a>`).join('　')} <button type="button" class="eb-fig-raw" data-eb-raw-jump="${cardId}">查看原文</button></figcaption></figure>`;
  }).join('');
 }
 function examDimensionZoom(btn){
