@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v71
+# 方程式工坊 · Formula Lab v72
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v72 · 车架扭转刚度、4130 焊缝 HAZ 疲劳与模态解耦工作台 `stiffness.html`
+
+- 新增专项工程工作台 [车架扭刚实战 `stiffness.html`](./site/stiffness.html)（保持原有 12/7 契约零改动），内置 **4130 钢管桁架车架（1850 N·m/deg）** 与 **前单体壳 + 后钢管混合车架（3200 N·m/deg）** 两套预设，串起 5 关：`扭刚/侧倾刚度串联曲线（≥5×） → T4.4.1 焊缝 HAZ Modified Goodman 疲劳图 → 一阶扭转模态与轮跳频率解耦（≥2.2×） → 比扭刚/三角化/质量预算 → 双人签核（JSON/CSV + fl_lab_relay_v1.stiffness）`。
+- `T4.4.1`、`#home` 路线 02 与 `Ctrl+K` 直达；新增 [qa/stiffness72.py](./qa/stiffness72.py) 并入 `qa/run_all.py`（**31/31 套件一次全绿**）。主离线单文件现 **`4,469,659` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v71 · 驱动传动半轴扭转、临界转速、LSD 与链防护工作台 `drivetrain.html`
 

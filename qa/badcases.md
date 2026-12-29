@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v72 · 车架扭转刚度、4130 焊缝 HAZ 疲劳与模态解耦工作台（2026-12-29）
+
+- 新增独立专项工作台 `stiffness.html`（`frontend/stiffness/{stiffness.html,presets.js,model.js,view.js,ui.js}`），内置 4130 钢管桁架/混合单体壳两套预设 × 5 关交互与 SVG 图解（kt/kroll 有效侧倾刚度曲线、Modified Goodman 疲劳图、模态频率分离箭头、比扭刚/三角化/质量预算条、签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.stiffness`。
+- `py qa/run_all.py` **31/31 套件一次全绿（`485.7s`）**；逐张目检 7 张 `v72_*.png` 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,469,659` 字节（距 `4.50 MB` 黄线余量 `30.3 KB`）。
+
 ## v71 · 驱动传动半轴扭转、临界转速、LSD 与链防护工作台（2026-12-29）
 
 - 新增独立专项工作台 `drivetrain.html`（`frontend/drivetrain/{drivetrain.html,presets.js,model.js,view.js,ui.js}`），内置 600 cc 链传动/电车单级减速两套预设 × 5 关交互与 SVG 图解（应力渐变空心/实心半轴截面、一阶涡动包络与扭角尺、LSD 扭矩分配与坡角示意、链轮与全周防护弧、签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.drivetrain`。
