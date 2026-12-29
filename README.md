@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v94
+# 方程式工坊 · Formula Lab v95
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v95 · `#series/chassis` Stage 2 头枕三角支撑结构修复 + `atlas.html` 并入全景目录
+
+- **Stage 2 头枕修复**：彻底移除 [explainer.js](./frontend/components/explainer.js) 中悬空的红色蝴蝶结支架，补齐真实 **主环立管 / 主环后斜撑 / 后舱上纵梁与立柱**、`40 mm` 绿框头枕软垫 + 红背板，将闭合三角支撑通过 **4 枚绿色焊接节点圆点** 实打实落在主环与斜撑上；座椅靠背收口贴合背板底部，肩带锚点角度带收口至主环真实节点。
+- **目录挂接**：[labs.html](./site/labs.html) 纳入 [atlas.html](./site/atlas.html)（**42 入口 / 39 可追踪 / 3 导航**）；[build.py](./scripts/build.py) 启用无损 `0.x → .x` CSS 压缩，主离线单文件压回 **`4,499,958` B**（`< 4.50 MB` 黄线），全量 **51/51 套件并发全绿（wall `216.6s`，sum `849.7s`，`3.9×`）**。
 
 ## v93–v94 · 车架规则双基准点精校与 35 幅全尺寸图谱 `atlas.html`（51 套件里程碑）
 

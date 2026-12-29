@@ -173,14 +173,20 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
     case 2:
       art = `<path fill="var(--green)" opacity=".15" d="M507 139L52 56V174Z"/>
         ${line('M52 56L507 139L52 174','green',2)}
-        ${line('M120 330H690M437 326H514L585 183M514 326H628M582 326A68 68 0 0 0 545 265','ink',4)}
+        ${line('M120 330H618M437 326H514L578 182M514 326H618M582 326A68 68 0 0 0 545 265','ink',4)}
         ${line('M131 307Q136 209 308 215L410 158Q469 54 543 81Q597 102 562 187L509 318H421L314 284Z','blue',2,'dash')}
         ${driver}${line('M144 257L160 305H211L190 244M349 234A83 83 0 0 1 409 137','green',5)}
-        <path fill="var(--blue)" opacity=".2" d="M528 198L831 183V272Z"/>
-        ${line('M528 198L831 183M528 198L831 272','blue',2,'dash')}
-        ${line('M574 96V186M585 106L722 72L585 169L704 148L722 72M585 106L704 148','red',6,'draw')}
-        ${label(59,45,'视线锥','green')}${label(254,85,'方向盘可达弧','green')}${label(548,43,'头枕背板 · 三向三角支撑','red')}
-        ${label(660,234,'肩带锚点角度带','blue')}${label(85,372,'踏板行程','green')}${label(277,407,'5%–95% 车手包络','blue')}${label(556,371,'座椅倾角')}`;
+        ${line('M618 330V62','muted',6)}${line('M618 82L832 252','blue',5)}
+        ${line('M618 252H832V330H618','muted',5)}
+        <rect x="566" y="96" width="12" height="86" rx="3" fill="var(--green)" fill-opacity=".22" stroke="var(--green)" stroke-width="2"/>
+        ${line('M580 96V182','red',5)}
+        ${line('M580 108H651M580 170H729M580 170L618 108M618 170L651 108','red',4,'draw')}
+        ${node(618,108,4.5)}${node(618,170,4.5)}${node(651,108,4.5)}${node(729,170,4.5)}
+        <path fill="var(--blue)" opacity=".2" d="M528 198L618 194V220Z"/>
+        ${line('M528 198L618 194M528 198L618 220','blue',2,'dash')}
+        ${line('M528 198L618 207','blue',4)}${node(618,207)}
+        ${label(59,45,'视线锥','green')}${label(254,85,'方向盘可达弧','green')}${label(548,43,'头枕背板 · 三角支撑','red')}
+        ${label(634,224,'肩带锚点角度带','blue')}${label(85,372,'踏板行程','green')}${label(277,407,'5%–95% 车手包络','blue')}${label(556,371,'座椅倾角')}`;
       break;
     case 3:
       art = `${label(42,50,'01   冻结悬架 / 动力硬点','green')}${label(42,85,'02   连接空间中心线','red')}

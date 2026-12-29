@@ -210,7 +210,7 @@ def build_static_site():
     # Keep a separator but remove redundant indentation before HTML/SVG tags.
     bundle_js = re.sub(r"(?m)^ {2,}(?=</?[A-Za-z])", " ", compact_js(bundle_js))
     bundle_js = re.sub(
-        r">\n[ \t]*(?=</?(?:div|section|article|aside|header|footer|nav|ul|ol|li|table|thead|tbody|tr|td|th|figure|figcaption|svg|g|path|circle|rect|line|polygon|polyline|ellipse|text|tspan|defs|marker|pattern|clipPath|linearGradient|stop|p|h[1-6]|form|hr|br|summary|details|dialog|span|label|button|option|select|input|a|b|small|strong|em|code)\b)",
+        r">\n[ \t]*(?=[A-Za-z0-9\u4e00-\u9fff<])",
         ">",
         bundle_js,
     )
@@ -493,6 +493,8 @@ def build_offline_single_file(bundle_css: str, bundle_js: str, tpl: str):
     # Keep quoted CSS strings and significant selector spaces intact.
     bundle_css = re.sub(r"""("[^"\n]*"|'[^'\n]*')| *([{};,>~]) *|(:) +|:0px\b| 0px\b""",
                         lambda m: m[1] or m[2] or m[3] or (":0" if m[0].startswith(":") else " 0"), bundle_css.replace("\n", "")).replace(";}", "}")
+    bundle_css = re.sub(r"""("[^"\n]*"|'[^'\n]*')|([: ,\(])0(\.\d+)""",
+                        lambda m: m[1] or (m[2] + m[3]), bundle_css)
 
     pdf = Path.home() / "Desktop" / "大学生方程式赛车设计.pdf"
     if pdf.exists():
