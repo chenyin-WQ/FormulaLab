@@ -1,0 +1,359 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电池包热管理与 60 °C 红线实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;fill:inherit}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside input[type=range]{min-width:0;margin-inline:0}
+#work svg{fill:var(--ink)}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="evpack.html">电车三电</a><a href="powertrain.html">动力冷却</a><a href="electronics.html">低压电控</a><a href="mastery.html">全景矩阵</a><a href="thermal.html" aria-current="page">电池热管理</a></div>
+<h1>电池热管理 <small>/ I²R 产热、冷板换热与 60 °C 耐久红线</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FSEC / FS Rules 2026 EV5.3.1 / 电芯 ≤60 °C 教学集总热模型估算，实车热失控防护与温度传感器布点须以电池台架测试与裁判电检为准。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const thermalSteps=['01 电芯 I²R 产热','02 冷却流量与 ΔT','03 22 km 耐久峰值温升','04 散热器与风扇裕量','05 热管理签核'];
+const thermalPresets={
+ airCooled18650:{
+  name:'风冷 18650 电池箱（96S8P）',sub:'轻量低成本 · 环境 30 °C · 目标峰值 ≤56 °C',
+  defaults:{packMode:'air',cellCount:768,rmsCurrentA:68,cellResMohm:28,parallelN:8,ambientC:30,
+   flowRate:0.085,fluidCp:1005,density:1.16,htcWPerK:68,thermalMassKJ:42,enduranceMin:28,radCapKW:2.2}
+ },
+ liquidColdPlate:{
+  name:'液冷铝冷板电池箱（120S4P）',sub:'高功率 · 乙二醇水溶液 · 目标峰值 ≤50 °C',
+  defaults:{packMode:'liquid',cellCount:480,rmsCurrentA:72,cellResMohm:16,parallelN:4,ambientC:32,
+   flowRate:0.00018,fluidCp:3600,density:1040,htcWPerK:210,thermalMassKJ:48,enduranceMin:28,radCapKW:4.5}
+ }
+};
+
+function validThermalCode(v){
+ return typeof v==='string'&&/^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+function evaluateThermal(s){
+ const iCellA=s.rmsCurrentA/Math.max(1,s.parallelN);
+ const heatW=s.cellCount*iCellA*iCellA*(s.cellResMohm/1000),heatKW=heatW/1000;
+ const s0OK=heatKW<=4;
+ const mdotKgS=s.flowRate*s.density,deltaTC=heatW/Math.max(1,mdotKgS*s.fluidCp);
+ const maxDt=s.packMode==='air'?20:8,s1OK=deltaTC<=maxDt;
+ const conductance=Math.max(5,s.htcWPerK);
+ const tSteadyC=s.ambientC+heatW/conductance,tauS=s.thermalMassKJ*1000/conductance;
+ const tPeakC=s.ambientC+(tSteadyC-s.ambientC)*(1-Math.exp(-s.enduranceMin*60/tauS));
+ const s2OK=tPeakC<=60;
+ const reqKW=heatKW*1.25,marginPct=(s.radCapKW-heatKW)/Math.max(.1,heatKW)*100;
+ const s3OK=s.radCapKW>=reqKW,allPass=s0OK&&s1OK&&s2OK&&s3OK;
+ return {iCellA,heatW,heatKW,mdotKgS,deltaTC,maxDt,tSteadyC,tauS,tPeakC,reqKW,marginPct,
+  s0OK,s1OK,s2OK,s3OK,allPass,stages:[s0OK,s1OK,s2OK,s3OK,allPass]};
+}
+
+function drawThermalView(s,r,step){
+ const good='var(--good)',bad='var(--bad)',act='var(--act)',line='var(--line)';
+ const tone=r.stages[step]?good:bad;
+ const label=(x,y,t,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}">${t}</text>`;
+ const box=(x,y,w,h,color,rx=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${color}"/>`;
+ const path=(d,c,dash='none')=>`<path d="${d}" stroke="${c}" stroke-width="3" stroke-dasharray="${dash}" fill="none"/>`;
+ function gauge(value,limit,unit){
+  const scale=740/Math.max(value,limit*1.2);
+  return label(60,194,value.toFixed(2)+' '+unit,'start')+label(800,194,'上限 '+limit.toFixed(1)+' '+unit,'end')
+   +box(60,218,740,36,line)+box(60,218,value*scale,36,tone)
+   +path('M'+(60+limit*scale)+' 208v56',bad);
+ }
+ let g='';
+ if(step===0){
+  g=label(430,60,'整包焦耳热   /   N × I² × R')
+   +label(218,125,'单芯电流   '+r.iCellA.toFixed(2)+' A')+label(642,125,'内阻 R_int   '+s.cellResMohm+' mΩ')
+   +gauge(r.heatKW,4,'kW')+label(430,312,s.cellCount+' 颗电芯   ·   '+s.parallelN+' 并联');
+ }else if(step===1){
+  g=path('M130 86H730V144H130V118M120 130l10 -12 10 12M264 76l12 10 -12 10M564 76l12 10 -12 10',act);
+  ['电池箱','散热器',s.packMode==='air'?'风扇':'水泵'].forEach((t,i)=>{
+   const x=130+300*i;
+   g+=box(x-88,54,176,64,'var(--bg)')+label(x,92,t);
+  });
+  g+=gauge(r.deltaTC,r.maxDt,'°C')+label(430,312,'质量流量   '+r.mdotKgS.toFixed(4)+' kg/s');
+ }else if(step===2){
+  const y=t=>284-188*(t-s.ambientC)/(Math.max(60,r.tPeakC)-s.ambientC);
+  const points=Array.from({length:121},(_,i)=>{
+   const t=s.ambientC+(r.tSteadyC-s.ambientC)*(1-Math.exp(-s.enduranceMin*60*i/120/r.tauS));
+   return (100+6*i)+' '+y(t);
+  });
+  g=label(100,56,'22 km 耐久   /   电芯温度','start')+label(820,56,'峰值 '+r.tPeakC.toFixed(2)+' °C','end')
+   +path('M100 80V284H820',line)+path('M100 '+y(60)+'H820',bad,'10 7')
+   +label(82,y(60)+6,'60 °C','end')+label(452,56,'起点 '+s.ambientC+' °C')
+   +path('M'+points.join('L'),act)+`<circle cx="820" cy="${y(r.tPeakC)}" r="7" fill="${tone}"/>`;
+  for(let i=0;i<=4;i++) g+=label(100+180*i,328,s.enduranceMin*i/4+(i===4?' min':''),i===4?'end':'middle');
+ }else if(step===3){
+  const values=[r.heatKW,r.reqKW,s.radCapKW];
+  g=box(288,32,284,44,'var(--bg)',22)+label(430,61,'散热裕量   '+r.marginPct.toFixed(1)+' %');
+  values.forEach((v,i)=>{
+   const x=160+i*270,h=152*v/Math.max(...values);
+   g+=box(x-70,286-h,140,h,[act,'var(--sub)',tone][i],4)
+    +label(x,270-h,v.toFixed(2)+' kW')+label(x,326,['产热负荷','需求 × 1.25','可用散热'][i]);
+  });
+ }else{
+  g=label(430,64,'EV Thermal Sign-Off Plate')+label(430,114,'热管理签核   /   '+(r.allPass?'满足签核条件':'待整改'));
+  ['产热','温差','峰值','散热','签核'].forEach((t,i)=>{
+   const x=110+i*160;
+   g+=r.stages[i]?box(x-64,158,128,52,good,26):`<rect x="${x-64}" y="158" width="128" height="52" rx="26" stroke="var(--sub)" stroke-dasharray="6 5" fill="none"/>`;
+   g+=`<g fill="${r.stages[i]?'var(--bg)':'var(--sub)'}">${label(x,190,t)}</g>`+label(x,252,r.stages[i]?'通过':'待处理');
+  });
+  g+=label(430,315,'峰值 '+r.tPeakC.toFixed(2)+' °C   /   限值 60 °C');
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${thermalSteps[step]}">${g}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...thermalPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='airCooled18650',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const active=[];
+ const rules=[
+  '按并联数均分整包有效电流。单芯电流翻倍，焦耳热增至四倍。整包教学上限为 4.0 kW。',
+  '温差 ΔT = 产热功率 ÷（质量流量 × 比热容）。风冷限值 20 °C，液冷限值 8 °C。',
+  '从环境温度起算，假设恒定热负荷。总热导独立设定，调整流量后需按台架数据更新热导。峰值不得超过 60 °C。',
+  '按产热功率的 1.25 倍选取散热能力，预留 25% 裕量。',
+  '四项热校核均通过后，由负责人和复核人共同签核。'
+ ];
+ function renderSliders(){
+  const air=s.packMode==='air';
+  return [
+   [['rmsCurrentA','整包有效电流 / A',10,150,1],['cellResMohm','单芯内阻 / mΩ',5,50,1]],
+   [['flowRate','体积流量 / m³/s',air ? .01:.00001,air ? .2:.0005,air ? .001:.00001],
+    ['fluidCp','比热容 / J/(kg·K)',air?900:2500,air?1200:4200,5],
+    ['density','密度 / kg/m³',air ? .9:950,air?1.4:1150,air ? .01:1]],
+   [['ambientC','环境温度 / °C',10,50,1],['htcWPerK','总热导 / W/K',30,350,1],
+    ['thermalMassKJ','热容 / kJ/K',20,90,1],['enduranceMin','耐久时间 / min',12,48,1]],
+   [['radCapKW','散热能力 / kW',.1,10,.1]],[]
+  ][step];
+ }
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validThermalCode(s[k]))&&s.owner!==s.reviewer;
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validThermalCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluateThermal(s);
+  if(!valid(r)) return;
+  const report={presetId,...s,...r};
+  saveRelay('thermal', report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`THM-CHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function render(){
+  const sliders=renderSliders();
+  const demos=[
+   ['demoHeatFault','过流产热',{rmsCurrentA:115}],
+   ['demoFlowFault','流量不足',{flowRate:s.packMode==='air' ? .04 : .00005}],
+   ['demoTempFault','高温与换热衰减',{ambientC:42,htcWPerK:42}],
+   ['demoRadFault','散热不足',{radCapKW:1.4}]
+  ];
+  const {name}=thermalPresets[presetId];
+  function controls(){
+   const html=sliders.map(([id,label,min,max,inc])=>
+    `<label>${label}<output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+   return `<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function update(){
+   const r=evaluateThermal(s);
+   el('diagram').innerHTML=drawThermalView(s,r,step);
+   for(const [k] of sliders) el(k+'Val').textContent=s[k];
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   const failed=thermalSteps.slice(0,4).filter((_,i)=>!r.stages[i]);
+   status.textContent=r.stages[step]?'通过 · '+thermalSteps[step]:'红线 · '+(step===4?failed.join('，'):demos[step][1]);
+   el('detail').textContent=[
+    '单芯 '+r.iCellA.toFixed(2)+' A · 整包产热 '+r.heatKW.toFixed(2)+' kW',
+    '质量流量 '+r.mdotKgS.toFixed(4)+' kg/s · 温差 '+r.deltaTC.toFixed(2)+' °C',
+    '峰值 '+r.tPeakC.toFixed(2)+' °C · 稳态 '+r.tSteadyC.toFixed(2)+' °C · 时间常数 '+r.tauS.toFixed(1)+' s',
+    '所需散热 '+r.reqKW.toFixed(2)+' kW · 裕量 '+r.marginPct.toFixed(1)+'%',
+    name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+   ][step];
+   if(step<4) el(demos[step][0]).textContent=active[step]?'恢复演示前参数':'演示'+demos[step][1];
+   else{
+    el('summary').innerHTML=thermalSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${thermalSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="方程式工坊.html#exam/EV/EV5.3.1">EV5.3.1</a><a href="evpack.html">电车三电</a><a href="powertrain.html">动力冷却</a><a href="mastery.html">全景矩阵</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  for(const [k] of sliders) el(k).oninput=()=>{s[k]=+el(k).value;update()};
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   const fault=demos[step][2];
+   if(active[step]){
+    Object.assign(s,active[step]);
+    active[step]=null;
+   }else{
+    active[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  update();
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluateThermal(s))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().thermal;
+   if(validThermalCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }
+ }
+ el('presets').innerHTML=Object.entries(thermalPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=thermalSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  active.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

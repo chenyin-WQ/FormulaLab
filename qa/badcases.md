@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v75 · FSEC 电池包热平衡与 60 °C 耐久红线工作台（2026-12-29）
+
+- 新增独立专项工作台 `thermal.html`（`frontend/thermal/{thermal.html,presets.js,model.js,view.js,ui.js}`），内置风冷 18650（`96S8P`）/ 液冷铝冷板（`120S4P`）两套预设 × 5 关交互与 SVG 图解（焦耳热负荷条、冷却循环拓扑与 ΔT、22 km 耐久温升与 60 °C 红线曲线、1.25× 散热裕量柱图、热管理签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.thermal`。
+- 首轮回归曾受并发 `#exam` 编辑将 `方程式工坊.html` 推至 `4,561,381` B 影响；先将并发编辑安全备份至 `work/exam_atlas_backup/` 并单独隔离提交 `v75` 后，重建复跑 `py qa/run_all.py` **34/34 套件全绿（`551.1s`）**；逐张目检 7 张 `v75_*.png` 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,470,947` 字节（距 `4.50 MB` 黄线余量 `29.1 KB`）。
+
 ## v74 · 整车工程 24 项全景矩阵仪表盘（2026-12-29）
 
 - 新增独立总控页 `mastery.html`（`frontend/mastery/{mastery.html,catalog.js,ui.js}`），按四大维度（`4×6 = 24`）只读聚合 `fl_lab_relay_v1` 并绘制 SVG 总进度环 + 四维柱状条，纯 DOM `textContent` 防 XSS，支持导出 `FORMULA-LAB-MASTER-BUNDLE.json`。

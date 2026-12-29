@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v74
+# 方程式工坊 · Formula Lab v75
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v75 · FSEC 电池包热平衡与 60 °C 耐久红线工作台 `thermal.html`
+
+- 新增独立专项工作台 [电池热管理实战 `thermal.html`](./site/thermal.html)（保持原有 12/7 契约零改动），内置 **风冷 18650 电池箱（96S8P）** 与 **液冷铝冷板电池箱（120S4P）** 两套预设，串起 5 关：`电芯 I²R 产热 → 冷却流量与 ΔT 温差 → 22 km 耐久峰值温升（≤60 °C 红线） → 散热器与风扇 1.25× 裕量 → 双人签核（JSON/CSV + fl_lab_relay_v1.thermal）`。
+- `EV5.3.1`、`#home` 与 `Ctrl+K` 直达；新增 [qa/thermal75.py](./qa/thermal75.py) 并入 `qa/run_all.py`（**34/34 套件全绿**）。主离线单文件现 **`4,470,947` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v74 · 整车工程 24 项全景矩阵仪表盘 `mastery.html`
 
