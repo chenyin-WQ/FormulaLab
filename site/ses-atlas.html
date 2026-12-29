@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>替代车架与单体壳夹层等效 · SES 图谱 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+body{--accent-text:var(--bad);--steel:#345d81;--wash:#dbf2e8;--mist:#e1eaf1}
+body.dark{--steel:#98cbee;--wash:#133e36;--mist:#2a4252}
+main{max-width:1320px;overflow-wrap:anywhere}
+header,.tools,#filters,.strip,.measure,.paging{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,.strip,.paging{justify-content:space-between}
+header .lab-bar{margin:0 auto 0 8px}
+.tools{margin:12px 0 10px}
+#count{margin-right:auto;color:var(--sub);font-size:14px}
+input{height:42px;min-width:0;padding:7px 10px;color:var(--ink);background:var(--card);border:1px solid var(--sub);border-radius:6px}
+input::placeholder{color:var(--sub);opacity:1}
+#search{width:min(100%,340px)}
+#filters{margin-bottom:14px}
+#filters button,.paging button{padding:6px 11px;font-size:14px}
+button[aria-pressed=true],#download{background:var(--act);color:var(--card);border-color:var(--act)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.desk{display:grid;grid-template-columns:clamp(248px,23vw,304px) minmax(0,1fr);gap:16px;align-items:start}
+#index{max-height:min(76vh,800px);overflow:auto;border-block:1px solid var(--line);scrollbar-width:thin}
+#index button{display:block;width:100%;padding:10px 12px;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:15px}
+#index button:focus-visible{outline-offset:-3px}
+#index button:hover{box-shadow:inset 4px 0 var(--act)}
+#index b{display:block;font:700 13px/1.6 ui-monospace,monospace;letter-spacing:.05em}
+#jump{display:none;width:100%;max-width:100%;min-width:0}
+.strip>div,.measure>*,.paging>*,header>*{min-width:0;max-width:100%}
+#sheet{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:12px;min-width:0}
+#code{color:var(--act);font:700 15px/1.6 ui-monospace,monospace}
+h2{margin:0;font-size:clamp(18px,2vw,23px)}
+.strip-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card-link{font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--card);text-decoration:none;white-space:nowrap;font-weight:600}
+.card-link:hover{border-color:var(--act)}
+.hl-must{background:transparent;border-bottom:2px solid var(--bad);color:var(--bad);font-weight:700}
+.hl-num{background:var(--wash);color:var(--good);font-weight:700;padding:0 3px;border-radius:3px}
+#mode,#raw-toggle{font-size:14px;padding:7px 10px}
+#raw-toggle[aria-expanded=true]{background:var(--good);color:var(--card);border-color:var(--good)}
+.raw-box{margin:12px 0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--act);border-radius:8px;font-size:15px;line-height:1.72;overflow-wrap:anywhere}
+.raw-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
+.raw-clause+.raw-clause{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.raw-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:13px;color:var(--sub)}
+.raw-meta b{color:var(--act);font:700 13px/1.4 ui-monospace,monospace}
+.raw-meta a{color:var(--act);text-decoration:underline;text-underline-offset:2px}
+.raw-text{white-space:pre-line;color:var(--ink)}
+#mode[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+#drawing{margin:12px 0 8px}
+ #drawing svg{width:100%;display:block;height:auto;max-height:none;background-color:var(--card)}
+#drawing text{fill:var(--ink);stroke:var(--card);font:650 24px system-ui,"Microsoft Yahei";paint-order:stroke;stroke-width:6px}
+#drawing .limit{fill:var(--good);stroke:var(--wash);font-size:25px}
+#drawing .datum{fill:var(--accent-text);stroke:var(--card);stroke-width:3}
+#drawing .fault{display:none}
+#drawing.wrong .fault{display:inline}
+#warning{color:var(--bad);font-weight:700}
+#method{color:var(--good);font-weight:700}
+.measure{background:var(--bg);padding:12px;border-radius:8px;margin:12px 0}
+.measure label{margin:0;font-weight:650}
+#value{width:8em;max-width:100%}
+output{float:none;color:var(--ink);margin-left:auto}
+.paging{border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--sub)}
+footer,#empty{font-size:14px;color:var(--sub)}
+body [hidden],#related[hidden],#warning[hidden]{display:none}
+@media(max-width:850px){
+ .desk{display:block}#index{display:none}#jump{display:block;margin-bottom:9px}
+ header .lab-bar{order:3;width:100%;margin:0}
+ #sheet{padding:10px}.measure{padding:8px}output{margin:0}
+}
+@media(max-width:560px){
+ main{padding:10px}#search{width:100%}#filters{gap:5px}
+ #filters button,.paging button,#download,#mode,#raw-toggle,select{padding:5px 7px;font-size:14px}
+ #count{font-size:13px}h1{font-size:21px}#drawing text{font-size:28px}
+ #sheet p{font-size:15px}.paging span{width:100%;order:3}
+}
+</style>
+<body><main>
+<header>
+ <a href="index.html">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="总控快捷入口">
+  <a href="labs.html">工坊目录</a><a href="index.html#exam/M">M 章规则</a><a href="atlas.html">车架图谱</a><a href="vehicle-atlas.html">整车图谱</a><a href="materials.html">材料与等效</a>
+  <a href="scrut-anim.html">车检动态影院</a>
+ </div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>替代车架与单体壳夹层等效 · SES 图谱</h1>
+<div class="tools">
+ <input id="search" type="search" aria-label="搜索图版" placeholder="搜条款、部件、尺寸或易错量法">
+ <strong id="count" role="status"></strong>
+ <button id="download">导出自查 JSON</button>
+</div>
+<div id="filters" role="group" aria-label="按系统筛选"></div>
+<p id="empty" hidden>没有匹配图版，请更换关键词或分类。</p>
+<div class="desk">
+ <div id="index" role="group" aria-label="图版目录"></div>
+ <select id="jump" aria-label="选择图版"></select>
+ <section id="sheet" aria-labelledby="title">
+  <div class="strip">
+   <div><b id="code"></b><h2 id="title"></h2></div>
+   <div class="strip-actions"><button id="raw-toggle" type="button" aria-expanded="false" aria-controls="raw-box">查看规则原文</button><button id="mode" aria-pressed="false" aria-label="切换正确双基准点与常见错误量法"></button><a id="card-link" class="card-link" href="index.html#exam/M">精读卡片 ↗</a><a id="related" class="card-link" hidden></a></div>
+  </div>
+  <div id="drawing"></div>
+  <p id="method"></p><p id="warning" hidden></p><p id="note"></p>
+  <section id="raw-box" class="raw-box" hidden aria-label="规则原文摘录"></section>
+  <div class="measure">
+   <label for="value" id="metric"></label>
+   <input id="value" type="number" step="any" placeholder="实测值" aria-describedby="result">
+   <span id="unit"></span><output id="result" for="value" aria-live="polite"></output>
+  </div>
+  <div class="paging"><button id="prev">← 上一图</button><span id="refs"></span><button id="next">下一图 →</button></div>
+ </section>
+</div>
+<footer>依据 2026 中国大学生方程式系列赛事规则答题版。图号用于导航，实际条款见图下出处。红点标出两处基准，绿底标出核对要点。局部放大示意，请勿按图量尺。整车验收以当季官方规则为准。换图保留本页记录，导出包含全部图版。</footer>
+</main>
+<script>
+const sesAtlasRawClauses={"T4.31.1":[{"id":"T4.31.1","page":46,"text":"所有等效计算必须证明其对于强度等级为SAE/AISI 1010 的钢的相对等效性。"},{"id":"T4.32.1","page":46,"text":"由于单体壳规则的限制以及单体壳制造技术的复杂性，在技术检查中对单体壳的检查不能总是做到面面俱到。在裁判无法检查到的地方，车队有责任提供相应的文件说明证明他们的车符合技术要求（以图片或文字的形式，或两者皆有）。一般来说裁判需要确认以下项目符合技术规范：\n• 检查暴露在单体壳之外的主环部分的外径和厚度；\n• 检查主环是否延伸到单体壳的底部。由于钢管允许被整合到单体壳层合板中，这项检查或许有些困难，但是一般来说，钢管的轮廓是可见的；\n• 检查主环和单体壳所有在SES 上说明的机械连接点；\n• 检查前环是否安装。检查SES 上说明的机械连接点（若有）。"},{"id":"T4.33.1","page":47,"text":"本规则中提及的单体壳的抗弯刚度（EI）都以具有相同结构的等效平板的关于其中性轴的抗弯刚度（EI）计算。计算过程中忽略平板的曲率和单体壳的具体横截面形状。[备注] 不依照T 4.31 计算的EI，可考虑按照单体壳实际几何形状计算。"},{"id":"T4.34.1","page":47,"text":"任何测试样品必须刻有完整的测试日期、样品名称。"},{"id":"T4.35.1","page":49,"text":"单向布铺层必须由编织布包围，单向布铺层不应是离芯材最近的铺层。"},{"id":"T4.37.1","page":49,"text":"除了必须证明单体壳有足够的强度，还必须证明单体壳的抗弯刚度等效于其替代的6根基准钢管。"},{"id":"T4.38.1","page":49,"text":"如果侧边防撞结构不是由管件制成，那板材必须包裹赛车长度方向上主环与前环之间、垂直方向上从单体壳底板下表面最低点到该点最小290 mm 之间的区域。（图2.11 ）图2.11单体壳侧边防撞区域"},{"id":"T4.44.1","page":51,"text":"单体壳或复合板与其他基本结构之间的每个连接点，在任何方向上必须至少能够承受30 kN 的载荷。"},{"id":"T4.45.1","page":52,"text":"对于单体壳肩带安装点，要求在两个肩带上分布30 kN 的力情况下，肩带的每个安装点必须能够承受最小15 kN 的载荷而不失效。"},{"id":"T4.38.3","page":50,"text":"单体壳在单体壳底板下表面最低点到该点往上345 mm 之间的垂直侧防撞区域的抗弯刚度（EI）须等效于两根基准钢管，同时水平底板的抗弯刚度（EI）须等效于一根基准钢管。"},{"id":"T4.38.4","page":50,"text":"单体壳底板下表面最低点到该点往上345 mm 之间的垂直侧防撞栏区域必须具有：\n• 相当于T 4.4.1 中至少两根钢管；\n• 在侧视图中前环和主环之间没有开口；\n• 能量吸收值须等效于两根基准钢管，且大于65 J；"},{"id":"T4.38.5","page":50,"text":"对于一个直径为25 mm 的区域来说，单体壳层压材料的周向剪切强度至少为7.5 kN）。\n这必须通过拉伸或者压缩直径为25 mm 的层压材料样件的强度测试来测量，并且将结果写入SES。"}],"M1.1.1":[{"id":"M1.1.1","page":83,"text":"这些替代结构车架规则旨在为车队提供一种对现有规则的替代方法。这些替代规则的目的在于为单体壳的替代结构提供一个更简单的替代方案，并为空间桁架车架和单体壳提供更大的自由设计空间。其目的并非改变允许的结构，而是提供了另一种满足规则的结构要求。\n[备注] 一些双重参考的替代车架，规则中使用通用国际单位。"},{"id":"M3.1.1","page":83,"text":"接下来的附加定义适用于所有规则文件。\n• 失效形式——拉伸，压缩，剪切和屈服极限载荷低于指定载荷。所有失效形式必须考虑每种载荷工况。\n• 方向——使用图3.1 的坐标系统和命名规则。\nM 4\n结构要求"},{"id":"M4.1.1","page":83,"text":"预加载荷：Fx = 6.0 kN、Fy = 5.0 kN、Fz =–9.0 kN"},{"id":"M4.2.1","page":84,"text":"预加载荷：Fx = 6.0 kN、Fy =–5.0 kN、Fz =–9.0 kN"},{"id":"M4.3.1","page":84,"text":"预加载荷：Fx = 0 kN、Fy = 7 kN、Fz = 0 kN，横向载荷方向是朝着车手的。"},{"id":"M4.4.1","page":84,"text":"预加载荷：Fx = 120 kN、Fy = 0 kN、Fz = 0 kN。"},{"id":"M5.1.1","page":86,"text":"合格的分析实例必须采用所有与结构要求认证过程中近似的假设条件和模型。分析实例应包含但不限于对机械结构、网格尺寸以及网格质量的要求。"}],"M2.1.1":[{"id":"M2.1.1","page":83,"text":"因为在这份替代规则设置中没有基准钢材设计，车队必须证明车架设计能够满足结构功能性要求。当车队使用替代车架规则时，SRCF 取代了SES，因此不需要提交SES。"}],"M6.1.1":[{"id":"M6.1.1","page":86,"text":"因为侵入物体的形式在规则中没有明确指出，这份规则拟限制能侵入座舱的物体大小。"},{"id":"M6.1.2","page":86,"text":"检测板定义为直径为254 mm 的圆盘，其厚度没有要求，但是在车检时厚度一般在2 mm左右。"},{"id":"M6.1.3","page":86,"text":"检测板不能侵入前隔板和主环之间的基本结构内。"}],"T4.5.1":[{"id":"T4.5.1","page":30,"text":"除主环和主环斜撑必须使用钢材以外，其他管件均可使用替代尺寸规格和材料。"},{"id":"T4.5.4","page":30,"text":"如果参赛车队选用替代管件或材料，则必须提交《结构等同性表格》（T 4.9 ）。参赛车队必须提交他们所选材料的计算结果，来证明所选材料与T 4.4 中的最小尺寸规格的钢材在弯曲、扭转、拉伸的有相同的屈服强度和极限强度，也有相同的抗弯刚度和吸能能力。（抗弯刚度被定义为EI，其中E= 弹性模量，I= 最脆弱轴处的惯性矩。）"},{"id":"T4.5.6","page":30,"text":"如果使用了弯管（或者是由不在一条直线上的多段管件组成），\na) 在管中心线测量的任何弯曲的最小半径，必须至少是管外径的三倍。\nb) 弯管必须是光滑的，连续的，没有卷曲或壁破裂的迹象。\nc) 如果在基本结构（主环前环除外）中使用，则必须使用额外的管件与其相连作为支承。并且满足以下要求：\n• 连接点必须是弯管上与其两端连线偏离最远的点。\n• 支撑管件必须与弯管有同样的直径和厚度，其另一端要必须连接在车架的节点上，且与弯管平面的角度不能超过30°。\n• 与上侧边防撞杆相连接的斜撑不需要满足与弯管平面夹角小于30° 的要求。\n• 如果使用多个管件组成的弯管，杆端需要斜接在一起形成连续的载荷传递路径，在限定的载荷传递路径里不能出现开口的杆端。"},{"id":"T4.6.7","page":32,"text":"测试样件在拉力测试中必须测试到失效为止。在SES 中必须提交所有样件的力与变形曲线进行审查。如果替换管测试样件的最小失效载荷在相应的基准管测试样件的95%以内，即认为通过物理测试要求。测试结果必须记录在SES 或SRCF。在比赛时测试样件必须能够提供给技术检查员。"},{"id":"T4.5.2","page":30,"text":"焊接过的钛制或镁制管材禁止在基本结构中使用，禁用范围包括基本结构管件、车架结构的连接件、其他部件的连接件。"},{"id":"T4.6.4","page":31,"text":"代表赛车基本结构连接方法的测试样件必须由车队自制，并且通过拉力测试以确保连接强度与质量。"},{"id":"T4.6.5","page":31,"text":"测试样件必须用两个长203mm，中心线相距38mm 的平行长管构造成“H”型。连接管必须垂直于平行管，离一管顶端和另一管末端均50mm"},{"id":"T4.6.6","page":31,"text":"测试样件必须满足以下要求：\n• 测试样件必须使用和构造底盘时相同的低碳钢或合金钢。\n• 在赛车设计中每使用一种替换管件，都要进行对替换管和基准管件进行测试和对比。\n• 同等材料等效认可原则：如果替代管件是同一种材料，那么只需对同一种尺寸进行测试。此原则可以推广到其他本规则允许的替换件测试及证明中。\n图2.5\n测试样管示意图\n• 每个接合处的两个样品都要制作并测试，每个基准管两个样品，每个替换管两个样品, 即测试时最少测试四个。\n• 最小壁厚管必须是平行管之间的短垂直管。\n• 为了安装至拉力试验机，可以在测试样件的端部修改或添加材料。所有测试样件安装端的修改必须一致。\n• 所有测试样件和真实赛车车架上的所有焊后热处理（如退火）必须一致。不允许改变焊缝形状（不能研磨）。\n表2.4\n测试样件要求\n基准连接处\n替换管连接处\n英制(inch)\n公制(mm)\n英制(inch)\n公制(mm)\n1.0*0.095 ~ 1.0*0.049\n25.4*2.4 ~ 25.4*1.2\n1.0*0.095 ~\n1.375*0.035\n25.4*2.4 ~ 34.9*0.9\n1.0*0.063 ~ 1.0*0.049\n25.4*1.6 ~ 25.4*1.2\n1.0*0.063 ~\n1.375*0.035\n25.4*1.6 ~ 34.9*0.9\n1.0*0.049 ~ 1.0*0.049\n25.4*1.2 ~ 25.4*1.2\n1.0*0.049 ~\n1.375*0.035\n25.4*1.2 ~ 34.9*0.9\n1.0*0.049 ~ 1.0*0.049\n25.4*1.2 ~ 25.4*1.2\n1.375*0.035 ~\n1.375*0.035\n34.9*0.9 ~ 34.9*0.9"},{"id":"T4.6.1","page":31,"text":"最小壁厚要求：\n表2.2\n替代钢管最小壁厚要求\n部件或用途\n(材料) 最小壁厚\n前环、主环、肩带安装杆钢管2.0mm (0.079Inch)防滚架斜撑、主环斜撑支撑、前隔板和侧边防撞结构、前隔板支撑钢管、安全带固定杆（不包括上述部分）、高压蓄电池保护、高压驱动系统保护钢管1.2mm (0.047Inch)"},{"id":"T4.6.2","page":31,"text":"符合物理测试要求的车队的最小壁厚要求：\n表2.3\n替代钢管最小壁厚要求（符合物理测试要求的车队）部件或用途(材料) 最小壁厚前环、主环、肩带安装杆钢管1.6mm (0.065Inch)防滚架斜撑、主环斜撑支撑、前隔板和侧边防撞结构、前隔板支撑钢管、安全带固定杆（不包括上述部分）、高压蓄电池保护、高压驱动系统保护钢管0.9mm (0.035Inch)"},{"id":"T4.6.3","page":31,"text":"替代管件必须满足以下要求：\n• 所有的钢材必须同等处理——不允许合金钢管件的壁厚，如SAE4130，比所用的低碳钢的壁厚更薄。\n• 当采用了比T 4.4.1 中指定规格壁厚更薄的钢管，为了保证EI 相同，外径必须增加。\n• 为了保持相同的屈服强度和极限抗拉强度，替代管件必须保持与T 4.4.1 中规定的规格有相同的横截面面积。\n• 采用替代车架规则的队伍必须符合T 4.6 。"}],"T4.7.1":[{"id":"T4.7.1","page":32,"text":"铝制管件只能在T 4.5 的允许范围内使用。"},{"id":"T4.7.2","page":32,"text":"如果使用了铝制管件，SES 中必须包括材料类型文件，（购买发票、运输文件或赞助证明）和材料性能。"},{"id":"T4.8.1","page":33,"text":"如果使用复合材料或其他材料，车队必须提供材料类型文件。例如：购买发票，运输单据或者捐献信以及材料的特性。复合材料的层布技术细节和使用过的结构材料（材料类型、重量、树脂类型、层数、核心材料、表面材料（金属）、胶膜类型）的说明文件必须提交。车队必须提交相关计算过程，以证明所用的复合材料结构与符合T 4.4.1最低要求的钢管构成的类似结构等同。等同计算结果中必须包括能源耗散量和在弯曲、扭转和拉伸时的屈服强度和极限强度。提交完成的《结构等同性表格》，见T 4.9 。"},{"id":"T4.9.1","page":34,"text":"所有的等同性计算必须证明车队所使用的材料与SAE/AISI 1010 中钢材的特性等同。"}]};
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const groups=['全部','单体壳','替代车架','物理试验'];
+const plates=[];
+function plate(group,rule,suffix,title,refs,a,b,limit,reading,note,trap,related){
+ const [metric,min,max,unit='mm',strict=false]=reading;
+ plates.push({group:groups[group],rule,id:rule+suffix,rules:related?[rule,related]:[rule],
+  title,refs,a,b,limit,metric,min,max,unit,strict,note,trap});
+}
+
+plate(1,'T4.31.1','','侧防撞板覆盖高度','T4.38.1 · PDF 49',
+ '底板下表面最低点','连续覆盖上缘','高度 ≥290 mm',['覆盖高度',290,null],
+ '沿前环至主环逐段检查，以覆盖最矮处为准。345 mm 是另行评估强度和刚度的高度。','从座舱内地板起量，漏掉底板厚度。');
+plate(1,'T4.31.1','b','侧壁强度与刚度评估带','T4.38.3–4 · PDF 50',
+ '底板下表面最低点','上方 345 mm 评估线','侧壁 EI 等效 2 根基准管',['评估带高度',345,345],
+ '前环与主环间侧视不得有开口。按同结构等效平板绕中性轴计算 EI，以 SAE/AISI 1010 钢为基准。输入仅核对评估带高度。','只截取 290 mm 覆盖带，遗漏上方 55 mm。');
+plate(1,'T4.31.1','c','底板夹层 EI 与侧壁吸能','T4.38.3–4 · PDF 50',
+ '水平底板','垂直侧壁','底板 EI 等效 1 根基准管，侧壁吸能 >65 J',['侧壁吸能',65,null,'J',true],
+ '底板和侧壁分别核算。345 mm 高的垂直侧防撞区还须满足两根基准管的吸能等效要求，单项读数只检查 65 J 下限。','把底板吸能计入侧壁，或将刚好 65 J 判为通过。');
+plate(2,'M6.1.1','','座舱侵入检测圆盘','M6.1.2–3 · PDF 86',
+ '圆盘左缘','过圆心的对侧边缘','Φ254 mm，基本结构禁入',['检测盘直径',254,254],
+ '检查前隔板与主环之间的基本结构，圆盘不得侵入。约 2 mm 是常见板厚，规则未限定厚度。这里只核对检测盘直径。','圆盘越过基本结构边界，即使直径正确也不合格。');
+plate(3,'M1.1.1','','结构等效三点弯试验','T4.33–34 · PDF 47–49',
+ '左支座中心','右支座中心','跨距 L，压头对准跨中',['支承跨距',null,null],
+ '记录支承跨距和载荷–挠度曲线，核对试样铺层及芯材。图示为试验原理，跨距只作记录。M1 介绍替代路径，夹层试验另查 T4.34。','用样板总长代替两支座的中心距。','T4.7.1');
+plate(3,'M1.1.1','b','夹层周向剪切测试','T4.38.5 · PDF 50',
+ '压头左缘','压头右缘','Φ25 mm 区域，剪切力 ≥7.5 kN',['周向剪切力',7.5,null,'kN'],
+ '图示为压缩法。对直径 25 mm 的层压材料区域做拉伸或压缩试验，记录周向剪切失效载荷并写入 SES。判据来自 T4.38.5。','以支承孔径代替压头直径，改变受剪周长。','T4.31.1');
+plate(2,'M2.1.1','','替代车架适用范围决策','M1–M4 · PDF 83–84',
+ '确认车架规则路径','核对提交文件','采用 M 章时以 SRCF 取代 SES',['路径与文件待确认项',0,0,'项'],
+ '空间桁架和单体壳均可考虑 M 章。采用后须证明结构功能，逐项核对前隔板、主环、侧防撞等载荷工况。自查填尚未确认的项目数。','仅因采用单体壳就跳过路径确认，直接套用 SES。','M1.1.1');
+plate(3,'T4.5.1','','替代管材 H 形拉拔试样','T4.6.4–7 · PDF 31–32',
+ '上长管轴线','下长管轴线','中心距 38 mm，长管各 203 mm，端距各 50 mm',['长管中心距',38,38],
+ '两长管错位平行，最薄壁管垂直连接，连接管轴线至两相反端各 50 mm。按实车工艺制作，基准与替代各至少两件，拉至失效并记录曲线。','量两管内侧净距，漏掉两段半径。');
+
+function drawPlate(p){
+ const ns='http://www.w3.org/2000/svg';
+ function node(tag,attrs,parent){
+  const el=document.createElementNS(ns,tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+  if(parent)parent.append(el);
+  return el;
+ }
+ const svg=node('svg',{viewBox:'0 0 900 400',role:'img','stroke-linecap':'round',
+  'aria-label':p.title+'，'+p.a+' 至 '+p.b+'，'+p.limit});
+ const steel='var(--steel)',green='var(--good)',wash='var(--wash)';
+ const red='var(--accent-text)',mist='var(--mist)',paper='var(--card)';
+ const path=(d,stroke=steel,width=3,fill='none',dash='none',parent=svg)=>
+  node('path',{d,stroke,fill,'stroke-width':width,'stroke-dasharray':dash,'stroke-linejoin':'round'},parent);
+ const line=(points,...style)=>path('M'+points.join('L'),...style);
+ const guide=d=>path(d,'var(--sub)',2,'none','9 6');
+ const box=(x,y,width,height,fill=mist,stroke=steel)=>node('rect',{x,y,width,height,fill,stroke,'stroke-width':3},svg);
+ const band=(x,y,w,h)=>box(x,y,w,h,wash,green);
+ const ring=(cx,cy,r,fill=paper,stroke=steel,width=3)=>node('circle',{cx,cy,r,fill,stroke,'stroke-width':width},svg);
+ function tube(d,w=18){
+  path(d,steel,w);
+  path(d,mist,w-4);
+ }
+ function label(x,y,str,anchor='middle',cls=''){
+  node('text',{x,y,'text-anchor':anchor,class:cls},svg).textContent=str;
+ }
+ function arrow(x,y,angle,color){
+  node('path',{d:'M0 0L-12 -5V5Z',transform:'translate('+x+' '+y+') rotate('+angle+')',fill:color},svg);
+ }
+ function measure(a,b,color=red){
+  const angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+  line([a,b],color);
+  if(Math.hypot(a[0]-b[0],a[1]-b[1])>48){
+   arrow(...a,angle+180,color);
+   arrow(...b,angle,color);
+  }
+ }
+ // 直线尺寸可投影到引出线上。角度和独立检查点由各图单独画尺寸。
+ function mark(a,b,wrong,projection){
+  if(projection){
+   line([a,projection[0]],red,1.8);
+   line([b,projection[1]],red,1.8);
+   measure(...projection);
+  }else if(projection!==null)measure(a,b);
+  const fault=node('g',{class:'fault'},svg);
+  line(wrong,red,5,'none','12 7',fault);
+  const [x,y]=wrong.at(-1);
+  const cross='M'+(x-11)+' '+(y-11)+'l22 22m0 -22l-22 22';
+  path(cross,paper,10,'none','none',fault);
+  path(cross,red,5,'none','none',fault);
+  for(const [cx,cy] of [a,b])node('circle',{cx,cy,r:8,class:'datum'},svg);
+ }
+ // 上栏标明两处基准，下栏保留给独立判据。
+ function captions(left,right,limit){
+  label(28,40,left,'start');
+  label(872,40,right,'end');
+  band(24,337,852,52);
+  label(450,373,limit,'middle','limit');
+ }
+ function sandwich(x,y,w,h){
+  box(x,y,w,h);
+  band(x,y+8,w,h-16);
+  for(let i=x+2;i+24<x+w;i+=24)path('M'+i+' '+(y+h-8)+'l12 '+(16-h)+' 12 '+(h-16),green,1.5);
+ }
+ captions('A  '+p.a,'B  '+p.b,p.limit);
+ switch(p.id){
+ case 'T4.31.1':
+ case 'T4.31.1b': {
+  const coverage=p.id==='T4.31.1',top=coverage?127:94;
+  band(235,top,480,301-top);
+  tube('M235 292V153Q235 72 307 72M715 292V71');
+  sandwich(226,273,498,28);
+  guide('M185 94H787M185 127H787');
+  label(473,194,coverage?'两环间连续包覆':'侧壁 EI ≡ 2 根基准管');
+  label(283,249,'前环');label(662,249,'主环');
+  label(89,197,coverage?'≥290 mm':'345 mm');
+  mark([235,301],[235,top],coverage?[[193,273],[193,127]]:[[193,301],[193,127]],[[158,301],[158,top]]);
+  break;
+ }
+ case 'T4.31.1c':
+  box(156,78,48,193);band(166,78,28,193);
+  sandwich(156,271,586,46);
+  path('M204 146H303M450 294V232',steel);
+  label(321,155,'侧壁吸能 ≡ 2 根基准管','start');
+  label(450,216,'底板 EI ≡ 1 根基准管');
+  mark([450,294],[180,146],[[180,146],[180,294],[337,294]],null);
+  break;
+ case 'M6.1.1':
+  ring(300,193,118,wash,green);
+  guide('M300 68V319');
+  tube('M435 306V83H772V306ZM435 306L772 83');
+  label(506,135,'前隔板');label(706,278,'主环');
+  label(300,155,'Φ254');
+  mark([182,193],[418,193],[[418,193],[519,193]]);
+  node('circle',{cx:401,cy:193,r:118,class:'fault',fill:'none',stroke:red,'stroke-width':4,'stroke-dasharray':'12 7'},svg);
+  break;
+ case 'M1.1.1':
+  sandwich(95,159,710,42);
+  for(const x of [205,695]){
+   ring(x,220,19,mist);
+   box(x-44,239,88,12);
+  }
+  path('M422 104V131A28 28 0 0 0 478 131V104Z',steel,3,mist);
+  path('M450 67V98',green,5);arrow(450,100,90,green);
+  label(577,111,'跨中压头');
+  guide('M95 201V316M805 201V316');
+  mark([205,220],[695,220],[[95,314],[805,314]],[[205,278],[695,278]]);
+  break;
+ case 'M1.1.1b':
+  box(380,94,140,93);
+  path('M450 65V133',green,6);arrow(450,140,90,green);
+  label(270,140,'Φ25 mm');
+  sandwich(120,187,660,52);
+  box(135,239,218,58);box(547,239,218,58);
+  guide('M380 187V260M520 187V260');
+  label(682,144,'周向剪切');
+  path('M610 151L520 207',steel,2);
+  mark([380,187],[520,187],[[353,281],[547,281]]);
+  break;
+ case 'M2.1.1':
+  band(50,125,210,84);label(155,177,'采用 M 章？');
+  box(369,77,240,97);label(489,115,'前隔板 · 主环');label(489,153,'侧防撞等工况');
+  band(710,83,148,85);label(784,135,'SRCF');
+  box(369,232,240,74);label(489,278,'按 T 章核对');
+  path('M260 144H365M609 125H706M260 190H310V269H365',green,4);
+  for(const [x,y] of [[365,144],[706,125],[365,269]])arrow(x,y,0,green);
+  label(309,118,'是');label(268,259,'否');
+  label(783,275,'SES');
+  mark([260,144],[710,125],[[657,125],[657,266],[733,266]],null);
+  break;
+ case 'T4.5.1':
+  box(507,161,36,76);
+  for(const [x,y] of [[219,161],[425,237]]){
+   box(x,y-23,406,46);
+   guide('M'+x+' '+y+'h406');
+  }
+  guide('M525 80V313M625 80V138M425 260V313');
+  measure([525,109],[625,109],green);measure([425,288],[525,288],green);
+  label(575,94,'50');label(475,324,'50');
+  label(330,111,'203 mm');label(710,303,'203 mm');
+  label(86,209,'38 mm');
+  mark([458,161],[458,237],[[590,184],[590,214]],[[161,161],[161,237]]);
+  break;
+ }
+ return svg;
+}
+
+initLabTheme();
+const byId=id=>document.getElementById(id);
+const search=byId('search'),indexList=byId('index'),jump=byId('jump'),field=byId('value');
+const readings=new Map();
+let selected=plates[0],matches=plates,category=groups[0],wrong=false;
+let rawOpen = false;
+
+function pdfHref(page){
+ const rootLink=document.querySelector('header a');
+ const isRoot=rootLink && rootLink.getAttribute('href') !== 'index.html';
+ return (isRoot?'原始依据/2026赛事规则_答题版.pdf':'2026赛事规则_答题版.pdf')+'#page='+page;
+}
+
+const hlRe=/(必须|不得|禁止|不可|严禁)|(?:[≥≤<>±]|\d+(?:\.\d+)?(?:\s*[–~-]\s*\d+(?:\.\d+)?)?)\s*(?:ms|mL|L|cm|mm²|mm⁴|mm|cm²|m\/s²|m\/s|km\/h|kN|kW|kΩ|Ω\/V|VDC|VAC|MJ|kg|cc|dB\(C\)|Hz|%|°|s|min|bar|GPa|MPa|N|A|V|J|G|g)(?![A-Za-z])/g;
+function appendHighlighted(parent,str){
+ let start=0;
+ for(const match of str.matchAll(hlRe)){
+  const mark=document.createElement('mark');
+  mark.className=match[1]?'hl-must':'hl-num';
+  mark.textContent=match[0];
+  parent.append(document.createTextNode(str.slice(start,match.index)),mark);
+  start=match.index+match[0].length;
+ }
+ parent.append(document.createTextNode(str.slice(start)));
+}
+
+function renderRaw(p){
+ const items=p.rules.flatMap(rule=>typeof sesAtlasRawClauses==='undefined'?[]:sesAtlasRawClauses[rule]||[]);
+ const box=byId('raw-box');
+ function add(parent,tag,className,text){
+  const el=document.createElement(tag);
+  if(className)el.className=className;
+  if(text!==undefined)el.textContent=text;
+  parent.append(el);
+  return el;
+ }
+ box.replaceChildren();
+ const head=add(box,'div','raw-head');
+ add(head,'span','',p.rules.join(' / ')+' · 2026 赛事规则（答题版）原文摘录');
+ add(head,'span','',items.length+' 条摘录');
+ if(!items.length)add(box,'div','raw-text','暂无原文摘录，请查阅赛事规则答题版。');
+ for(const item of items){
+  const clause=add(box,'div','raw-clause');
+  const meta=add(clause,'div','raw-meta');
+  add(meta,'b','',item.id);
+  const link=add(meta,'a','','PDF 第 '+item.page+' 页 ↗');
+  link.href=pdfHref(item.page);
+  link.target='_blank';
+  link.rel='noopener';
+  appendHighlighted(add(clause,'div','raw-text'),item.text);
+ }
+}
+
+function checkReading(p,value){
+ if(value===undefined)return {value:null,status:'未测',margin:null};
+ if(!Number.isFinite(value)||value<0||(p.metric==='支承跨距'&&value===0)||
+    (p.unit==='项'&&!Number.isSafeInteger(value))){
+  return {value:null,status:'输入无效',margin:null};
+ }
+ if(p.min===null&&p.max===null)return {value,status:'已记录',margin:null};
+ const delta=Math.min(p.min===null?Infinity:value-p.min,p.max===null?Infinity:p.max-value);
+ const pass=p.strict?delta>0:delta>=0;
+ return {value,status:pass?'通过':'红线',margin:Number(delta.toPrecision(12))};
+}
+
+function showReading(){
+ const result=byId('result');
+ const {status,margin}=checkReading(selected,readings.get(selected.id));
+ result.className=status==='通过'?'ok':status==='未测'||status==='已记录'?'':'fail';
+ result.textContent=status;
+ if(margin!==null){
+  result.textContent+=' · 余量 '+(margin>0?'+':'')+margin+' '+selected.unit;
+ }
+}
+
+function showMode(){
+ byId('mode').setAttribute('aria-pressed',String(wrong));
+ byId('mode').textContent=wrong?'❌ 常见错误量法':'✅ 正确双基准点';
+ byId('drawing').classList.toggle('wrong',wrong);
+ byId('warning').hidden=!wrong;
+}
+
+function cardRoute(rule){return '#exam/'+(rule.startsWith('M')?'M':'TS')+'/'+rule}
+function selectPlate(p){
+ const cl=byId('card-link'),base=document.querySelector('header a')?.getAttribute('href')||'index.html';
+ if(cl)cl.href=base+cardRoute(p.rule);
+ const related=byId('related');
+ related.hidden=p.rules.length===1;
+ if(!related.hidden){
+  related.href=base+cardRoute(p.rules[1]);
+  related.textContent=p.rules[1]+' ↗';
+ }
+ selected=p;
+ jump.value=p.id;
+ for(const button of indexList.children){
+  if(button.dataset.id===p.id){
+   button.setAttribute('aria-current','true');
+   const item=button.getBoundingClientRect(),list=indexList.getBoundingClientRect();
+   if(item.bottom>list.bottom)indexList.scrollTop+=item.bottom-list.bottom;
+   if(item.top<list.top)indexList.scrollTop-=list.top-item.top;
+  }else button.removeAttribute('aria-current');
+ }
+ byId('code').textContent=p.id+'  /  '+p.group;
+ byId('title').textContent=p.title;
+ byId('drawing').replaceChildren(drawPlate(p));
+ byId('method').textContent='A '+p.a+' → B '+p.b+' · '+p.limit;
+ byId('warning').textContent='误量示例 · '+p.trap;
+ byId('note').textContent=p.note;
+ byId('metric').textContent=p.metric;
+ byId('unit').textContent=p.unit;
+ byId('refs').textContent=(matches.indexOf(p)+1)+' / '+matches.length+'　'+p.refs;
+ const reading=readings.get(p.id);
+ field.value=Number.isFinite(reading)?reading:'';
+ showReading();
+ if(rawOpen)renderRaw(p);
+}
+
+function searchText(text){
+ return text.toLowerCase().replace(/[～~–—−]/g,'-').replace(/\s+/g,'');
+}
+function filterPlates(){
+ const words=search.value.trim().split(/\s+/).map(searchText);
+ matches=plates.filter(p=>{
+  if(category!==groups[0]&&category!==p.group)return false;
+  const text=searchText(Object.values(p).join('|'));
+  return words.every(word=>text.includes(word));
+ });
+ byId('count').textContent=matches.length+' / '+plates.length+' 图 · '+new Set(matches.flatMap(p=>p.rules)).size+' 组规则';
+ for(const button of byId('filters').children)button.setAttribute('aria-pressed',String(button.textContent===category));
+ byId('empty').hidden=!!matches.length;
+ byId('sheet').parentElement.hidden=!matches.length;
+ indexList.replaceChildren();
+ jump.replaceChildren();
+ for(const p of matches){
+  const button=document.createElement('button'),code=document.createElement('b');
+  button.dataset.id=p.id;
+  button.dataset.rule=p.rule;
+  code.textContent=p.id;
+  button.append(code,document.createTextNode(p.title));
+  button.onclick=()=>selectPlate(p);
+  indexList.append(button);
+  const option=document.createElement('option');
+  option.value=p.id;
+  option.textContent=p.id+' · '+p.title;
+  jump.append(option);
+ }
+ if(matches.length)selectPlate(matches.includes(selected)?selected:matches[0]);
+}
+
+for(const name of groups){
+ const button=document.createElement('button');
+ button.textContent=name;
+ button.onclick=()=>{category=name;filterPlates()};
+ byId('filters').append(button);
+}
+search.oninput=filterPlates;
+jump.onchange=()=>selectPlate(matches[jump.selectedIndex]);
+for(const [id,step] of [['prev',-1],['next',1]]){
+ byId(id).onclick=()=>selectPlate(matches[(matches.indexOf(selected)+step+matches.length)%matches.length]);
+}
+byId('mode').onclick=()=>{wrong=!wrong;showMode()};
+byId('raw-toggle').onclick=()=>{
+ rawOpen=!rawOpen;
+ const btn=byId('raw-toggle'),box=byId('raw-box');
+ btn.setAttribute('aria-expanded',String(rawOpen));
+ btn.textContent=rawOpen?'收起规则原文':'查看规则原文';
+ box.hidden=!rawOpen;
+ if(rawOpen)renderRaw(selected);
+};
+field.oninput=()=>{
+ if(!field.value&&!field.validity.badInput)readings.delete(selected.id);
+ else readings.set(selected.id,field.valueAsNumber);
+ showReading();
+};
+byId('download').onclick=()=>{
+ const items=plates.map(p=>({
+  id:p.id,rule:p.rule,rules:p.rules,title:p.title,metric:p.metric,unit:p.unit,limit:p.limit,
+  ...checkReading(p,readings.get(p.id))
+ }));
+ const audit={total:items.length,rules:new Set(items.flatMap(p=>p.rules)).size,items};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(audit,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='SES-RULES-AUDIT.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+showMode();
+filterPlates();
+
+</script></body></html>

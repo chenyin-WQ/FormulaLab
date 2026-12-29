@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v110
+# 方程式工坊 · Formula Lab v111
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v111 · 《替代车架与单体壳夹层等效 · SES 交互图谱》（`ses-atlas.html`，69 套件里程碑）
+
+- **8 图版双基准交互图谱**：新增独立离线 [ses-atlas.html](./site/ses-atlas.html)（`frontend/ses-atlas/{ses-atlas.html,data.js,render.js,ui.js}`，**`0 B` 主包增量**），覆盖 `T4.31.1` `≥290 mm` 覆盖高度、`345 mm` 刚度评估带、底板 `>65 J` 吸能、`M6.1.1` `Φ254 mm` 侵入圆盘、三点弯与 `≥7.5 kN` 周向剪切、`M2.1.1` 替代车架决策流、`T4.5.1` `H` 形拉拔试样，支持正误量法切换、实测判定、6 组规则原文高亮与 `SES-RULES-AUDIT.json` 导出；挂接 [labs.html](./site/labs.html)（**54 入口**）。
+- **回归验收**：新增 [ses_atlas111.py](./qa/ses_atlas111.py) 并入 `qa/run_all.py`，全量 **69/69 套件并发全绿**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v110 · 《车辆动力学 · 5 幕暗场 CAD 影院》（`vd-anim.html`，68 套件里程碑）
 

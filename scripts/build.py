@@ -582,6 +582,16 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "vd-anim.html").write_text(vd_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    ses_atlas = ROOT / "frontend/ses-atlas"
+    ses_tpl = (ses_atlas / "ses-atlas.html").read_text("utf-8-sig")
+    ses_keys = ["T4.31.1", "M1.1.1", "M2.1.1", "M6.1.1", "T4.5.1", "T4.7.1"]
+    ses_raw = {k: exam_raw[k] for k in ses_keys}
+    ses_raw_js = "const sesAtlasRawClauses=" + json.dumps(ses_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    ses_logic = ses_raw_js + read_js(ses_atlas, [shared_js, "data.js", "render.js", "ui.js"])
+    ses_ready = ses_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", ses_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "ses-atlas.html").write_text(ses_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

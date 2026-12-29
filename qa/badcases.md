@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v111 · 《替代车架与单体壳夹层等效 · SES 交互图谱》（`ses-atlas.html`）（2026-12-30）
+
+- 新增独立离线 `ses-atlas.html`（`frontend/ses-atlas/{ses-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），8 幅双基准 SVG 图版覆盖单体壳/替代车架/夹层物理试验核心规则，含正误量法叠层、6 组原文高亮与 `SES-RULES-AUDIT.json` 导出；`labs.html` 增至 **54 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（`T4.31.1` 暖纸、`M6.1.1` 夜墨、`390px` 移动端）目检清晰零重叠零溢出；主离线包保持 **`4,491,427` B**。
+
 ## v110 · 《车辆动力学 · 5 幕暗场 CAD 影院》（`vd-anim.html`）（2026-12-30）
 
 - 新增独立离线 `vd-anim.html`（`frontend/vd-anim/{vd-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕车辆动力学核心定律交互演示（摩擦圆 / 载荷转移 / 侧倾中心 / 阿克曼 / 制动分配 I 曲线），内嵌移动端 `#stage/#model/#view` 高度防回流锁；`labs.html` 增至 **53 入口**（同步更新 `qa/labs88.py` 第 93/121 行与共享词检索断言）。
