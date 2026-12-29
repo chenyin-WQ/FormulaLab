@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v119
+# 方程式工坊 · Formula Lab v120
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v120 · 《整车热管理 · 5 幕暗场 CAD 影院》（`thermal-anim.html`，78 套件里程碑）
+
+- **5 幕整车热管理影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [thermal-anim.html](./site/thermal-anim.html)（`frontend/thermal-anim/{thermal-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `H01` 水箱风道与压差（`>105 °C` 沸腾预警）、`H02` 制动盘瞬态温升与热衰退（`>650 °C`）、`H03` 电池包 22 km 焦耳热与 `60 °C` 热切断红线、`H04` 轮胎工作温度窗与三点胎温诊断、`H05` `1.1 bar` 加压水箱盖沸点提升曲线；挂接 [labs.html](./site/labs.html)（**63 入口**）。
+- **回归验收**：新增 [thermal_anim120.py](./qa/thermal_anim120.py) 并入 `qa/run_all.py`，全量 **78/78 套件并发全绿（wall `154.7s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v119 · 《FSAE 核心工程公式与 15 秒速算手册》（`formula-sheet.html`，77 套件里程碑）
 

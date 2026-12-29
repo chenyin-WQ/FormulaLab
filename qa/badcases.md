@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v120 · 《整车热管理 · 5 幕暗场 CAD 影院》（`thermal-anim.html`）（2026-12-30）
+
+- 新增独立离线 `thermal-anim.html`（`frontend/thermal-anim/{thermal-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕水箱风道压差/制动盘热衰退/电池 22 km 温升/三点胎温诊断/1.1 bar 加压水箱盖交互演示（含移动端防回流锁，最低对比度 `6.90:1`）；`labs.html` 增至 **63 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`H01`–`H05` 1440px 与 `390px` 移动端）目检极佳、零重叠零溢出；全量 `py qa/run_all.py` **78/78 PASS（wall `154.7s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v119 · 《FSAE 核心工程公式与 15 秒速算手册》（`formula-sheet.html`）（2026-12-30）
 
 - 新增独立离线 `formula-sheet.html`（`frontend/formula-sheet/{formula-sheet.html,data.js,ui.js}`，`0 B` 主包增量），涵盖 5 大工程领域 × 20 条核心公式、实时单位安全速算器、搜索筛选、A4 打印与 `FSAE-FORMULAS-2026.json` 导出；`labs.html` 增至 **62 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

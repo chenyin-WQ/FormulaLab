@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>整车热管理五幕 · 方程式工坊</title>
+<style>
+:root{color-scheme:dark;--night:#060b14;--panel:#0a1424;--line:#283b54;--steel:#cbd5e1;--muted:#a7bad1;--gold:#facc15;--cyan:#67e8f9;--red:#ff929e}
+*{box-sizing:border-box}
+#steps span{font-family:Consolas,monospace;margin-right:.35em}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#f1f5f9;background:var(--night);font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;border:none;padding:0;background:none}
+button:disabled{cursor:default;color:#97a9c1}
+button:enabled:hover,a:hover{color:white;text-shadow:0 0 12px #38bdf8}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+header,header nav,#steps,#quick,#transport,#segments,.drawerTitle{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+header{justify-content:space-between;gap:6px 20px;padding:11px 3.6%;color:var(--steel);font-size:13px;border-bottom:1px solid var(--line)}
+header>a{font-weight:bold;color:white}
+header nav{gap:6px clamp(12px,2.4vw,40px)}
+#steps{background:var(--panel);border-bottom:1px solid var(--line);gap:0 clamp(16px,3.4vw,62px);padding:0 8px;color:var(--muted)}
+#steps button{position:relative;min-height:52px;font-size:clamp(12px,1.12vw,16px);font-weight:600}
+#steps [aria-current]::after{content:"";position:absolute;bottom:0;left:30%;right:30%;height:3px;background:var(--gold);box-shadow:0 0 12px #facc1580}
+#steps .done,#segments .done{color:var(--cyan)}
+#steps [aria-current],#segments [aria-current]{color:var(--gold)}
+main{flex:auto;display:flex;flex-direction:column;min-width:0}
+#stage{flex:auto;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(214px,24vw,378px);min-height:clamp(400px,53vh,680px);padding:0 4%;overflow:hidden;background:radial-gradient(ellipse at 47% 46%,#0e1d33 12%,#060b14 86%)}
+#lights,#floor{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#lights{display:flex;justify-content:space-around}
+#lights i{width:40%;margin:0 -4%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(#cfeaff14,transparent 93%)}
+#floor{top:48%;perspective:300px;overflow:hidden;mask-image:linear-gradient(transparent,#000 60%,#0005)}
+#floor::before{content:"";position:absolute;inset:0 -75% -350%;transform-origin:50% 0;transform:rotateX(69deg);background-image:linear-gradient(#6aaee13b 1px,transparent 1px),linear-gradient(90deg,#6aaee13b 1px,transparent 1px);background-size:52px 52px}
+#model{display:flex;flex-direction:column;min-width:0;min-height:0;padding-top:18px}
+#headline{pointer-events:none;text-shadow:0 2px 6px #060b14}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,min(2.65vw,4.2vh),52px);line-height:1.24;letter-spacing:.01em}
+#subtitle{font-size:clamp(16px,min(1.8vw,3vh),34px);font-weight:700;color:var(--accent)}
+#view{display:block;width:100%;height:0;min-height:238px;flex:1}
+#detail{align-self:center;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;text-align:center;padding:18px 0}
+#inset{display:block;width:85%;max-width:265px;aspect-ratio:1;height:auto}
+#data{min-width:0;overflow-wrap:anywhere}
+#code,#brand,#counter,output,#metric{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+#code{font-size:13px;letter-spacing:.1em;color:var(--steel)}
+#metric{font-size:clamp(24px,2.35vw,40px);font-weight:bold;color:var(--gold);overflow-wrap:anywhere;line-height:1.25;margin:.16em 0}
+#result{color:var(--cyan);font-weight:bold;font-size:clamp(14px,1.18vw,20px)}
+#stage.fault :is(#subtitle,#result,#metric){color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) #stage.fault #result{animation:warning .65s ease-out 2}
+ html:not([data-motion="reduced"]) #stage.fault .alarm{animation:blink .85s ease-in-out 3}
+ @keyframes blink{50%{opacity:.42}}
+ @keyframes warning{50%{color:#fff1f2;text-shadow:0 0 12px #ef4444}}
+}
+#note{color:var(--steel);margin:.45em auto 0;max-width:24em;font-size:13px}
+#panel{padding:13px 4%;background:var(--panel);border-top:1px solid var(--line)}
+#quick{gap:6px 10px;margin-bottom:10px}
+#quick button{border:1px solid #48627e;border-radius:6px;padding:5px 13px;color:var(--steel);font-size:13px}
+#quick [aria-pressed=true]{background:#facc1512;border-color:var(--gold);color:var(--gold)}
+#adjust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 4vw}
+#adjust label{display:grid;grid-template-columns:7.6em minmax(58px,1fr) 6.8em;align-items:center;gap:10px;flex:1 1 320px;max-width:490px;min-width:0;width:100%}
+input{width:100%;min-width:0;margin:0;height:34px;accent-color:var(--gold);cursor:ew-resize}
+output{color:var(--gold);font-weight:bold;text-align:right}
+#console{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr minmax(455px,48%) 1fr;align-items:center;padding:9px 3.6% 14px;color:var(--steel)}
+#brand{color:var(--muted);font-size:12px;letter-spacing:.18em}
+#brand i{color:var(--cyan);font-style:normal}
+#counter{text-align:right;color:var(--muted);letter-spacing:.08em}
+#counter b{color:white;font-size:20px}
+#segments{gap:6px;color:#91a8c1}
+#segments button{flex:1;position:relative;height:26px}
+#segments button::after{content:"";position:absolute;inset:11px 0;background:currentColor;border-radius:8px}
+#segments [aria-current]::after{box-shadow:0 0 10px #facc1570}
+#transport{gap:clamp(12px,2.1vw,35px);font-size:13px}
+#transport button{min-height:36px}
+#play{background:var(--gold);color:#111827;min-width:80px;border-radius:22px;font-weight:bold}
+#play:hover{color:#060b14;background:#fde047;text-shadow:none}
+#rules{margin:0 0 0 auto;padding:0;width:min(490px,100%);max-width:100%;height:100%;max-height:100%;color:#e2e8f0;background:var(--panel);border:1px solid var(--line);overscroll-behavior:contain}
+#rules::backdrop{background:#020617ab}
+.drawerTitle{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:16px 20px;justify-content:space-between;gap:8px}
+h2{font-size:16px}
+#closeRules{padding:5px;color:var(--cyan)}
+#clauses,#rules footer{padding:0 22px 22px}
+#clauses h3{color:var(--cyan);font:600 15px Consolas,monospace;margin:22px 0 8px}
+#clauses p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+#rules footer{font-size:13px;color:var(--muted)}
+svg text{font-family:"Microsoft YaHei",system-ui,sans-serif;font-weight:600;paint-order:stroke;stroke:#081425;stroke-width:4px;stroke-linejoin:round}
+svg .num{font-family:Consolas,monospace;font-weight:bold;font-variant-numeric:tabular-nums}
+#steps button,#quick button,#transport button{touch-action:manipulation}
+#inset{min-width:0}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) .stream{animation:flow var(--flow) linear infinite}
+ @keyframes flow{to{stroke-dashoffset:-40}}
+}
+#adjust output{white-space:nowrap}
+@media(max-width:360px){
+ #adjust label{font-size:12px}
+ #quick{column-gap:4px}
+ header nav{gap:4px 7px}
+}
+@media(max-width:900px){
+ header{justify-content:center;font-size:12px;padding:8px 12px}
+ #steps{gap:0 1.6vw}
+ #steps button{min-height:40px}
+ #stage{padding:0 2.5%}
+ #adjust{gap:4px 2vw;font-size:13px}
+ #adjust label{flex-basis:305px;gap:6px}
+ #brand{max-width:105px}
+}
+@media(max-width:700px){
+ #console{display:flex;flex-wrap:wrap;justify-content:space-between;padding:5px 4% 10px}
+ #brand{max-width:none;font-size:10px}
+ #counter,#counter b{font-size:13px}
+ #player{order:-1;width:100%;margin-bottom:8px}
+ #transport{gap:4px;justify-content:space-between;font-size:12px}
+ #play{min-width:54px}
+}
+@media(max-width:640px){
+ header{gap:4px 12px}
+ header nav{gap:5px 10px}
+ #steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px}#steps span{margin:0;display:block;font:600 11px Consolas,monospace}
+ #steps button{min-height:37px}
+ #stage{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding:0 4%}
+ #model{flex:0 0 clamp(275px,76vw,380px);height:clamp(275px,76vw,380px);padding-top:10px}#view{min-height:0}
+ h1{font-size:clamp(20px,5.6vw,26px)}
+ #detail{width:100%;padding:8px 0 12px;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) 38%;text-align:left;gap:12px;justify-items:start}
+ #inset{width:100%;max-width:170px;justify-self:center;grid-area:1/2}
+ #data{grid-area:1/1}#code,#note{font-size:12px}
+ #metric{font-size:22px;margin:2px 0}
+ #note{margin:4px 0 0}
+ #panel{padding:7px 4%}
+ #adjust{row-gap:2px}
+ #quick{gap:6px;margin-bottom:5px}
+ #quick button{font-size:12px;padding:6px 5px}
+ #adjust label{flex-basis:100%;grid-template-columns:7.6em minmax(48px,1fr) 6.8em}
+ #rules{margin:auto 0 0;height:78svh;border-radius:15px 15px 0 0}
+}
+</style>
+<body>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <nav aria-label="相关工坊"><a href="thermal.html">电池热管理</a><a href="powertrain.html">动力冷却</a><a href="brake.html">制动</a><a href="tire.html">轮胎</a><a href="labs.html">工坊目录</a></nav>
+</header>
+<nav id="steps" aria-label="整车热管理五幕"></nav>
+<main>
+ <section id="stage" aria-labelledby="title">
+  <div id="lights" aria-hidden="true"><i></i><i></i><i></i></div><div id="floor" aria-hidden="true"></div>
+  <div id="model">
+   <div id="headline"><h1 id="title"></h1><p id="subtitle"></p></div>
+   <svg id="view" viewBox="0 0 720 400" role="img" aria-describedby="result note"></svg>
+  </div>
+  <aside id="detail" aria-label="实时仪表与判定">
+   <svg id="inset" viewBox="0 0 300 300" role="img"></svg>
+   <div id="data"><div id="code"></div><div id="metric"></div><p id="result" role="status"></p><p id="note"></p></div>
+  </aside>
+ </section>
+ <section id="panel" aria-label="本幕参数">
+  <div id="quick" role="group" aria-label="本幕操作"></div>
+  <div id="adjust"></div>
+ </section>
+</main>
+<footer id="console">
+ <div id="brand">THERMAL <i>/</i> FSAE</div>
+ <div id="player">
+  <nav id="segments" aria-label="选择幕次"></nav>
+  <div id="transport">
+   <button id="prev">◀ 上一幕</button><button id="play">播放</button><button id="next">下一幕 ▶</button>
+   <button id="reset">重置参数</button><button id="openRules" aria-label="查看本幕模型与假设" aria-haspopup="dialog" aria-controls="rules">模型说明</button>
+  </div>
+ </div>
+ <div id="counter">H <b id="number">01</b> / 05</div>
+</footer>
+<dialog id="rules" aria-labelledby="drawerLabel">
+ <div class="drawerTitle"><h2 id="drawerLabel">热管理 · 模型与假设</h2><button id="closeRules" autofocus>关闭 ×</button></div>
+ <div id="clauses"></div>
+ <footer>教学热力学示意模型用于理解散热平衡、瞬态温升与胎温诊断规律，实车热管理标定须结合红外测温、台架与赛道遥测验证。</footer>
+</dialog>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const thermalAnim=(()=>{
+ const acts=[
+  {id:'H01',step:'水箱风道',title:'风穿过芯体，热才排得走',subtitle:'拉低进气风速，观察压差和水温',
+   view:'水箱散热与风道压差，冷风穿过芯体后升温',dial:'稳态水温',
+   sliders:[['进气风速',10,100,' km/h'],['迎风面积',.04,.14,' m²',.01],['产热功率',10,40,' kW']],
+   presets:[['直道迎风',70,.09,25],['低速重载',35,.09,30],['加大芯体',35,.14,30]],
+   theory:'风道把部分动压转成芯体两侧的静压差。取空气密度 1.18 kg/m³，Δp = 0.65 ρv²/2。芯体阻力系数取 2.6，穿芯风速 u = √(2Δp/2.6ρ)，空气质量流量为 ρAu。\n环境 30 °C，换热有效度取 0.58。热端稳态温度按 30 + Q/(0.58 × ρAu × 1.005) 估算，Q 用 kW。冷却液流量固定为 0.45 kg/s，比热 4.18 kJ/(kg·K)，进出口温差 ΔT = Q/(0.45 × 4.18)。\n105 °C 是本幕沸腾预警线。超过后显示单相模型所需的平衡温度，实际系统可能已沸腾。加压与海拔的影响见 H05。'},
+  {id:'H02',step:'制动热衰',title:'上一脚的热，还留在盘里',subtitle:'连续重刹，峰值一次比一次高',
+   view:'制动盘瞬态热冲击、摩擦环温度与连续重刹曲线',dial:'盘温峰值',
+   sliders:[['连续重刹次数',1,12,' 次'],['制动盘厚度',3.5,6.5,' mm',.1],['散热风道风速',20,100,' km/h']],
+   presets:[['单次重刹',1,5,50],['薄盘连刹',10,4,30],['厚盘强冷',10,6.5,100]],
+   theory:'单盘每次吸热 64 kJ，等效钢盘质量按每毫米厚 0.27 kg 估算，比热 500 J/(kg·K)。重刹瞬间升温 ΔT = 64000/(mc)。\n每两脚间隔 6 s，按 T = 30 + (T峰 − 30) exp[−6G/(mc)] 冷却，G = 4 + 0.10v W/K，v 用 km/h。图中外圈表示较热的摩擦带，未求解径向导热与辐射。\n650 °C 为示例热衰退预警线。实际摩擦系数还取决于摩擦片配方、盘面状态和温度历程。'},
+  {id:'H03',step:'电池耐久',title:'电流翻倍，焦耳热变四倍',subtitle:'跑完 22 km 前，会碰到 60 °C 吗？',
+   view:'电池包焦耳热与 22 km 耐久温度曲线，红线为 60 °C',dial:'终温外推',
+   sliders:[['RMS 放电电流',40,160,' A'],['电芯内阻',10,40,' mΩ'],['冷却风速',0,15,' m/s']],
+   presets:[['巡航',80,20,6],['大电流',115,20,6],['加强风冷',115,20,15]],
+   theory:'假设 96 串 8 并，各支路均流，电芯内阻恒定。整包产热 Q = 96 × 8 × (I/8)² × R，R 用 Ω。\n均速 60 km/h，22 km 用时 1320 s。初温和环境均为 30 °C，等效热容 C = 46 kJ/K，热导 G = 18 + 6v W/K。温度 T = 30 + (Q/G)[1 − exp(−Gt/C)]，计算时 C 换算为 J/K。\n本幕按 60 °C 规则红线模拟热切断，虚线为假设继续放电的外推。未模拟电芯间温差、断电后余热或保护延时。实车应核对当季规则与电芯数据表，采用更严的温度限制。'},
+  {id:'H04',step:'三点胎温',title:'胎面哪里热，先看三个点',subtitle:'中间对比两肩，内侧对比外侧',
+   view:'轮胎工作温度窗与内、中、外三点胎温诊断',dial:'最高胎温',
+   sliders:[['冷胎压',60,140,' kPa'],['外倾角',-4,.5,'°',.1],['路面温度',15,55,' °C']],
+   presets:[['均匀入窗',100,-1.5,35],['胎压偏高',135,-1.5,35],['胎压偏低',65,-1.5,35],['负外倾过大',100,-4,35]],
+   theory:'示例工作窗 70–90 °C，参照冷胎压 100 kPa、外倾角 −1.5°。取基温 B = 80 + 0.7(路温 − 35)，压力项 p = 0.4(胎压 − 100)，外倾项 c = −6(外倾角 + 1.5)。\n内、中、外三点温度分别为 B − p/2 + c、B + p、B − p/2 − c。中间比两肩均值高出 6 °C 以上提示过充，低 6 °C 以上提示欠充。内外差超过 10 °C 时优先检查外倾。\n系数仅用于演示趋势。实测要统一停车后采样时间，并结合热胎压、载荷、弯向和轮胎厂商数据判断。'},
+  {id:'H05',step:'加压沸点',title:'水箱盖加压，沸点抬高多少？',subtitle:'从常压调到 1.1 bar，再升高海拔',
+   view:'加压水箱盖开启表压与沸点曲线，对比 110 °C 冷却液和泵入口压力',dial:'开启时沸点',
+   sliders:[['盖阀开启压力',0,1.8,' bar',.1],['乙二醇比例',0,50,'%'],['海拔高度',0,3000,' m',50]],
+   presets:[['海平面 1.1 bar',1.1,0,0],['高原常压',0,0,2500],['高原加压',1.1,0,2500]],
+   theory:'横轴是盖阀开启表压。开启时绝压 = 当地大气压 + 表压。按标准大气近似，当地气压为 1.01325(1 − 0.000022557h)⁵·²⁵⁶ bar。实际回路压力可能低于开启值。\n用 Antoine 关系 log₁₀ P = 5.08354 − 1663.125/(T − 45.622) 估算纯水蒸气压，P 用 bar，T 用 K。系数取自 NIST Chemistry WebBook 水条目（344–373 K），高温段为教学外推。每 1% 乙二醇体积分数粗略上移 0.16 °C，仅作物性对比，比赛用液须核对规则。\n冷却液固定 110 °C。假设泵入口比盖下低 0.15 bar，若入口绝压不高于液体蒸气压，提示汽蚀风险。实车须结合泵曲线校核必需汽蚀余量。'}
+ ];
+ const initial=index=>({index,values:acts[index].presets[0].slice(1)});
+ function radiator([speed,area,power]){
+  const dp=.65*1.18*(speed/3.6)**2/2;
+  const flow=1.18*area*Math.sqrt(2*dp/(2.6*1.18));
+  const delta=power/(.45*4.18),temp=30+power/(.58*flow*1.005),fault=temp>105;
+  return {temp,dp,flow,delta,fault,level:temp/150,metric:'ΔT '+delta.toFixed(1)+' °C',
+   result:fault?'沸腾风险 · 超过 105 °C':'低于 105 °C 沸腾预警线',
+   note:fault?'表盘为单相外推值。增大迎风面积或提高风速，降低所需平衡水温。':'每秒有 '+flow.toFixed(2)+' kg 空气穿过芯体。ΔT 是冷却液流过水箱的降温幅度。'};
+ }
+ function brake([count,thickness,speed]){
+  const capacity=thickness*.27*500,rise=64000/capacity,k=(4+.1*speed)/capacity;
+  const points=[[0,30]];
+  let temp=30;
+  for(let i=1;i<=count;i++){
+   for(let j=1;j<=6;j++)points.push([i-1+j/6,30+(temp-30)*Math.exp(-j*k)]);
+   temp=points[points.length-1][1]+rise;
+   points.push([i,temp]);
+  }
+  const fault=temp>650;
+  return {temp,points,fault,level:temp/1000,metric:'每脚 +'+rise.toFixed(1)+' °C',
+   result:fault?'热衰退风险 · 超过 650 °C':'峰值未超 650 °C',
+   note:fault?'两次制动间来不及散热。增厚制动盘可减小每脚温升。':'风道影响两脚之间的降温，盘厚决定同样热量会让盘温跳升多少。'};
+ }
+ function battery([current,resistance,speed]){
+  const power=96*8*(current/8)**2*resistance/1000,g=18+6*speed;
+  const at=km=>30+power/g*(1-Math.exp(-g*km*60/46000));
+  const temp=at(22),fault=temp>=60;
+  const cutoff=fault?-46000*Math.log1p(-30*g/power)/(60*g):null;
+  return {temp,power,at,cutoff,fault,level:temp/90,metric:(power/1000).toFixed(2)+' kW',
+   result:fault?'触及 60 °C · 热切断':'22 km 内未触及红线',
+   note:fault?'约 '+cutoff.toFixed(1)+' km 触发保护。虚线和表盘显示持续放电的假设结果。':'表盘显示耐久终温。试着增加电流，观察整包发热功率如何变化。'};
+ }
+ function tire([pressure,camber,road]){
+  const temp=80+.7*(road-35),p=.4*(pressure-100),c=-6*(camber+1.5);
+  const band=[temp-p/2+c,temp+p,temp-p/2-c];
+  const outside=band.some(v=>v<70||v>90);
+  const result=c>5?'内侧热 · 负外倾过大':c< -5?'外侧热 · 检查外倾':
+   p>4?'中间热 · 胎压偏高':p< -4?'两肩热 · 胎压偏低':outside?'胎温超出工作窗':'三点均匀 · 在窗内';
+  const hottest=Math.max(...band);
+  return {temp:hottest,band,fault:outside||Math.abs(c)>5||Math.abs(p)>4,level:(hottest-40)/80,
+   metric:'内外差 '+Math.abs(2*c).toFixed(1)+' °C',result,
+   note:'中间比两肩平均'+(p>=0?'高 ':'低 ')+Math.abs(1.5*p).toFixed(1)+' °C。'+(outside?'至少一点偏离 70–90 °C。':'三点都在 70–90 °C 内。')};
+ }
+ function cap([pressure,glycol,altitude]){
+  const ambient=1.01325*(1-.000022557*altitude)**5.256,shift=.16*glycol;
+  const at=bar=>1663.125/(5.08354-Math.log10(ambient+bar))+45.622-273.15+shift;
+  const vapor=10**(5.08354-1663.125/(110-shift+273.15-45.622));
+  const temp=at(pressure),margin=ambient+pressure-.15-vapor,fault=margin<=0;
+  return {temp,at,ambient,margin,fault,level:(temp-80)/65,metric:'余压 '+margin.toFixed(2)+' bar',
+   result:temp<=110?'沸腾与汽蚀风险':fault?'泵入口有汽蚀风险':'泵入口高于蒸气压',
+   note:'盖阀开启时绝压 '+(ambient+pressure).toFixed(2)+' bar。泵入口再降 0.15 bar，余压按液温 110 °C 计算。'};
+ }
+ function sample({index,values}){
+  const m=[radiator,brake,battery,tire,cap][index](values);
+  return {...m,dial:m.temp.toFixed(1),unit:'°C'};
+ }
+ return {acts,initial,sample};
+})();
+
+function createThermalStudio(view,inset){
+ const cyan='#67e8f9',gold='#facc15',green='#78f5bd',red='#ff929e',white='#eef6ff',steel='#bed2e9';
+ const dark='#081425',edge='#416283',track='#243e58';
+ let root;
+ function shape(tag,attrs,parent=root){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+  parent.append(node);
+  return node;
+ }
+ function text(x,y,value,fill=white,size=24,anchor='middle',numeric=false){
+  const t=shape('text',{x,y,fill,'font-size':size,'text-anchor':anchor,class:numeric?'num':''});
+  t.textContent=value;
+ }
+ function box(x,y,width,height,fill,stroke='none',rx=6){
+  return shape('rect',{x,y,width,height,rx,fill,stroke,'stroke-width':2});
+ }
+ function path(d,stroke,width=2,fill='none',dash='none'){
+  return shape('path',{d,stroke,fill,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dash});
+ }
+ function circle(cx,cy,r,fill,stroke='none',width=2){
+  return shape('circle',{cx,cy,r,fill,stroke,'stroke-width':width});
+ }
+ function cross(x,y,r){
+  shape('path',{class:'alarm',d:'M'+[x-r,y-r]+'l'+[2*r,2*r]+'m0 '+(-2*r)+'l'+[-2*r,2*r],
+   stroke:'#ff6579','stroke-width':7,'stroke-linecap':'round'});
+ }
+ function gauge(m){
+  const tint=m.fault?red:cyan;
+  const arc=portion=>{
+   const angle=(.76+1.48*portion)*Math.PI;
+   return [150+106*Math.cos(angle),150+106*Math.sin(angle)];
+  };
+  const level=Math.max(0,Math.min(1,m.level));
+  circle(150,150,146,'url(#plate)',edge,3);
+  circle(150,150,127,dark,edge);
+  for(let i=0;i<=40;i++){
+   const [x,y]=arc(i/40);
+   const tick=k=>[150+k*(x-150),150+k*(y-150)];
+   path('M'+tick(1.24)+'L'+tick(i%5?1.3:1.34),i%5?steel:tint,i%5?2:4);
+  }
+  function band(p,color){
+   path('M'+arc(0)+'A106 106 0 '+(p>1/1.48?1:0)+' 1 '+arc(p),color,10);
+  }
+  band(1,track);
+  if(level)band(level,tint);
+  circle(...arc(level),7,white);
+  text(150,110,thermalAnim.acts[m.index].dial,steel,23);
+  text(150,174,m.dial,tint,String(m.dial).length>4?43:54,'middle',true);
+  text(150,221,m.unit,white,24);
+  if(m.fault)cross(150,252,12);
+ }
+ function arrow(x,y,X,Y,color,width=4){
+  const a=Math.atan2(Y-y,X-x),dx=Math.cos(a),dy=Math.sin(a);
+  path('M'+[x,y]+'L'+[X,Y],color,width);
+  path('M'+[X-12*dx+7*dy,Y-12*dy-7*dx]+'L'+[X,Y]+'L'+[X-12*dx-7*dy,Y-12*dy+7*dx],color,width);
+ }
+ function radiator({values:[speed,area,power]},m){
+  const h=64+area*360,top=202-h,bottom=202+h;
+  const hot=m.fault?red:'#ffb067';
+  text(25,39,'冷风入口',cyan,26,'start');
+  text(360,39,'风道压差  '+m.dp.toFixed(0)+' Pa',white,28);
+  text(695,39,'热风出口',hot,26,'end');
+  // Expanded plenum, fin pack and contracting outlet.
+  path('M48 143L291 '+top+'H425L670 143V261L425 '+bottom+'H291L48 261Z',edge,3,'url(#duct)');
+  for(const sign of [-1,1]){
+   const y=202+sign*h;
+   path('M48 '+(202+sign*59)+'L291 '+y+'H425L670 '+(202+sign*59),steel,5);
+   path('M48 '+(202+sign*66)+'L291 '+(y+7*sign)+'H425L670 '+(202+sign*66),edge,3);
+  }
+  for(const x of [48,670])box(x-5,132,10,140,'url(#metal)',steel,3);
+  box(288,top-8,142,2*h+16,'url(#metal)',white,8);
+  box(298,top+9,122,2*h-18,'url(#fins)',dark,2);
+  for(let x=306;x<=414;x+=18)box(x,top+6,6,2*h-12,'url(#coolant)','none',1);
+  for(const sign of [-1,1]){
+   const y=202+sign*h;
+   box(282,y-10,154,20,'url(#metal)',steel,5);
+   path('M292 '+y+'H426',sign<0?hot:cyan,6);
+  }
+  const width=2+speed/28;
+  view.style.setProperty('--flow',(19/speed).toFixed(2)+'s');
+  for(let i=-2;i<=2;i++){
+   const y=202+i*(h-30)/2,lip=202+21*i;
+   for(const [d,color] of [['M20 '+lip+'H66L274 '+y+'H358',cyan],['M358 '+y+'H445L652 '+lip+'H700',hot]]){
+    path(d,dark,width+4);
+    path(d,color,width,'none','25 15').setAttribute('class','stream');
+   }
+   arrow(252,y,279,y,cyan,width);
+   arrow(670,lip,700,lip,hot,width);
+  }
+  text(29,322,'高压侧',cyan,24,'start');
+  text(691,322,'低压侧',hot,24,'end');
+  text(28,375,m.flow.toFixed(2)+' kg/s',white,28,'start',true);
+  text(360,375,'芯体  '+area.toFixed(2)+' m²',steel,25);
+  text(692,375,'产热 '+power+' kW',gold,25,'end');
+  if(m.fault)cross(452,78,15);
+ }
+ // Shared chart scale. The limit stays labelled even when the vertical range expands.
+ function chart({low,high,limit,end,axis,caption,color=red}){
+  const x=v=>356+326*v/end,y=t=>304-222*(t-low)/(high-low);
+  text(520,39,caption,color,26);
+  box(356,82,326,222,'#081425cc',edge,0);
+  for(let i=1;i<4;i++){
+   path('M'+x(end*i/4)+' 82V304M356 '+(82+i*55.5)+'H682',track,1.5);
+  }
+  path('M356 '+y(limit)+'H682',color,3,'none','10 8');
+  for(const t of [high,limit,low]){
+   if(t!==limit&&Math.abs(y(t)-y(limit))<28)continue;
+   text(343,y(t)+8,t,t===limit?color:steel,24,'end',true);
+  }
+  text(356,341,'0',steel,24);
+  text(519,341,axis,white,24);
+  text(682,341,end,steel,24);
+  function trace(points,ink,dash='none'){
+   path('M'+points.map(([v,t])=>[x(v),y(t)]).join('L'),ink,4,'none',dash);
+  }
+  function marker(v,t,ink){
+   circle(x(v),y(t),8,ink,white,3);
+  }
+  return {x,y,trace,marker};
+ }
+ function disc({values:[count,thickness]},m){
+  const heat=Math.min(1,Math.max(0,(m.temp-150)/550));
+  const color=m.fault?'#ff962e':'#ff394e';
+  text(145,39,'制动盘 · '+thickness.toFixed(1)+' mm',white,25);
+  circle(144,202+thickness*2,126,'#263953',edge,3);
+  circle(144,202,126,'url(#metal)',steel,3);
+  circle(144,202,126,'url(#glow)').setAttribute('opacity',heat);
+  for(const r of [82,87,112,119,123])circle(144,202,r,'none','#08142560',1.5);
+  circle(144,202,78,'url(#plate)',dark,5);
+  const polar=(r,a)=>[144+r*Math.cos(a),202+r*Math.sin(a)];
+  for(let i=0;i<24;i++){
+   const a=i*Math.PI/12;
+   for(const r of [94,107])circle(...polar(r,a+r*.009),3.6,dark,'#ffffff66',1);
+   if(i%4===0){
+    path('M'+polar(32,a)+'L'+polar(67,a+.22),edge,16);
+    circle(...polar(65,a+.22),8,'url(#metal)',dark,2);
+    circle(...polar(65,a+.22),3,dark);
+   }
+  }
+  circle(144,202,38,'url(#metal)',dark,3);
+  circle(144,202,26,dark,edge,3);
+  if(m.fault)cross(144,202,13);
+  text(144,378,'第 '+count+' 脚 · '+m.dial+' °C',m.fault?red:gold,24);
+  const c=chart({low:0,high:Math.max(800,Math.ceil((m.temp+30)/100)*100),limit:650,end:12,axis:'重刹次数',caption:'热衰退线 650 °C'});
+  c.trace(m.points,m.fault?color:cyan);
+  c.marker(count,m.temp,m.fault?red:gold);
+  text(519,381,'两脚之间冷却 6 s',steel,23);
+ }
+ function battery({values:[current,,speed]},m){
+  const tint=m.fault?red:cyan;
+  text(140,39,'96 串 × 8 并',white,26);
+  path('M20 115L66 80H266V269L220 304H20Z',steel,2,'url(#plate)');
+  path('M20 115H220L266 80M220 115V304',edge,3);
+  for(let j=0;j<4;j++)for(let i=0;i<5;i++){
+   const x=85+36*i-12*j,y=96+37*j;
+   box(x-15,y,30,80,'url(#cell)',dark,4);
+   box(x-14,y,28,77,tint).setAttribute('opacity',Math.min(.8,.1+(m.temp-30)/62));
+   shape('ellipse',{cx:x,cy:y,rx:15,ry:7,fill:'url(#metal)',stroke:dark,'stroke-width':2});
+   shape('ellipse',{cx:x,cy:y,rx:8,ry:4,fill:tint,stroke:dark,'stroke-width':2});
+  }
+  box(20,259,200,45,'url(#plate)',steel);
+  text(120,290,current+' A RMS',white,25,'middle',true);
+  if(speed>0)for(let i=0;i<3;i++)arrow(19+i*70,338,37+i*70+speed*3,315,cyan,3+speed/5);
+  text(141,381,'风冷 '+speed+' m/s',steel,24);
+  const c=chart({low:30,high:Math.max(75,Math.ceil((m.temp+3)/10)*10),limit:60,end:22,axis:'里程 / km',caption:'热切断线 60 °C'});
+  const curve=(a,b)=>Array.from({length:51},(_,i)=>{
+   const km=a+(b-a)*i/50;
+   return [km,m.at(km)];
+  });
+  c.trace(curve(0,m.cutoff??22),cyan);
+  if(m.fault){
+   c.trace(curve(m.cutoff,22),red,'8 9');
+   cross(c.x(m.cutoff),c.y(60),12);
+  }
+  c.marker(22,m.temp,tint);
+  text(519,381,m.fault?'虚线 · 未切断外推':'22 km · '+m.dial+' °C',tint,24);
+ }
+ function tire(s,m){
+  const heatColor=t=>t<70?cyan:t>90?red:green;
+  const tread=shape('linearGradient',{id:'tread'});
+  m.band.forEach((t,i)=>{
+   const hue=Math.min(210,Math.max(0,360-3.7*t));
+   shape('stop',{offset:(i+.5)/3,'stop-color':'hsl('+hue+',88%,54%)'},tread);
+  });
+  box(24,60,450,260,'url(#rubber)',edge,75);
+  box(47,70,404,240,'url(#tread)',dark,51);
+  box(47,70,404,240,'url(#rubber)','none',51).setAttribute('opacity',.38);
+  for(const x of [181,317])path('M'+x+' 71V309',dark,8);
+  for(let i=0;i<7;i++){
+   const y=91+32*i;
+   for(const sign of [-1,1]){
+    const x=249+sign*79;
+    path('M'+[x,y]+'l'+[sign*45,12]+'h'+(sign*57),dark,6);
+    path('M249 '+y+'l'+[sign*52,15],dark,4);
+   }
+  }
+  text(599,37,'工作窗 / °C',white,25);
+  const y=t=>319-(t-40)*3.25;
+  box(535,59,86,260,'url(#scale)',steel,5);
+  box(532,y(90),92,65,'#0c513c',green,2);
+  for(const t of [120,90,70,40]){
+   path('M625 '+y(t)+'h11',steel,2);
+   text(645,y(t)+8,t,t===70||t===90?green:steel,24,'start',true);
+  }
+  m.band.forEach((t,i)=>{
+   const x=114+135*i,ink=heatColor(t);
+   text(x,37,['内侧','中间','外侧'][i],white,26);
+   path('M'+x+' 53V333',white,2,'none','5 10');
+   circle(x,190,15,dark,white,3);
+   circle(x,190,7,ink);
+   text(x,370,t.toFixed(1)+'°',ink,30,'middle',true);
+   circle(551+i*27,y(t),10,ink,dark,4);
+  });
+  text(599,370,'70–90 °C',green,26);
+ }
+ function cap({values:[pressure]},m){
+  const tint=m.fault?red:cyan;
+  text(143,39,'水箱盖剖面',white,26);
+  box(47,97,192,214,'url(#plate)',steel,9);
+  box(61,104,164,210,dark,edge);
+  box(20,73,246,36,'url(#metal)',white,9);
+  for(let i=0;i<16;i++)path('M'+(33+i*14)+' 81v19',edge,3);
+  box(94,109,98,17,'url(#metal)',edge);
+  const top=127+pressure*20;
+  box(110,121,66,top-118,'url(#metal)',edge,1);
+  const spring=[[143,top]];
+  for(let i=0;i<=10;i++)spring.push([143+(i%2?47:-47),top+(220-top)*i/10]);
+  path('M'+spring.join('L'),edge,11);
+  path('M'+spring.join('L'),steel,5);
+  box(62,219,162,17,'url(#metal)',white);
+  box(56,235,174,10,'#263d55',edge,3);
+  box(62,246,162,68,tint+'38',tint,2);
+  for(const x of [91,143,195])arrow(x,300,x,258,tint,5);
+  if(m.fault){
+   for(let i=0;i<6;i++)circle(109+i%2*58,257+9*i,3+i*.7,'none',red,2);
+   cross(248,278,13);
+  }
+  text(143,352,'开启表压',steel,24);
+  text(143,387,pressure.toFixed(1)+' bar',white,28,'middle',true);
+  const c=chart({low:85,high:145,limit:110,end:1.8,axis:'表压 / bar',caption:'冷却液 110 °C',color:gold});
+  const points=Array.from({length:46},(_,i)=>[i*.04,m.at(i*.04)]);
+  c.trace(points,cyan);
+  path('M'+c.x(pressure)+' 304V'+c.y(m.temp),white,2,'none','6 7');
+  c.marker(pressure,m.temp,tint);
+  text(519,381,'沸点较常压 +'+(m.temp-m.at(0)).toFixed(1)+' °C',cyan,23);
+ }
+ root=view;
+ const defs=shape('defs',{});
+ function gradient(id,colors,attrs={x2:'32%',y2:'100%'}){
+  const grad=shape('linearGradient',{id,...attrs},defs);
+  colors.forEach((color,i)=>shape('stop',{offset:i/(colors.length-1),'stop-color':color},grad));
+ }
+ gradient('plate',['#294560','#142942','#0a1729']);
+ gradient('metal',['#405878','#e0f2fe','#91abc3','#465e7c','#b8cadb']);
+ gradient('duct',['#0e5f85','#16334a','#562e25'],{});
+ gradient('cell',['#25364d','#8096ac','#33455c','#14293d'],{});
+ gradient('rubber',['#040811','#314254','#090f17','#26354a','#040811'],{});
+ gradient('coolant',['#ff884d','#e6e9be','#50daff'],{x2:0,y2:1});
+ gradient('scale',['#ff4659','#ffae43','#62ecc4','#1187c4'],{x2:0,y2:1});
+ const glow=shape('radialGradient',{id:'glow'},defs);
+ const stops=[.55,.68,.81,.9,1].map(offset=>shape('stop',{offset},glow));
+ root=shape('pattern',{id:'fins',patternUnits:'userSpaceOnUse',width:18,height:12},defs);
+ box(0,0,18,12,dark,'none',0);
+ path('M0 0L9 6L18 0M0 6L9 12L18 6','#759abd',2);
+ root=view;
+ const plot=shape('g',{});
+ return (s,m)=>{
+  root=plot;plot.replaceChildren();
+  if(s.index===1){
+   const hot=Math.max(0,Math.min(1,(m.temp-420)/360));
+   const palette=['#401622','#a51f32','rgb(255,'+(30+115*hot)+',20)','rgb(255,'+(51+153*hot)+',48)','#9c231b'];
+   stops.forEach((stop,i)=>stop.setAttribute('stop-color',palette[i]));
+  }
+  [radiator,disc,battery,tire,cap][s.index](s,m);
+  root=inset;inset.replaceChildren();
+  gauge({...m,index:s.index});
+ };
+}
+
+;(()=>{
+ const $=id=>document.getElementById(id);
+ const {acts,initial,sample}=thermalAnim;
+ const view=$('view'),inset=$('inset'),stage=$('stage'),rules=$('rules');
+ const render=createThermalStudio(view,inset);
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=()=>media.matches||document.documentElement.dataset.motion==='reduced';
+ const states=acts.map((_,i)=>initial(i));
+ let s,controls,quick,frame=0,start=0,elapsed=0;
+ function button(parent,name,action){
+  const b=document.createElement('button');
+  b.textContent=name;b.onclick=action;parent.append(b);
+  return b;
+ }
+ const steps=acts.map((act,i)=>{
+  const b=button($('steps'),act.step,()=>go(i)),tag=document.createElement('span');
+  tag.textContent=act.id;b.prepend(tag);return b;
+ });
+ const segments=acts.map((act,i)=>{
+  const b=button($('segments'),'',()=>go(i));
+  b.title=act.id+' · '+act.title;
+  b.setAttribute('aria-label',b.title);return b;
+ });
+ function matches(i){
+  const row=acts[s.index].presets[i];
+  return s.values.every((v,j)=>v===row[j+1]);
+ }
+ function update(){
+  const act=acts[s.index],m=sample(s);
+  controls.forEach(({input,out,unit},i)=>{
+   input.value=s.values[i];
+   out.textContent=s.values[i].toFixed(input.step<.1?2:input.step<1?1:0)+unit;
+   input.setAttribute('aria-valuetext',out.textContent);
+  });
+  quick.forEach((b,i)=>b.setAttribute('aria-pressed',String(matches(i))));
+  stage.classList.toggle('fault',!!m.fault);
+  for(const id of ['metric','result','note']){
+   if($(id).textContent!==m[id])$(id).textContent=m[id];
+  }
+  inset.setAttribute('aria-label',act.dial+' · '+m.dial+' '+m.unit);
+  const values=m.band?'内、中、外 '+m.band.map(v=>v.toFixed(1)).join('、')+' °C':m.metric;
+  view.setAttribute('aria-label',act.view+' · '+values);
+  render(s,m);
+ }
+ function pause(reset=false){
+  cancelAnimationFrame(frame);frame=0;
+  if(reset)elapsed=0;
+  $('play').textContent=reduced()?'单步':elapsed?'继续':'播放';
+  $('play').title=reduced()?'下一个示例':'从本幕起演示，每幕 6 秒';
+ }
+ function preset(i){
+  pause(true);
+  s.values=acts[s.index].presets[i].slice(1);
+  update();
+ }
+ function slider([name,min,max,unit,step=1],i){
+  const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+  input.type='range';input.id='range'+i;
+  input.min=min;input.max=max;input.step=step;input.value=s.values[i];
+  input.setAttribute('aria-label',name);
+  label.htmlFor=input.id;out.setAttribute('for',input.id);out.setAttribute('aria-live','off');
+  label.append(document.createTextNode(name),input,out);$('adjust').append(label);
+  input.oninput=()=>{
+   pause(true);s.values[i]=Number(input.value);
+   update();
+  };
+  return {input,out,unit};
+ }
+ function select(index){
+  const act=acts[index];s=states[index];
+  for(const nodes of [steps,segments])nodes.forEach((b,i)=>{
+   b.classList.toggle('done',i<index);
+   if(i===index)b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  });
+  $('number').textContent=act.id.slice(1);
+  $('title').textContent=act.title;$('subtitle').textContent=act.subtitle;
+  $('code').textContent=act.id+' · '+act.step;
+  stage.style.setProperty('--accent',index%2?'var(--cyan)':'var(--gold)');
+  $('prev').disabled=index===0;$('next').disabled=index===acts.length-1;
+  $('adjust').replaceChildren();controls=act.sliders.map(slider);
+  $('quick').replaceChildren();
+  quick=act.presets.map(([name],i)=>button($('quick'),name,()=>preset(i)));
+ }
+ function go(index){
+  if(!acts[index])return;
+  pause(true);select(index);update();
+ }
+ // Interpolate the presets with a short hold at each end of a transition.
+ function tick(now){
+  elapsed=Math.max(0,now-start);
+  if(elapsed>=6000&&s.index<acts.length-1){
+   select(s.index+1);start=now;elapsed=0;
+  }
+  const act=acts[s.index],last=act.presets.length-1,period=6000/last;
+  const i=Math.min(last-1,Math.floor(elapsed/period));
+  const p=Math.min(1,Math.max(0,(elapsed/period-i-.25)*2)),u=p*p*(3-2*p);
+  const a=act.presets[i],b=act.presets[i+1];
+  const values=a.slice(1).map((v,j)=>{
+   const step=act.sliders[j]?.[4]||1;
+   return Number((Math.round((v+u*(b[j+1]-v))/step)*step).toFixed(2));
+  });
+  if(elapsed===0||values.some((v,j)=>v!==s.values[j])){
+   s.values=values;update();
+  }
+  if(elapsed>=6000)pause(true);
+  else frame=requestAnimationFrame(tick);
+ }
+ function play(){
+  if(frame){pause();return}
+  if(reduced()){
+   const i=quick.findIndex((_,j)=>matches(j));
+   if(i===quick.length-1){go((s.index+1)%acts.length);preset(0)}
+   else preset(i+1);
+   return;
+  }
+  if(!elapsed&&s.index===acts.length-1&&matches(quick.length-1))go(0);
+  start=performance.now()-elapsed;
+  $('play').textContent='暂停';frame=requestAnimationFrame(tick);
+ }
+ $('openRules').onclick=()=>{
+  pause();
+  const act=acts[s.index],heading=document.createElement('h3'),p=document.createElement('p');
+  heading.textContent=act.id+' · '+act.step;p.textContent=act.theory;
+  $('clauses').replaceChildren(heading,p);
+  rules.showModal();rules.scrollTop=0;
+ };
+ $('closeRules').onclick=()=>rules.close();
+ $('prev').onclick=()=>go(s.index-1);
+ $('next').onclick=()=>go(s.index+1);
+ $('reset').onclick=()=>{states[s.index]=initial(s.index);go(s.index)};
+ $('play').onclick=play;
+ document.addEventListener('keydown',e=>{
+  if(rules.open){
+   if(e.key==='Escape'){e.preventDefault();rules.close()}
+   return;
+  }
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'||e.key===' '){
+   if(e.target.closest('button,a')&&e.target!==$('play'))return;
+   e.preventDefault();if(!e.repeat)play();
+  }else if(!e.target.closest('input')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();go(s.index+(e.key==='ArrowLeft'?-1:1));
+  }else if(e.key==='Escape')pause();
+ });
+ function motionChanged(){
+  pause(true);update();
+ }
+ media.addEventListener('change',motionChanged);
+ new MutationObserver(motionChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ go(0);
+})();
+
+// The source page also works before the offline bundle is assembled.
+if(typeof thermalAnim==='undefined'){
+ document.querySelector('header > a').href='../../site/index.html';
+ for(const link of document.querySelectorAll('header nav a'))link.href='../../site/'+link.getAttribute('href');
+ for(const file of ['scenes.js','studio.js','ui.js']){
+  const script=document.createElement('script');
+  script.async=false;script.src=file;document.body.append(script);
+ }
+}
+</script>
+</body></html>

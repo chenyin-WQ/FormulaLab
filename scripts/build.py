@@ -661,6 +661,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "formula-sheet.html").write_text(formula_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    thermal_anim = ROOT / "frontend/thermal-anim"
+    thermal_tpl = (thermal_anim / "thermal-anim.html").read_text("utf-8-sig")
+    thermal_logic = read_js(thermal_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    thermal_ready = thermal_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", thermal_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "thermal-anim.html").write_text(thermal_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
