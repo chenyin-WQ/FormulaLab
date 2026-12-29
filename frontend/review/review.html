@@ -14,10 +14,10 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}nav b
 #notice:empty{display:none}#notice{margin:10px 0}#why{color:var(--ink)}
 @media(max-width:670px){main>section{padding:12px}nav{grid-template-columns:1fr 1fr}.fields{grid-template-columns:1fr}.fields label{margin:4px 0}input,button{scroll-margin-top:10px}}
 .ext-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:10px 0}
-.ext-hub-card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:4px;font-size:14px}
-.ext-hub-card.done{border-color:var(--good)}
+.ext-hub-card,.spec-hub-card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:4px;font-size:14px}
+.ext-hub-card.done,.spec-hub-card.done{border-color:var(--good)}
 .ext-hub-badge{font-weight:700;font-size:13px}
-.ext-hub-card.done .ext-hub-badge{color:var(--good)}
+.ext-hub-card.done .ext-hub-badge,.spec-hub-card.done .ext-hub-badge{color:var(--good)}
 .ext-hub-count{font-weight:700;color:var(--act);font-size:14px}
 .ext-hub-note{font-size:14px;color:var(--sub);margin:4px 0 8px}
 .ext-hub-actions{margin-top:8px;gap:8px;flex-wrap:wrap}
@@ -58,6 +58,12 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}nav b
 <p class="ext-hub-note">汇总本机 <code>fl_lab_relay_v1</code> 中的七项专项签核摘要（只读展示，不影响上方 7 类原始评审合同与归档导出）。</p>
 <div id="extHubGrid56" class="ext-hub-grid"></div>
 <div class="row ext-hub-actions"><button id="extHubRefresh56" type="button">刷新状态</button><button id="extHubExport56" type="button">导出整车预检总包 JSON</button></div>
+</section>
+<section id="specHub67" aria-label="七大专项工作台本机签核汇总">
+<div class="row"><h2>05　七大专项工作台签核汇总</h2><span id="specHubCount67" class="ext-hub-count">0 / 7 已签核</span></div>
+<p class="ext-hub-note">汇总本机 <code>fl_lab_relay_v1</code> 中的七项专项工作台签核摘要（只读展示，不影响上方 7 类原始评审合同与 <code>extHub56</code> 导出结构）。</p>
+<div id="specHubGrid67" class="ext-hub-grid"></div>
+<div class="row ext-hub-actions"><button id="specHubRefresh67" type="button">刷新专项状态</button><button id="specHubExport67" type="button">导出专项签核总包 JSON</button></div>
 </section>
 <footer><button id="save" class="next">导出可续填评审 JSON</button><small>包含所载原始 JSON、证据代号与待办。仅本地保存，请在关闭前导出。</small></footer>
 </main><script>

@@ -88,3 +88,17 @@
 .labhub59-card.done small{color:var(--ok);font-weight:700}
 @media(max-width:900px){.labhub59-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.labhub59{padding:12px}.labhub59-grid{grid-template-columns:1fr}}
+.spechub67{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.spechub67-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+.spechub67-head h2{margin:0;font-size:19px}
+.spechub67-head a{color:var(--accent-text)}
+.spechub67-count{font-weight:700;color:var(--accent-text);font-size:14px}
+.spechub67-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.spechub67-card{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:baseline;border:1px solid var(--line);border-radius:9px;padding:9px 11px;text-decoration:none;color:var(--ink);font-size:14px;overflow-wrap:anywhere}
+.spechub67-card:hover,.spechub67-card:focus-visible{border-color:var(--accent-text)}
+.spechub67-card b{color:var(--accent-text);font-size:13px;grid-row:span 2}
+.spechub67-card small{color:var(--muted);font-size:12px}
+.spechub67-card.done{border-color:var(--ok)}
+.spechub67-card.done small{color:var(--ok);font-weight:700}
+@media(max-width:900px){.spechub67-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.spechub67{padding:12px}.spechub67-grid{grid-template-columns:1fr}}

@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v67 · 七大专项工程工作台统一进度汇总（2026-12-29）
+
+- 新增 `.spechub67`（`frontend/pages/study.js`、`frontend/styles/study.css`）与 `#specHub67`（`frontend/review/review.html`、`frontend/review/review.js`），实时汇总 `composites / electronics / scrut / workshop / autonomous / steering / iad` 七项本机签核状态并支持导出 `SPECIALIZED-PRECHECK-BUNDLE.json`；保留 `.labhub59`（12 卡）与 `#extHub56`（7 卡）契约零改动。
+- `py qa/run_all.py` 26/26 套件一次全绿（`396.4s`，含 XSS 注入校验 `spechub67`）；目检 `work/v67_check/v67_*.png` 全部 3 张截图清晰无溢出。离线单文件 `4,466,468` 字节（距 `4.50 MB` 黄线余量 `33.5 KB`）。
+
 ## v66 · 缓冲吸能（IAD）与防侵板（AIP）校核工作台（2026-12-29）
 
 - 新增独立专项工作台 `iad.html`（`frontend/iad/{iad.html,presets.js,model.js,view.js,ui.js}`），内置标准铝蜂窝/自制复材两套预设 × 5 关交互与 SVG 图解（侧/正视包络与动能条、理想化减速度脉冲曲线、AIP 板厚剖面、8×M8 螺栓分布与塑变净距尺、IAD/AIP 签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.iad`；主 12 项 `.lab-bar` 零改动。

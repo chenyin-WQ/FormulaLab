@@ -12988,10 +12988,30 @@ return `<a class="labhub59-card${done?' done':''}" href="${id}.html" ${link}><b>
 }).join('');
 return `<section class="labhub59" aria-label="十二大工程实验室进度"><div class="labhub59-head"><h2>十二大工程实验室 · 本机实战进度</h2><span class="labhub59-count">${n} / 11 已保存本机记录</span><a href="review.html" ${link}>汇总与导出总包 ↗</a></div><div class="labhub59-grid">${cards}</div></section>`;
 }
+function renderSpecHub67(){
+let relay={},n=0;
+try{
+const r=JSON.parse(localStorage.getItem('fl_lab_relay_v1'));
+if(r&&typeof r==='object'&&!Array.isArray(r))relay=r;
+}catch{}
+const link='target="_blank" rel="noopener"';
+const cards=[
+['composites','复材夹层'],['electronics','低压电控'],['scrut','车检记录'],['workshop','车间紧固'],
+['autonomous','无人驾驶'],['steering','转向几何'],['iad','缓冲防侵']
+].map(([key,title],i)=>{
+const entry=relay[key],done=entry&&typeof entry==='object'&&Object.keys(entry).length>0;
+if(done)n++;
+const status=done?'已签核'+(typeof entry.code==='string'?' '+escapeText(entry.code.slice(0,20)):''):'待开始';
+return `<a class="spechub67-card${done?' done':''}" href="${key}.html" ${link}><b>${pad(i+1)}</b><strong>${title}</strong><small>${status}</small></a>`;
+}).join('');
+return `<section class="spechub67" aria-label="七大专项工程工作台进度"><div class="spechub67-head"><h2>七大专项工程工作台 · 本机实战进度</h2><span class="spechub67-count">${n} / 7 已签核</span><a href="review.html#specHub67" ${link}>专项签核汇总 ↗</a></div><div class="spechub67-grid">${cards}</div></section>`;
+}
 window.addEventListener('storage',e=>{
 if(e.key===null||e.key==='fl_lab_relay_v1'){
 const el=document.querySelector('.labhub59');
 if(el)el.outerHTML=renderLabHub59();
+const s67=document.querySelector('.spechub67');
+if(s67)s67.outerHTML=renderSpecHub67();
 }
 });
 function renderStudy(id){
@@ -13011,7 +13031,7 @@ return shell(head('MIT 18.085　/　L2 局部复核',q,clockStudy(a)+' – '+clo
  <div class="kentry"><a href="#study/brace">改变斜撑位置 →</a>${clipNav()}</div></article>`);
 }
 if(!p)return shell(pageHeader('专题','FORMULALAB　/　DESIGN','工程问题实验室','车架按 01 → 02 → 03。每项从左往右做，实训另开窗口。点击和收藏只记录学习，不代表实测。','articles','精读文章库')+
-`${path42()}${renderLabHub59()}<h2>车架设计 · 从布置到试验</h2><div class="kgrid">${studyProblems.map((x,i)=>(i===10?'</div><h2>底盘与车辆动力学</h2><div class="kgrid">':'')+`<a href="#study/${x.id}"><b>${pad(i+1)}</b>${x.title}</a>`).join('')}</div>
+`${path42()}${renderLabHub59()}${renderSpecHub67()}<h2>车架设计 · 从布置到试验</h2><div class="kgrid">${studyProblems.map((x,i)=>(i===10?'</div><h2>底盘与车辆动力学</h2><div class="kgrid">':'')+`<a href="#study/${x.id}"><b>${pad(i+1)}</b>${x.title}</a>`).join('')}</div>
  <h2>MIT 桁架课 · 三段板书</h2><div class="kentry">${clipNav()}</div>
  <h2>跨专业练习 · 每次只改一个量</h2><div class="kgrid">${practice.map(([key,area,title])=>`<a href="#study/${key}"><b>${area}</b>${title}</a>`).join('')}</div>
  <details class="knotes"><summary>资料分级与使用边界</summary>规则以注明赛事及赛季的原件为准。教材与课程解释原理，车队报告提供案例，社区视频作为线索。L1 只有索引，L2 已查部分内容，L3 需全片分析。旧榜分数不可与逐项评审混用。算例为教学假设，外部原件需联网。</details>`);

@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v66
+# 方程式工坊 · Formula Lab v67
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v67 · 七大专项工程工作台统一进度汇总（`#study` & `review.html`）
+
+- 在 `#study` 十二大实验室总览下方新增同款 `.spechub67` 实时进度卡，并在 `review.html` `#extHub56` 下方新增只读 `#specHub67` 签核汇总面板，统一聚合 **复材夹层 / 低压电控 / 车检记录 / 车间紧固 / 无人驾驶 / 转向几何 / 缓冲防侵** 七项本机 `fl_lab_relay_v1` 签核摘要，支持跨标签页 `storage` 同步、纯文本防 XSS 渲染与独立总包导出 **`SPECIALIZED-PRECHECK-BUNDLE.json`**。
+- 严格保留原有 `.labhub59`（12 卡）、`#extHub56`（7 卡与 `VEHICLE-PRECHECK-BUNDLE.json`）、`.learn42 a == 15` 与主 12 项 `.lab-bar` 零改动；新增 [qa/spechub67.py](./qa/spechub67.py) 并入 `qa/run_all.py`（26/26 套件一次全绿）。主离线单文件现 **`4,466,468` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v66 · 缓冲吸能（IAD）与防侵板（AIP）校核工作台 `iad.html`
 

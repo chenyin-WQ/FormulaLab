@@ -245,3 +245,49 @@ function initExtHub56(){
  renderExtHub56();
 }
 initExtHub56();
+
+function initSpecHub67(){
+ const labs=[
+  ['composites','专项 01 复材夹层','composites.html'],
+  ['electronics','专项 02 低压电控','electronics.html'],
+  ['scrut','专项 03 车检记录','scrut.html'],
+  ['workshop','专项 04 车间紧固','workshop.html'],
+  ['autonomous','专项 05 无人驾驶','autonomous.html'],
+  ['steering','专项 06 转向几何','steering.html'],
+  ['iad','专项 07 缓冲防侵','iad.html']
+ ];
+ const grid=$('#specHubGrid67'),exportButton=$('#specHubExport67');
+ function renderSpecHub67(){
+  const data=readRelay(),specialized={};
+  grid.replaceChildren();
+  for(const [key,title,url] of labs){
+   const entry=data[key],code=typeof entry?.code==='string'?entry.code.trim():'';
+   if(code)specialized[key]=entry;
+   const card=document.createElement('div'),link=document.createElement('a');
+   card.className=code?'spec-hub-card done':'spec-hub-card';
+   link.href=url;
+   link.textContent=title;
+   const badge=document.createElement('span'),detail=document.createElement('span');
+   badge.className='ext-hub-badge';
+   badge.textContent=code?'已签核':'待签核';
+   detail.textContent=code?'代号: '+code.slice(0,48):'尚未在本机签核';
+   card.append(link,badge,detail);
+   grid.append(card);
+  }
+  const completed=Object.keys(specialized).length,total=labs.length;
+  $('#specHubCount67').textContent=`${completed} / ${total} 已签核`;
+  exportButton.disabled=completed===0;
+  exportButton.onclick=()=>{
+   const bundle={schema:'FormulaLab/specialized-bundle-v67',exportedAt:new Date().toISOString(),completed,total,specialized};
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}));
+   a.download='SPECIALIZED-PRECHECK-BUNDLE.json';
+   a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),2500);
+  };
+ }
+ $('#specHubRefresh67').onclick=renderSpecHub67;
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)renderSpecHub67()});
+ renderSpecHub67();
+}
+initSpecHub67();
