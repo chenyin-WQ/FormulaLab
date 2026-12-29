@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v70
+# 方程式工坊 · Formula Lab v71
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v71 · 驱动传动半轴扭转、临界转速、LSD 与链防护工作台 `drivetrain.html`
+
+- 新增专项工程工作台 [驱动传动实战 `drivetrain.html`](./site/drivetrain.html)（保持原有 12/7 契约零改动），内置 **600 cc 链传动 + Drexler LSD（4340 空心半轴）** 与 **电车单级减速 + 行星半轴（300M 实心半轴）** 两套预设，串起 5 关：`半轴扭转剪应力与极惯性矩（SF ≥1.5） → 一阶临界转速裕量（≥2.0×）与扭角（≤4.5°） → LSD 预紧与加减速坡角 → 链/齿轮全周防护覆盖与钢/铝厚度 → 双人签核（JSON/CSV + fl_lab_relay_v1.drivetrain）`。
+- `#home` 路线 03 与 `Ctrl+K` 直达；新增 [qa/drivetrain71.py](./qa/drivetrain71.py) 并入 `qa/run_all.py`（**30/30 套件一次全绿**）。主离线单文件现 **`4,469,164` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v70 · 赛道遥测与数采分析工作台 `telemetry.html`
 

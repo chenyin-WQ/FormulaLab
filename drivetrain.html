@@ -1,0 +1,409 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>驱动传动与半轴校核实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;font-weight:600}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside select{display:block;width:100%;margin-top:4px}
+aside input[type=range]{width:100%;min-width:0;margin-inline:0}
+#work svg{fill:var(--ink)}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="powertrain.html">动力冷却</a><a href="workshop.html">车间紧固</a><a href="testing.html">赛道测试</a><a href="scrut.html">车检记录</a><a href="drivetrain.html" aria-current="page">驱动传动</a></div>
+<h1>驱动传动 <small>/ 半轴扭转、临界转速、LSD 锁止与链防护</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FSAE / FS Rules 教学力学估算工具，半轴疲劳寿命、差速器锁止特性与链防护强度须以材料证书、台架测试与现场车检为准。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const drivetrainSteps=['01 半轴扭转剪应力','02 临界转速与扭角','03 LSD 预紧与锁止','04 链/齿轮防护覆盖','05 传动系统签核'];
+const drivetrainPresets={
+ chain600:{
+  name:'600 cc 链传动 + Drexler LSD',sub:'4340 空心半轴 · 520 链条 · 双向锁止',
+  defaults:{
+   torqueWheelNm:520,outerDMm:26,innerDMm:16,lengthMm:460,allowShearMPa:420,maxRpm:1650,
+   lsdPreloadNm:45,rampAccelDeg:45,rampDecelDeg:60,innerWheelTractionNm:180,
+   chainPitchMm:15.875,guardThickMm:2.5,guardCoveragePct:100,guardMat:'steel'
+  }
+ },
+ hubEvGear:{
+  name:'电车单级减速 + 行星半轴',sub:'300M 实心半轴 · 封闭齿轮箱 · 高瞬时扭矩',
+  defaults:{
+   torqueWheelNm:680,outerDMm:25,innerDMm:0,lengthMm:420,allowShearMPa:520,maxRpm:1950,
+   lsdPreloadNm:55,rampAccelDeg:40,rampDecelDeg:65,innerWheelTractionNm:220,
+   chainPitchMm:12.7,guardThickMm:3,guardCoveragePct:100,guardMat:'aluminum'
+  }
+ }
+};
+
+function validDrivetrainCode(v){
+ return typeof v==='string'&&/^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+
+function evaluateDrivetrain(s){
+ const inner=Math.min(s.innerDMm,s.outerDMm-2);
+ const J=Math.PI/32*(Math.pow(s.outerDMm,4)-Math.pow(inner,4));
+ const tauMPa=s.torqueWheelNm*1000*(s.outerDMm/2)/Math.max(1,J);
+ const sfTorsion=s.allowShearMPa/Math.max(1,tauMPa);
+ const s0OK=sfTorsion>=1.5;
+
+ const G=79300,E=205000,rho=7850;
+ const twistDeg=s.torqueWheelNm*1000*s.lengthMm/Math.max(1,G*J)*(180/Math.PI);
+ const doM=s.outerDMm/1000,diM=inner/1000,lM=s.lengthMm/1000;
+ const critRpm=Math.PI/(2*lM*lM)*Math.sqrt(E*1e6*(doM*doM+diM*diM)/(16*rho))*(60/(2*Math.PI));
+ const whirlMargin=critRpm/Math.max(1,s.maxRpm);
+ const s1OK=whirlMargin>=2&&twistDeg<=4.5;
+
+ const lockCoeff=1/Math.max(.35,Math.tan(s.rampAccelDeg*Math.PI/180));
+ const maxBiasNm=s.innerWheelTractionNm+s.lsdPreloadNm*2;
+ const lockPct=Math.min(100,s.lsdPreloadNm/Math.max(10,s.torqueWheelNm*.25)*100);
+ const s2OK=s.lsdPreloadNm>=20&&s.lsdPreloadNm<=90&&s.rampAccelDeg>=30&&s.rampAccelDeg<=65;
+
+ const minGuardMm=s.guardMat==='steel'?2:3;
+ const s3OK=s.guardThickMm>=minGuardMm&&s.guardCoveragePct>=100;
+ const allPass=s0OK&&s1OK&&s2OK&&s3OK;
+ return {J,tauMPa,sfTorsion,twistDeg,critRpm,whirlMargin,lockCoeff,maxBiasNm,lockPct,minGuardMm,
+  s0OK,s1OK,s2OK,s3OK,allPass,stages:[s0OK,s1OK,s2OK,s3OK,allPass]};
+}
+
+function drawDrivetrainView(s,r,step){
+ const ink='var(--ink)',muted='var(--sub)',accent='var(--act)',card='var(--card)';
+ const color=pass=>pass?'var(--good)':'var(--bad)';
+ const label=(x,y,value,fill=ink)=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${fill}">${value}</text>`;
+ const rect=(x,y,w,h,fill,rx=5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
+ const gauge=(y,value,target,pass)=>{
+  const scale=350/Math.max(target*1.5,value);
+  return rect(460,y,350,18,'var(--line)')+rect(460,y,value*scale,18,color(pass))
+   +rect(458+target*scale,y-7,4,32,ink,1);
+ };
+ let body='';
+ if(step===0){
+  const bore=103*Math.min(s.innerDMm,s.outerDMm-2)/s.outerDMm;
+  body=label(210,53,`外径 Ø${s.outerDMm} mm`)+`
+   <defs><radialGradient id="stress"><stop stop-color="${card}"/><stop offset="1" stop-color="${color(r.s0OK)}"/></radialGradient></defs>
+   <circle cx="210" cy="182" r="103" fill="url(#stress)" stroke="${ink}" stroke-width="2"/>
+   <circle cx="210" cy="182" r="${bore}" fill="${card}" stroke="${ink}" stroke-width="2"/>
+   <path d="M80 182H340 M210 64V300" stroke="${muted}" stroke-dasharray="12 5 3 5"/>`
+   +label(210,326,`内径 Ø${s.innerDMm} mm · ${bore?'空心':'实心'}`)
+   +label(635,76,`轮端扭矩  ${s.torqueWheelNm} N·m`)
+   +label(635,121,`表面剪应力  ${r.tauMPa.toFixed(1)} MPa`)
+   +label(635,161,`许用剪应力  ${s.allowShearMPa} MPa`,muted)
+   +gauge(218,r.sfTorsion,1.5,r.s0OK)
+   +label(635,286,`SF ${r.sfTorsion.toFixed(2)}  /  目标 ≥ 1.5`,color(r.s0OK));
+ }else if(step===1){
+  const amp=Math.min(85,65/r.whirlMargin);
+  const wave=dir=>Array.from({length:41},(_,i)=>`${42+9*i},${180+dir*amp*Math.sin(Math.PI*i/40)}`).join(' ');
+  body=label(222,57,`跨距 ${s.lengthMm} mm · 一阶涡动示意`)
+   +rect(42,167,360,26,'var(--line)')+rect(32,146,20,68,muted)+rect(392,146,20,68,muted)
+   +`<polygon points="${wave(1)} ${wave(-1).split(' ').reverse().join(' ')}" fill="${accent}" fill-opacity=".12" stroke="${accent}" stroke-width="3"/>`
+   +label(222,311,`最高转速  ${s.maxRpm} rpm`)
+   +label(635,57,`临界转速  ${Math.round(r.critRpm)} rpm`)
+   +gauge(88,r.critRpm,2*s.maxRpm,r.whirlMargin>=2)
+   +label(635,148,`裕量 ${r.whirlMargin.toFixed(2)}×  /  ≥ 2.0×`,color(r.whirlMargin>=2))
+   +label(635,211,'半轴扭角')+gauge(241,r.twistDeg,4.5,r.twistDeg<=4.5)
+   +label(635,305,`${r.twistDeg.toFixed(3)}°  /  ≤ 4.5°`,color(r.twistDeg<=4.5));
+ }else if(step===2){
+  const w=384*s.innerWheelTractionNm/(s.innerWheelTractionNm+r.maxBiasNm);
+  function ramp(x,angle,heading){
+   const a=angle*Math.PI/180;
+   return `<path d="M${x} 213h120 M${x} 213l${120*Math.cos(a)} ${-120*Math.sin(a)}" stroke="${accent}" stroke-width="5" fill="none"/>
+    <path d="M${x+44} 213 A44 44 0 0 0 ${x+44*Math.cos(a)} ${213-44*Math.sin(a)}" stroke="${muted}" fill="none"/>`
+    +label(x+60,259,heading+' '+angle+'°');
+  }
+  body=label(230,57,'弯中扭矩分配 / N·m')+label(128,108,'内侧轮 '+s.innerWheelTractionNm)
+   +label(332,108,'外侧轮 '+r.maxBiasNm)+rect(38,133,w,42,muted)+rect(38+w,133,384-w,42,accent)
+   +`<path d="M${38+w} 184l-15 28h30Z" fill="${accent}"/>`
+   +label(230,254,`预紧锁止 ${r.lockPct.toFixed(1)}%`)+label(230,302,`预紧扭矩 ${s.lsdPreloadNm} N·m`,muted)
+   +label(640,57,'压力环坡角')+ramp(478,s.rampAccelDeg,'加速')+ramp(676,s.rampDecelDeg,'减速');
+ }else if(step===3){
+  const wheel=x=>`<circle cx="${x}" cy="180" r="58" stroke="${muted}" stroke-width="13" stroke-dasharray="10 8" fill="var(--bg)"/>
+   <circle cx="${x}" cy="180" r="20" fill="${card}" stroke="${muted}" stroke-width="6"/>`;
+  body=label(240,56,'链轮与防护边界示意')+wheel(126)+wheel(354)
+   +`<rect x="60" y="114" width="360" height="132" rx="66" fill="none" stroke="${ink}" stroke-width="6" stroke-dasharray="${s.chainPitchMm-3} 3"/>
+    <rect x="38" y="92" width="404" height="176" rx="88" fill="none" stroke="${color(r.s3OK)}" stroke-width="${4*s.guardThickMm}" pathLength="100" stroke-dasharray="${s.guardCoveragePct} 100"/>`
+   +label(240,318,`节距 ${s.chainPitchMm} mm`)+label(646,93,`防护覆盖 ${s.guardCoveragePct}% / 100%`)
+   +rect(486,146,320,60,'var(--bg)',30)+label(646,183,`${s.guardMat==='steel'?'钢':'铝'} ≥ ${r.minGuardMm.toFixed(1)} mm`)
+   +label(646,266,`实际厚度 ${s.guardThickMm.toFixed(1)} mm`,color(s.guardThickMm>=r.minGuardMm));
+ }else{
+  body=label(430,73,'传动系统签核  /  DRIVETRAIN')
+   +['扭转','临界','LSD','防护','签核'].map((name,i)=>{
+    const x=118+i*156,ok=r.stages[i];
+    return (ok?rect(x-64,141,128,64,color(true),32)
+     :`<rect x="${x-64}" y="141" width="128" height="64" rx="32" fill="${card}" stroke="${muted}" stroke-dasharray="6 4"/>`)
+     +label(x,180,name,ok?card:muted)+label(x,247,ok?'通过':'待复核',ok?color(true):muted);
+   }).join('')+label(430,314,r.allPass?'校核通过 · 请核对签核信息':'请先处理未通过的项目');
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${drivetrainSteps[step]}">${body}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...drivetrainPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='chain600',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const active=[];
+ const rules=[
+  '剪应力随半径增大，在外表面达到峰值。安全系数 SF 为许用剪应力与峰值之比，目标至少 1.5。',
+  '临界转速须达到最高转速的 2 倍，扭角不超过 4.5°。从原始预设试着把轴长缩至 340 mm，观察两项变化。',
+  '预紧扭矩取 20–90 N·m，加速坡角取 30–65°。外侧轮扭矩上限按内侧轮牵引扭矩加两倍预紧估算。减速坡角仅作对照。',
+  '教学目标为全周覆盖，钢板至少 2.0 mm，铝板至少 3.0 mm。链条节距仅用于示意，封闭齿轮箱另需核查壳体。',
+  '前四项通过后，填写项目编号和两名成员的代号，签核并导出记录。'
+ ];
+ const sliders=[
+  [['torqueWheelNm','轮端扭矩 / N·m',100,1200,10],['allowShearMPa','许用剪应力 / MPa',200,700,10],
+   ['outerDMm','外径 / mm',18,40,1],['innerDMm','内径 / mm',0,38,1]],
+  [['lengthMm','半轴长度 / mm',250,800,5],['maxRpm','最高转速 / rpm',500,6000,50]],
+  [['lsdPreloadNm','预紧扭矩 / N·m',0,150,1],['innerWheelTractionNm','内轮牵引 / N·m',50,500,10],
+   ['rampAccelDeg','加速坡角 / °',15,80,1],['rampDecelDeg','减速坡角 / °',15,80,1]],
+  [['chainPitchMm','链条节距 / mm',10,20,.025],['guardThickMm','防护厚度 / mm',.5,6,.1],
+   ['guardCoveragePct','覆盖率 / %',0,100,1]],[]
+ ];
+ const demos=[
+  ['demoTorsionFault','高扭矩细轴',{torqueWheelNm:980,outerDMm:20}],
+  ['demoWhirlFault','长轴高速涡动',{lengthMm:680,maxRpm:4200}],
+  ['demoLsdFault','过度锁止',{lsdPreloadNm:115,rampAccelDeg:22}],
+  ['demoGuardFault','防护不足',{guardThickMm:1.2,guardCoveragePct:70}]
+ ];
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validDrivetrainCode(s[k]))&&s.owner!==s.reviewer;
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validDrivetrainCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluateDrivetrain(s);
+  if(!valid(r)) return;
+  const report={presetId,...s,...r};
+  saveRelay('drivetrain', report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`DRV-CHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function render(){
+  const {name}=drivetrainPresets[presetId];
+  function controls(){
+   let html=sliders[step].map(([id,label,min,max,inc])=>
+    `<label>${label}<output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(step===3) html+='<label>防护材料<select id="guardMat"><option value="steel">钢</option><option value="aluminum">铝</option></select></label>';
+   if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+   return `<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function update(){
+   const r=evaluateDrivetrain(s);
+   el('diagram').innerHTML=drawDrivetrainView(s,r,step);
+   for(const [k] of sliders[step]) el(k+'Val').textContent=s[k];
+   const failures=[
+    [!r.s0OK&&'扭转安全系数不足'],
+    [r.whirlMargin<2&&'临界转速裕量不足',r.twistDeg>4.5&&'扭角过大'],
+    [(s.lsdPreloadNm<20||s.lsdPreloadNm>90)&&'预紧扭矩超限',(s.rampAccelDeg<30||s.rampAccelDeg>65)&&'加速坡角超限'],
+    [s.guardThickMm<r.minGuardMm&&'防护厚度不足',s.guardCoveragePct<100&&'防护覆盖不足'],
+    drivetrainSteps.slice(0,4).filter((_,i)=>!r.stages[i])
+   ][step].filter(Boolean);
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   status.textContent=failures.length?'红线 · '+failures.join('，'):'通过 · '+drivetrainSteps[step];
+   el('detail').textContent=[
+    '极惯性矩 J = '+r.J.toFixed(1)+' mm⁴ · SF = '+r.sfTorsion.toFixed(2),
+    '临界转速 '+Math.round(r.critRpm)+' rpm · 裕量 '+r.whirlMargin.toFixed(2)+'× · 扭角 '+r.twistDeg.toFixed(3)+'°',
+    '加速锁止系数 '+r.lockCoeff.toFixed(2)+' · 外侧轮上限 '+r.maxBiasNm+' N·m',
+    '最低厚度 '+r.minGuardMm.toFixed(1)+' mm · 未覆盖 '+(100-s.guardCoveragePct)+'%',
+    name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+   ][step];
+   if(step<4) el(demos[step][0]).textContent=active[step]?'恢复演示前参数':'演示'+demos[step][1];
+   else{
+    el('summary').innerHTML=drivetrainSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  function change(k,value){
+   s[k]=value;
+   if(k==='outerDMm'){
+    el('innerDMm').max=value-2;
+    s.innerDMm=+el('innerDMm').value;
+   }
+   update();
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${drivetrainSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="powertrain.html">动力冷却</a><a href="workshop.html">车间紧固</a><a href="testing.html">赛道测试</a><a href="scrut.html">车检记录</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  for(const [k] of sliders[step]) el(k).oninput=()=>change(k,+el(k).value);
+  if(step===0) el('innerDMm').max=s.outerDMm-2;
+  if(step===3){
+   el('guardMat').value=s.guardMat;
+   el('guardMat').onchange=()=>change('guardMat',el('guardMat').value);
+  }
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   const fault={...demos[step][2]};
+   if(step===0) fault.innerDMm=Math.min(s.innerDMm,fault.outerDMm-2);
+   if(active[step]){
+    Object.assign(s,active[step]);
+    active[step]=null;
+   }else{
+    active[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  update();
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluateDrivetrain(s))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().drivetrain;
+   if(validDrivetrainCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }
+ }
+ el('presets').innerHTML=Object.entries(drivetrainPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=drivetrainSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  active.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

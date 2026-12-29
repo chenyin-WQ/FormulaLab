@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v71 · 驱动传动半轴扭转、临界转速、LSD 与链防护工作台（2026-12-29）
+
+- 新增独立专项工作台 `drivetrain.html`（`frontend/drivetrain/{drivetrain.html,presets.js,model.js,view.js,ui.js}`），内置 600 cc 链传动/电车单级减速两套预设 × 5 关交互与 SVG 图解（应力渐变空心/实心半轴截面、一阶涡动包络与扭角尺、LSD 扭矩分配与坡角示意、链轮与全周防护弧、签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.drivetrain`。
+- `py qa/run_all.py` **30/30 套件一次全绿（`474.9s`）**；逐张目检 7 张 `v71_*.png` 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,469,164` 字节（距 `4.50 MB` 黄线余量 `30.8 KB`）。
+
 ## v70 · 赛道遥测与数采分析工作台（2026-12-29）
 
 - 新增独立专项工作台 `telemetry.html`（`frontend/telemetry/{telemetry.html,presets.js,model.js,view.js,ui.js}`），内置 AutoX/Endurance 两套预设 × 5 关交互与 SVG 图解（分段累计 Δt 折线、油刹滑行堆叠与重叠条、K_us 不足转向平衡尺、7 档对称减震速度直方图、签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.telemetry`。
