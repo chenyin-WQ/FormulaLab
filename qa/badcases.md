@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v113 · 《机加工与 GD&T · 车间 12 图谱》（`machining-atlas.html`）（2026-12-30）
+
+- 新增独立离线 `machining-atlas.html`（`frontend/machining-atlas/{machining-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），12 幅双基准 SVG 图版覆盖配合/焊接/DFM/紧固/三坐标/粗糙度，含 14 项实测判定与 `MACHINING-GDT-AUDIT.json` 导出；`labs.html` 增至 **56 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（`FIT-01` 暖纸、`CMM-01` 夜墨、`390px` 移动端）目检清晰零重叠零溢出；主离线包保持 **`4,491,427` B**。
+
 ## v112 · 《空动与规则包络 · 5 幕暗场 CAD 影院》（`aero-anim.html`）（2026-12-30）
 
 - 新增独立离线 `aero-anim.html`（`frontend/aero-anim/{aero-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕空动规律与 `T9.3.1 / T2.1.2` 包络交互演示（含移动端 `#stage/#model/#view` 防回流锁及 4 组原文高亮）；`labs.html` 增至 **55 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

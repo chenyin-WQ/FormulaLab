@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机加工与 GD&T · 车间图谱 · 方程式工坊</title>
+<style>
+@layer preview {
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+a{color:var(--act)}
+}
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+body{--accent-text:var(--bad);--steel:#345d81;--wash:#dbf2e8;--mist:#e1eaf1}
+body.dark{--steel:#98cbee;--wash:#133e36;--mist:#2a4252}
+main{max-width:1320px;overflow-wrap:anywhere}
+header,.tools,#filters,.strip,.measure,.paging{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,.strip,.paging{justify-content:space-between}
+header .lab-bar{margin:0 auto 0 8px}
+.tools{margin:12px 0 10px}
+#count{margin-right:auto;color:var(--sub);font-size:14px}
+input{height:42px;min-width:0;padding:7px 10px;color:var(--ink);background:var(--card);border:1px solid var(--sub);border-radius:6px}
+input::placeholder{color:var(--sub);opacity:1}
+#search{width:min(100%,340px)}
+#filters{margin-bottom:14px}
+#filters button,.paging button{padding:6px 11px;font-size:14px}
+button[aria-pressed=true],#download{background:var(--act);color:var(--card);border-color:var(--act)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.desk{display:grid;grid-template-columns:clamp(248px,23vw,304px) minmax(0,1fr);gap:16px;align-items:start}
+#index{max-height:min(76vh,800px);overflow:auto;border-block:1px solid var(--line);scrollbar-width:thin}
+#index button{display:block;width:100%;padding:10px 12px;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:15px}
+#index button:focus-visible{outline-offset:-3px}
+#index button:hover{box-shadow:inset 4px 0 var(--act)}
+#index b{display:block;font:700 13px/1.6 ui-monospace,monospace;letter-spacing:.05em}
+#jump{display:none;width:100%;max-width:100%;min-width:0}
+.strip>div,.measure>*,.paging>*,header>*{min-width:0;max-width:100%}
+#sheet{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:12px;min-width:0}
+#code{color:var(--act);font:700 15px/1.6 ui-monospace,monospace}
+h2{margin:0;font-size:clamp(18px,2vw,23px)}
+.strip-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card-link{font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--card);text-decoration:none;white-space:nowrap;font-weight:600}
+.card-link:hover{border-color:var(--act)}
+#mode{font-size:14px;padding:7px 10px}
+.ok{color:var(--good)}.fail{color:var(--bad)}
+#mode[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+#drawing{margin:12px 0 8px}
+ #drawing svg{width:100%;display:block;height:auto;max-height:none;background-color:var(--card)}
+#drawing text{fill:var(--ink);stroke:var(--card);font:650 24px system-ui,"Microsoft Yahei";paint-order:stroke;stroke-width:6px}
+#drawing .limit{fill:var(--good);stroke:var(--wash);font-size:25px}
+#drawing .datum{fill:var(--accent-text);stroke:var(--card);stroke-width:3}
+#drawing .fault{display:none}
+#drawing.wrong .fault{display:inline}
+#warning{color:var(--bad);font-weight:700}
+#method{color:var(--good);font-weight:700}
+.measure{background:var(--bg);padding:12px;border-radius:8px;margin:12px 0}
+.measure label{margin:0;font-weight:650}
+.measure input{width:8em;max-width:100%}
+output{float:none;color:var(--ink);margin-left:auto}
+.paging{border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--sub)}
+footer,#empty{font-size:14px;color:var(--sub)}
+body [hidden],#warning[hidden]{display:none}
+@media(max-width:850px){
+ .desk{display:block}#index{display:none}#jump{display:block;margin-bottom:9px}
+ header .lab-bar{order:3;width:100%;margin:0}
+ #sheet{padding:10px}.measure{padding:8px}output{margin:0}
+}
+@media(max-width:560px){
+ main{padding:10px}#search{width:100%}#filters{gap:5px}
+ #filters button,.paging button,#download,#mode,select{padding:5px 7px;font-size:14px}
+ #count{font-size:13px}h1{font-size:21px}#drawing text{font-size:28px}
+ #sheet p{font-size:15px}.paging span{width:100%;order:3}
+}
+</style>
+<body><main>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="总控快捷入口">
+  <a href="labs.html">工坊目录</a><a href="方程式工坊.html#machining">机加工指南</a><a href="atlas.html">车架图谱</a><a href="vehicle-atlas.html">整车图谱</a><a href="materials.html">材料与等效</a>
+  <a href="scrut-anim.html">车检动态影院</a>
+ </div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>机加工与 GD&T · 车间图谱</h1>
+<div class="tools">
+ <input id="search" type="search" aria-label="搜索图版" placeholder="搜配合、材料、粗糙度或图号">
+ <strong id="count" role="status"></strong>
+ <button id="download">导出自查 JSON</button>
+</div>
+<div id="filters" role="group" aria-label="按工艺筛选"></div>
+<p id="empty" hidden>没有匹配图版，请更换关键词或分类。</p>
+<div class="desk">
+ <div id="index" role="group" aria-label="图版目录"></div>
+ <select id="jump" aria-label="选择图版"></select>
+ <section id="sheet" aria-labelledby="title">
+  <div class="strip">
+   <div><b id="code"></b><h2 id="title"></h2></div>
+   <div class="strip-actions"><button id="mode" aria-pressed="false" aria-label="切换正确基准与常见错误"></button><a id="card-link" class="card-link" href="方程式工坊.html#machining">精读指南 ↗</a></div>
+  </div>
+  <div id="drawing"></div>
+  <p id="method"></p><p id="warning" hidden></p><p id="note"></p>
+  
+  <div class="measure">
+   <label for="value" id="metric"></label>
+   <input id="value" type="number" step="any" placeholder="实测值" aria-describedby="result">
+   <span id="unit"></span><output id="result" for="value" aria-live="polite"></output>
+  </div>
+  <div class="measure" id="extra" hidden>
+   <label for="value2" id="metric2"></label>
+   <input id="value2" type="number" step="any" placeholder="实测值" aria-describedby="result2">
+   <span id="unit2"></span><output id="result2" for="value2" aria-live="polite"></output>
+  </div>
+  <div class="paging"><button id="prev">← 上一图</button><span id="refs"></span><button id="next">下一图 →</button></div>
+ </section>
+</div>
+<footer>教学工艺图谱依据通用机械公差与 FSAE 车间经验整理，关键件配合与焊接工艺须结合图纸、材料标准与当季官方规则复核。</footer>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const groups=['全部','公差配合','焊接','CNC 可制造性','紧固件','三坐标','表面质量'];
+function plate(id,group,guide,title,a,b,limit,metric,unit,min,max,note,trap,extra={}){
+ return {id,group:groups[group],guide:'m-'+String(guide).padStart(2,'0'),title,
+  a,b,limit,metric,unit,min,max,note,trap,...extra};
+}
+function fit(id,title,shaft,lo,hi,note,trap){
+ const signed=n=>n>0?'+'+n:String(n);
+ return plate(id,1,6,'ISO 基孔制 · '+title+' H7/'+shaft,'孔 H7','轴 '+shaft,
+  '孔 − 轴 '+signed(-hi)+' 至 '+signed(21-lo)+' μm','孔径 − 轴径','μm',-hi,21-lo,
+  'Ø25 mm、20 °C 示例。'+note+' 差值为负表示过盈，孔、轴还须分别验收。',trap,
+  {signed:true,shaft,lo,hi});
+}
+const plates=[
+ fit('FIT-01','间隙配合','g6',-20,-7,'轴承座可拆导向需要滑动，最小间隙为 7 μm。','轴公差带上移至零线，最小间隙消失。'),
+ fit('FIT-02','过渡配合','k6',2,15,'定位销与精密轮毂可能有间隙，也可能有过盈，装前先配测。','把轴带画在零线下方，误以为一定能自由滑入。'),
+ fit('FIT-03','过盈配合','p6',22,35,'压装衬套前核算压入力和环向应力，装后检查轴肩贴合与内孔收缩。','轴带与孔带重叠，无法保证最小过盈。'),
+ plate('WELD-01',2,9,'4130 钢管马鞍口 · Fishmouth','主管外壁','支管切口','最大间隙 ≤ 0.5 mm','周向最大间隙','mm',0,0.5,
+  '去毛刺后按工装角度试装，沿马鞍口整圈用塞尺找最大值。0.5 mm 为本例装配目标。','平切口只贴住管顶，两侧留下大缝。'),
+ plate('WELD-02',2,9,'V 形坡口与根部焊透','左坡面','右坡面','坡口夹角 60–75°','两坡面总夹角','°',60,75,
+  '绿色示意根部熔合。按焊接工艺评定确定钝边、根隙和热输入。控制热影响区（HAZ）开裂风险，是否退火须按材料状态与工艺文件决定。','只看表面焊道，漏检根部未熔合。角度达标不能证明焊透。'),
+ plate('DFM-01',3,4,'CNC 内腔圆角与刀具','刀具外缘','内腔圆角','R ≥ 刀具半径 + 1 mm','圆角 R − 刀具半径','mm',1,null,
+  '例如 Ø8 mm 立铣刀半径为 4 mm，本例内角至少取 R5，给刀心留出转弯空间。','设计成尖角，圆刀无法清根。',{signed:true}),
+ plate('DFM-02',3,4,'铝合金薄壁与深腔','壁内侧','壁外侧','壁厚 ≥ 2.0 mm · 深宽比 ≤ 4:1','最小壁厚','mm',2,null,
+  '按最薄截面量壁厚，再用腔深 H 除以净宽 W。两项分别核对，长悬伸还要复核刚性。','只加深型腔又削薄侧壁，容易让刀和振动。',{extra:{metric:'腔深 H / 净宽 W',unit:':1',min:0,max:4,positive:true}}),
+ plate('DFM-03',3,5,'铣削基准面与夹紧避让','左支承','右支承','夹紧力对准支承 · 干涉 0 处','刀具扫掠区干涉','处',0,0,
+  '清洁底面，让压板对准支承。按刀柄最大外径检查整条刀路，松夹后复测平面度。','在悬空跨中压紧会造成弹性变形，压板侵入刀路还会引发碰撞或振刀。'),
+ plate('FAST-01',4,5,'有效螺纹旋合长度','首个完整牙','末个完整牙','钢 ≥ 1.0D · 铝宜取 1.5–2.0D','钢件有效长度 / D','D',1,null,
+  'D 为公称直径。扣除倒角、退刀和不完整牙。铝件按 1.5D 初筛，实际须校核螺纹剪切强度与孔底余量。','把钻尖和孔底余量算进有效旋合长度。',{extra:{metric:'铝件有效长度 / D',unit:'D',min:1.5,max:null}}),
+ plate('FAST-02',4,5,'双平面夹紧与尼龙锁紧螺母','头部承压面','螺母承压面','螺母外露 ≥ 2 牙','外露完整螺纹','牙',2,null,
+  '两承压面平行贴合，按规定润滑状态和拧紧工艺建立预紧力。尼龙圈提供防松阻力，露牙数不能证明预紧力。','螺栓过短，末端未穿出尼龙圈。'),
+ plate('CMM-01',5,13,'三坐标 · A | B | C 基准体系','主基准 A','次基准 B','A 3 点 · B 2 点 · C 1 点','独立定位接触合计','点',6,6,
+  '3-2-1 示意。A 面三点不共线，限制一个平移和两个转动。B 面两点再限一个平移和一个转动，C 面一点限制最后一个平移。红点标示 A、B 面各一处接触。','主基准三点共线，数量够也无法稳定建面。实际采点策略按检测方案确定。'),
+ plate('SURF-01',6,7,'表面粗糙度 Ra 对照','密封面','粗铣面','Ra 0.8 / 1.6 / 3.2 / 6.3 μm','密封面示例 Ra','μm',0,0.8,
+  '从左至右为密封、配合、常规和粗铣示例。沿垂直加工纹理方向取样，按图纸核对滤波和评定长度。','把峰谷高度当成 Ra。Ra 是轮廓偏差绝对值的算术平均。')
+];
+
+function drawPlate(p){
+ function node(tag,attrs,parent){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  if(parent)parent.append(el);
+  return el;
+ }
+ const svg=node('svg',{viewBox:'0 0 900 400',role:'img','aria-label':p.title+'，'+p.limit,
+  'stroke-linejoin':'round','stroke-linecap':'round'});
+ const steel='var(--steel)',mist='var(--mist)',green='var(--good)',wash='var(--wash)',paper='var(--card)';
+ const path=(d,fill='none',stroke=steel,width=3)=>node('path',{d,fill,stroke,'stroke-width':width},svg);
+ const box=(x,y,w,h,fill=mist,stroke=steel)=>path('M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z',fill,stroke);
+ const disc=(cx,cy,r,fill=wash,stroke=green)=>node('circle',{cx,cy,r,fill,stroke,'stroke-width':3},svg);
+ function label(x,y,text,cls=''){
+  node('text',{x,y,class:cls,'text-anchor':'middle'},svg).textContent=text;
+ }
+ function arrow(x,y){
+  path('M'+x+' '+y+'v50m-10 -12l10 12 10 -12','none',green,5);
+ }
+ let dots,fault;
+ if(p.id.startsWith('FIT')){
+  const y=n=>240-4*n;
+  path('M80 240H820','none',steel,2).setAttribute('stroke-dasharray','12 7');
+  box(155,y(21),230,84);
+  box(515,y(p.hi),230,52,wash,green);
+  label(270,120,'0 … +21 μm');
+  const sign=n=>n>0?'+'+n:String(n);
+  label(630,p.hi>20?205:121,sign(p.lo)+' … '+sign(p.hi)+' μm');
+  label(80,222,'0');
+  dots=[[385,240],[515,y(p.hi)]];
+  fault='M515 '+({'g6':240,k6:268,p6:180}[p.shaft])+'h230v52H515Z';
+ }else switch(p.id){
+ case 'WELD-01':
+  disc(450,240,94,mist,steel);
+  disc(450,240,75,paper,steel);
+  path('M370 82H530V177Q450 88 370 177Z',wash,green);
+  path('M386 82V160M514 82V160','none',green);
+  dots=[[425,149],[475,137]];
+  fault='M370 178V146H530V178';
+  break;
+ case 'WELD-02':
+  path('M105 95H337L435 245V284H105ZM795 95H563L465 245V284H795Z',mist);
+  path('M337 95Q450 66 563 95L465 245V284Q450 306 435 284V245Z',wash,green);
+  path('M382 164Q450 199 518 164');
+  dots=[[382,164],[518,164]];
+  fault='M420 291L450 227 480 291Z';
+  break;
+ case 'DFM-01':
+  box(140,80,620,245);
+  path('M205 118H575A125 125 0 0 1 700 243V285H205Z',paper);
+  disc(575,243,78);
+  for(let i=0;i<6;i++)path('M575 243q15 -45 0 -78','none',green).setAttribute('transform','rotate('+60*i+' 575 243)');
+  path('M497 243H410M575 243L664 155');
+  dots=[[497,243],[664,155]];
+  fault='M575 118H700V243';
+  break;
+ case 'DFM-02':
+  path('M215 88H320V263H580V88H685V315H215Z',mist);
+  path('M320 111H580M331 102L320 111 331 120M569 102L580 111 569 120M405 88V263M396 99L405 88 414 99M396 252L405 263 414 252','none',green);
+  label(490,148,'W');label(453,207,'H');
+  path('M580 181H685');
+  dots=[[580,181],[685,181]];
+  fault='M320 263V298H658V88';
+  break;
+ case 'DFM-03':
+  box(128,195,644,70);
+  for(const x of [220,680]){
+   box(x-42,265,84,48);box(x-80,166,160,29,wash,green);arrow(x,100);
+  }
+  box(396,81,108,110,wash,green);
+  for(let i=0;i<4;i++)path('M396 '+(109+i*26)+'l108 -28','none',green);
+  path('M104 313H796');
+  dots=[[220,265],[680,265]];
+  fault='M345 162H555V195H345ZM220 265Q450 339 680 265';
+  break;
+ case 'FAST-01':
+  path('M180 127H390V281L450 320 510 281V127H720V335H180Z',mist);
+  box(350,75,200,52,wash,green);
+  box(390,127,120,132,wash,green);
+  for(let y=133;y<=253;y+=15)path('M380 '+y+'l10 6 120 -9 10 6','none',green);
+  path('M390 139H294V259H390');
+  label(253,209,'L');
+  dots=[[390,139],[390,259]];
+  fault='M510 139H609V320H450';
+  break;
+ case 'FAST-02':
+  box(183,121,534,62);box(183,183,534,62);
+  box(410,108,80,226,wash,green);
+  for(let y=253;y<334;y+=12)path('M404 '+y+'l92 -8','none',green);
+  path('M360 121V88L381 73H519L540 88V121ZM360 245H540V279L525 300H375L360 279Z',mist);
+  box(375,282,150,18,wash,green);
+  arrow(300,70);arrow(600,70);
+  dots=[[360,121],[540,245]];
+  fault='M410 245V274H490V245';
+  break;
+ case 'CMM-01':
+  path('M181 161L326 76H729L584 161Z',wash,green);
+  path('M181 161H584V312H181ZM584 161L729 76V227L584 312Z',mist);
+  for(const [x,y] of [[365,99],[524,140],[505,247],[655,198]])disc(x,y,9,steel,paper);
+  label(452,129,'A');label(383,246,'B');label(677,161,'C');
+  dots=[[290,140],[262,247]];
+  fault='M244 140H559M395 130L415 150M415 130L395 150';
+  break;
+ case 'SURF-01':
+  ['密封 0.8','配合 1.6','常规 3.2','粗铣 6.3'].forEach((name,i)=>{
+   const x=32+i*213,h=[8,16,32,63][i];
+   label(x+96,107,name);
+   path('M'+x+' 213h192','none',steel,2);
+   let d='M'+x+' 213';
+   for(let j=0;j<6;j++)d+='l8 -'+h+' 16 '+2*h+' 8 -'+h;
+   path(d,'none',green,4);
+  });
+  dots=[[40,205],[839,150]];
+  fault='M759 150H856V276H791';
+  break;
+ }
+ node('path',{class:'fault',d:fault,stroke:'var(--bad)','stroke-width':5,
+  'stroke-dasharray':'12 8',fill:'none'},svg);
+ dots.forEach(([cx,cy],i)=>{
+  node('circle',{class:'datum',cx,cy,r:10},svg);
+  label(i?665:235,45,(i?'B · ':'A · ')+[p.a,p.b][i]);
+ });
+ node('rect',{x:54,y:348,width:792,height:48,rx:10,fill:wash},svg);
+ label(450,381,p.limit,'limit');
+ return svg;
+}
+
+initLabTheme();
+const byId=id=>document.getElementById(id);
+const search=byId('search'),indexList=byId('index'),jump=byId('jump');
+const readings=new Map();
+let selected=plates[0],matches=plates,category=groups[0],wrong=false;
+function checkReading(p,value){
+ if(value===undefined)return {value:null,status:'未测',margin:null};
+ if(!Number.isFinite(value)||(!p.signed&&value<0)||(p.positive&&value===0)||
+    (['点','牙','处'].includes(p.unit)&&!Number.isSafeInteger(value))){
+  return {value:null,status:'输入无效',margin:null};
+ }
+ const delta=Math.min(p.min===null?Infinity:value-p.min,p.max===null?Infinity:p.max-value);
+ const pass=delta>=0;
+ return {value,status:pass?'单项通过':'超限',margin:Number(delta.toPrecision(12))};
+}
+
+function showReading(suffix){
+ const result=byId('result'+suffix);
+ const metric=suffix?selected.extra:selected;
+ const {status,margin}=checkReading(metric,readings.get(selected.id+suffix));
+ result.className=status==='单项通过'?'ok':status==='未测'?'':'fail';
+ result.textContent=status;
+ if(margin!==null){
+  result.textContent+=' · 余量 '+(margin>0?'+':'')+margin+' '+metric.unit;
+ }
+}
+
+function showMode(){
+ byId('mode').setAttribute('aria-pressed',String(wrong));
+ byId('mode').textContent=wrong?'常见错误':'正确基准';
+ byId('drawing').classList.toggle('wrong',wrong);
+ byId('warning').hidden=!wrong;
+}
+
+function selectPlate(p){
+ byId('card-link').href=document.querySelector('header a').getAttribute('href')+'#machining/'+p.guide;
+ selected=p;
+ jump.value=p.id;
+ for(const button of indexList.children){
+  if(button.dataset.id===p.id){
+   button.setAttribute('aria-current','true');
+   const item=button.getBoundingClientRect(),list=indexList.getBoundingClientRect();
+   if(item.bottom>list.bottom)indexList.scrollTop+=item.bottom-list.bottom;
+   if(item.top<list.top)indexList.scrollTop-=list.top-item.top;
+  }else button.removeAttribute('aria-current');
+ }
+ byId('code').textContent=p.id+'  /  '+p.group;
+ byId('title').textContent=p.title;
+ byId('drawing').replaceChildren(drawPlate(p));
+ byId('method').textContent='A '+p.a+' → B '+p.b+' · '+p.limit;
+ byId('warning').textContent='常见错误 · '+p.trap;
+ byId('note').textContent=p.note;
+ byId('refs').textContent=(matches.indexOf(p)+1)+' / '+matches.length+'　红点标基准 · 示意非等比';
+ byId('extra').hidden=!p.extra;
+ for(const suffix of p.extra?['','2']:['']){
+  const metric=suffix?p.extra:p;
+  byId('metric'+suffix).textContent=metric.metric;
+  byId('unit'+suffix).textContent=metric.unit;
+  const reading=readings.get(p.id+suffix);
+  byId('value'+suffix).value=Number.isFinite(reading)?reading:'';
+  showReading(suffix);
+ }
+}
+
+function searchText(text){
+ return text.toLowerCase().replace(/[～~–—−]/g,'-').replace(/\s+/g,'');
+}
+function filterPlates(){
+ const words=search.value.trim().split(/\s+/).map(searchText);
+ matches=plates.filter(p=>{
+  if(category!==groups[0]&&category!==p.group)return false;
+  const text=searchText(Object.values(p).join('|')+'|'+(p.extra?.metric||''));
+  return words.every(word=>text.includes(word));
+ });
+ byId('count').textContent=matches.length+' / '+plates.length+' 图 · '+new Set(matches.map(p=>p.group)).size+' 类工艺';
+ for(const button of byId('filters').children)button.setAttribute('aria-pressed',String(button.textContent===category));
+ byId('empty').hidden=!!matches.length;
+ byId('sheet').parentElement.hidden=!matches.length;
+ indexList.replaceChildren();
+ jump.replaceChildren();
+ for(const p of matches){
+  const button=document.createElement('button'),code=document.createElement('b');
+  button.dataset.id=p.id;
+
+  code.textContent=p.id;
+  button.append(code,document.createTextNode(p.title));
+  button.onclick=()=>selectPlate(p);
+  indexList.append(button);
+  const option=document.createElement('option');
+  option.value=p.id;
+  option.textContent=p.id+' · '+p.title;
+  jump.append(option);
+ }
+ if(matches.length)selectPlate(matches.includes(selected)?selected:matches[0]);
+}
+
+for(const name of groups){
+ const button=document.createElement('button');
+ button.textContent=name;
+ button.onclick=()=>{category=name;filterPlates()};
+ byId('filters').append(button);
+}
+search.oninput=filterPlates;
+jump.onchange=()=>selectPlate(matches[jump.selectedIndex]);
+for(const [id,step] of [['prev',-1],['next',1]]){
+ byId(id).onclick=()=>selectPlate(matches[(matches.indexOf(selected)+step+matches.length)%matches.length]);
+}
+byId('mode').onclick=()=>{wrong=!wrong;showMode()};
+for(const suffix of ['','2']){
+ const input=byId('value'+suffix);
+ input.oninput=()=>{
+  if(!input.value&&!input.validity.badInput)readings.delete(selected.id+suffix);
+  else readings.set(selected.id+suffix,input.valueAsNumber);
+  showReading(suffix);
+ };
+}
+byId('download').onclick=()=>{
+ const items=plates.map(p=>({
+  id:p.id,group:p.group,guide:p.guide,title:p.title,metric:p.metric,unit:p.unit,limit:p.limit,
+  ...checkReading(p,readings.get(p.id)),
+  extra:p.extra&&{...p.extra,...checkReading(p.extra,readings.get(p.id+'2'))}
+ }));
+ const audit={total:items.length,items};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(audit,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='MACHINING-GDT-AUDIT.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+showMode();
+filterPlates();
+
+if(typeof initLabTheme==='undefined'){
+ for(const a of document.querySelectorAll('a[href]')){
+  const href=a.getAttribute('href');
+  a.href='../../site/'+(href.includes('MAIN')?'index.html'+a.hash:href);
+ }
+ for(const src of ['../lab-shared.js','data.js','render.js','ui.js']){
+  const script=document.createElement('script');
+  script.async=false;
+  script.src=src;
+  document.body.append(script);
+ }
+}
+</script></body></html>

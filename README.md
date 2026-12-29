@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v112
+# 方程式工坊 · Formula Lab v113
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v113 · 《机加工与 GD&T · 车间 12 图谱》（`machining-atlas.html`，71 套件里程碑）
+
+- **12 图版车间工艺图谱**：新增独立离线 [machining-atlas.html](./site/machining-atlas.html)（`frontend/machining-atlas/{machining-atlas.html,data.js,render.js,ui.js}`，**`0 B` 主包增量**），覆盖 `H7/g6 / k6 / p6` 三类 ISO 配合、4130 马鞍口与 V 形坡口、CNC 圆角/薄壁/夹紧 DFM、螺纹旋合与锁紧螺母、三坐标 `A|B|C` 3-2-1 基准与 `Ra` 粗糙度对照，含 14 项实测判定与 `MACHINING-GDT-AUDIT.json` 导出；挂接 [labs.html](./site/labs.html)（**56 入口**）。
+- **回归验收**：新增 [machining_atlas113.py](./qa/machining_atlas113.py) 并入 `qa/run_all.py`，全量 **71/71 套件并发全绿**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v112 · 《空动与规则包络 · 5 幕暗场 CAD 影院》（`aero-anim.html`，70 套件里程碑）
 
