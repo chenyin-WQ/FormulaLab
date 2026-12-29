@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>结构失效、疲劳寿命与焊接缺陷图谱 · 方程式工坊</title>
+<style>
+@layer preview {
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+a{color:var(--act)}
+}
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+body{--steel:#345d81;--wash:#dbf2e8;--mist:#e1eaf1}
+body.dark{--steel:#98cbee;--wash:#133e36;--mist:#2a4252}
+main{max-width:1320px;overflow-wrap:anywhere}
+header,.tools,#filters,.strip,.measure,.paging{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,.strip,.paging{justify-content:space-between}
+header .lab-bar{margin:0 auto 0 8px}
+.tools{margin:12px 0 10px}
+#count{margin-right:auto;color:var(--sub);font-size:14px}
+input{height:42px;min-width:0;padding:7px 10px;color:var(--ink);background:var(--card);border:1px solid var(--sub);border-radius:6px}
+input::placeholder{color:var(--sub);opacity:1}
+#search{width:min(100%,340px)}
+#filters{margin-bottom:14px}
+#filters button,.paging button{padding:6px 11px;font-size:14px}
+button[aria-pressed=true],#download{background:var(--act);color:var(--card);border-color:var(--act)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.desk{display:grid;grid-template-columns:clamp(248px,23vw,304px) minmax(0,1fr);gap:16px;align-items:start}
+#index{max-height:min(76vh,800px);overflow:auto;border-block:1px solid var(--line);scrollbar-width:thin}
+#index button{display:block;width:100%;padding:10px 12px;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:15px}
+#index button:focus-visible{outline-offset:-3px}
+#index button:hover{box-shadow:inset 4px 0 var(--act)}
+#index b{display:block;font:700 13px/1.6 ui-monospace,monospace;letter-spacing:.05em}
+#jump{display:none;width:100%;max-width:100%;min-width:0}
+.strip>div,.measure>*,.paging>*,header>*{min-width:0;max-width:100%}
+#sheet{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:12px;min-width:0}
+#code{color:var(--act);font:700 15px/1.6 ui-monospace,monospace}
+h2{margin:0;font-size:clamp(18px,2vw,23px)}
+.strip-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card-link{font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--card);text-decoration:none;white-space:nowrap;font-weight:600}
+.card-link:hover{border-color:var(--act)}
+#mode{font-size:14px;padding:7px 10px}
+.ok{color:var(--good)}.fail{color:var(--bad)}
+#mode[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+#drawing{margin:12px 0 8px}
+ #drawing svg{width:100%;display:block;height:auto;max-height:none;background-color:var(--card)}
+#drawing text{fill:var(--ink);stroke:var(--card);font:650 24px system-ui,"Microsoft Yahei";paint-order:stroke;stroke-width:6px}
+#drawing .limit{fill:var(--good);stroke:var(--wash);font-size:25px}
+#drawing .datum{fill:var(--bad);stroke:var(--card);stroke-width:3}
+#drawing .fault{display:none}
+#drawing.wrong .fault{display:inline}
+#warning{color:var(--bad);font-weight:700}
+#method{color:var(--good);font-weight:700}
+.measure{background:var(--bg);padding:12px;border-radius:8px;margin:12px 0}
+.measure label{margin:0;font-weight:650}
+.measure input{width:8em;max-width:100%}
+output{float:none;color:var(--ink);margin-left:auto}
+.paging{border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--sub)}
+footer,#empty{font-size:14px;color:var(--sub)}
+body [hidden],#warning[hidden]{display:none}
+@media(max-width:850px){
+ .desk{display:block}#index{display:none}#jump{display:block;margin-bottom:9px}
+ header .lab-bar{order:3;width:100%;margin:0}
+ #sheet{padding:10px}.measure{padding:8px}output{margin:0}
+}
+@media(max-width:560px){
+ main{padding:10px}#search{width:100%}#filters{gap:5px}
+ #filters button,.paging button,#download,#mode,select{padding:5px 7px;font-size:14px}
+ #count{font-size:13px}h1{font-size:21px}#drawing text{font-size:28px}
+ #sheet p{font-size:15px}.paging span{width:100%;order:3}
+}
+#drawing .fault{stroke:var(--bad);stroke-dasharray:11 8}
+#drawing svg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:5% 11.25%}
+</style>
+<body><main>
+<header>
+ <a href="index.html">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="总控快捷入口">
+  <a href="labs.html">工坊目录</a><a href="stiffness.html">焊缝疲劳</a><a href="atlas.html">车架图谱</a><a href="vehicle-atlas.html">整车图谱</a><a href="materials.html">材料与等效</a>
+  <a href="scrut-anim.html">车检动态影院</a>
+ </div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>结构失效、疲劳寿命与焊接缺陷图谱</h1>
+<div class="tools">
+ <input id="search" type="search" aria-label="搜索图版" placeholder="搜图号、咬边、Goodman 或屈曲">
+ <strong id="count" role="status"></strong>
+ <button id="download">导出自查 JSON</button>
+</div>
+<div id="filters" role="group" aria-label="按部件与机理筛选"></div>
+<p id="empty" hidden>没有匹配图版，请更换关键词或分类。</p>
+<div class="desk">
+ <div id="index" role="group" aria-label="图版目录"></div>
+ <select id="jump" aria-label="选择图版"></select>
+ <section id="sheet" aria-labelledby="title">
+  <div class="strip">
+   <div><b id="code"></b><h2 id="title"></h2></div>
+   <div class="strip-actions"><button id="mode" aria-pressed="false" aria-label="切换正确设计与失效警示"></button><a id="card-link" class="card-link" href="stiffness.html">精读指南 ↗</a></div>
+  </div>
+  <div id="drawing"></div>
+  <p id="method"></p><p id="warning" hidden></p><p id="note"></p>
+  
+  <div class="measure">
+   <label for="value" id="metric"></label>
+   <input id="value" type="number" step="any" placeholder="核对值" aria-describedby="result">
+   <span id="unit"></span><output id="result" for="value" aria-live="polite"></output>
+  </div>
+  <p><small>比值按同一工况、同一单位计算，许用值须含项目要求的安全裕度。单项结果不能作为放行依据。</small></p>
+  <div class="paging"><button id="prev">← 上一图</button><span id="refs"></span><button id="next">下一图 →</button></div>
+ </section>
+</div>
+<footer>教学失效分析图谱用于识别常见设计隐患与典型断口特征，关键承载件校核须结合材料实测数据、FEA 与台架疲劳试验。</footer>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const groups=['全部','疲劳寿命','焊接与连接','稳定与夹层','悬架与传动'];
+// 比值所用的许用值和目标值由项目评审确定，包含所需安全裕度。
+function plate(id,category,title,guide,a,b,note,trap,metric,kind='ratio'){
+ const count=kind==='count',minimum=kind==='minimum';
+ return {id,group:groups[category],title,guide,a,b,note,trap,metric,
+  integer:count,positive:minimum,unit:count?'处':'倍',
+  min:minimum?1:null,max:minimum?null:count?0:1,
+  limit:metric+(minimum?' ≥ 1':count?' = 0':' ≤ 1')};
+}
+const plates=[
+ plate('FAT-01',1,'S-N 疲劳曲线与无限寿命门槛','stiffness','钢的条件平台','铝的目标寿命点',
+ '纵轴为应力幅，横轴为循环数的对数。部分钢在特定条件下出现平台。铝合金按目标循环数取疲劳强度，匹配应力比、表面与环境。','把铝曲线外推成水平线，会高估长寿命区的承载力。','应力幅 / 目标寿命许用幅'),
+ plate('FAT-02',1,'阶梯轴应力集中系数 Kt','drivetrain','圆角过渡','小径名义截面',
+ '同一载荷下，Kt = 弹性峰值应力 / 名义应力。按直径比、圆角比和载荷类型查取，疲劳分析另计缺口敏感性。','尖角使应力线拥挤。检查轴肩圆角与轴承倒角能否避让。','圆角半径 / 图纸最小半径','minimum'),
+ plate('FAT-03',1,'Modified Goodman 平均应力安全包络','stiffness','设计工况','极限边界',
+ '横轴为拉伸平均应力 σm，纵轴为应力幅 σa。边界连接修正疲劳极限 Se 与抗拉强度 Sut。输入目标安全系数 n 乘以括号内的利用率，另查峰值屈服。','同一应力幅下，拉伸平均应力增大可使工况越界。','n × (σa/Se + σm/Sut)'),
+ plate('WLD-01',2,'4130 焊缝咬边与热影响区微裂纹','workshop','焊趾过渡','热影响区 HAZ',
+ '沿焊趾检查沟槽和裂纹指示，结合工艺评定复核热输入与冷却条件。疑似裂纹件停用，安排合适的无损检测。','咬边削弱截面，热影响区微裂纹可能从焊趾向母材扩展。目视未见不能排除裂纹。','未处置疑似裂纹或咬边','count'),
+ plate('BLT-01',2,'螺栓剪切面与螺纹避让','workshop','光杆受剪','螺纹起点',
+ '从头下量至夹层界面，核对实际夹厚和退刀段。还要保证螺母有效啮合，避免螺母顶到光杆。','短光杆让牙底落入剪切面，局部截面减小并引入缺口。','剪切面穿过螺纹或退刀段','count'),
+ plate('LUG-01',2,'单耳偏载与双耳对称吊耳','suspension','左耳支承','右耳支承',
+ '将受力件居中，沿销轴核对两侧间隙。分别验算销轴弯曲、孔壁承压、净截面和孔边剪切撕裂。','单耳使力线偏离支承，附加弯矩 M = F e。孔边距不足时可能撕裂。','孔边撕裂载荷 / 许用载荷'),
+ plate('BCK-01',3,'Euler 细长压杆屈曲与长细比 λ','stiffness','左端铰支','右端铰支',
+ 'λ = KL/i，i 为弱轴回转半径。理想弹性细长杆 Pcr = π²EI/(KL)²。结合端部约束、初弯曲和安全系数确定许用压载。','高估端部约束会低估有效长度。细长杆可在材料屈服前侧弯失稳。','轴向压力 / 许用压载'),
+ plate('CMP-01',3,'复材夹层面板起皱与芯材脱粘','composites','受压面板','芯材胶接界面',
+ '芯材支撑面板并传递剪切。检查局部波纹、压陷和胶层连续性，疑似脱粘区域隔离后做无损检测。','胶接失效使面板局部失去支撑，受压后可能起皱。表面平整也可能存在内部缺陷。','未复核起皱或脱粘指示','count'),
+ plate('TRD-01',4,'推拉杆螺纹根部疲劳与防松螺母','suspension','螺母贴合面','外露牙根',
+ '按装配工艺锁紧，检查螺母与杆端贴合、有效啮合长度及见证标记。卸载后检查首个承载牙根。','螺母退松留下间隙，交变弯曲可能在螺纹根部引发疲劳裂纹。','未贴合的锁紧面','count'),
+ plate('AXL-01',4,'半轴扭转断口辨识','drivetrain','约 45° 脆性斜断','韧性横向剪断',
+ '纯扭转下，脆性材料可能沿主拉应力控制的螺旋面断裂，韧性材料常见横向剪断。保留断口并核查硬度、花键和载荷史。','斜断角度不能单独证明脆断。若有疲劳扩展区，需追查起裂源与循环载荷。','峰值扭矩 / 许用扭矩'),
+ plate('WHL-01',4,'轮辋螺栓孔椭圆化与预紧力松弛','workshop','孔壁承压侧','对侧孔缘',
+ '在同一深度测最大、最小孔径，按图纸核对差值。检查座面贴合、磨屑和预紧记录，异常轮辋停用复核。','预紧力衰减可能导致界面滑移，反复撞击使孔沿载荷方向拉长。重新拧紧无法修复孔壁。','孔径差 / 图纸许用差'),
+ plate('DMP-01',4,'减振器安装耳偏心与球头偏摆余量','suspension','球心','摆角极限',
+ '在全压缩、全回弹和转向组合下测最大需求角。可用角应扣除垫套干涉及装配公差，需求角应包含设计余量。','球头顶死会把偏心弯矩传给安装耳。检查力线偏距 e，并按 M = F e 复核。','可用摆角 / 所需摆角','minimum')
+];
+
+function drawPlate(p){
+ function node(tag,attrs){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+  return el;
+ }
+ const svg=node('svg',{viewBox:'0 0 900 400',role:'img','aria-label':p.title+'，'+p.a+'，'+p.b,
+  'stroke-linejoin':'round','stroke-linecap':'round'});
+ const steel='var(--steel)',mist='var(--mist)',green='var(--good)',wash='var(--wash)',paper='var(--card)';
+ function path(d,fill='none',stroke=steel,width=3){
+  const el=node('path',{d,fill,stroke,'stroke-width':width});
+  svg.append(el);
+  return el;
+ }
+ function box(x,y,w,h,fill=mist,stroke=steel){
+  path('M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z',fill,stroke);
+ }
+ function disc(cx,cy,r,fill=paper,stroke=steel){
+  svg.append(node('circle',{cx,cy,r,fill,stroke,'stroke-width':4}));
+ }
+ function label(x,y,text,cls=''){
+  const el=node('text',{x,y,class:cls,'text-anchor':'middle'});
+  el.textContent=text;
+  svg.append(el);
+ }
+ function axis(d){path(d,'none',steel,2).setAttribute('stroke-dasharray','16 6 3 6')}
+ function load(d){path(d,'none',green,6)}
+ function teeth(x,y,n){
+  path('M'+x+' '+y+'l'+ '10 -11 10 11 '.repeat(n),'none',steel,3);
+ }
+ let dots,fault;
+ switch(p.id){
+ case 'FAT-01':
+  path('M110 78V300H827');
+  label(57,102,'σa');label(766,327,'log N');
+  path('M143 93C290 103 350 181 495 181H805','none',steel,6);
+  load('M143 141C300 160 390 234 805 278');
+  axis('M495 181V300M675 262V300');
+  label(715,157,'钢');label(418,281,'铝合金');
+  dots=[[495,181],[675,262]];fault='M415 218H805';
+  break;
+ case 'FAT-02':
+  path('M105 97H348V123Q348 150 375 150H794V253H375Q348 253 348 280V306H105Z',mist);
+  for(const y of [120,146,172,230,256,282]){
+   const end=201+(y-201)*.48;
+   path('M115 '+y+'C320 '+y+' 285 '+end+' 440 '+end+'H780','none',green,2);
+  }
+  axis('M78 201H824M659 128V276');
+  dots=[[357,144],[659,150]];fault='M348 97V150H427M348 306V253H427M348 150l-27 24 7 17';
+  break;
+ case 'FAT-03':
+  path('M165 91V292H765Z',wash,green,5);
+  path('M165 72V292H834');
+  label(94,96,'Se');label(772,324,'Sut');label(91,203,'σa');label(456,324,'σm');
+  axis('M165 202H496V292M340 202V292');
+  dots=[[340,202],[496,202]];fault='M340 202H660m-16 -15 16 15-16 15M648 190l24 24m0 -24-24 24';
+  break;
+ case 'WLD-01':
+  box(96,224,708,77);box(389,75,122,149);
+  path('M511 109Q574 186 671 224H511Z',mist);
+  path('M389 109Q326 186 229 224H389Z',mist);
+  path('M511 224H698Q670 290 511 249ZM511 224V91Q466 139 483 224Z',wash,green);
+  for(let x=530;x<661;x+=24)path('M'+x+' 230l-9 19','none',green,2);
+  label(730,298,'HAZ');
+  dots=[[229,224],[618,247]];fault='M628 205Q664 262 686 224M663 239l-20 16 9 11-36 24M643 255l-26 1';
+  break;
+ case 'BLT-01':
+  box(210,96,192,207);box(402,96,192,207,wash,green);
+  box(125,127,85,145);box(210,164,545,72,paper);
+  box(612,126,104,38);box(612,236,104,38);
+  teeth(614,164,7);teeth(614,247,7);
+  axis('M86 200H796M402 73V325');
+  load('M298 85v52m-12 -13 12 13 12 -13M503 313v-52m-12 13 12 -13 12 13');
+  dots=[[402,164],[614,164]];fault='M354 164l'+ '12 16 12 -16 '.repeat(10)+'M354 236l'+'12 -16 12 16 '.repeat(10);
+  break;
+ case 'LUG-01':
+  path('M203 80H697V281H601V131H299V281H203Z',mist);
+  box(311,163,278,120,wash,green);box(397,283,106,41,wash,green);
+  box(158,193,584,49,paper);axis('M131 218H769M450 70V328');
+  load('M450 244v70m-13 -14 13 14 13 -14');
+  dots=[[251,218],[649,218]];fault='M601 134L697 281M697 134L601 281M251 154H450M251 218L589 264M251 243V281';
+  break;
+ case 'BCK-01':
+  box(196,182,508,32);
+  for(const x of [196,704]){
+   path('M'+x+' 198l-44 80h88Z',wash,green);disc(x,198,16);
+  }
+  axis('M78 198H822');
+  load('M78 198h90m-16 -14 16 14-16 14M822 198h-90m16 -14-16 14 16 14');
+  label(450,273,'λ = KL / i');
+  dots=[[196,198],[704,198]];fault='M196 198Q450 -28 704 198';
+  break;
+ case 'CMP-01':
+  box(150,131,600,136,wash,green);
+  for(let x=150;x<750;x+=60)path('M'+x+' 263l30 -128 30 128','none',green,3);
+  box(150,102,600,29);box(150,267,600,29);
+  load('M64 116h72m-14 -12 14 12-14 12M836 116h-72m14 -12-14 12 14 12');
+  dots=[[268,102],[620,131]];fault='M205 102q33 -58 66 0t66 0t66 0M476 131Q610 43 715 131M476 140H715';
+  break;
+ case 'TRD-01':
+  path('M109 112H343V153H218V247H343V288H109Z',mist);
+  box(218,164,480,72,paper);
+  teeth(220,164,23);teeth(220,247,23);
+  path('M343 118H449L474 153H343ZM343 282H449L474 247H343Z',wash,green);
+  disc(730,200,80,mist);disc(730,200,40);
+  axis('M80 200H832');
+  dots=[[343,135],[560,164]];fault='M397 110H502L528 153H397ZM397 290H502L528 247H397ZM560 164l12 17-9 11 18 18';
+  break;
+ case 'AXL-01':
+  path('M93 133H255L385 263H93ZM528 133H791V263H528Z',mist);
+  path('M255 133Q358 154 385 263Q284 242 255 133Z',wash,green);
+  svg.append(node('ellipse',{cx:528,cy:198,rx:28,ry:65,fill:wash,stroke:green,'stroke-width':4}));
+  axis('M73 198H413M477 198H822');
+  path('M320 198h65M362 198q0 17-12 30');
+  label(245,306,'45°');label(656,306,'90°');
+  dots=[[320,198],[528,198]];fault='M528 134Q580 197 528 261M524 147Q559 198 524 249M113 133l33 26-10 20 34 14';
+  break;
+ case 'WHL-01':
+  disc(450,200,126,mist);disc(450,200,82);disc(450,200,69,wash,green);
+  axis('M257 200H643M450 63V330');
+  load('M161 200h132m-16 -14 16 14-16 14');
+  dots=[[368,200],[532,200]];fault='M314 200a136 82 0 1 0 272 0a136 82 0 1 0 -272 0M587 200l29 -17 13 11 44 -27';
+  break;
+ case 'DMP-01':
+  path('M240 305V156H305V265H595V156H660V305Z',mist);
+  path('M450 222L339 82H561Z',wash,green);
+  box(419,72,62,135);disc(450,222,66,mist);disc(450,222,35);
+  axis('M450 69V324M450 222L561 82');
+  path('M450 106Q491 106 522 131','none',green,4);
+  dots=[[450,222],[522,131]];fault='M450 222L714 115M620 143V308M450 315H620M598 139l43 37m0 -37-43 37';
+  break;
+ }
+ path(fault,'none','var(--bad)',5).setAttribute('class','fault');
+ dots.forEach(([cx,cy],i)=>{
+  const x=i?674:226;
+  path('M'+x+' 49V59L'+cx+' '+(cy-18)+'V'+cy,'none',steel,2);
+  svg.append(node('circle',{cx,cy,r:9,class:'datum'}));
+  label(x,37,(i?'B  ':'A  ')+(i?p.b:p.a));
+ });
+ box(48,341,804,54,wash,green);
+ label(450,377,p.limit,'limit');
+ return svg;
+}
+
+initLabTheme();
+const byId=id=>document.getElementById(id);
+const search=byId('search'),indexList=byId('index'),jump=byId('jump');
+const readings=new Map();
+let selected=plates[0],matches=plates,category=groups[0],wrong=false;
+function checkReading(p,value){
+ if(value===undefined)return {value:null,status:'未测',margin:null};
+ if(!Number.isFinite(value)||value<0||(p.integer&&!Number.isSafeInteger(value))||(p.positive&&value===0)){
+  return {value:null,status:'输入无效',margin:null};
+ }
+ const delta=Math.min(p.min===null?Infinity:value-p.min,p.max===null?Infinity:p.max-value);
+ const pass=delta>=0;
+ return {value,status:pass?'符合本项':'超限',margin:Number(delta.toPrecision(12))};
+}
+
+function showReading(){
+ const result=byId('result');
+
+ const {status,margin}=checkReading(selected,readings.get(selected.id));
+ result.className=status==='符合本项'?'ok':status==='未测'?'':'fail';
+ result.textContent=status;
+ if(margin!==null){
+  result.textContent+=' · 余量 '+(margin>0?'+':'')+margin+' '+selected.unit;
+ }
+}
+
+function showMode(){
+ byId('mode').setAttribute('aria-pressed',String(wrong));
+ byId('mode').textContent=wrong?'失效警示':'正确设计';
+ byId('drawing').classList.toggle('wrong',wrong);
+ byId('warning').hidden=!wrong;
+}
+
+function selectPlate(p){
+ byId('card-link').href=new URL(p.guide+'.html',document.querySelector('header a').href).href;
+ selected=p;
+ jump.value=p.id;
+ for(const button of indexList.children){
+  if(button.dataset.id===p.id){
+   button.setAttribute('aria-current','true');
+   const item=button.getBoundingClientRect(),list=indexList.getBoundingClientRect();
+   if(item.bottom>list.bottom)indexList.scrollTop+=item.bottom-list.bottom;
+   if(item.top<list.top)indexList.scrollTop-=list.top-item.top;
+  }else button.removeAttribute('aria-current');
+ }
+ byId('code').textContent=p.id+'  /  '+p.group;
+ byId('title').textContent=p.title;
+ byId('drawing').replaceChildren(drawPlate(p));
+ byId('method').textContent='A '+p.a+' → B '+p.b+' · '+p.limit;
+ byId('warning').textContent='失效警示 · '+p.trap;
+ byId('note').textContent=p.note;
+ byId('refs').textContent=(matches.indexOf(p)+1)+' / '+matches.length+'　红点标 A、B · 切换失效警示看虚线 · 示意非等比';
+ byId('metric').textContent=p.metric;
+ byId('unit').textContent=p.unit;
+ const reading=readings.get(p.id);
+ byId('value').value=Number.isFinite(reading)?reading:'';
+ showReading();
+}
+
+function searchText(text){
+ return text.toLowerCase().replace(/[～~–—−]/g,'-').replace(/\s+/g,'');
+}
+function filterPlates(){
+ const words=search.value.trim().split(/\s+/).map(searchText);
+ matches=plates.filter(p=>{
+  if(category!==groups[0]&&category!==p.group)return false;
+  const text=searchText(Object.values(p).join('|'));
+  return words.every(word=>text.includes(word));
+ });
+ byId('count').textContent=matches.length+' / '+plates.length+' 图 · '+new Set(matches.map(p=>p.group)).size+' 类';
+ for(const button of byId('filters').children)button.setAttribute('aria-pressed',String(button.textContent===category));
+ byId('empty').hidden=!!matches.length;
+ byId('sheet').parentElement.hidden=!matches.length;
+ indexList.replaceChildren();
+ jump.replaceChildren();
+ for(const p of matches){
+  const button=document.createElement('button'),code=document.createElement('b');
+  button.dataset.id=p.id;
+
+  code.textContent=p.id;
+  button.append(code,document.createTextNode(p.title));
+  button.onclick=()=>selectPlate(p);
+  indexList.append(button);
+  const option=document.createElement('option');
+  option.value=p.id;
+  option.textContent=p.id+' · '+p.title;
+  jump.append(option);
+ }
+ if(matches.length)selectPlate(matches.includes(selected)?selected:matches[0]);
+}
+
+for(const name of groups){
+ const button=document.createElement('button');
+ button.textContent=name;
+ button.onclick=()=>{category=name;filterPlates()};
+ byId('filters').append(button);
+}
+search.oninput=filterPlates;
+jump.onchange=()=>selectPlate(matches[jump.selectedIndex]);
+for(const [id,step] of [['prev',-1],['next',1]]){
+ byId(id).onclick=()=>selectPlate(matches[(matches.indexOf(selected)+step+matches.length)%matches.length]);
+}
+byId('mode').onclick=()=>{wrong=!wrong;showMode()};
+const input=byId('value');
+input.oninput=()=>{
+ if(!input.value&&!input.validity.badInput)readings.delete(selected.id);
+ else readings.set(selected.id,input.valueAsNumber);
+ showReading();
+};
+byId('download').onclick=()=>{
+ const items=plates.map(p=>({
+  id:p.id,group:p.group,guide:p.guide,title:p.title,metric:p.metric,unit:p.unit,limit:p.limit,
+  ...checkReading(p,readings.get(p.id))
+ }));
+ const audit={total:items.length,items};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(audit,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='FATIGUE-FAILURE-AUDIT.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+showMode();
+filterPlates();
+
+if(typeof initLabTheme==='undefined'){
+ for(const a of document.querySelectorAll('a[href]')){
+  const href=a.getAttribute('href');
+  a.href='../../site/'+(href.includes('MAIN')?'index.html'+a.hash:href);
+ }
+ for(const src of ['../lab-shared.js','data.js','render.js','ui.js']){
+  const script=document.createElement('script');
+  script.async=false;
+  script.src=src;
+  document.body.append(script);
+ }
+}
+</script></body></html>

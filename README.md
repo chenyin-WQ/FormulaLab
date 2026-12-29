@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v120
+# 方程式工坊 · Formula Lab v121
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v121 · 《结构失效、疲劳寿命与焊接缺陷 12 图版图谱》（`fatigue-atlas.html`，79 套件里程碑）
+
+- **结构失效与疲劳图谱**：新增独立离线 [fatigue-atlas.html](./site/fatigue-atlas.html)（`frontend/fatigue-atlas/{fatigue-atlas.html,data.js,render.js,ui.js}`，**`0 B` 主包增量**），覆盖 4 类共 **12 幅双基准蓝图 SVG**（S-N 疲劳曲线、应力集中、Modified Goodman、4130 焊缝咬边、螺栓剪切面、双耳对称吊耳、Euler 屈曲、夹层脱粘、推拉杆螺纹疲劳、半轴扭转断口、轮辋椭圆化等），支持失效警示虚线切换、实时校核与自查 JSON 导出；挂接 [labs.html](./site/labs.html)（**64 入口**）。
+- **回归验收**：新增 [fatigue_atlas121.py](./qa/fatigue_atlas121.py) 并入 `qa/run_all.py`，全量 **79/79 套件并发全绿（wall `156.4s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v120 · 《整车热管理 · 5 幕暗场 CAD 影院》（`thermal-anim.html`，78 套件里程碑）
 

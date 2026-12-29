@@ -668,6 +668,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "thermal-anim.html").write_text(thermal_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    fatigue_atlas = ROOT / "frontend/fatigue-atlas"
+    fatigue_tpl = (fatigue_atlas / "fatigue-atlas.html").read_text("utf-8-sig")
+    fatigue_logic = read_js(fatigue_atlas, [shared_js, "data.js", "render.js", "ui.js"])
+    fatigue_ready = fatigue_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", fatigue_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "fatigue-atlas.html").write_text(fatigue_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

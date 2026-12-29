@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v121 · 《结构失效、疲劳寿命与焊接缺陷图谱》（`fatigue-atlas.html`）（2026-12-30）
+
+- 新增独立离线 `fatigue-atlas.html`（`frontend/fatigue-atlas/{fatigue-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 4 类 × 12 幅双基准工程蓝图 SVG（含失效虚线、实测核对、四主题最低对比度 `5.61:1` 与自查 JSON 导出）；`labs.html` 增至 **64 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（`FAT-01` 暖纸、`LUG-01` 夜墨、`390px` 移动端）目检清晰、零重叠零溢出；全量 `py qa/run_all.py` **79/79 PASS（wall `156.4s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v120 · 《整车热管理 · 5 幕暗场 CAD 影院》（`thermal-anim.html`）（2026-12-30）
 
 - 新增独立离线 `thermal-anim.html`（`frontend/thermal-anim/{thermal-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕水箱风道压差/制动盘热衰退/电池 22 km 温升/三点胎温诊断/1.1 bar 加压水箱盖交互演示（含移动端防回流锁，最低对比度 `6.90:1`）；`labs.html` 增至 **63 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
