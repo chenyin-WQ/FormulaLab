@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v111
+# 方程式工坊 · Formula Lab v112
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v112 · 《空动与规则包络 · 5 幕暗场 CAD 影院》（`aero-anim.html`，70 套件里程碑）
+
+- **5 幕空动与规则包络影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [aero-anim.html](./site/aero-anim.html)（`frontend/aero-anim/{aero-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `A01` 升阻比 `L/D` 与 `v²` 规律、`A02` `CoP` vs `CG` 气动平衡与过度转向告警、`A03` 扩散器地面效应与分离涡流、`A04` 俯/侧双投影 `700 / 1200 / 250 / 75 mm` 规则包络、`A05` 尾翼攻角 `CL/CD` 极曲线与 DRS 开关；挂接 [labs.html](./site/labs.html)（**55 入口**）。
+- **回归验收**：新增 [aero_anim112.py](./qa/aero_anim112.py) 并入 `qa/run_all.py`，全量 **70/70 套件并发全绿**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v111 · 《替代车架与单体壳夹层等效 · SES 交互图谱》（`ses-atlas.html`，69 套件里程碑）
 

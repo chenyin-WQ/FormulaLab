@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v112 · 《空动与规则包络 · 5 幕暗场 CAD 影院》（`aero-anim.html`）（2026-12-30）
+
+- 新增独立离线 `aero-anim.html`（`frontend/aero-anim/{aero-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕空动规律与 `T9.3.1 / T2.1.2` 包络交互演示（含移动端 `#stage/#model/#view` 防回流锁及 4 组原文高亮）；`labs.html` 增至 **55 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`A01`–`A05` 1440px 与 `390px` 移动端）目检惊艳、零重叠零溢出；主离线包保持 **`4,491,427` B**。
+
 ## v111 · 《替代车架与单体壳夹层等效 · SES 交互图谱》（`ses-atlas.html`）（2026-12-30）
 
 - 新增独立离线 `ses-atlas.html`（`frontend/ses-atlas/{ses-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），8 幅双基准 SVG 图版覆盖单体壳/替代车架/夹层物理试验核心规则，含正误量法叠层、6 组原文高亮与 `SES-RULES-AUDIT.json` 导出；`labs.html` 增至 **54 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

@@ -592,6 +592,15 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "ses-atlas.html").write_text(ses_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    aero_anim = ROOT / "frontend/aero-anim"
+    aero_tpl = (aero_anim / "aero-anim.html").read_text("utf-8-sig")
+    aero_raw = {k: exam_raw[k] for k in ("T8.1.1", "T8.3.1", "T9.1.1", "T9.3.1")}
+    aero_raw_js = "const aeroAnimRawClauses=" + json.dumps(aero_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    aero_logic = aero_raw_js + read_js(aero_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    aero_ready = aero_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", aero_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "aero-anim.html").write_text(aero_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

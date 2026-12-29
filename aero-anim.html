@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空气动力学五幕 · 方程式工坊</title>
+<style>
+:root{color-scheme:dark;--night:#060b14;--panel:#0a1424;--line:#283b54;--steel:#cbd5e1;--muted:#a7bad1;--gold:#facc15;--cyan:#67e8f9;--red:#ff929e}
+*{box-sizing:border-box}
+#steps span{font-family:Consolas,monospace;margin-right:.35em}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#f1f5f9;background:var(--night);font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;border:none;padding:0;background:none}
+button:disabled{cursor:default;color:#97a9c1}
+button:enabled:hover,a:hover{color:white;text-shadow:0 0 12px #38bdf8}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+header,header nav,#steps,#quick,#transport,#segments,.drawerTitle{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+header{justify-content:space-between;gap:6px 20px;padding:11px 3.6%;color:var(--steel);font-size:13px;border-bottom:1px solid var(--line)}
+header>a{font-weight:bold;color:white}
+header nav{gap:6px clamp(12px,2.4vw,40px)}
+#steps{background:var(--panel);border-bottom:1px solid var(--line);gap:0 clamp(16px,3.4vw,62px);padding:0 8px;color:var(--muted)}
+#steps button{position:relative;min-height:52px;font-size:clamp(12px,1.12vw,16px);font-weight:600}
+#steps [aria-current]::after{content:"";position:absolute;bottom:0;left:30%;right:30%;height:3px;background:var(--gold);box-shadow:0 0 12px #facc1580}
+#steps .done,#segments .done{color:var(--cyan)}
+#steps [aria-current],#segments [aria-current]{color:var(--gold)}
+main{flex:auto;display:flex;flex-direction:column;min-width:0}
+#stage{flex:auto;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(214px,24vw,378px);min-height:clamp(400px,53vh,680px);padding:0 4%;overflow:hidden;background:radial-gradient(ellipse at 47% 46%,#0e1d33 12%,#060b14 86%)}
+#lights,#floor{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#lights{display:flex;justify-content:space-around}
+#lights i{width:40%;margin:0 -4%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(#cfeaff14,transparent 93%)}
+#floor{top:48%;perspective:300px;overflow:hidden;mask-image:linear-gradient(transparent,#000 60%,#0005)}
+#floor::before{content:"";position:absolute;inset:0 -75% -350%;transform-origin:50% 0;transform:rotateX(69deg);background-image:linear-gradient(#6aaee13b 1px,transparent 1px),linear-gradient(90deg,#6aaee13b 1px,transparent 1px);background-size:52px 52px}
+#model{display:flex;flex-direction:column;min-width:0;min-height:0;padding-top:18px}
+#headline{pointer-events:none;text-shadow:0 2px 6px #060b14}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,min(2.65vw,4.2vh),52px);line-height:1.24;letter-spacing:.01em}
+#subtitle{font-size:clamp(16px,min(1.8vw,3vh),34px);font-weight:700;color:var(--accent)}
+#view{display:block;width:100%;height:0;min-height:238px;flex:1}
+#detail{align-self:center;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;text-align:center;padding:18px 0}
+#inset{display:block;width:85%;max-width:265px;aspect-ratio:1;height:auto}
+#data{min-width:0;overflow-wrap:anywhere}
+#code,#brand,#counter,output,#metric{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+#code{font-size:13px;letter-spacing:.1em;color:var(--steel)}
+#metric{font-size:clamp(24px,2.35vw,40px);font-weight:bold;color:var(--gold);overflow-wrap:anywhere;line-height:1.25;margin:.16em 0}
+#result{color:var(--cyan);font-weight:bold;font-size:clamp(14px,1.18vw,20px)}
+#stage.fault :is(#subtitle,#result,#metric){color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) #stage.fault #result{animation:warning .65s ease-out 2}
+ @keyframes warning{50%{color:#fff1f2;text-shadow:0 0 12px #ef4444}}
+}
+#note{color:var(--steel);margin:.45em auto 0;max-width:24em;font-size:13px}
+#panel{padding:13px 4%;background:var(--panel);border-top:1px solid var(--line)}
+#quick{gap:6px 10px;margin-bottom:10px}
+#quick button{border:1px solid #48627e;border-radius:6px;padding:5px 13px;color:var(--steel);font-size:13px}
+#quick [aria-pressed=true]{background:#facc1512;border-color:var(--gold);color:var(--gold)}
+#adjust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 4vw}
+#adjust label{display:grid;grid-template-columns:7em minmax(58px,1fr) 6em;align-items:center;gap:10px;flex:1 1 40%;max-width:560px;min-width:0;width:100%}
+input{width:100%;min-width:0;margin:0;height:34px;accent-color:var(--gold);cursor:ew-resize}
+output{color:var(--gold);font-weight:bold;text-align:right}
+#console{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr minmax(455px,48%) 1fr;align-items:center;padding:9px 3.6% 14px;color:var(--steel)}
+#brand{color:var(--muted);font-size:12px;letter-spacing:.18em}
+#brand i{color:var(--cyan);font-style:normal}
+#counter{text-align:right;color:var(--muted);letter-spacing:.08em}
+#counter b{color:white;font-size:20px}
+#segments{gap:6px;color:#91a8c1}
+#segments button{flex:1;position:relative;height:26px}
+#segments button::after{content:"";position:absolute;inset:11px 0;background:currentColor;border-radius:8px}
+#segments [aria-current]::after{box-shadow:0 0 10px #facc1570}
+#transport{gap:clamp(12px,2.1vw,35px);font-size:13px}
+#transport button{min-height:36px}
+#play{background:var(--gold);color:#111827;min-width:80px;border-radius:22px;font-weight:bold}
+#play:hover{color:#060b14;background:#fde047;text-shadow:none}
+#rules{margin:0 0 0 auto;padding:0;width:min(490px,100%);max-width:100%;height:100%;max-height:100%;color:#e2e8f0;background:var(--panel);border:1px solid var(--line);overscroll-behavior:contain}
+#rules::backdrop{background:#020617ab}
+.drawerTitle{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:16px 20px;justify-content:space-between;gap:8px}
+h2{font-size:16px}
+#closeRules{padding:5px;color:var(--cyan)}
+#clauses,#rules footer{padding:0 22px 22px}
+#clauses h3{color:var(--cyan);font:600 15px Consolas,monospace;margin:22px 0 8px}
+#clauses p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+#rules footer{font-size:13px;color:var(--muted)}
+.hl-must{color:#ffadb6;background:#492338}
+.hl-num{color:#fde047;background:#39321b}
+#clauses summary{margin-top:20px;cursor:pointer;color:var(--steel)}
+output.over{color:var(--red)}
+#quick button.drs{border-color:var(--cyan);color:var(--cyan)}
+#quick button.drs[aria-pressed=true]{color:#081422;background:var(--cyan)}
+#inset{min-width:0}
+@media(max-width:900px){
+ header{justify-content:center;font-size:12px;padding:8px 12px}
+ #steps{gap:0 1.6vw}
+ #steps button{min-height:40px}
+ #stage{padding:0 2.5%}
+ #adjust{gap:4px 2vw;font-size:13px}
+ #adjust label{flex-basis:305px;gap:6px}
+ #brand{max-width:105px}
+}
+@media(max-width:700px){
+ #console{display:flex;flex-wrap:wrap;justify-content:space-between;padding:5px 4% 10px}
+ #brand{max-width:none;font-size:10px}
+ #counter,#counter b{font-size:13px}
+ #player{order:-1;width:100%;margin-bottom:8px}
+ #transport{gap:4px;justify-content:space-between;font-size:12px}
+ #play{min-width:54px}
+}
+@media(max-width:640px){
+ header{gap:4px 12px}
+ header nav{gap:5px 12px}
+ #steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px}#steps span{margin:0;display:block;font:600 11px Consolas,monospace}
+ #steps button{min-height:37px}
+ #stage{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding:0 4%}
+ #model{flex:0 0 clamp(275px,76vw,380px);height:clamp(275px,76vw,380px);padding-top:10px}#view{min-height:0}
+ h1{font-size:clamp(20px,5.6vw,26px)}
+ #detail{width:100%;padding:8px 0 12px;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) 38%;text-align:left;gap:12px;justify-items:start}
+ #inset{width:100%;max-width:170px;justify-self:center;grid-area:1/2}
+ #data{grid-area:1/1}#code,#note{font-size:12px}
+ #metric{font-size:22px;margin:2px 0}
+ #note{margin:4px 0 0}
+ #panel{padding:9px 4%}
+ #quick{gap:6px;margin-bottom:5px}
+ #quick button{font-size:12px;padding:6px 5px}
+ #adjust label{flex-basis:100%;grid-template-columns:7em minmax(48px,1fr) 6em}
+ #rules{margin:auto 0 0;height:78svh;border-radius:15px 15px 0 0}
+}
+</style>
+<body>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <nav aria-label="相关工坊"><a href="aero.html">空动设计</a><a href="vd-anim.html">车辆动力学</a><a href="scrut-anim.html">动态车检</a><a href="labs.html">工坊目录</a></nav>
+</header>
+<nav id="steps" aria-label="空气动力学五幕"></nav>
+<main>
+ <section id="stage" aria-labelledby="title">
+  <div id="lights" aria-hidden="true"><i></i><i></i><i></i></div><div id="floor" aria-hidden="true"></div>
+  <div id="model">
+   <div id="headline"><h1 id="title"></h1><p id="subtitle"></p></div>
+   <canvas id="view" role="img" aria-describedby="result note"></canvas>
+  </div>
+  <aside id="detail" aria-label="实时仪表与判定">
+   <canvas id="inset" role="img" width="300" height="300"></canvas>
+   <div id="data"><div id="code"></div><div id="metric"></div><p id="result" role="status"></p><p id="note"></p></div>
+  </aside>
+ </section>
+ <section id="panel" aria-label="本幕参数">
+  <div id="quick" role="group" aria-label="本幕操作"></div>
+  <div id="adjust"></div>
+ </section>
+</main>
+<footer id="console">
+ <div id="brand">AERO <i>/</i> WIND TUNNEL</div>
+ <div id="player">
+  <nav id="segments" aria-label="选择幕次"></nav>
+  <div id="transport">
+   <button id="prev">◀ 上一幕</button><button id="play">播放</button><button id="next">下一幕 ▶</button>
+   <button id="reset">重置参数</button><button id="openRules" aria-label="查看规则原文与模型说明" aria-haspopup="dialog" aria-controls="rules">规则原文</button>
+  </div>
+ </div>
+ <div id="counter">A <b id="number">01</b> / 05</div>
+</footer>
+<dialog id="rules" aria-labelledby="drawerLabel">
+ <div class="drawerTitle"><h2 id="drawerLabel">2026 · 规则原文与模型说明</h2><button id="closeRules" autofocus>关闭 ×</button></div>
+ <div id="clauses"></div>
+ <footer>教学气动示意模型用于理解升阻权衡、地面效应与规则包络，实车设计须结合 CFD/风洞试验及当季官方规则验收。</footer>
+</dialog>
+<script>
+const aeroAnimRawClauses={"T8.1.1":[{"id":"T8.1.1","page":65,"text":"水冷发动机必须使用水作为冷却液。电动机、电池或者高压电子设备仅可以使用水或油作冷却液。严禁使用乙二醇防冻剂、水箱保护剂、任何形式的水泵润滑剂、以及其他任何添加剂。"},{"id":"T8.2.1","page":65,"text":"冷却系统和润滑系统必须密封以防泄漏。"},{"id":"T8.2.2","page":65,"text":"必须使用独立的溢流罐来贮存从发动机冷却系统溢出的液体，或发动机润滑系统溢出的除水以外液体，每个罐子的容积必须至少为系统所含液体的10 % 且至少0.9 L，即取较大者。\n[备注] 整体的摩托车发动机/变速器必须满足T 8.2 。使用甲醇燃料的发动机，不必为发动机润滑系统设置独立的溢流罐，但发动机润滑系统的开口（包括曲轴箱通风口、干式油底壳润滑油罐通风口等）必须联通至进气系统，并满足规则CV 1.10。"},{"id":"T8.2.3","page":65,"text":"[仅燃油车] 任何含有液体润滑剂的其他系统（如差速器、变速箱或减速齿轮箱）的开口，必须安装泄压阀或者溢流罐，溢流罐的容积至少为所含液体的10 % 且至少100 mL，即取较大者。"},{"id":"T8.5.1","page":67,"text":"在技术检查时，赛车必须能够在侧倾45° 时，不发生燃油或其他任何液体的泄漏。"}],"T8.3.1":[{"id":"T8.3.1","page":65,"text":"可以使用任何传动变速装置。"},{"id":"T8.4.1","page":66,"text":"暴露在外的高速旋转的主减速器部件，如CVT、链轮、齿轮、皮带轮、变扭器、离合器、传动带、离合器传动、电机，都必须安装防护罩以防其径向失效。主减速器防护罩必须：\n• 覆盖链条（传动带），从主动链轮（带轮）到从动链轮（带轮）；\n• 主减速器防护罩开始和结束的位置必须不高于与链轮/皮带/带轮的最低处平行的位置（见图2.24 ）；\n• 车身覆盖件或其他盖板不能作为防护罩，除非其构成材料满足T 8.4.3 和T 8.4.4 ；\n• 当燃料、制动管路（见T 7.1.6 ）、控制元件、高压器件或电气部件位于下方时，保护罩应盖住链条或皮带或旋转部件的底部。\n[备注] 如果发动机原本安装有链齿保护罩，那么其可作为分体式保护罩的一部分。\n图2.24\n链轮保护罩"}],"T9.1.1":[{"id":"T9.1.1","page":67,"text":"空气动力学装置是安装在赛车上用来引导车身气流，从而增加下压力并/或降低阻力的特殊设计的结构，包括但不限于翼片、扩散器、分离器、端板等。"},{"id":"T9.2.1","page":67,"text":"常规设计的车身或鼻锥不视为空气动力学装置。"},{"id":"T9.7.1","page":68,"text":"所有空气动力学装置必须满足：\n• 固定装置在静态条件下提供足够的刚性；\n• 当车辆移动时，空气动力学装置不会过度振荡或移动。"},{"id":"T9.7.2","page":68,"text":"任何空气动力学装置都可能通过在任何位置向任何方向推动来进行技术检查。\n[备注] 本条为指导意见，目的是减少空气动力学装置脱落的可能性，具体检测方式以技术检查裁判为准。"},{"id":"T9.7.3","page":68,"text":"如果形变十分显著，会施加大约200 N 的力：\n• 加载情况下形变不超过25 mm ；\n• 永久形变量不超过5 mm 。"},{"id":"T9.7.4","page":68,"text":"若赛道上赛车的空气动力学套件有肉眼可见的大幅度、失控的运动，裁判将出示黑旗示意该赛车中止比赛，直到所有问题得到妥善修复。\n图2.25\n空气动力学区域\nT 10\n压缩气体系统和高压液压系统"}],"T9.3.1":[{"id":"T9.3.1","page":67,"text":"所有的空气动力学装置的尺寸边界在测量时需保证：\n• 车轮指向前方；\n• 在赛车内没有车手的情况下测量。\n[备注] 除另有规定外，此项规则在任何时候都适用于测量检测。"},{"id":"T9.4.1","page":67,"text":"从俯视图看，任何空气动力学装置（如，负升力翼、底部导流板或分流片）都必须满足以下要求：不可超出前轮胎前端700 mm；不可超出后轮胎后端250 mm。"},{"id":"T9.5.1","page":68,"text":"从俯视图看，任何空气动力学装置（如，负升力翼、底部导流板或分流片）都必须满足以下要求：\n• 在前轮中心轴线以前，不得超过通过轮心高度处的前轮轮胎最外侧且与车辆底盘中心线平行的竖直平面。\n• 在前轮中心轴线以后、后轮中心轴线以前的区间，不得超过通过轮心高度处的前轮轮胎最外侧且与车辆底盘中心线平行的竖直平面与通过轮心高度处的后轮轮胎最外侧且与车辆底盘中心线平行的竖直平面的连线。\n• 在后轮中心轴线以后，不得超过通过轮心高度处的后轮轮胎最内侧且与车辆底盘中心线平行的竖直平面。"},{"id":"T9.6.1","page":68,"text":"任何空气动力学装置需要位于：\n• 头枕平面以后的位置不得高于地面以上1200 mm 处；\n• 头枕平面以前不得高于地面以上500 mm 处；\n• 前轮中心轴线以前和通过轮心高度处的前轮轮胎最内侧以外围成的区域不得高于地面以上250 mm 处。"},{"id":"T9.7.1","page":68,"text":"所有空气动力学装置必须满足：\n• 固定装置在静态条件下提供足够的刚性；\n• 当车辆移动时，空气动力学装置不会过度振荡或移动。"},{"id":"T2.1.2","page":23,"text":"对“车轮外露”的定义——车轮外露即须满足以下要求：\n• 从垂直车轮上方看，前后车轮上半部分（上半180°）不允许被遮挡；\n• 从侧面看，前后车轮不允许被遮挡；\n• 在转向轮指向正前方时，赛车的任何部分都不能进入排除区。从赛车侧面看，排除区长边界由车轮前后各75 mm 的竖直延伸的两条线组成，宽边界为从轮胎外侧平面到轮胎内侧平面。“排除区”见图2.1 ；\n• 必须同时符合T 9 空气动力学装置的尺寸和要求。\n[备注] 所有的检测都使用干胎。"}]};
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const aeroAnim=(()=>{
+ const speed=['车速 v',40,120,80,' km/h'];
+ const acts=[
+  {id:'A01',step:'升阻比',title:'车速翻倍，下压力变四倍',subtitle:'阻力也变四倍。用 L/D 比效率',
+   view:'侧视赛车，向下为下压力 L，向右为阻力 D',dial:'下压力和阻力随车速的平方增长',
+   sliders:[['车速 v',10,120,80,' km/h'],['下压 CL·A',.5,4.5,3,' m²',.05],['阻力 CD·A',.5,2,1,' m²',.05]],
+   presets:[['低速',40,3,1],['速度翻倍',80,3,1],['减阻',80,3,.75]],
+   theory:'取空气密度 ρ = 1.225 kg/m³。v 换算为 m/s 后，动压 q = ρv²/2。下压力 L = q·CL·A，阻力 D = q·CD·A，这里 CL 取向下为正。忽略俯仰和垂向加速度，四轮法向载荷的增量合计为 L。箭头按各自量程绘制。'},
+  {id:'A02',step:'气动平衡',title:'压力中心前移，车尾更易滑',subtitle:'对照 CoP 与重心 CG 的位置',
+   view:'侧视车的前后轴之间，比较压力中心与重心的纵向位置',dial:'前轴气动占比与静载占比',
+   sliders:[['前翼 CL·A',.2,2,1.1,' m²',.05],['后翼 CL·A',.4,2.5,1.4,' m²',.05],['CG 前轴占比',40,55,48,'%']],
+   presets:[['后偏稳定',.9,1.6,48],['中性',1.2,1.3,48],['前偏过度',1.65,1.1,48]],
+   theory:'把两翼等效到前后轴，忽略底板贡献和阻力矩。前轴气动占比 = 前翼 CL·A / 两翼 CL·A 之和。它比前轴静载占比高时，CoP 在 CG 之前。这里以相差不超过 1 个百分点为中性带。实际转向还受轮胎、侧倾刚度和车速影响。'},
+  {id:'A03',step:'地面效应',title:'底板贴近地面，气流加速',subtitle:'太低或扩张太急，吸力会骤降',
+   view:'侧箱下方的文丘里通道，展示喉部负压与扩散段回流',dial:'喉部相对环境的静压差',
+   sliders:[['离地高度',15,90,38,' mm'],['扩散器角度',4,18,10,'°'],speed],
+   presets:[['附着',38,10,80],['角度过大',38,17,80],['底板过低',18,10,80]],
+   theory:'喉部流速用离地高度、扩散角和来流速度估算，ΔP = 喉部静压 − 环境静压。蓝色越亮，负压越强。图中放大了离地间隙。设扩散角大于 14° 或高度低于 22 mm 时发生分离，负压幅值降至附着估算值的 32%。门槛仅用于演示。'},
+  {id:'A04',step:'规则包络',title:'先找轮胎边界，再量空套',subtitle:'2026 · 干胎直行，无车手测量',
+   view:'俯视与侧视图标出前伸、后伸、后高和前翼到轮胎的净空',dial:'四项尺寸的最小安全余量',
+   sliders:[['前外伸',500,760,660,' mm'],['后翼高度',1000,1280,1150,' mm'],['后外伸',180,300,220,' mm'],['轮胎净空',40,100,85,' mm']],
+   presets:[['留余量',660,1150,220,85],['刚好压线',700,1200,250,75],['四项越界',740,1250,280,55]],
+   theory:'T9.3.1 规定测量姿态。T9.4.1 从前后轮胎最外端量外伸，T9.6.1 从地面量头枕平面后的高度。T2.1.2 要求在轮胎宽度内保留前后各 75 mm 的排除区，本图调节前翼后缘到前胎的距离。还需核查宽度、前部限高及其他排除区。'},
+  {id:'A05',step:'尾翼 DRS',title:'直道开翼减阻，弯中合翼增压',subtitle:'有效攻角超过 16°，警惕失速',
+   view:'尾翼剖面和尾流，打开 DRS 时襟翼转平',dial:'横轴 CD，纵轴 CL，亮点为当前工况',
+   sliders:[['尾翼攻角',0,22,12,'°'],speed],
+   presets:[['弯中合翼',12,80,false],['直道开翼',12,110,true],['失速',20,80,false]],
+   theory:'DRS 开启时把等效攻角降低 10°，最低为 0°。极曲线采用示意系数，超过 16° 后升力系数下降、阻力系数上升。按轮上功率 45 kW、基础 CD·A 0.9 m²、翼面积 0.8 m² 估算仅受风阻限制的极速。假设车重 300 kg、摩擦系数恒定，以尾翼下压力与车重之比估算弯中抓地增益。'}
+ ];
+ function initial(index){
+  return {index,values:acts[index].sliders.map(row=>row[3]),open:false,time:0};
+ }
+ const q=v=>.5*1.225*(v/3.6)**2;
+ function polar(angle){
+  const loss=Math.max(0,angle-16);
+  const cl=(.24+.1*Math.min(16,angle))*(1-.09*loss);
+  return {cl,cd:.075+.105*cl*cl+.105*loss};
+ }
+ function sample({index,values,open}){
+  const [a,b,c,d]=values;
+  if(index===0){
+   const L=q(a)*b,D=q(a)*c;
+   return {L,D,metric:'L/D '+(b/c).toFixed(2),result:'轮胎法向载荷 +'+Math.round(L)+' N',
+    note:'四轮合计增加约 '+(L/9.81).toFixed(1)+' kgf。克服风阻需要 '+(D*a/3600).toFixed(2)+' kW。'};
+  }
+  if(index===1){
+   const cop=100*a/(a+b),bias=+(cop-c).toFixed(6),fault=bias>1;
+   return {cop,bias,fault,metric:'前轴 '+cop.toFixed(1)+'%',result:fault?'X  前偏 · 转向过度风险':bias< -1?'后偏 · 转向不足，趋稳':'中性 · 气动与静载匹配',
+    note:bias===0?'前轴气动占比与静载占比相同。':'前轴气动占比较静载占比'+(bias>0?'高 ':'低 ')+Math.abs(bias).toFixed(1)+' 个百分点。'};
+  }
+  if(index===2){
+   const over=[a<22,b>14],fault=over.some(Boolean);
+   const ratio=1+32/(a+15)*(.55+b/24);
+   const dp=q(c)*(1-ratio**2)*(fault ? .32 : 1);
+   return {dp,over,fault,metric:'ΔP '+Math.round(dp)+' Pa',
+    result:fault?'X  '+(over.every(Boolean)?'过低且过陡':over[0]?'底板过低':'角度过大')+' · 气流分离':'气流附着 · 喉部低压',
+    note:'示意失速边界为高度 < 22 mm 或扩散角 > 14°。'};
+  }
+  if(index===3){
+   const margins=[700-a,1200-b,250-c,d-75],over=margins.map(n=>n<0);
+   const count=over.filter(Boolean).length,min=Math.min(...margins);
+   return {margins,over,fault:count>0,metric:'最小余量 '+min+' mm',result:count?'X  '+count+' 项越界':'四项尺寸均在界内',
+    note:'T9.3.1 测量姿态 · T9.4.1 外伸 · T9.6.1 后高 · T2.1.2 轮胎排除区'};
+  }
+  const angle=Math.max(0,a-(open?10:0)),{cl,cd}=polar(angle);
+  const top=3.6*Math.cbrt(90000/(1.225*(.9+.8*cd))),grip=100*q(b)*cl*.8/(300*9.81);
+  return {angle,cl,cd,top,grip,fault:angle>16,over:[angle>16],metric:'极速 ≈ '+Math.round(top)+' km/h',
+   result:(angle>16?'X  失速 · ':'')+'弯中抓地 +'+grip.toFixed(1)+'%',
+   note:'DRS '+(open?'开启':'关闭')+' · 有效攻角 '+angle+'° · CL/CD = '+(cl/cd).toFixed(2)};
+ }
+ return {acts,initial,sample,polar};
+})();
+
+function createAeroStudio(view,inset){
+ const ice='#68e6ff',gold='#ffda52',red='#ff919d',white='#edf6ff';
+ const steel='#afc7df',edge='#7797b8',dark='#091423',tau=2*Math.PI;
+ let c,k;
+ function surface(el,W,H){
+  const w=el.clientWidth,h=el.clientHeight,d=Math.min(3,window.devicePixelRatio||1);
+  if(el.width!==Math.round(w*d))el.width=Math.round(w*d);
+  if(el.height!==Math.round(h*d))el.height=Math.round(h*d);
+  c=el.getContext('2d');
+  k=Math.min(w/W,h/H)||1;
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+  c.translate((w-W*k)/2,(h-H*k)/2);c.scale(k,k);
+  c.lineCap=c.lineJoin='round';
+ }
+ function grad(x,y,X,Y,...colors){
+  const g=c.createLinearGradient(x,y,X,Y);
+  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g;
+ }
+ const alloy=(x,w)=>grad(x,0,x+w,0,'#23354c','#8ba5be','#e1ecf7','#586e88','#192942');
+ function paint(fill,col,width=1.5){
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(col){c.lineWidth=Math.max(1/k,width);c.strokeStyle=col;c.stroke()}
+ }
+ function path(points,col,width,fill){
+  c.beginPath();
+  points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  if(fill)c.closePath();
+  paint(fill,col,width);
+ }
+ function line(x,y,X,Y,col=steel,width=2){path([[x,y],[X,Y]],col,width)}
+ function box(x,y,w,h,r,fill,col,width){
+  c.beginPath();c.roundRect(x,y,w,h,r);paint(fill,col,width);
+ }
+ function dot(x,y,r,fill,col,width){
+  c.beginPath();c.arc(x,y,r,0,tau);paint(fill,col,width);
+ }
+ function label(str,x,y,col=white,size=21,max=710){
+  c.font='bold '+Math.max(size,11.5/k)+'px "Microsoft YaHei",system-ui,sans-serif';
+  c.textAlign='center';c.textBaseline='middle';c.lineWidth=Math.max(5,3/k);c.strokeStyle='#071121';
+  c.strokeText(str,x,y,max);c.fillStyle=col;c.fillText(str,x,y,max);
+ }
+ function dashed(x,y,X,Y,col){
+  c.setLineDash([7,8]);line(x,y,X,Y,col);c.setLineDash([]);
+ }
+ function bolt(x,y,r=7){
+  dot(x,y,r,alloy(x-r,r*2),'#0b1829');line(x-r*.45,y+r*.4,x+r*.45,y-r*.4,dark);
+ }
+ function arc(x,y,r,start,end,col,width=2){
+  c.beginPath();c.arc(x,y,r,start,end);paint(null,col,width);
+ }
+ function cross(x,y,r){
+  c.save();c.shadowColor='#ff2345';c.shadowBlur=16;
+  for(const col of [dark,red]){
+   const w=col===red?6:11;
+   line(x-r,y-r,x+r,y+r,col,w);line(x-r,y+r,x+r,y-r,col,w);
+  }
+  c.restore();
+ }
+ function arrow(x,y,X,Y,col){
+  const a=Math.atan2(Y-y,X-x),length=Math.hypot(X-x,Y-y);
+  if(length<1)return;
+  c.save();c.translate(x,y);c.rotate(a);
+  const h=Math.min(17,length*.45);
+  line(0,0,length-h/2,0,col,5);
+  path([[length,0],[length-h,-h*.5],[length-h,h*.5]],null,0,col);
+  c.restore();
+ }
+ function flow(points,t,speed,color=ice){
+  c.save();
+  c.globalAlpha=.25;path(points,color,2);
+  c.globalAlpha=.92;c.setLineDash([20,57]);c.lineDashOffset=-t*speed*1.8;
+  path(points,color,3);c.restore();
+ }
+ function floor(y){
+  line(14,y,746,y,edge,2);
+  for(let x=26;x<750;x+=18)line(x,y,x-12,y+10,'#35506d',1);
+ }
+ function wheel(x){
+  const y=286;
+  dot(x,y,56,alloy(x-56,112),steel);
+  dot(x,y,53,'#080e17','#25364a',3);
+  dot(x,y,43,dark,'#3b4d63',2);
+  dot(x,y,36,alloy(x-36,72));
+  dot(x,y,32,'#101d2f');
+  dot(x,y,23,'#46556a',edge);
+  for(let i=0;i<10;i++){
+   const a=i*tau/10;
+   line(x,y,x+31*Math.cos(a),y+31*Math.sin(a),'#19283a',8);
+   line(x,y,x+31*Math.cos(a),y+31*Math.sin(a),edge,2);
+  }
+  dot(x,y,12,dark,steel);bolt(x,y);
+  arc(x,y,48,3.65,4.8,gold,3);
+ }
+ function car(){
+  const blue=grad(0,205,0,328,'#abf3ff','#197199','#0b375b','#071526');
+  c.save();c.shadowColor='#000';c.shadowBlur=16;
+  box(56,336,597,6,3,'#020610');c.restore();
+  // Main hoop, braces, helmet and cockpit.
+  path([[361,250],[401,129],[423,129],[451,255],[407,142],[559,268]],steel,7);
+  path([[282,242],[305,195],[322,195],[347,244]],edge,6);
+  dot(366,200,27,alloy(339,54),steel);
+  box(337,190,40,15,6,dark,ice);
+  path([[82,295],[293,222],[337,227],[362,250],[400,222],[424,182],[457,206],[564,268],[574,316],[212,318],[91,308]],steel,2,blue);
+  path([[84,294],[291,223],[314,225],[184,265]],null,0,'#c9f8ff');
+  path([[238,310],[285,255],[405,238],[533,287],[482,322],[265,322]],edge,2,blue);
+  path([[278,308],[319,267],[439,267],[482,288],[366,285],[348,308]],null,0,'#081427');
+  path([[271,314],[313,277],[329,277],[303,312],[433,312]],gold,3);
+  for(let j=0;j<5;j++)line(398+j*14,269,390+j*14,282,edge,3);
+  path([[207,321],[490,321],[635,295],[636,303],[492,331],[201,331]],steel,2,dark);
+  for(const x of [521,539])line(x,277,x+67,145,steel,6);
+  path([[532,136],[670,102],[686,160],[566,175]],steel,2,blue);
+  for(let y=0;y<3;y++)line(552+y*10,144+y*11,663+y*5,114+y*15,y===0?gold:ice,4);
+  path([[32,313],[123,289],[129,331],[32,331]],steel,2,blue);
+  line(36,322,121,305,gold,4);
+  wheel(191);wheel(550);
+ }
+ function side(s,m){
+  const [a,b,cg]=s.values;
+  for(let i=0;i<4;i++)flow([[12,142+i*31],[154,142+i*28],[268,104+i*24],[424,76+i*10],[740,53+i*13]],s.time,s.index?75:a,'#699dc3');
+  floor(342);car();
+  if(!s.index){
+   const L=Math.max(10,170*m.L/3062.5),D=Math.max(10,296*m.D/1362);
+   arrow(318,229-L,318,229,ice);
+   arrow(423,238,423+D,238,gold);
+   label('L  '+Math.round(m.L)+' N',318,37,ice,25,185);
+   label('D  '+Math.round(m.D)+' N',555,205,gold,25,200);
+   label(a+' km/h →',107,37,white,24,195);
+   label('L = ½ρv² · CL·A',197,389,ice,24,340);
+   label('D = ½ρv² · CD·A',563,389,gold,24,340);
+   return;
+  }
+  const x=550-3.59*m.cop,g=550-3.59*cg,col=m.fault?red:ice;
+  for(const [pos,v,name] of [[191,a,'前翼'],[550,b,'后翼']]){
+   arrow(pos,80,pos,80+v*52,ice);
+   label(name+' '+v.toFixed(2),pos,44,ice,23,192);
+  }
+  dashed(g,261,g,365,gold);
+  dot(g,261,13,gold,dark,4);
+  line(g-9,261,g+9,261,dark,3);line(g,252,g,270,dark,3);
+  label('CG  '+cg+'%',g,390,gold,24,200);
+  arrow(x,141,x,237,col);
+  label('CoP  '+m.cop.toFixed(1)+'%',Math.min(440,Math.max(300,x)),115,col,24,188);
+  if(m.fault)cross(696,224,25);
+ }
+ function tunnel(s,m){
+  const [h,deg,v]=s.values,throat=315-(28+h*1.1),rise=Math.tan(deg*Math.PI/180)*270;
+  const edgeY=x=>throat-85*Math.max(0,(220-x)/200)**2-rise*Math.max(0,(x-450)/270);
+  const top=Array.from({length:73},(_,i)=>[20+10*i,edgeY(20+10*i)]);
+  const col=m.fault?red:ice;
+  const pressure=grad(20,0,740,0,'#113554','#136aba','#30dffe','#185e9a','#0a213a');
+  c.save();c.globalAlpha=.23+Math.min(.69,-m.dp/1700);
+  path([...top,[740,315],[20,315]],null,0,pressure);c.restore();
+  path([[20,edgeY(20)],[110,76],[187,63],[422,63],[573,88],[740,edgeY(740)-25],...top.slice().reverse()],steel,2,
+   grad(0,64,0,throat,'#829eba','#263f5a','#0b1729','#35506d'));
+  for(let i=0;i<7;i++)line(235+i*18,86,213+i*18,119,'#081625',8);
+  path(top,steel,6);
+  path(top.slice(43),col,5);
+  for(let j=1;j<6;j++){
+   const points=top.map(([x,y])=>{
+    const ceiling=m.fault&&x>450?throat-(x-450)*.026:y;
+    return [x,ceiling+(315-ceiling)*j/6];
+   });
+   flow(points,s.time,v*(.78+26/h),j%2?ice:white);
+  }
+  if(m.fault){
+   for(let j=0;j<3;j++){
+    const x=558+65*j,r=(throat-edgeY(x))*.42;
+    const pts=Array.from({length:55},(_,i)=>{
+     const a=s.time*5+i*.22,t=r*i/54;
+     return [x+1.6*t*Math.cos(a),edgeY(x)+r+t*Math.sin(a)];
+    });
+    path(pts,red,4);
+   }
+  }
+  floor(315);
+  const hc=m.over[0]?red:gold;
+  line(174,throat,174,315,hc,3);
+  for(const y of [throat,315])line(161,y,187,y,hc,3);
+  dashed(450,throat,720,throat,edge);
+  arc(450,throat,107,-deg*Math.PI/180,0,col,4);
+  label('侧箱 / 底板',141,119,white,23,207);
+  label('扩散角 '+deg+'°',513,116,m.over[1]?red:gold,24,200);
+  label(v+' km/h →',113,36,ice,24,215);
+  label(h+' mm',174,369,hc,25,155);
+  label('喉部低压',371,369,ice,23,165);
+  label(m.fault?'分离回流':'压力恢复',626,369,col,23,188);
+ }
+ function blueprint(s,m){
+  // Both projections use the same tire tangents and longitudinal scale.
+  const [front,height,rear,gap]=s.values,u=.16,F=218,R=554,G=399;
+  const nose=F-front*u,tail=R+rear*u,wing=F-gap*u,roof=G-height*u;
+  const left=F-700*u,right=R+250*u,limit=G-1200*u,stop=F-75*u;
+  const color=i=>m.over[i]?red:ice;
+  function region(i,x,y,w,h){
+   const col=color(i);
+   c.save();
+   if(m.over[i]){c.shadowColor='#ff224b';c.shadowBlur=13}
+   box(x,y,w,h,1,col+'24',col,m.over[i]?4:2);c.restore();
+  }
+  function dim(i,x,y,X,Y){
+   const col=color(i);
+   line(x,y,X,Y,col,2);
+   for(const [a,b] of [[x,y],[X,Y]]){
+    if(y===Y)line(a,b-7,a,b+7,col,3);
+    else line(a-7,b,a+7,b,col,3);
+   }
+  }
+  for(let x=18;x<756;x+=25)line(x,18,x,G,'#1b334c',1);
+  for(let y=24;y<=G;y+=25)line(18,y,743,y,'#1b334c',1);
+  for(const x of [left,right,F,R])dashed(x,43,x,G,edge);
+  dashed(56,122,699,122,edge);
+  // Plan view, including the 75 mm strips across the width of each tire.
+  for(const x of [F+38,R-38]){
+   for(const y of [69,175]){
+    for(const dy of [-26,26])line(x,y,x+dy,122,steel,2);
+    box(x-50,y-15,100,30,0,'#facc1518',gold);
+    box(x-38,y-14,76,28,5,'#101c2e',steel,2);
+    line(x-30,y,x+30,y,edge,2);
+   }
+  }
+  path([[nose+28,115],[303,102],[340,83],[450,83],[506,113],[tail,113],[tail,131],[506,131],[450,161],[340,161],[303,142],[nose+28,129]],steel,2,'#213c59');
+  box(332,101,86,42,19,dark,edge,3);
+  region(0,nose,55,wing-nose,134);
+  region(2,tail-65,85,65,74);
+  for(const y of [54,160])region(3,stop,y,12,30);
+  if(m.over[3])line(wing,55,wing,189,red,4);
+  dim(0,left,37,F,37);dim(2,R,37,right,37);
+  label('前伸 ≤700',160,19,color(0),21,188);
+  label('后伸 ≤250',577,19,color(2),21,185);
+  label('俯视',51,118,steel,22,90);
+  label('mm',704,35,steel,21,85);
+  path([[stop,193],[stop,220],[265,220]],color(3),2);
+  label('净空 ≥75',342,220,color(3),22,145);
+  // Side elevation, with the rear zone measured from the ground.
+  line(48,G,710,G,steel);
+  dashed(439,limit,659,limit,color(1));dashed(439,limit,439,G,edge);
+  path([[nose+22,G-25],[320,316],[372,333],[407,297],[468,338],[547,373],[540,390],[210,390]],steel,2,'#213c59');
+  path([[357,331],[407,247],[420,247],[480,346]],steel,4);
+  for(const x of [F+38,R-38]){
+   dot(x,G-38,38,dark,steel,2);dot(x,G-38,23,'#20354b',edge);
+   dot(x,G-38,6,steel);
+  }
+  for(const x of [tail-49,tail-36])line(x-40,341,x,roof+20,steel,3);
+  region(0,nose,G-32,wing-nose,23);
+  region(1,tail-73,roof,73,29);
+  line(tail,roof,tail,roof+29,color(2),4);
+  dim(1,634,limit,634,G);
+  label('后高',693,271,color(1),22,105);
+  label('≤1200',693,308,color(1),23,111);
+  label('侧视',51,321,steel,22,90);
+ }
+ function foil(x,y,w,angle,col){
+  c.save();c.translate(x,y);c.rotate(-angle*Math.PI/180);
+  c.beginPath();c.moveTo(0,0);
+  c.bezierCurveTo(-w*.03,-w*.09,w*.34,w*.025,w,0);
+  c.bezierCurveTo(w*.58,w*.075,w*.06,w*.19,0,0);
+  paint(grad(0,-w*.033,0,w*.115,'#eef8ff','#6189ad','#17324c','#0a192d'),col,3);
+  line(w*.08,w*.039,w*.59,w*.039,'#15283c',2);c.restore();
+ }
+ function wing(s,m){
+  const [deg,v]=s.values,col=m.fault?red:ice,rad=Math.PI/180;
+  const base=deg*.64,flap=s.open?0:1.36*deg+4;
+  const x=108+278*Math.cos(base*rad),y=232-278*Math.sin(base*rad);
+  const tipX=x+144*Math.cos(flap*rad),tipY=y-144*Math.sin(flap*rad);
+  const intensity=m.cd*39;
+  for(let i=-3;i<=3;i++){
+   const points=[[14,231+i*37],[90,231+i*37],[208,229+i*29-base*2],[x,y+i*25],[tipX,tipY+i*18]];
+   for(let j=1;j<=40;j++){
+    const t=j/40,dy=Math.sin(t*14-s.time*12+i*1.8)*intensity*t;
+    points.push([tipX+(745-tipX)*t,tipY+i*(18+t*intensity*.34)-m.cl*t*10+dy+35*t*t]);
+   }
+   flow(points,s.time,v,m.fault&&Math.abs(i)<3?red:ice);
+  }
+  dashed(95,232,495,232,steel);
+  foil(108,232,277,base,steel);
+  foil(x,y,144,flap,col);bolt(x,y,9);
+  dashed(108,232,108+214*Math.cos(m.angle*rad),232-214*Math.sin(m.angle*rad),gold);
+  arc(108,232,165,-m.angle*rad,0,gold,4);
+  label('α  '+m.angle+'°',217,305,gold,26,180);
+  label(s.open?'DRS  OPEN':'DRS  CLOSED',366,51,white,24,235);
+  label(v+' km/h →',109,51,ice,24,205);
+  label(m.fault?'X  失速尾流':'尾流',634,337,col,23,200);
+  label('CL  '+m.cl.toFixed(2),238,383,ice,24,190);
+  label('CD  '+m.cd.toFixed(2),504,383,gold,24,190);
+ }
+ function gauge(s,m){
+  const col=m.fault?red:ice,[a,b,cg]=s.values;
+  dot(150,150,146,grad(0,0,0,300,'#203851','#081220','#0d1c31'),edge,2);
+  dot(150,150,129,'#071423',edge);
+  for(let i=0;i<60;i++){
+   const t=i*tau/60,dx=Math.cos(t),dy=Math.sin(t),r=i%5?138:132;
+   line(150+r*dx,150+r*dy,150+143*dx,150+143*dy,i%5?edge:col,2);
+  }
+  if(s.index===0||s.index===4){
+   const polar=s.index===4;
+   label(polar?'CL / CD':'F ∝ v²',150,60,white,24,150);
+   for(let i=0;i<=4;i++){
+    line(73,210-30*i,227,210-30*i,i? '#263d56':steel);
+    line(73+38*i,90,73+38*i,210,i?'#263d56':steel);
+   }
+   if(polar){
+    const pt=angle=>{
+     const {cd,cl}=aeroAnim.polar(angle);
+     return [73+184*cd,210-62*cl];
+    };
+    path(Array.from({length:17},(_,i)=>pt(i)),ice,4);
+    path(Array.from({length:7},(_,i)=>pt(16+i)),red,4);
+    dot(...pt(m.angle),8,gold,dark,2);
+    label('CD →',154,241,gold,21,110);
+   }else{
+    for(const [coefficient,color] of [[b,ice],[cg,gold]]){
+     const point=t=>[73+152*t,210-118*coefficient/Math.max(b,cg)*t*t];
+     path(Array.from({length:41},(_,i)=>point(i/40)),color,4);
+     dot(...point(a/120),7,color,dark,2);
+    }
+    label('v →',150,239,steel,22,105);
+   }
+  }else if(s.index===1){
+   for(const [i,name,val,tint] of [[0,'CoP',m.cop,col],[1,'CG',cg,gold]]){
+    const y=117+i*78;
+    label(name+' '+val.toFixed(1)+'%',150,y-25,tint,23,185);
+    box(62,y,176,13,6,'#243956');
+    box(62,y,1.76*val,13,6,tint);
+   }
+  }else{
+   const pressure=s.index===2;
+   const v=pressure?Math.abs(m.dp):Math.min(...m.margins);
+   const t=pressure?v/2000:(v+80)/105;
+   arc(150,150,105,.77*Math.PI,2.23*Math.PI,'#263c56',10);
+   arc(150,150,105,.77*Math.PI,(.77+1.46*Math.min(1,t))*Math.PI,col,10);
+   label(pressure?'ΔP':'余量',150,105,steel,25,122);
+   label(String(Math.round(pressure?m.dp:v)),150,157,col,40,175);
+   label(pressure?'Pa':'mm',150,210,white,23,102);
+  }
+ }
+ return (s,m)=>{
+  surface(view,760,416);
+  [side,side,tunnel,blueprint,wing][s.index](s,m);
+  surface(inset,300,300);gauge(s,m);
+ };
+}
+
+;(()=>{
+ const $=id=>document.getElementById(id);
+ const {acts,initial,sample}=aeroAnim;
+ const view=$('view'),inset=$('inset'),stage=$('stage'),rules=$('rules');
+ const render=createAeroStudio(view,inset);
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=()=>media.matches||document.documentElement.dataset.motion==='reduced';
+ const states=acts.map((_,i)=>initial(i));
+ let s,controls,quick,drs,frame=0,start=0,elapsed=0;
+ function button(parent,name,action){
+  const b=document.createElement('button');
+  b.textContent=name;b.onclick=action;parent.append(b);
+  return b;
+ }
+ const steps=acts.map((act,i)=>{
+  const b=button($('steps'),act.step,()=>go(i)),tag=document.createElement('span');
+  tag.textContent=act.id;b.prepend(tag);return b;
+ });
+ const segments=acts.map((act,i)=>{
+  const b=button($('segments'),'',()=>go(i));
+  b.title=act.id+' · '+act.title;
+  b.setAttribute('aria-label',b.title);return b;
+ });
+ function draw(){render(s,sample(s))}
+ function matches(i){
+  const row=acts[s.index].presets[i];
+  return s.open===(s.index===4&&row[3])&&s.values.every((v,j)=>v===row[j+1]);
+ }
+ function update(){
+  const m=sample(s);
+  controls.forEach(({input,out,unit,digits},i)=>{
+   input.value=s.values[i];
+   out.textContent=s.values[i].toFixed(digits)+unit;
+   input.setAttribute('aria-valuetext',out.textContent);
+   out.classList.toggle('over',!!m.over?.[i]);
+  });
+  quick.forEach((b,i)=>b.setAttribute('aria-pressed',String(matches(i))));
+  if(drs){
+   drs.setAttribute('aria-pressed',String(s.open));
+   drs.textContent=s.open?'DRS Open · 开':'DRS Closed · 关';
+  }
+  stage.classList.toggle('fault',!!m.fault);
+  for(const id of ['metric','result','note']){
+   if($(id).textContent!==m[id])$(id).textContent=m[id];
+  }
+  const act=acts[s.index];
+  inset.setAttribute('aria-label',act.dial+' · '+m.metric);
+  view.setAttribute('aria-label',act.view+(s.index===0?' · L '+Math.round(m.L)+' N · D '+Math.round(m.D)+' N':''));
+  render(s,m);
+ }
+ function pause(reset=false){
+  cancelAnimationFrame(frame);frame=0;
+  if(reset)elapsed=0;
+  $('play').textContent=reduced()?'单步':elapsed?'继续':'播放';
+  $('play').title=reduced()?'下一个示例':'从本幕起演示，每幕 6 秒';
+ }
+ function preset(i){
+  pause(true);
+  const act=acts[s.index],row=act.presets[i];
+  s.values=row.slice(1,1+act.sliders.length);
+  s.open=s.index===4&&row[3];
+  update();
+ }
+ function slider([name,min,max,value,unit,step=1],i){
+  const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+  input.type='range';input.id='range'+i;
+  input.min=min;input.max=max;input.step=step;input.value=value;
+  input.setAttribute('aria-label',name);
+  label.htmlFor=input.id;out.setAttribute('for',input.id);out.setAttribute('aria-live','off');
+  label.append(document.createTextNode(name),input,out);$('adjust').append(label);
+  input.oninput=()=>{
+   pause(true);s.values[i]=Number(input.value);update();
+  };
+  return {input,out,unit,digits:step<1?2:0};
+ }
+ function select(index){
+  const act=acts[index];s=states[index];
+  for(const nodes of [steps,segments])nodes.forEach((b,i)=>{
+   b.classList.toggle('done',i<index);
+   if(i===index)b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  });
+  $('number').textContent=act.id.slice(1);
+  $('title').textContent=act.title;$('subtitle').textContent=act.subtitle;
+  $('code').textContent=act.id+' · '+act.step;
+  stage.style.setProperty('--accent',index%2?'var(--cyan)':'var(--gold)');
+  view.setAttribute('aria-label',act.view);
+  $('prev').disabled=index===0;$('next').disabled=index===acts.length-1;
+  $('adjust').replaceChildren();controls=act.sliders.map(slider);
+  $('quick').replaceChildren();
+  drs=null;
+  if(index===4){
+   drs=button($('quick'),'',()=>{pause(true);s.open=!s.open;update()});
+   drs.className='drs';drs.setAttribute('aria-label','DRS 减阻系统');
+  }
+  quick=act.presets.map(([name],i)=>button($('quick'),name,()=>preset(i)));
+ }
+ function go(index){
+  if(!acts[index])return;
+  pause(true);select(index);update();
+ }
+ // Three reference conditions per act, with a hold at each one.
+ function tick(now){
+  elapsed=now-start;
+  if(elapsed>=6000&&s.index<acts.length-1){
+   select(s.index+1);start=now;elapsed=0;
+  }
+  const act=acts[s.index],i=elapsed<3000?0:1;
+  const p=Math.min(1,Math.max(0,(elapsed-i*3000-750)/1500)),u=p*p*(3-2*p);
+  const a=act.presets[i],b=act.presets[i+1];
+  s.time=elapsed/1000;
+  s.open=s.index===4&&(u<.5?a[3]:b[3]);
+  s.values=act.sliders.map((row,j)=>{
+   const step=row[5]||1,v=a[j+1]+u*(b[j+1]-a[j+1]);
+   return Number((Math.round(v/step)*step).toFixed(2));
+  });
+  update();
+  if(elapsed>=6000)pause(true);
+  else frame=requestAnimationFrame(tick);
+ }
+ function play(){
+  if(frame){pause();return}
+  if(reduced()){
+   const i=quick.findIndex((_,j)=>matches(j));
+   if(i===quick.length-1){go((s.index+1)%acts.length);preset(0)}
+   else preset(i+1);
+   return;
+  }
+  if(!elapsed&&s.index===4&&matches(2))select(0);
+  start=performance.now()-elapsed;
+  $('play').textContent='暂停';frame=requestAnimationFrame(tick);
+ }
+ function clause(parent,{id,page,text}){
+  const heading=document.createElement('h3'),p=document.createElement('p');
+  heading.textContent=id+' · P.'+page;
+  const tokens=/必须|不得|不允许|不可超出|不可|需保证|不能|不超过|不低于|不小于|至少|须|严禁|禁止|应当|[≤≥<>]?\d+(?:\.\d+)?(?:[–—-]\d+)?(?:[ \t]*(?:mm|ms|m|cc|dB|N|°|%))?/gu;
+  let start=0;
+  for(const match of text.matchAll(tokens)){
+   p.append(document.createTextNode(text.slice(start,match.index)));
+   const mark=document.createElement('mark');
+   mark.className=/\d/.test(match[0])?'hl-num':'hl-must';
+   mark.append(document.createTextNode(match[0]));p.append(mark);
+   start=match.index+match[0].length;
+  }
+  p.append(document.createTextNode(text.slice(start)));
+  parent.append(heading,p);
+ }
+
+ $('openRules').onclick=()=>{
+  pause();
+  const act=acts[s.index],heading=document.createElement('h3'),p=document.createElement('p');
+  heading.textContent=act.id+' · '+act.step;p.textContent=act.theory;
+  const parent=$('clauses');
+  parent.replaceChildren(heading,p);
+  const raw=typeof aeroAnimRawClauses==='undefined'?{}:aeroAnimRawClauses;
+  const seen=new Set();
+  function group(container,key){
+   const rows=raw[key];
+   for(const row of Array.isArray(rows)?rows:[rows]){
+    if(!row||typeof row.text!=='string'||seen.has(row.id))continue;
+    seen.add(row.id);clause(container,row);
+   }
+  }
+  const keys=['T9.3.1','T9.1.1'];
+  if(s.index!==3)keys.reverse();
+  keys.forEach(key=>group(parent,key));
+  if(!seen.size)parent.append('规则原文未载入，请查阅当季官方规则。');
+  const other=document.createElement('details'),summary=document.createElement('summary');
+  summary.textContent='另查 T8.1.1 冷却系统 / T8.3.1 传动装置';
+  other.append(summary);
+  group(other,'T8.1.1');group(other,'T8.3.1');
+  if(other.childElementCount>1)parent.append(other);
+  rules.showModal();rules.scrollTop=0;
+ };
+ $('closeRules').onclick=()=>rules.close();
+ $('prev').onclick=()=>go(s.index-1);
+ $('next').onclick=()=>go(s.index+1);
+ $('reset').onclick=()=>{states[s.index]=initial(s.index);go(s.index)};
+ $('play').onclick=play;
+ document.addEventListener('keydown',e=>{
+  if(rules.open){
+   if(e.key==='Escape'){e.preventDefault();rules.close()}
+   return;
+  }
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'||e.key===' '){
+   if(e.target.closest('button,a')&&e.target!==$('play'))return;
+   e.preventDefault();if(!e.repeat)play();
+  }else if(!e.target.closest('input')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();go(s.index+(e.key==='ArrowLeft'?-1:1));
+  }else if(e.key==='Escape')pause();
+ });
+ function motionChanged(){pause(true);update()}
+ media.addEventListener('change',motionChanged);
+ new MutationObserver(motionChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ go(0);
+ const observer=new ResizeObserver(draw);
+ observer.observe(view);observer.observe(inset);
+})();
+
+// The source page also works before the offline bundle is assembled.
+if(typeof aeroAnim==='undefined'){
+ document.querySelector('header > a').href='../../site/index.html';
+ for(const link of document.querySelectorAll('header nav a'))link.href='../../site/'+link.getAttribute('href');
+ for(const file of ['scenes.js','studio.js','ui.js']){
+  const script=document.createElement('script');
+  script.async=false;script.src=file;document.body.append(script);
+ }
+}
+</script>
+</body></html>
