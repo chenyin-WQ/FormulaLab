@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>制动、空套与安全装备 · TT 规则图谱 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+body{--accent-text:var(--bad);--steel:#345d81;--wash:#dbf2e8;--mist:#e1eaf1}
+body.dark{--steel:#98cbee;--wash:#133e36;--mist:#2a4252}
+main{max-width:1320px;overflow-wrap:anywhere}
+header,.tools,#filters,.strip,.measure,.paging{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,.strip,.paging{justify-content:space-between}
+header .lab-bar{margin:0 auto 0 8px}
+.tools{margin:12px 0 10px}
+#count{margin-right:auto;color:var(--sub);font-size:14px}
+input{height:42px;min-width:0;padding:7px 10px;color:var(--ink);background:var(--card);border:1px solid var(--sub);border-radius:6px}
+input::placeholder{color:var(--sub);opacity:1}
+#search{width:min(100%,340px)}
+#filters{margin-bottom:14px}
+#filters button,.paging button{padding:6px 11px;font-size:14px}
+button[aria-pressed=true],#export{background:var(--act);color:var(--card);border-color:var(--act)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.desk{display:grid;grid-template-columns:clamp(248px,23vw,304px) minmax(0,1fr);gap:16px;align-items:start}
+#index{max-height:min(76vh,800px);overflow:auto;border-block:1px solid var(--line);scrollbar-width:thin}
+#index button{display:block;width:100%;padding:10px 12px;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:15px}
+#index button:focus-visible{outline-offset:-3px}
+#index button:hover{box-shadow:inset 4px 0 var(--act)}
+#index b{display:block;font:700 13px/1.6 ui-monospace,monospace;letter-spacing:.05em}
+#jump{display:none;width:100%;max-width:100%;min-width:0}
+.strip>div,.measure>*,.paging>*,header>*{min-width:0;max-width:100%}
+#sheet{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:12px;min-width:0}
+#code{color:var(--act);font:700 15px/1.6 ui-monospace,monospace}
+h2{margin:0;font-size:clamp(18px,2vw,23px)}
+.strip-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card-link{font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--card);text-decoration:none;white-space:nowrap;font-weight:600}
+.card-link:hover{border-color:var(--act)}
+.hl-must{background:transparent;border-bottom:2px solid var(--bad);color:var(--bad);font-weight:700}
+.hl-num{background:var(--wash);color:var(--good);font-weight:700;padding:0 3px;border-radius:3px}
+#mode,#raw-toggle{font-size:14px;padding:7px 10px}
+#raw-toggle[aria-expanded=true]{background:var(--good);color:var(--card);border-color:var(--good)}
+.raw-box{margin:12px 0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--act);border-radius:8px;font-size:15px;line-height:1.72;overflow-wrap:anywhere}
+.raw-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
+.raw-clause+.raw-clause{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.raw-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:13px;color:var(--sub)}
+.raw-meta b{color:var(--act);font:700 13px/1.4 ui-monospace,monospace}
+.raw-meta a{color:var(--act);text-decoration:underline;text-underline-offset:2px}
+.raw-text{white-space:pre-line;color:var(--ink)}
+#mode[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+#drawing{margin:12px 0 8px}
+ #drawing svg{width:100%;display:block;height:auto;max-height:none;background-color:var(--card)}
+#drawing text{fill:var(--ink);stroke:var(--card);font:650 24px system-ui,"Microsoft Yahei";paint-order:stroke;stroke-width:6px}
+#drawing .limit{fill:var(--good);stroke:var(--wash);font-size:25px}
+#drawing .datum{fill:var(--accent-text);stroke:var(--card);stroke-width:3}
+#drawing .fault{display:none}
+#drawing.wrong .fault{display:inline}
+#warning{color:var(--bad);font-weight:700}
+#method{color:var(--good);font-weight:700}
+.measure{background:var(--bg);padding:12px;border-radius:8px;margin:12px 0}
+.measure label{margin:0;font-weight:650}
+#value{width:8em;max-width:100%}
+output{float:none;color:var(--ink);margin-left:auto}
+.paging{border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--sub)}
+footer,#empty{font-size:14px;color:var(--sub)}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ .desk{display:block}#index{display:none}#jump{display:block;margin-bottom:9px}
+ header .lab-bar{order:3;width:100%;margin:0}
+ #sheet{padding:10px}.measure{padding:8px}output{margin:0}
+}
+@media(max-width:560px){
+ main{padding:10px}#search{width:100%}#filters{gap:5px}
+ #filters button,.paging button,#export,#mode,#raw-toggle,select{padding:5px 7px;font-size:14px}
+ #count{font-size:13px}h1{font-size:21px}#drawing text{font-size:28px}
+ #sheet p{font-size:15px}.paging span{width:100%;order:3}
+}
+</style>
+<body><main>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="总控快捷入口">
+  <a href="labs.html">工坊目录</a><a href="方程式工坊.html#exam/TT">TT 规则</a><a href="atlas.html">车架图谱</a><a href="vehicle-atlas.html">整车图谱</a><a href="materials.html">材料与等效</a>
+  <a href="scrut-anim.html">车检动态影院</a>
+ </div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>制动、空套与安全装备 · TT 规则图谱</h1>
+<div class="tools">
+ <input id="search" type="search" aria-label="搜索图版" placeholder="搜条款、部件、尺寸或易错量法">
+ <strong id="count" role="status"></strong>
+ <button id="export">导出自查 JSON</button>
+</div>
+<div id="filters" role="group" aria-label="按系统筛选"></div>
+<p id="empty" hidden>没有匹配图版，请更换关键词或分类。</p>
+<div class="desk">
+ <div id="index" role="group" aria-label="图版目录"></div>
+ <select id="jump" aria-label="选择图版"></select>
+ <section id="sheet" aria-labelledby="title">
+  <div class="strip">
+   <div><b id="code"></b><h2 id="title"></h2></div>
+   <div class="strip-actions"><button id="raw-toggle" type="button" aria-expanded="false" aria-controls="raw-box">查看规则原文</button><button id="mode" aria-pressed="false" aria-label="切换正确双基准点与常见错误量法"></button><a id="card-link" class="card-link" href="方程式工坊.html#exam/TT">精读卡片 ↗</a><a id="related" class="card-link" hidden></a></div>
+  </div>
+  <div id="drawing"></div>
+  <p id="method"></p><p id="warning" hidden></p><p id="note"></p>
+  <section id="raw-box" class="raw-box" hidden aria-label="规则原文摘录"></section>
+  <div class="measure">
+   <label for="value" id="metric"></label>
+   <input id="value" type="number" step="any" placeholder="实测值" aria-describedby="result">
+   <span id="unit"></span><output id="result" for="value" aria-live="polite"></output>
+  </div>
+  <div class="paging"><button id="prev">← 上一图</button><span id="refs"></span><button id="next">下一图 →</button></div>
+ </section>
+</div>
+<footer>依据 2026 中国大学生方程式系列赛事规则答题版。图号用于导航，实际条款见图下出处。红点标出两处基准，绿底标出单项限值。局部放大示意，请勿按图量尺。整车验收以当季官方规则为准。换图保留本页记录，导出包含全部图版。</footer>
+</main>
+<script>
+const ttAtlasRawClauses={"T8.1.1":[{"id":"T8.1.1","page":65,"text":"水冷发动机必须使用水作为冷却液。电动机、电池或者高压电子设备仅可以使用水或油作冷却液。严禁使用乙二醇防冻剂、水箱保护剂、任何形式的水泵润滑剂、以及其他任何添加剂。"},{"id":"T8.2.1","page":65,"text":"冷却系统和润滑系统必须密封以防泄漏。"},{"id":"T8.2.2","page":65,"text":"必须使用独立的溢流罐来贮存从发动机冷却系统溢出的液体，或发动机润滑系统溢出的除水以外液体，每个罐子的容积必须至少为系统所含液体的10 % 且至少0.9 L，即取较大者。\n[备注] 整体的摩托车发动机/变速器必须满足T 8.2 。使用甲醇燃料的发动机，不必为发动机润滑系统设置独立的溢流罐，但发动机润滑系统的开口（包括曲轴箱通风口、干式油底壳润滑油罐通风口等）必须联通至进气系统，并满足规则CV 1.10。"},{"id":"T8.2.3","page":65,"text":"[仅燃油车] 任何含有液体润滑剂的其他系统（如差速器、变速箱或减速齿轮箱）的开口，必须安装泄压阀或者溢流罐，溢流罐的容积至少为所含液体的10 % 且至少100 mL，即取较大者。"},{"id":"T8.5.1","page":67,"text":"在技术检查时，赛车必须能够在侧倾45° 时，不发生燃油或其他任何液体的泄漏。"}],"T8.3.1":[{"id":"T8.3.1","page":65,"text":"可以使用任何传动变速装置。"},{"id":"T8.4.1","page":66,"text":"暴露在外的高速旋转的主减速器部件，如CVT、链轮、齿轮、皮带轮、变扭器、离合器、传动带、离合器传动、电机，都必须安装防护罩以防其径向失效。主减速器防护罩必须：\n• 覆盖链条（传动带），从主动链轮（带轮）到从动链轮（带轮）；\n• 主减速器防护罩开始和结束的位置必须不高于与链轮/皮带/带轮的最低处平行的位置（见图2.24 ）；\n• 车身覆盖件或其他盖板不能作为防护罩，除非其构成材料满足T 8.4.3 和T 8.4.4 ；\n• 当燃料、制动管路（见T 7.1.6 ）、控制元件、高压器件或电气部件位于下方时，保护罩应盖住链条或皮带或旋转部件的底部。\n[备注] 如果发动机原本安装有链齿保护罩，那么其可作为分体式保护罩的一部分。\n图2.24\n链轮保护罩"}],"T7.1.1":[{"id":"T7.1.1","page":62,"text":"赛车必须安装有制动系统。制动系统必须作用于所有四个车轮上，并且通过单一的控制机构控制。"},{"id":"T7.1.2","page":62,"text":"制动系统必须有两套独立的液压制动回路，当某一条回路系统泄漏或失效时，另一条回路至少还可以保证有两个车轮可以维持有效的制动力。每个液压制动回路必须有其专用的储液罐（可以使用独立的储液罐，也可以使用厂家生产的储液罐）。"},{"id":"T7.1.4","page":62,"text":"制动系统必须在后面的测试中，能够抱死所有四个车轮。"},{"id":"T7.1.9","page":62,"text":"制动踏板以及相关系统组件必须设计能承受至少2000 N 的力而不损坏制动系统、踏板机构、踏板调整机构，且保证除制动系统外的底盘其余部分的完整不损坏。"},{"id":"T7.2.1","page":62,"text":"赛车的制动系统将被进行动态测试，测试时，赛车将首先在制动测试裁判规定的直道上加速，在直道末端，赛车必须制动至静止，并要求四轮抱死且不跑偏。"},{"id":"T7.2.3","page":62,"text":"制动测试期间的胎压最多高于任何动态赛之前的冷胎压1bar 并且不能超过轮胎生产商的限制。"}],"T7.3.1":[{"id":"T7.3.1","page":63,"text":"赛车必须装有制动踏板超程开关作为熄火系统的一部分，并且必须与熄火按钮串联。当制动系统一根或两根制动油路都失效，以致于引起制动踏板的行程超出正常范围时，该开关必须能够触发熄火系统，并控制那些在CV 4 （油车）和EV 6 （电车）中定义的系统。该开关必须对用于驾驶车辆的所有制动踏板和制动平衡设置起作用，并且不会损坏车辆其他部分。"},{"id":"T7.3.2","page":63,"text":"该开关必须设计成不能被车手复位。"},{"id":"T7.4.1","page":63,"text":"赛车必须配备一个红色制动灯。制动灯必须：\n• 是红色的；\n• 从后方清晰可见；\n• 符合T 12.11 。"},{"id":"T7.5.1","page":64,"text":"EBS 将进行动态测试并必须能够满足T 7.5.3 中描述的动作要求。"},{"id":"T12.11.1","page":77,"text":"任何系统状态指示灯（制动灯、ASSI，不包括TSAL）（见T 7.4 、AV 2.7 ）都必须符合以下要求：\n• 在任何状态下都为黑色背景；\n• 发光部分为矩形、三角形或近似圆形；\n• 最小照明面积为15 cm²，发光强度均匀；\n• 在非常明亮的阳光下清晰可见；\n• 在不使用柔光罩的情况下，LED 灯之间的间距不得超过20 毫米；\n• 如果使用单排LED 灯，最小长度为150 mm。"}],"T12.6.1":[{"id":"T12.6.1","page":73,"text":"一个独立的非编程电路，BSPD，必须断开熄火电路，当紧急制动发生同时，\n•\n[仅燃油车] 节气门的位置超过怠速开度25 %。\n• 熄火电路必须保持断开状态直到对低压系统主开关重新上电，或者BSPD 可以在上述断开条件消失且持续10 s 以上时自行复位。\n•\n[仅电车和无人车] 当用力制动（车轮未抱死）且输出到电机的功率≥5 kW 时，独立的不可编程电路BSPD 必须断开安全回路，参见EV 6.1 。安全回路必须保持断开，直到LVMS 或BSPD 的电源重启，或者是冲突消失超过10 秒，则BSPD 可自行复位。"},{"id":"T12.6.2","page":73,"text":"在不可信信号持续500 ms 以上时，断开熄火电路/安全回路这一操作必须马上被执行。"},{"id":"T12.9.4","page":75,"text":"踏板在释放时必须返回0 % 位置。踏板必须有挡块以防止超程或者损坏传感器。必须装有两根能够独立地使踏板返回0 % 位置的回位弹簧。加速踏板位置传感器自带的弹簧不被视为是回位弹簧。"},{"id":"T12.9.5","page":75,"text":"至少有两个独立的加速踏板位置传感器，允许使用一个壳体内拥有两个独立传感器的OEM 的APPS。独立被定义为不共享电源线和信号线。"},{"id":"T12.9.8","page":75,"text":"如果加速踏板位置传感器的信号出现不可靠信号超过100 ms：\n•\n[仅电车和无人车] 输出到电机的动力必须被完全切断。不必完全关闭驱动系统，电机控制器切断电机的输出就被认为是有效的；\n•\n[仅燃油车] 电子节气门必须完全关闭。"},{"id":"T12.9.9","page":75,"text":"不可靠信号的定义是两个传感器的信号反馈的踏板行程差异超过10 % 或者任何T\n12.10 描述的故障情况。"},{"id":"T12.10.2","page":76,"text":"以下任何SCS 信号的单点故障必须导致所有连接系统的安全状态：\na) 线束传输的信号失效：\n• 开路；\n• 与地短路；\nb) 线束传输的模拟量传感器信号故障：\n• 与供电正短路；\nc) 用于编程逻辑的传感器信号故障：\n• 超程不可靠故障，比如角度传感器反馈了达到了一个机械上不可能达到的角度；\nd) 无线或者线束传播的数字信号：\n• 数据损坏（比如，通过校验和检查）；\n• 信息延迟或丢失（比如，通过传输超时检验检查）。\n• 一个信号可能满足上述的多种情况，比如线束传输的模拟信号就同时属于(a)，(b)和(c) 的适用范围。\n• 如果信号错误是可以被纠正的，比如有冗余的信号保护，车辆可以暂时不进入安全状态。"},{"id":"T12.10.5","page":77,"text":"必须根据延迟消息对连接系统的影响来选择符合T 12.10.2-d 的消息的最大允许延迟，但不得超过500 ms。"},{"id":"T12.6.6","page":73,"text":"独立定义为：在这一块印刷电路板上，没有额外的功能被应用。BSPD 的接口必须被精简到只剩必要的信号，例如，供电，要求的传感器和熄火电路。供电和传感器信号不能在进入BSPD 之前经过任何其他设备。若其他系统并联使用BSPD 使用的传感器信号，团队须在技术检查中证明其不会干扰BSPD。"},{"id":"T12.6.7","page":73,"text":"为了检测紧急制动，必须安装一个制动系统压力传感器。阈值的选择必须是没有车轮锁死或者制动压力<= 30 bar。"},{"id":"T12.9.1","page":75,"text":"只适用于电车或者是使用电子节气门控制的油车。"},{"id":"T12.9.10","page":76,"text":"如果使用了三个传感器，当三个加速踏板位置传感器的信号不可靠时，只要任意两个传感器的信号是可靠的，就可以被用来决定转矩命令而第三个传感器可以被忽略。"},{"id":"T12.9.12","page":76,"text":"完全放开的加速踏板必须能够使：\n•\n[仅电车和无人车] 轮上扭矩≤0 Nm；\n•\n[仅燃油车] 怠速或者是更低的节气门开度。仅允许在换挡时超过此开度并持续不超过500 ms。"}],"T9.1.1":[{"id":"T9.1.1","page":67,"text":"空气动力学装置是安装在赛车上用来引导车身气流，从而增加下压力并/或降低阻力的特殊设计的结构，包括但不限于翼片、扩散器、分离器、端板等。"},{"id":"T9.2.1","page":67,"text":"常规设计的车身或鼻锥不视为空气动力学装置。"},{"id":"T9.7.1","page":68,"text":"所有空气动力学装置必须满足：\n• 固定装置在静态条件下提供足够的刚性；\n• 当车辆移动时，空气动力学装置不会过度振荡或移动。"},{"id":"T9.7.2","page":68,"text":"任何空气动力学装置都可能通过在任何位置向任何方向推动来进行技术检查。\n[备注] 本条为指导意见，目的是减少空气动力学装置脱落的可能性，具体检测方式以技术检查裁判为准。"},{"id":"T9.7.3","page":68,"text":"如果形变十分显著，会施加大约200 N 的力：\n• 加载情况下形变不超过25 mm ；\n• 永久形变量不超过5 mm 。"},{"id":"T9.7.4","page":68,"text":"若赛道上赛车的空气动力学套件有肉眼可见的大幅度、失控的运动，裁判将出示黑旗示意该赛车中止比赛，直到所有问题得到妥善修复。\n图2.25\n空气动力学区域\nT 10\n压缩气体系统和高压液压系统"}],"T9.3.1":[{"id":"T9.3.1","page":67,"text":"所有的空气动力学装置的尺寸边界在测量时需保证：\n• 车轮指向前方；\n• 在赛车内没有车手的情况下测量。\n[备注] 除另有规定外，此项规则在任何时候都适用于测量检测。"},{"id":"T9.4.1","page":67,"text":"从俯视图看，任何空气动力学装置（如，负升力翼、底部导流板或分流片）都必须满足以下要求：不可超出前轮胎前端700 mm；不可超出后轮胎后端250 mm。"},{"id":"T9.5.1","page":68,"text":"从俯视图看，任何空气动力学装置（如，负升力翼、底部导流板或分流片）都必须满足以下要求：\n• 在前轮中心轴线以前，不得超过通过轮心高度处的前轮轮胎最外侧且与车辆底盘中心线平行的竖直平面。\n• 在前轮中心轴线以后、后轮中心轴线以前的区间，不得超过通过轮心高度处的前轮轮胎最外侧且与车辆底盘中心线平行的竖直平面与通过轮心高度处的后轮轮胎最外侧且与车辆底盘中心线平行的竖直平面的连线。\n• 在后轮中心轴线以后，不得超过通过轮心高度处的后轮轮胎最内侧且与车辆底盘中心线平行的竖直平面。"},{"id":"T9.6.1","page":68,"text":"任何空气动力学装置需要位于：\n• 头枕平面以后的位置不得高于地面以上1200 mm 处；\n• 头枕平面以前不得高于地面以上500 mm 处；\n• 前轮中心轴线以前和通过轮心高度处的前轮轮胎最内侧以外围成的区域不得高于地面以上250 mm 处。"},{"id":"T9.7.1","page":68,"text":"所有空气动力学装置必须满足：\n• 固定装置在静态条件下提供足够的刚性；\n• 当车辆移动时，空气动力学装置不会过度振荡或移动。"},{"id":"T2.1.2","page":23,"text":"对“车轮外露”的定义——车轮外露即须满足以下要求：\n• 从垂直车轮上方看，前后车轮上半部分（上半180°）不允许被遮挡；\n• 从侧面看，前后车轮不允许被遮挡；\n• 在转向轮指向正前方时，赛车的任何部分都不能进入排除区。从赛车侧面看，排除区长边界由车轮前后各75 mm 的竖直延伸的两条线组成，宽边界为从轮胎外侧平面到轮胎内侧平面。“排除区”见图2.1 ；\n• 必须同时符合T 9 空气动力学装置的尺寸和要求。\n[备注] 所有的检测都使用干胎。"}],"T11.1.1":[{"id":"T11.1.1","page":70,"text":"车架座舱部分，转向、制动、安全带、悬架系统以及连接进气歧管、燃油油轨等关键紧固件必须至少为公制8.8 级、SAE 5 级、或AN/MS 规格、相当于或优先于上述，并由规则提问官员批准或在技术检查时批准。"},{"id":"T11.2.1","page":70,"text":"所有重要的螺栓和螺母，以及安装在转向、制动、安全带、悬架系统、燃油油轨、进气系统中节气门后的螺栓螺母，必须使用有效的锁紧机构防止紧固件松脱。有效锁紧机构被定义如下：\n• 检查裁判（和车队队员）可以看见装置或系统。\n• 有效的锁紧机构不是依靠夹紧力来实现锁紧或者防松。即如果略微松动，该机构依然可以防止螺栓和螺母完全松开。"},{"id":"T11.2.2","page":70,"text":"有效锁紧机构包括：\n• 正确安装的锁紧线；\n• 开口销；\n• 尼龙防松螺母（尼龙可能会在80 °C 以上的高温中失效，高温处禁止使用）；\n• 预置扭矩式螺母（即金属防松螺母）；\n• 锁紧片；\n• 带耳止动垫圈。\n[备注] 防松垫圈，尼龙防松螺栓和螺纹防松粘合剂如Loctite®，不满足有效锁紧要求。插销需要额外的有效锁紧机构。"}],"T10.1.1":[{"id":"T10.1.1","page":69,"text":"赛车上任何使用压缩气体作为驱动介质的系统必须满足以下要求：\na) 工作气体——工作气体必须为空气或纯氮气。\nb) 气瓶认证——气瓶/气罐及其调压阀必须是：专门生产的，为所使用的压力情况所设计与制造的，由原产地国家的官方承认的测试机构颁发认证的，并且有合适的标签或者钢印。任何气瓶/气罐的购买日期必须在5 年内。\nc) 最大压力与压力调节——压缩气体系统管路的压力不得超过10 bar，如超过10 bar需安装将输出压力限制在最大70 bar 的调压阀。调压阀必须直接安装在气瓶/气罐上。压缩气体系统最大可能工作压力必须通过压力释放阀进行限制，该阀门的释放压力阈值必须不可调节。\nd) 气瓶位置——气瓶/气罐及调压阀必须安装在主环以后，并且压缩气体系统的所有部件及其安装位置必须位于防滚架保护包络面之内（见T 4.3 ），气瓶/气罐及其调压阀必须与驾驶员隔离。遮挡物材料必须为钢或铝，最小厚度为1 mm。\ne) 气瓶安装——气瓶/气罐必须根据关键部件安装点的要求（见T 10.3 ）进行安装。\nf)\n气瓶轴线——气瓶/气罐的轴线不得指向车手。\ng) 隔热——气瓶/气罐必须与任何可能的热源隔离，如排气系统。\nh) 输气管和配件——输气管和配件必须适用于系统可能的最大工作压力。\ni)\n气瓶和调压阀——必须保护车手免受气瓶/气罐和调压阀的损坏造成的伤害。\nj)\n气瓶材料——距离排气系统不足150 mm 的气瓶/气罐必须由金属制成，或满足T\n5.3.2 的要求。"},{"id":"T10.2.1","page":69,"text":"任何压力不低于300 psi (2100 kPa) 的液压泵和液压管路必须使用至少1 mm（0.039 inch）厚的钢板或铝板将高压油泵及液压管路与车手及所有车外人员隔开。\n[备注] 制动管路并不归类为“液压管路”，因此这种制动管路不包括在T 10.2 中。"},{"id":"T10.3.1","page":70,"text":"关键部件（见T 10.1.1-e ，T 12.8.10 ）自身及其安装点必须能够承受以下加速度：\n• 纵向（前/后）40 g；\n• 横向（左/右）40 g；\n• 垂直（上/下）20 g。\nT 11\n紧固件"}],"T12.1.1":[{"id":"T12.1.1","page":71,"text":"低压系统定义为：\n•\n[仅燃油车] 所有的电路；\n•\n[仅电车和无人车] 每个不属于TS （见EV 1.1.1 ）的电气部件。\n[备注] 用于驱动计时器的电池、用于给驾驶员通信系统供电的电池以及车载摄像头的电池等不是通过车辆自身供电的电池，不属于LVS 系统的一部分。"},{"id":"T12.1.2","page":71,"text":"在低压系统中，任意两点电气连接的最大允许电压为60 VDC 或者50 VAC RMS。"},{"id":"T12.2.1","page":72,"text":"主开关（见CV 4.2 ，EV 6.2 ，AV 2.2 ），必须是机械旋转式的并且带有红色的可移除的把手。把手必须至少50 mm 宽并且只允许在开关断开时移除。开关必须直接控制电流，也就是说禁止使用继电器或者逻辑电路间接控制。"},{"id":"T12.3.1","page":72,"text":"低压系统主开关必须完全能够：\n•\n[仅燃油车] 低压电池和整流器到低压系统的供电；\n•\n[仅电车和无人车] 低压系统主开关必须能完全切断低压系统的电源。"},{"id":"T12.4.1","page":72,"text":"车辆上必须安装三个熄火按钮，对于电车、无人车为急停开关（下同）。"},{"id":"T12.4.2","page":72,"text":"熄火按钮/急停开关必须为按/拉式或按/旋转式紧急开关，当按下熄火按钮时，能够断开熄火电路，当按下急停开关时，能够断开安全回路。"},{"id":"T12.4.3","page":72,"text":"车手座舱的后方，大概头部高度位置，两边各需要安装一个熄火按钮/急停开关。这两个按钮的最小允许直径为40 mm。它们必须能够容易在车外被触碰到，且急停开关在可视性与操作方面不允许被遮挡。"},{"id":"T12.4.4","page":72,"text":"一个熄火按钮/急停开关必须作为驾驶舱熄火按钮/急停开关。这个驾驶舱熄火按钮必须：\n• 最小直径为24 mm；\n• 安装在车手处于紧急状况下或慌乱下也能易于操控的位置\n• 必须安装在车手系紧安全带时仍然可轻易碰到的位置\n• 靠近方向盘，但不可被方向盘或赛车其它部分遮挡。"},{"id":"T12.4.5","page":72,"text":"在每一个熄火按钮/急停开关附近必须贴有一个蓝底白边红色闪电的三角形国际电气标志。"},{"id":"T12.5.1","page":73,"text":"所有的赛车都必须配有惯性开关。必须是可复位汽车碰撞传感器或等效产品。"}],"T12.7.2":[{"id":"T12.7.2","page":74,"text":"所有低压电池和车载电源必须被牢固地固定在车架上，且低于肩带安装高度，见T 6.4 。"},{"id":"T12.7.3","page":74,"text":"低压电池必须位于防滚架保护包络面以内，见T 4.3 。"},{"id":"T12.7.4","page":74,"text":"任何安装在驾驶舱内的含有电解液的电池必须放在绝缘的、防水的（根据IPX7 或更高标准，GB 4208-2008 或IEC 60529）以及耐酸的、包围四周和底部的电池盒或与其类似的容器内。"},{"id":"T12.7.7","page":74,"text":"低压电池必须有短路保护，短路保护元件离电池正极的电线长度必须小于100 mm。"},{"id":"T12.7.8","page":74,"text":"任何除磷酸铁锂电池以外的锂化学电池都必须满足下列要求：\na) 必须包括过流保护，确保电池的最大放电电流达到或低于规定值；\nb) 必须有一个符合T 1.3.1 的阻燃的外壳，车队可自行进行实验测试以证明其满足规则要求；若其与防火墙使用相同材料，则只需提交一份实验证明材料；必须均匀监测至少30 % 的电芯温度，确保其低于规定的最大电池温度或60 °C（以较低者为准），否则断开电池；\nc) 所有电芯电压都必须被监视并带有电压保护，电压保护必须使电芯电压处于说明书允许的范围内，并且能够将电池从系统中断开；\nd) 信号需要满足T 12.10 系统重要信号的要求。"},{"id":"T12.8.2","page":74,"text":"LVPES 的最大允许电压为60 VDC 或50 VAC RMS，且系统所有零部件设计均满足T 12 中的要求。"},{"id":"T12.8.3","page":74,"text":"OEM 样式的电池，是指由正规厂家批量生产并投放市场、符合有关标准（如GB/T 36672-2018）或生产企业可提供检验报告、且出厂时已经密封完好的电池。车队不得对OEM 电池进行任何拆解、组装或改造。使用OEM 样式的电池可以豁免T 12.7.8-b T\n12.7.8-d"},{"id":"T12.8.7","page":75,"text":"LVPES 必须可以从车上拆卸，以便进行技术检查。"}],"T12.11.1":[{"id":"T12.11.1","page":77,"text":"任何系统状态指示灯（制动灯、ASSI，不包括TSAL）（见T 7.4 、AV 2.7 ）都必须符合以下要求：\n• 在任何状态下都为黑色背景；\n• 发光部分为矩形、三角形或近似圆形；\n• 最小照明面积为15 cm²，发光强度均匀；\n• 在非常明亮的阳光下清晰可见；\n• 在不使用柔光罩的情况下，LED 灯之间的间距不得超过20 毫米；\n• 如果使用单排LED 灯，最小长度为150 mm。"},{"id":"T12.12.1","page":77,"text":"任何设计用于移动空气的有源设备的最大总功率为500 W，不适用于涡轮增压器和增压器（CV 1.7 ）。\nT 13\n无线电信号收发器"}],"T13.1.2":[{"id":"T13.1.2","page":77,"text":"因为该无线电信号收发器用于比赛计时，所以未安装规定型号无线电信号收发器的赛车将不允许参加动态比赛。\n[备注] 对于电车与无人车，车队需确保电动机的电子干扰不会停止收发机的运作。\n图2.26\n无线电信号收发器"},{"id":"T13.2.1","page":77,"text":"在中国大学生方程式系列赛事中，无线电信号收发器由主办方提供。T 13.1 中提到的专用无线电信号转发器也许不能与参加其它赛事的系统兼容，车队应到各大赛网站上去了解进一步情况。"},{"id":"T13.3.1","page":78,"text":"无线电信号收发器的安装要求如下：\n• 方向——无线电信号收发器必须竖直安装，以便数字可以从正面读出。\n• 位置——无线电信号收发器应放在车手右侧，前环前部。无线电信号收发器的离地高度不得高于600 mm。\n• 障碍物——无线电信号收发器底部的天线和地面之间必须是开放式、无阻碍。金属和碳纤维材料可能影响信号传送，而玻璃纤维和塑料一般不会影响信号传送。如果信号被金属或碳纤维材料阻隔，需在阻隔材料上留有一个直径102 mm 的开口，无线电信号转发器直接与这个口相连安置，并且这个开口需用对信号无阻碍的材料遮盖。\n• 保护——把无线电信号收发器安装在可以避开障碍物的地方。\n[备注] 具体安装方式会根据比赛的不同需要进行调整，车队需根据比赛现场对无线信号收发器的安装要求进行安装。"},{"id":"T13.4.1","page":78,"text":"赛车车身前部外部指定区域必须留有无线计时模块的标准安装基座，该基座需确保两端固定计时模块的结构自身形状尺寸与相对位置与图示相同，以保证计时模块的正确安装。一种建议的基座如图2.27 。\n图2.27\n计时模块支架\nT 14\n赛车识别"}],"T14.1.2":[{"id":"T14.1.2","page":79,"text":"车号需要在赛车前方和两侧共3 个位置处标记：\n• 高度：字体的高度至少为150 mm；\n• 字体：必须使用实心字体（如无衬线字体）。禁止使用斜体、轮廓线、衬线字体、阴影或草体；\n• 笔划宽度和字间距：至少为18 mm；\n• 对齐：在正视图中正面的数字和在侧视图中侧面的数字必须水平对齐；\n• 颜色：只允许使用黑底白字或白底黑字，禁止使用其它颜色组合。\n[备注] 对于电车，若使用绿底白字可省略车号中的字母“E”，若使用白底或黑底，车号中必须包含字母“E”。\n• 背景形状：数字的背景形状必须为下列的某一种形状：圆形、椭圆形、方形或矩形，数字边缘与背景边缘至少相距25 mm。\n• 清晰可见：车号不可被赛车的任何零部件遮挡，如车轮、车身侧箱、排气系统等。"},{"id":"T14.1.3","page":79,"text":"混合动力赛车必须通过额外标记来识别，该标记必须:\n• 所有车号旁均有标记\n• 至少75mm 高，且背景为红色\n• 使用白色罗马无衬线字体标注大写字母“HY”"},{"id":"T14.1.4","page":79,"text":"甲醇发动机赛车必须通过额外标记来识别，该标记必须：\n• 所有车号旁边均有标记\n• 至少75mm 高，且背景为蓝色\n• 使用白色罗马无衬线字体标注大写字母“M”"},{"id":"T14.1.5","page":79,"text":"电无人赛车（一辆赛车同时参加电动/无人组别）须通过额外标记来识别，该标记必须：\n• 所有车号旁均有标记\n• 至少75mm 高，且背景为蓝绿色，RGB 格式（0, 200, 208）\n• 使用白色罗马无衬线字体标注大写字母“AC”"},{"id":"T14.1.7","page":79,"text":"电车——在FSEC 注册的电车车号必须在之前加上与车号数字的字体和大小相同的大写字母“E”。如：E219。"},{"id":"T14.1.8","page":79,"text":"无人车——在FSAC 注册的无人驾驶车车号必须在之前加上与车号数字的字体和大小相同的大写字母“A”。如：A219。\n图2.28\n车号示意图"},{"id":"T14.2.1","page":80,"text":"每辆车必须清楚地在车两边、用高度至少50 mm（以高度最大的文字为准，字体字号一致）的中文标出学校名称或学校名称缩写（如果缩写很独特并被广泛接受）。标志应使用与字体成高对比度的颜色背景，并置于轻易可见位置。"},{"id":"T14.3.1","page":80,"text":"赛车前部或两侧明显位置必须标有China SAE 标志。"},{"id":"T14.4.1","page":80,"text":"技术检查合格标签将粘贴在赛车车鼻上方。赛车必须在车鼻上表面沿中心线处，留有至少25 cm 宽× 20 cm 高的区域，且该区域不能被赛车其他零部件遮挡。"}],"T15.1.1":[{"id":"T15.1.1","page":80,"text":"当发动机启动或电车的驱动系统处于激活状态时，以及从比赛开始到完成或退出动态赛这段时间内，乘坐在驾驶舱内的车手必须穿着及佩戴以下装备，车手脱下任何装备都会导致取消比赛资格。"},{"id":"T15.2.1","page":80,"text":"一个未经改装、尺码合适、脸部封闭、能有效固定下巴的头盔，并包含和头盔一起提供的一体化遮阳板面罩。头盔需通过以下任一认证，并带有相应认证标志：Snell K2015,K2020, M2015, M2020D, M2020R, M2025D, M2025R, SA2015, SA2020, SA2025；SFI\n31.1/2015, 31.1/2020, 41.1/2015 或更加新的；FIA FIA8860-2010, FIA8860-2018, FIA8859-2015, FIA8859-2024 或更加新的。"}],"T15.5.1":[{"id":"T15.5.1","page":81,"text":"一件防火连体式赛车服，有至少两层防火材料制成，覆盖从车手颈部到脚踝及手腕的部位。该赛车服必须通过以下至少一种认证，并带有以下认证标记：SFI 3.2A/5（或更高的ex：/10，/15，/20）；SFI 3.4/5（或更高的ex：/10，/15，/20）；FIA Standard 1986；\nFIA Standard 8856-2000；FIA Standard 8856-2018。"},{"id":"T15.5.2","page":81,"text":"防火服的使用年限不得超过10 年，若无国际汽联的全息图标签仍可辨别。"},{"id":"T15.7.1","page":81,"text":"袜子要由可接受的防火材料制成。例如用T 15.12 中定义的材料遮盖赛服和靴子或鞋子之间暴露的皮肤。"},{"id":"T15.8.1","page":81,"text":"车手鞋必须由T 15.12 中认可的防火材料制成。车手鞋须通过以下认证并带有相应认证标志：SFI 3.3；FIA 8856-2000；FIA Standard 8856-2018。"},{"id":"T15.9.1","page":81,"text":"手套必须为T 15.12 中认可的防火材料制成，禁止使用全皮质手套。禁止使用带有皮质掌垫而掌垫下没有防火材料隔层的防火手套。"},{"id":"T15.10.1","page":81,"text":"无论赛车处于什么姿态，都要求车手佩戴有手臂束缚带并可以不借助外界帮助将其松开并逃出赛车。手臂束缚带必须由商业化大规模生产。注意：通过SFI 3.3 认证并带有认证标志的手臂束缚带符合这一要求。"},{"id":"T15.11.1","page":81,"text":"所有在本节中提到的车手装备必须保持完好。具体来说，车手装备不能有任何撕裂、裂口、开缝、明显的磨损或污渍等有可能降低防火性能的地方。车手装备必须合身，且可能会在任何时候接受检查。"},{"id":"T15.13.1","page":81,"text":"不允许穿着由尼龙或其他在高温下会融化的合成材料制成的T 恤、袜子或者贴身衣物（不仅是防火内衣）。"},{"id":"T15.14.1","page":82,"text":"每个车队必须至少有2 个1.75 L 泡沫灭火器。"},{"id":"T15.14.3","page":82,"text":"车队在围场内必须备有一个灭火器，而另一个灭火器必须始终跟随赛车。（在技术检查时，两个灭火器需带至检查现场接受检查，通过检查后，灭火器必须按照上述规定安放。）"},{"id":"T15.15.4","page":82,"text":"摄影/摄像设备的重量如果大于0.25 kg（9 oz)，则必须用两个不同方向的固定点安装。"}]};
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const groups=['全部','制动与安全信号','空套与车身边界','冷却传动与压力','低压与紧固','标识与装备'];
+const plates=[];
+function plate(group,rule,suffix,title,view,refs,measure,a,b,note,trap,related){
+ const [metric,min,max,unit='mm',strict=false]=measure;
+ const limit=(min===null?(strict?'<':'≤')+max:'≥'+min)+' '+unit;
+ plates.push({group:groups[group],rule,rules:related?[rule,related]:[rule],id:rule+suffix,
+  title,view,refs,metric,min,max,unit,strict,limit,a,b,note,trap});
+}
+
+plate(1,'T7.1.1','','制动踏板结构载荷 ≥2000 N','pedal','T7.1.1–2、T7.1.4、T7.1.9',
+ ['无损承载力',2000,null,'N'],'踏板受力面','踏板支点',
+ '单踏板控制四轮，两套独立液压回路各有专用储液罐。一路失效时另一路至少制动两轮。踏板、调节机构及底盘均不得损坏。','把两组制动器接在同一液压回路上。');
+plate(1,'T7.1.1','b','制动试验冷胎压差 ≤1 bar','pressure','T7.2.1、T7.2.3',
+ ['高于冷胎压的增量',null,1,'bar'],'动态赛前冷胎压','制动测试胎压',
+ '对照每场动态赛前的冷胎压，测试胎压较低时增量记 0。还须满足厂家上限，刹停时四轮抱死且不跑偏。','用热胎读数替代赛前冷胎基线。');
+plate(1,'T7.3.1','','制动超程开关与制动灯可视','switch','T7.3、T7.4、T12.11',
+ ['制动灯照明面积',15,null,'cm²'],'超程触点','车尾红灯',
+ '超程开关串联熄火按钮，所有踏板和平衡设置均须有效，车手不能复位。另从后方检查制动灯在强光下是否清晰。','尾翼支架挡住后方视线。');
+plate(1,'T12.6.1','','BSPD ≥500 ms 与 APPS >100 ms / 10%','timing','T12.6、T12.9、T12.10',
+ ['BSPD 持续冲突至断开用时',null,500,'ms'],'冲突开始','BSPD 断开期限',
+ '独立、不可编程的 BSPD 检测急刹与动力冲突（油车节气门超过怠速开度 25%，电车及无人车未抱死且电机输入 ≥5 kW）。持续满 500 ms 立即断路。APPS 行程差 >10% 或其他规定故障持续 >100 ms，须切断电机动力或完全关闭电子节气门。','把 APPS 的切断动作拖到 500 ms。');
+plate(2,'T9.1.1','','车身、空套与安装边界','body','T9.1、T9.2、T9.7',
+ ['加载形变',null,25],'翼片加载点','固定支座',
+ '常规鼻锥和车身不计为空套。翼片、端板和扩散器须稳固。任意位置、方向推检，明显变形时约加载 200 N，卸载后永久形变 ≤5 mm。','只推鼻锥，漏检翼片及支座。');
+plate(2,'T9.3.1','','空套前伸 ≤700 / 后伸 ≤250 mm','length','T9.3、T9.4',
+ ['前伸量',null,700],'前胎最前缘','后胎最后缘',
+ '无人、车轮朝正前方。侧视图示出两条切线，实际俯视分别量到前后空套最远端。后伸另验 ≤250 mm。','从前轮轴心起量前伸。');
+plate(2,'T9.3.1','b','空套高度 ≤500 前 / ≤1200 后 mm','height','T9.3、T9.6',
+ ['头枕前一般区高度',null,500],'地面','前区高度上限',
+ '无人、轮正。头枕平面后限高 1200 mm。前轮轴线前方且在轮心高度处胎内侧平面以外的区域，另限高 250 mm。','从底板上表面量高度。');
+plate(2,'T9.3.1','c','空套宽度与 75 mm 轮胎排除区','width','T9.3、T9.5、T2.1.2',
+ ['胎宽范围内纵向净距',75,null],'前轮胎前缘','排除区前界',
+ '无人、干胎、轮正。轮心高度取界，前轴前看前胎外侧，轴间连前后胎外侧，后轴后收至后胎内侧。胎宽内前后各留 75 mm，并检查侧视及上半轮外露。','把后胎外侧线延伸到后轴之后。');
+plate(3,'T8.1.1','','冷却润滑溢流与漏液容积','tank','T8.1、T8.2、T8.5',
+ ['示例：12 L 发动机冷却系统罐容',1.2,null,'L'],'冷却溢流口','独立溢流罐',
+ '水冷发动机用水，电机、电池及高压电子设备可用水或油，禁添加剂。发动机冷却与润滑分别取系统容量 10% 和 0.9 L 的较大值，甲醇例外见原文。燃油车其他润滑系统用泄压阀或取 10% 与 100 mL 较大者。侧倾 45° 不得漏液。','将溢流管直接引向地面。');
+plate(3,'T8.3.1','','传动防护罩覆盖与材料','chain','T8.4.1–6',
+ ['链罩钢板厚度',2.66,null],'主动端罩边','从动端罩边',
+ '罩边不得高于最低切线。下方有管线或电气件时封底。无孔链罩宽 ≥3 倍链宽，非金属带罩用 ≥3 mm 铝合金，宽 ≥1.7 倍带宽，均须居中。分片间隙 <3 mm。','在轮心高度提前结束防护罩。');
+plate(3,'T10.1.1','','压缩气体与高压油路防护','gas','T10.1–3',
+ ['钢或铝隔板厚度',1,null],'瓶口调压阀','车手侧隔板',
+ '空气或纯氮气瓶装在主环后、保护包络内，轴线避开车手。超过 10 bar 时瓶口直装调压阀，输出 ≤70 bar，泄压阈值不可调。≥300 psi 的液压泵及管路还须隔离车外人员，制动管路除外。','让气瓶轴线直接指向车手。');
+plate(4,'T11.1.1','','关键紧固件 ≥8.8 级与可视锁紧','bolt','T11.1、T11.2',
+ ['公制等级下限比对',8.8,null,'级'],'螺栓头标记','可视开口销',
+ '仅比较已确认的公制等级。SAE 5 级、AN/MS 或获准等效规格另核。锁紧线、开口销或合规防松螺母在夹紧力下降后仍应有效，高温处禁用尼龙防松螺母。','只靠螺纹胶或防松垫圈。');
+plate(4,'T12.1.1','','低压主开关与急停布置','stop','T12.1–5',
+ ['车外按钮直径',40,null],'座舱按钮','车外按钮',
+ 'GLVMS 机械旋转并直接切断电流，红柄宽 ≥50 mm，仅断开时可取下。座舱按钮 ≥24 mm，系带可达。座舱后方头高处左右各一，无遮挡，各按钮旁贴电气标志。','把座舱按钮藏在方向盘后方。');
+plate(4,'T12.7.2','','低压电池、系统灯尺寸与有源气流','lamp','T12.7、T12.8、T12.11–12',
+ ['正极至短路保护元件线长',null,100,'mm',true],'电池正极','短路保护元件',
+ '电池固定在肩带安装高度以下、保护包络内，沿线量长。制动灯与 ASSI（不含 TSAL）黑底、强光可见，照明 ≥15 cm²，无柔光罩时灯距 ≤20 mm，单排长 ≥150 mm。有源移气设备合计 ≤500 W，增压器除外。','用端点直线距离代替实际线长。','T12.11.1');
+plate(5,'T13.1.2','','计时收发器安装位置','radio','T13.1–4',
+ ['安装离地高度',null,600],'收发器底部','地面',
+ '车手右侧、前环前方竖装，数字正面可读。底部天线向地面无遮挡。遇金属或碳纤维阻隔，开直径 102 mm 孔，紧邻安装并用透信号材料覆盖。','让碳纤维底板封住天线下方。');
+plate(5,'T14.1.2','','车号 ≥150 / 笔画 ≥18 mm 与 25×20 cm 标签区','number','T14.1–4',
+ ['数字字高',150,null],'字形顶边','字形底边',
+ '前方和两侧共三处，实心正体水平排，笔画与字距均 ≥18 mm，背景留边 ≥25 mm。组别前缀及配色见原文。车鼻上表面沿中心线预留宽 ≥25 cm、高 ≥20 cm 的无遮挡区域。','把背景留边计入字高。');
+plate(5,'T15.1.1','','全盔与双层防火连体服','suit','T15.1–2、T15.5–15',
+ ['防火材料层数',2,null,'层'],'全盔面罩','连体服袖口',
+ '发动机启动、驱动激活及动态赛全程按规定穿戴。核对全盔与赛车服认证标志，连体服从颈部覆盖至手腕和脚踝，使用 ≤10 年。检查手套、防火袜、鞋和可自行释放的手臂束缚带。','袖口与手套间露出皮肤。','T15.5.1');
+function drawPlate(p){
+ const ns='http://www.w3.org/2000/svg';
+ function node(tag,attrs,parent){
+  const el=document.createElementNS(ns,tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+  if(parent)parent.append(el);
+  return el;
+ }
+ const svg=node('svg',{viewBox:'0 0 900 400',role:'img','stroke-linecap':'round',
+  'aria-label':p.title+'，'+p.a+' 至 '+p.b+'，'+p.limit});
+ const steel='var(--steel)',green='var(--good)',wash='var(--wash)',act='var(--act)';
+ const red='var(--accent-text)',mist='var(--mist)',paper='var(--card)';
+ const path=(d,stroke=steel,width=3,fill='none',dash='none',parent=svg)=>
+  node('path',{d,stroke,fill,'stroke-width':width,'stroke-dasharray':dash,'stroke-linejoin':'round'},parent);
+ const line=(points,...style)=>path('M'+points.join('L'),...style);
+ const guide=d=>path(d,'var(--sub)',2,'none','9 6');
+ const box=(x,y,width,height,fill=mist,stroke=steel)=>node('rect',{x,y,width,height,fill,stroke,'stroke-width':3},svg);
+ const band=(x,y,w,h)=>box(x,y,w,h,wash,green);
+ const ring=(cx,cy,r,fill=paper,stroke=steel,width=3)=>node('circle',{cx,cy,r,fill,stroke,'stroke-width':width},svg);
+ function tube(d,w=18){
+  path(d,steel,w);
+  path(d,mist,w-4);
+ }
+ function label(x,y,str,anchor='middle',cls=''){
+  node('text',{x,y,'text-anchor':anchor,class:cls},svg).textContent=str;
+ }
+ function arrow(x,y,angle,color){
+  node('path',{d:'M0 0L-12 -5V5Z',transform:'translate('+x+' '+y+') rotate('+angle+')',fill:color},svg);
+ }
+ function measure(a,b,color=red){
+  const angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+  line([a,b],color);
+  if(Math.hypot(a[0]-b[0],a[1]-b[1])>48){
+   arrow(...a,angle+180,color);
+   arrow(...b,angle,color);
+  }
+ }
+ // 直线尺寸可投影到引出线上。角度和独立检查点由各图单独画尺寸。
+ function mark(a,b,wrong,projection){
+  if(projection){
+   line([a,projection[0]],red,1.8);
+   line([b,projection[1]],red,1.8);
+   measure(...projection);
+  }else if(projection!==null)measure(a,b);
+  const fault=node('g',{class:'fault'},svg);
+  line(wrong,red,5,'none','12 7',fault);
+  const [x,y]=wrong.at(-1);
+  const cross='M'+(x-11)+' '+(y-11)+'l22 22m0 -22l-22 22';
+  path(cross,paper,10,'none','none',fault);
+  path(cross,red,5,'none','none',fault);
+  for(const [cx,cy] of [a,b])node('circle',{cx,cy,r:8,class:'datum'},svg);
+ }
+ // 上栏标明两处基准，下栏保留给独立判据。
+ function captions(left,right,limit){
+  label(28,40,left,'start');
+  label(872,40,right,'end');
+  band(24,337,852,52);
+  label(450,373,limit,'middle','limit');
+ }
+ function wheel(x,y,r){
+  ring(x,y,r,mist,steel,5);
+  ring(x,y,r*.68);
+  ring(x,y,r*.2,mist);
+ }
+ function car(){
+  path('M115 250L318 210L382 155L445 170L480 214H529L558 125H580L672 173L744 247L635 275H235Z',steel,4,mist);
+  tube('M425 259L562 139L654 265',9);
+  wheel(260,245,65);
+  wheel(710,245,65);
+  path('M83 260L170 253L155 275H83ZM625 103L818 82V109L635 124Z',green,4,wash);
+  tube('M740 112L691 190',10);
+  guide('M35 310H865');
+ }
+ function fan(x,y){
+  ring(x,y,85,mist);
+  for(let i=0;i<6;i++){
+   const blade=path('M0 0Q-48 -48 -10 -73Q24 -67 0 0',steel,2,paper);
+   blade.setAttribute('transform','translate('+x+' '+y+') rotate('+i*60+')');
+  }
+  ring(x,y,16);
+ }
+ switch(p.view){
+ case 'pedal':
+  captions('A · 踏板面','B · 转轴','≥ 2000 N   /   双回路独立供液');
+  tube('M216 112L316 289',28);
+  tube('M190 80L241 148',36);
+  ring(316,289,17);
+  measure([48,185],[203,116],green);
+  tube('M262 194H391',12);
+  tube('M391 140V250',10);
+  for(const y of [140,250]){
+   box(442,y-23,103,46);
+   box(474,y-65,47,42,paper);
+   path('M391 '+y+'h85M545 '+y+'h154m0 -25v50m0 -50h70m-70 50h70',green,5);
+   for(const dy of [-25,25])box(770,y+dy-18,62,36);
+  }
+  mark([216,112],[316,289],[[616,140],[616,250]],null);
+  break;
+ case 'pressure':
+  captions('A · 动态赛前冷胎','B · 制动试验','测试胎压 ≤ 冷胎压 + 1 bar');
+  for(const x of [210,690]){
+   ring(x,192,119,mist);ring(x,192,103);
+   for(let i=-6;i<=6;i++){
+    const t=i*.39;
+    line([[x+86*Math.sin(t),192-86*Math.cos(t)],[x+98*Math.sin(t),192-98*Math.cos(t)]],steel,i%3?2:5);
+   }
+   label(x,260,'bar');
+  }
+  path('M210 192L160 127M690 192L740 127',green,7);
+  ring(210,192,9);ring(690,192,9);
+  measure([365,192],[535,192],green);
+  mark([160,127],[740,127],[[210,192],[267,126]],null);
+  break;
+ case 'switch':
+  captions('A · 超程触点','B · 后向灯面','开关串联熄火按钮   /   红灯 ≥ 15 cm²');
+  tube('M104 100L202 289',22);ring(202,289,15);
+  guide('M104 100Q179 55 250 84L202 289');
+  box(267,69,104,60);tube('M250 96H267',10);
+  path('M320 129V203H250M196 203H100V256H320V233',steel,4);
+  path('M196 203L245 173',green,6);
+  guide('M443 67V308');
+  path('M489 260L521 117H608V276Z',steel,4,mist);
+  path('M624 187L853 79V295Z',green,3,wash);
+  box(582,131,42,112,'#141414');box(596,144,22,86,'#ed372b','#ed372b');
+  guide('M624 187H853');
+  mark([250,96],[624,187],[[725,98],[725,281]],null);
+  break;
+ case 'timing':
+  captions('A · 冲突起点','B · 断开期限','APPS 行程差 > 10%   /   持续 > 100 ms');
+  label(38,125,'BSPD','start');label(38,236,'APPS','start');
+  band(204,84,520,62);band(204,195,104,62);
+  path('M156 146H204V84H724V146H852M156 257H204V195H308V257H852',steel,5);
+  guide('M204 60V281M308 153V281M724 60V281');
+  label(204,311,'0');label(308,311,'100');label(724,311,'500 ms');
+  mark([204,84],[724,84],[[308,195],[724,195],[724,257]],null);
+  break;
+ case 'body':
+  captions('A · 空套翼片','B · 固定支座','约 200 N 推检   /   加载 ≤ 25 mm   /   残余 ≤ 5 mm');
+  car();measure([809,177],[809,113],green);
+  label(170,127,'常规鼻锥');guide('M170 144L135 246');
+  mark([740,101],[691,190],[[170,145],[135,246]],null);
+  break;
+ case 'length':
+  captions('A · 前胎前缘','B · 后胎后缘','前伸 ≤ 700 mm   /   后伸 ≤ 250 mm');
+  car();guide('M83 94V287M195 94V245M775 110V245M818 83V270');
+  measure([83,111],[195,111],green);measure([775,240],[818,240],green);
+  label(139,88,'700');label(819,290,'250');
+  mark([195,245],[775,245],[[83,169],[260,169],[260,245]],null);
+  break;
+ case 'height':
+  captions('A · 地面','B · 前区上界','头枕前 ≤ 500 mm   /   后 ≤ 1200 mm');
+  band(60,206,490,104);band(550,60,310,250);
+  car();guide('M550 53V320');label(444,95,'头枕平面');
+  measure([849,310],[849,60],green);
+  mark([74,310],[74,206],[[374,275],[374,171]]);
+  break;
+ case 'width':
+  captions('A · 胎前缘','B · 前界','前胎外侧 → 外侧连线 → 后胎内侧');
+  path('M54 76H250L663 99V146H846V238H663V285L250 308H54Z',green,3,wash);
+  guide('M48 192H854M250 54V328M663 54V328');
+  for(const [x,y] of [[250,76],[250,261],[663,99],[663,238]]){
+   box(x-84,y,168,47,paper,act);
+   box(x-54,y,108,47);
+   for(let i=-40;i<=40;i+=20)path('M'+(x+i)+' '+(y+6)+'v35',steel,2);
+  }
+  label(178,208,'75 mm');guide('M166 124V175M196 124V175');
+  measure([166,159],[196,159],green);
+  mark([196,99],[166,99],[[663,99],[846,99]],null);
+  break;
+ case 'tank':
+  captions('A · 溢流口','B · 独立收集罐','取较大值   /   系统容量 × 10% 或 0.9 L');
+  box(76,104,266,187);band(86,157,246,124);
+  label(209,230,'12 L');tube('M342 127H420V81H551V157',14);
+  arrow(488,81,0,green);box(475,157,152,134);
+  band(485,204,132,77);label(551,254,'1.2 L');
+  guide('M678 288H861');path('M690 288L810 168L764 122L644 242Z',steel,3,mist);
+  label(798,271,'45°');
+  mark([342,127],[551,157],[[420,127],[420,307]],null);
+  break;
+ case 'chain':
+  captions('A · 主动端','B · 从动端','无孔钢板 ≥ 2.66 mm   /   链罩宽 ≥ 3 倍链宽');
+  wheel(206,212,65);wheel(668,185,92);
+  path('M206 147L668 93A92 92 0 1 1 668 277H206A65 65 0 1 1 206 147Z',steel,9,'none','6 7');
+  path('M112 277V212Q112 128 200 119L660 65Q788 65 788 185V277',green,14);
+  guide('M56 277H851');label(430,211,'径向防护');
+  mark([112,277],[788,277],[[788,277],[788,185],[755,185]],null);
+  break;
+ case 'gas':
+  captions('A · 瓶口调压','B · 钢铝隔板','隔板 ≥ 1 mm   /   泄压阈值不可调');
+  path('M134 127Q99 140 99 174V279Q99 301 124 301H209Q234 301 234 279V174Q234 140 199 127Z',steel,4,mist);
+  box(134,94,65,33);ring(167,94,25);path('M167 94l10 -12');
+  tube('M199 106H373V291H487',12);
+  path('M280 106V69M262 86L280 69L298 86',green,5);
+  band(514,64,22,241);guide('M167 135V318');
+  ring(698,123,50,mist);
+  tube('M628 143L653 264H808',26);
+  tube('M698 182L705 237L801 247',37);
+  label(447,209,'管路');
+  tube('M258 261H332',16);
+  band(250,235,90,12);band(250,275,90,12);
+  label(295,217,'油路');
+  mark([199,106],[536,106],[[167,152],[698,123]],null);
+  break;
+ case 'bolt':
+  captions('A · 强度标记','B · 开口销','公制 ≥ 8.8 级   /   防松机构可见');
+  path('M79 190L141 84H263L325 190L263 296H141Z',steel,5,mist);
+  ring(202,190,87);label(202,200,'8.8');
+  box(398,161,419,62);box(398,117,56,150);
+  box(464,78,81,224);box(545,78,81,224);box(626,121,22,138);
+  for(let x=660;x<809;x+=12)path('M'+x+' 165l-10 54',steel,2);
+  box(648,127,80,130);
+  path('M751 238V117C716 77 785 77 759 117V236L782 262M751 236L733 268',green,7);
+  mark([202,151],[755,190],[[627,123],[627,255]],null);
+  break;
+ case 'stop':
+  captions('A · 舱内 ≥ 24 mm','B · 舱外 ≥ 40 mm','GLVMS 红柄 ≥ 50 mm   /   急停共 3 处');
+  ring(155,175,88,mist);ring(155,175,50);
+  box(89,162,132,26,'#e13b26',red);label(155,304,'GLVMS');
+  path('M338 193Q338 96 473 96H759V290H473Q338 290 338 193Z',steel,4,mist);
+  ring(475,193,66,paper,steel,10);path('M412 180L475 204L538 180M475 204V254',steel,9);
+  ring(658,193,50);
+  for(const [x,y,r] of [[553,136,15],[743,96,26],[743,290,26]]){
+   ring(x,y,r+7,paper);ring(x,y,r,'#e13b26',red);
+  }
+  mark([553,136],[743,96],[[553,136],[475,204]],null);
+  break;
+ case 'lamp':
+  captions('A · 正极','B · 短路保护','沿线 < 100 mm   /   有源移气合计 ≤ 500 W');
+  box(55,162,197,126);box(78,144,31,18);box(187,144,31,18);
+  label(94,209,'−');label(203,209,'+');
+  path('M203 144V85H350V195',green,7);
+  box(332,195,36,86);path('M350 195V281');
+  box(423,101,185,78,'#101010');
+  for(let i=0;i<6;i++)ring(443+i*29,140,10,'#ff493a','#ff493a');
+  label(515,239,'≥ 15 cm²');fan(754,185);
+  mark([203,144],[350,195],[[203,144],[350,195]],null);
+  break;
+ case 'radio':
+  captions('A · 底部天线','B · 地面','离地 ≤ 600 mm   /   信号通道无遮挡');
+  tube('M105 270L238 79L328 270M238 79H454',17);
+  box(398,82,104,111);label(450,145,'026');
+  path('M450 193L377 306H523Z',green,3,wash);
+  tube('M94 252H382M518 252H820',13);
+  path('M61 306H839');label(682,175,'开孔 Ø102 mm');
+  guide('M682 191L518 252');
+  mark([450,193],[450,306],[[382,252],[518,252]]);
+  break;
+ case 'number':
+  captions('A · 字顶','B · 字底','字高 ≥ 150 mm   /   笔画及字距 ≥ 18 mm');
+  box(82,70,326,243,'#fff','#222');
+  path('M157 130L190 113V267M251 112H338L284 267','#111',22);
+  guide('M50 102H142M50 278H142');
+  path('M523 69H824L780 312H567Z',steel,4,mist);
+  guide('M674 54V326');band(574,106,200,160);
+  label(674,178,'25 × 20 cm');label(674,224,'车鼻标签区');
+  mark([190,102],[190,278],[[368,70],[368,313]],[[59,102],[59,278]]);
+  break;
+ case 'suit':
+  captions('A · 一体面罩','B · 袖口衔接','防火连体服 ≥ 2 层   /   使用 ≤ 10 年');
+  path('M77 244Q34 90 174 77Q289 66 303 197L324 252L198 286Z',steel,5,mist);
+  path('M149 147H291L306 202H219Z',green,4,wash);
+  ring(142,148,16);path('M106 215L178 242L281 229');
+  path('M561 72H641L649 92L709 112L783 204L746 232L674 166L694 310H622L601 229L580 310H508L528 166L456 232L419 204L493 112L553 92Z',steel,4,mist);
+  path('M552 92L601 122L649 92M601 122V229M522 191H680M434 187L471 215M731 215L768 187',green,5);
+  path('M746 232L783 204L815 242L783 272Z',steel,3,wash);
+  mark([239,147],[765,218],[[756,243],[797,213]],null);
+  break;
+ }
+ return svg;
+}
+
+initLabTheme();
+const byId=id=>document.getElementById(id);
+const search=byId('search'),indexList=byId('index'),jump=byId('jump'),field=byId('value');
+const readings=new Map();
+let selected=plates[0],matches=plates,category=groups[0],wrong=false;
+let rawOpen = false;
+
+function pdfHref(page){
+ const rootLink=document.querySelector('header a');
+ const isRoot=rootLink && rootLink.getAttribute('href') !== 'index.html';
+ return (isRoot?'原始依据/2026赛事规则_答题版.pdf':'2026赛事规则_答题版.pdf')+'#page='+page;
+}
+
+const hlRe=/(必须|不得|禁止|不可|严禁)|(?:[≥≤<>±]|\d+(?:\.\d+)?(?:\s*[–~-]\s*\d+(?:\.\d+)?)?)\s*(?:ms|mL|L|cm|mm²|mm⁴|mm|cm²|m\/s²|m\/s|km\/h|kN|kW|kΩ|Ω\/V|VDC|VAC|MJ|kg|cc|dB\(C\)|Hz|%|°|s|min|bar|GPa|MPa|N|A|V|J|G|g)(?![A-Za-z])/g;
+function appendHighlighted(parent,str){
+ let start=0;
+ for(const match of str.matchAll(hlRe)){
+  const mark=document.createElement('mark');
+  mark.className=match[1]?'hl-must':'hl-num';
+  mark.textContent=match[0];
+  parent.append(document.createTextNode(str.slice(start,match.index)),mark);
+  start=match.index+match[0].length;
+ }
+ parent.append(document.createTextNode(str.slice(start)));
+}
+
+function renderRaw(p){
+ const items=p.rules.flatMap(rule=>typeof ttAtlasRawClauses==='undefined'?[]:ttAtlasRawClauses[rule]||[]);
+ const box=byId('raw-box');
+ function add(parent,tag,className,text){
+  const el=document.createElement(tag);
+  if(className)el.className=className;
+  if(text!==undefined)el.textContent=text;
+  parent.append(el);
+  return el;
+ }
+ box.replaceChildren();
+ const head=add(box,'div','raw-head');
+ add(head,'span','',p.rules.join(' / ')+' · 2026 赛事规则（答题版）原文摘录');
+ add(head,'span','',items.length+' 条摘录');
+ if(!items.length)add(box,'div','raw-text','暂无原文摘录，请查阅赛事规则答题版。');
+ for(const item of items){
+  const clause=add(box,'div','raw-clause');
+  const meta=add(clause,'div','raw-meta');
+  add(meta,'b','',item.id);
+  const link=add(meta,'a','','PDF 第 '+item.page+' 页 ↗');
+  link.href=pdfHref(item.page);
+  link.target='_blank';
+  link.rel='noopener';
+  appendHighlighted(add(clause,'div','raw-text'),item.text);
+ }
+}
+
+function evaluateReading(p,value){
+ if(value===undefined)return {value:null,status:'未测',margin:null};
+ if(!Number.isFinite(value)||value<0||
+    (p.unit==='层'&&!Number.isSafeInteger(value))){
+  return {value:null,status:'输入无效',margin:null};
+ }
+ const delta=Math.min(p.min===null?Infinity:value-p.min,p.max===null?Infinity:p.max-value);
+ const pass=p.strict?delta>0:delta>=0;
+ return {value,status:pass?'通过':'红线',margin:Number(delta.toPrecision(12))};
+}
+
+function showReading(){
+ const result=byId('result');
+ const {status,margin}=evaluateReading(selected,readings.get(selected.id));
+ result.className=status==='通过'?'ok':status==='未测'?'':'fail';
+ result.textContent=status;
+ if(margin!==null){
+  result.textContent+=' · 余量 '+(margin>0?'+':'')+margin+' '+selected.unit;
+ }
+}
+
+function showMode(){
+ byId('mode').setAttribute('aria-pressed',String(wrong));
+ byId('mode').textContent=wrong?'❌ 常见错误量法':'✅ 正确双基准点';
+ byId('drawing').classList.toggle('wrong',wrong);
+ byId('warning').hidden=!wrong;
+}
+
+function selectPlate(p){
+ const cl=byId('card-link'),base=document.querySelector('header a')?.getAttribute('href')||'index.html';
+ if(cl)cl.href=base+'#exam/TT/'+p.rule;
+ const related=byId('related');
+ related.hidden=p.rules.length===1;
+ if(!related.hidden){
+  related.href=base+'#exam/TT/'+p.rules[1];
+  related.textContent=p.rules[1]+' ↗';
+ }
+ selected=p;
+ jump.value=p.id;
+ for(const button of indexList.children){
+  if(button.dataset.id===p.id){
+   button.setAttribute('aria-current','true');
+   const item=button.getBoundingClientRect(),list=indexList.getBoundingClientRect();
+   if(item.bottom>list.bottom)indexList.scrollTop+=item.bottom-list.bottom;
+   if(item.top<list.top)indexList.scrollTop-=list.top-item.top;
+  }else button.removeAttribute('aria-current');
+ }
+ byId('code').textContent=p.id+'  /  '+p.group;
+ byId('title').textContent=p.title;
+ byId('drawing').replaceChildren(drawPlate(p));
+ byId('method').textContent='A '+p.a+' → B '+p.b+' · '+p.limit;
+ byId('warning').textContent='误量示例 · '+p.trap;
+ byId('note').textContent=p.note;
+ byId('metric').textContent=p.metric;
+ byId('unit').textContent=p.unit;
+ byId('refs').textContent=(matches.indexOf(p)+1)+' / '+matches.length+'　'+p.refs;
+ const reading=readings.get(p.id);
+ field.value=Number.isFinite(reading)?reading:'';
+ showReading();
+ if(rawOpen)renderRaw(p);
+}
+
+function searchText(text){
+ return text.toLowerCase().replace(/[～~–—−]/g,'-').replace(/\s+/g,'');
+}
+function filterPlates(){
+ const words=search.value.trim().split(/\s+/).map(searchText);
+ matches=plates.filter(p=>{
+  if(category!==groups[0]&&category!==p.group)return false;
+  const text=searchText(Object.values(p).join('|'));
+  return words.every(word=>text.includes(word));
+ });
+ byId('count').textContent=matches.length+' / '+plates.length+' 图 · '+new Set(matches.flatMap(p=>p.rules)).size+' 条 TT 规则';
+ for(const button of byId('filters').children)button.setAttribute('aria-pressed',String(button.textContent===category));
+ byId('empty').hidden=!!matches.length;
+ byId('sheet').parentElement.hidden=!matches.length;
+ indexList.replaceChildren();
+ jump.replaceChildren();
+ for(const p of matches){
+  const button=document.createElement('button'),code=document.createElement('b');
+  button.dataset.id=p.id;
+  button.dataset.rule=p.rule;
+  code.textContent=p.id;
+  button.append(code,document.createTextNode(p.title));
+  button.onclick=()=>selectPlate(p);
+  indexList.append(button);
+  const option=document.createElement('option');
+  option.value=p.id;
+  option.textContent=p.id+' · '+p.title;
+  jump.append(option);
+ }
+ if(matches.length)selectPlate(matches.includes(selected)?selected:matches[0]);
+}
+
+for(const name of groups){
+ const button=document.createElement('button');
+ button.textContent=name;
+ button.onclick=()=>{category=name;filterPlates()};
+ byId('filters').append(button);
+}
+search.oninput=filterPlates;
+jump.onchange=()=>selectPlate(matches[jump.selectedIndex]);
+for(const [id,step] of [['prev',-1],['next',1]]){
+ byId(id).onclick=()=>selectPlate(matches[(matches.indexOf(selected)+step+matches.length)%matches.length]);
+}
+byId('mode').onclick=()=>{wrong=!wrong;showMode()};
+byId('raw-toggle').onclick=()=>{
+ rawOpen=!rawOpen;
+ const btn=byId('raw-toggle'),box=byId('raw-box');
+ btn.setAttribute('aria-expanded',String(rawOpen));
+ btn.textContent=rawOpen?'收起规则原文':'查看规则原文';
+ box.hidden=!rawOpen;
+ if(rawOpen)renderRaw(selected);
+};
+field.oninput=()=>{
+ if(!field.value&&!field.validity.badInput)readings.delete(selected.id);
+ else readings.set(selected.id,field.valueAsNumber);
+ showReading();
+};
+byId('export').onclick=()=>{
+ const items=plates.map(p=>({
+  id:p.id,rule:p.rule,rules:p.rules,title:p.title,metric:p.metric,unit:p.unit,limit:p.limit,
+  ...evaluateReading(p,readings.get(p.id))
+ }));
+ const audit={total:items.length,rules:new Set(items.flatMap(p=>p.rules)).size,items};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(audit,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='TT-RULES-AUDIT.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+showMode();
+filterPlates();
+
+</script></body></html>

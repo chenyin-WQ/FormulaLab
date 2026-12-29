@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v105 · 第 04 章 `TT` 17 图版全尺寸交互图谱（`tt-atlas.html`）（2026-12-29）
+
+- 新增独立离线 `tt-atlas.html`（`frontend/tt-atlas/{tt-atlas.html,data.js,render.js,ui.js}`），17 幅双基准交互图版全覆盖 16 条 `TT` 规则，含正误量法切换、实测判定、原文高亮与 JSON 导出；`#exam/TT` 新增双入口横幅（仅 `+72` B），`labs.html` 增至 48 入口。
+- 修复 `qa/tt_atlas105.py` 中对 `<g class="fault">` 内子 `<path>` 的隐藏判定（改查 `el.closest('.fault')`）；4 张截图目检清晰零溢出；主离线包 **`4,491,427` B**。
+
 ## v104 · 《高危车检动态演示影院》（`scrut-anim.html`）（2026-12-29）
 
 - 新增独立离线 `scrut-anim.html`（`frontend/scrut-anim/{scrut-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），延续 `BV1MuUPzYEHx` 暗场 CAD 影棚视觉语言，覆盖 5 幕高危动态车检交互模拟（`T3.6.1` 60° 侧翻、`T3.4.1` 后部橙管举升、`T5.3.1` 防火墙 100 mm 视线阻断、`T4.12.4` 方向盘包络、`T4.27.2` 侧防撞 77 kg 下沉）。

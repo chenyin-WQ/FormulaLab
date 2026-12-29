@@ -12814,7 +12814,7 @@ if(anchor&&examById[anchor]||storeGet('exam48.last','')!==g.id)examModFilter='al
 const n={all:g.cards.length,dim:0,mat:0,proc:0};
 for(const c of g.cards)n[examModuleOf(c)]++;
 const bar=n.dim&&n.mat?'<div class="eb-mod-bar" role="group" aria-label="按要求类型筛选">'+Object.entries({all:'全部',dim:'尺寸约束',mat:'材料要求',proc:'检验流程'}).map(([k,t])=>n[k]?'<button data-eb-mod-filter="'+k+'" aria-pressed="'+(examModFilter===k)+'">'+t+' ('+n[k]+')</button>':'').join('')+'</div>':'';
-const banner=['TS','TL'].includes(g.id)?'<div class="eb-mod-banner"><a href="'+(g.id==='TS'?'atlas.html">📐 尺寸约束图谱 · 35':'vehicle-atlas.html">📐 整车尺寸图谱 · 17')+'图 →</a><a href="materials.html">🧪 材料与等效专馆 · 5模块 →</a></div>':'';
+const banner=['TS','TL','TT'].includes(g.id)?'<div class="eb-mod-banner"><a href="'+(g.id==='TS'?'atlas.html">📐 尺寸约束图谱 · 35':g.id==='TT'?'tt-atlas.html">📐 制动/空套/紧固图谱 · 17':'vehicle-atlas.html">📐 整车尺寸图谱 · 17')+'图 →</a><a href="materials.html">🧪 材料与等效专馆 · 5模块 →</a></div>':'';
 const visCount=g.cards.filter(examVisualTag).length;
 content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+banner+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examVehicleAtlas(g)+examDataTable(g)+
 (visCount?'<div class="eb-collapse-bar"><span>本章 <b>'+visCount+'</b> 张卡片已用图解释，默认折叠 · 点击展开查看</span><div class="eb-collapse-btns"><button type="button" data-eb-expand-all="1">全部展开</button><button type="button" data-eb-expand-all="0">全部折叠</button></div></div>':'')+

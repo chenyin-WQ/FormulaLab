@@ -522,6 +522,16 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "scrut-anim.html").write_text(sa_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    tt_atlas = ROOT / "frontend/tt-atlas"
+    tt_tpl = (tt_atlas / "tt-atlas.html").read_text("utf-8-sig")
+    tt_keys = ["T8.1.1","T8.3.1","T7.1.1","T7.3.1","T12.6.1","T9.1.1","T9.3.1","T11.1.1","T10.1.1","T12.1.1","T12.7.2","T12.11.1","T13.1.2","T14.1.2","T15.1.1","T15.5.1"]
+    tt_raw = {k: exam_raw[k] for k in tt_keys if k in exam_raw}
+    tt_raw_js = "const ttAtlasRawClauses=" + json.dumps(tt_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    tt_logic = tt_raw_js + read_js(tt_atlas, [shared_js, "data.js", "render.js", "ui.js"])
+    tt_ready = tt_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", tt_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "tt-atlas.html").write_text(tt_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
