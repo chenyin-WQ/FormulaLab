@@ -90,6 +90,9 @@ def check_exam(page):
     page.goto(HTML.as_uri() + "#exam/TS")
     card = page.locator(CARD)
     card.wait_for()
+    toggle_card = card.locator("[data-eb-card-toggle]")
+    if toggle_card.count() and toggle_card.get_attribute("aria-expanded") == "false":
+        toggle_card.click()
     assert page.evaluate("[examAll.length, Object.keys(examRawClauses).length]") == [111, 111]
     assert page.evaluate("""Object.values(examRawClauses).every(items =>
         items.length && items.every(item => item.text.trim()))""")

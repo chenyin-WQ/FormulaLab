@@ -25,6 +25,7 @@ def handbook(page):
     for opened in (True, False):
         atlas.locator("summary").click()
         assert atlas.evaluate("e=>e.open") == opened == links.first.is_visible()
+    page.click('[data-eb-expand-all="1"]')
     cards = page.locator(".eb-lesson")
     assert cards.count() == 21
     for card in cards.all():

@@ -450,3 +450,10 @@
 - 全站打通：`#exam/TS/T5.1.1`、`atlas.html`（动态 `#anim-link`）、`labs.html`（43 入口 / 39 可追踪）。
 - 验收修复两处 QA 选择器定位：`qa/template97.py` 改为同时校验 `#phase-badge` 与 `#sheet` 文本，以及桌面端 `atlas.html` 通过 `#index button[data-id=...]` 切换图版（而非隐藏的移动端 `#jump`）。
 - 全量 `py qa/run_all.py`：**53/53 PASS（wall `228.7s`，sum `882.0s`，`3.9×`，`jobs=6`）**。6 张实拍截图已逐张人工目检通过。
+
+## v98 · 主/前环斜撑连接点精校 + `#exam` 已用图解释卡片默认折叠（2026-12-29）
+- `frontend/components/exam-diagrams.js`（**25,029 B** ≤ 26,000 B）：精校 `T4.12.4` 主/前环顶面红点（`y=62`/`117`）与斜撑焊点（`y=134`/`144`），`前环上段≤20°` 引线改为内侧走线不穿管。
+- `frontend/atlas/render.js`：精校 `T4.13.4`（考虑 `stroke-linecap: round` 半径，真实外表面顶线 `y=75`/`137` 与允许带）和 `T4.13.3`（焊点下移至 `y=138`），全部 35 图版精确 2 枚红点。
+- `frontend/pages/exam.js` / `exam.css`：`#exam` 全部 25 张已用图解释卡片加 `已用图解释` 徽章并默认折叠，提供单卡与「全部展开 / 全部折叠」控制，支持深链/目录/搜索/测验回跳/遮罩模式自动展开。
+- 新增 `qa/collapse_conn98.py` 并更新 `chassis_diagrams76` / `exam_rush77` / `exam52` / `raw_toggle96`（仅增加展开动作，零弱化断言）。全量 `py qa/run_all.py`：**54/54 PASS（wall `226.9s`，sum `881.7s`，`3.9×`，`jobs=6`）**。主离线包 `方程式工坊.html` 为 **4,479,292 B**。
+- 注：用户附带的第一张截图含 `主环顶外表面 / 前环向前直斜撑 / 放大查看` 文案，不属于当前仓库源文件；已在本仓库现存全部 3 处同类斜撑连接图完成精校，并提醒用户刷新打开最新版或提供旧稿路径。

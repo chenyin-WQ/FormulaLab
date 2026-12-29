@@ -12333,7 +12333,7 @@ const examChassisDiagrams={
 'T4.11.1':[
 ["主环正视 · 380 mm测内宽",[36],"两根主环管内侧的总净宽≥380 mm。对于对称Φ25.4圆管，中心线间距需≥405.4 mm（几何换算，不是规则另一个限值）。",345,"正视 · 两侧主体结构连接处|内宽总计 ≥380 mm|连续未切割闭口钢管|左右连接处内表面 → 内表面|不是单边380；也不是钢管中心距",[380,253,380,112,380,286,380,321],"M184 257V140Q184 60 264 60H496Q576 60 576 140V257H562.5V140Q562.5 76 496 76H264Q197.5 76 197.5 140V257H184M75 234H184M576 234H685","M200 234V274M560 234V274","M200 266H560",[],0,[200,234,560,234]]],
 'T4.12.4':[
-["主/前环斜撑连接高度与夹角",[36,37,38],"160、50 mm都表示上端连接点低于对应环顶的高度差；30°测主环中心线与主环斜撑中心线夹角。前环上段≤20°、后倾>10°要再加后斜撑；主环上段≤10°，下段前倾不限、后倾<10°。",335,"侧视 · 车头朝右|≤160 mm|≤50 mm|≥30°|主环上段≤10°|前环上段≤20°|上侧防撞杆安装点以下另查|主环斜撑|前环向前斜撑",[370,99,438,132,217,207,161,101,615,119,380,313,107,170,650,165],"M65 270H700V228L510 135M544 270L498 117.5H511L557 270M276 270L244 62.5H257L289 270M65 270L260 124M271 199H529","M250 60V181M250 60L282.81 270M504 115V212M504 115L550.5 270M250 60H328M260 124H328M478 115H504M478 135H510|M250 156A96 96 0 0 0 264.82 154.85M504 185A70 70 0 0 0 524.11 182.05M268.34 177.35A54 54 0 0 1 216.78 156.36M222 99L255 150M554 124L517 175","M318 60V124M485 115V135",[],0,[250,60,260,124,504,115,510,135]],
+["主/前环斜撑连接高度与夹角",[36,37,38],"160、50 mm都表示上端连接点低于对应环顶的高度差；30°测主环中心线与主环斜撑中心线夹角。前环上段≤20°、后倾>10°要再加后斜撑；主环上段≤10°，下段前倾不限、后倾<10°。",335,"侧视 · 车头朝右|≤160 mm|≤50 mm|≥30°|主环上段≤10°|前环上段≤20°|上侧防撞杆安装点以下另查|主环斜撑|前环向前斜撑",[372,103,432,136,213,222,159,101,395,178,380,313,107,170,650,165],"M65 270H700V232L512.5 144M544 270L498 117H511L557 270M276 270L244 62H257L289 270M65 270L261 134M271.58 199H529.15","M250.5 62V131M250.5 62L282.5 270M504.5 117V213M504.5 117L550.5 270M250.5 62H322M261 134H322M504.5 117H474M512.5 144H474|M250.5 122A60 60 0 0 0 259.62 121.3M504.5 187A70 70 0 0 0 524.65 184.04M269.21 187.37A54 54 0 0 1 216.63 164.79M218 99L255 122M454 175L514 186","M322 62V134M474 117V144",[],0,[250.5,62,261,134,504.5,117,512.5,144]],
 ["方向盘位置 · 250 mm水平距离",[37],"沿赛车中心线水平测量前环后端至方向盘前端，所有方向盘位置≤250 mm；还要检查转动全过程最高点低于前环顶。",325,"侧视 · 车头朝右|≤250 mm|方向盘任何转角最高点低于前环顶|前环最后外表面|方向盘最前外表面|车头 →",[380,84,380,304,600,147,140,147,666,210],"M492.5 246V58H504V246M130 246H595M267.5 136V126H258L216 216L225 221ZM234 202H418","M80 58H520M490 100V131M270 100V131M270 131L215 141M490 131L532 141","M270 100H490",[],0,[270,131,490,131]]],
 'T4.13.3':[
 ["主环斜撑底端 · 每侧至少两个回接构件",[37,38],"上支撑回接主环与上侧防撞杆的连接节点，下支撑回接下侧节点；不能只接到任意中间位置。",330,"侧视 · 车头朝右 · 两侧相同|斜撑底端|上侧防撞节点|下侧防撞节点|上支撑|下支撑|主环斜撑必须为直管",[94,239,628,165,628,308,365,168,320,276,305,67],"M671 185H509V61L138 210 509 185V276H684M509 276L138 210","M509 185H559M509 276H558M138 210L106 220","",[509,185,6,509,276,6,138,210,6],0,[509,185,509,276,138,210]]],
@@ -12696,8 +12696,20 @@ const head='<div class="eb-raw-head"><span>2026 赛事规则（答题版）原�
 if(!items.length)return head+'暂无原文摘录，请点击上方 PDF 链接查看。';
 return head+items.map(it=>'<div class="eb-raw-clause"><div class="eb-raw-meta"><span class="eb-raw-id">'+examEnc(it.id)+'</span><a href="'+examPdfPage({page:it.page})+'" target="_blank" rel="noopener">PDF 第 '+it.page+' 页 ↗</a></div><div class="eb-raw-text">'+examEnc(it.text)+'</div></div>').join('');
 }
-function examCard(c) {
-return '<section class="eb-lesson" id="eb-'+c.id+'"><div class="eb-lesson-top"><h2><span class="eb-clause-id">'+examEnc(c.id)+'</span>'+examEnc(c.title)+'</h2><button type="button" data-eb-mark="'+c.id+'" aria-pressed="'+examDone.has(c.id)+'">'+(examDone.has(c.id)?'✓ 已掌握':'标记掌握')+'</button></div><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+examDiagram(c.id)+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<div class="eb-raw-wrap"><div class="eb-raw-bar"><button type="button" class="eb-raw-toggle" data-eb-raw="'+c.id+'" aria-expanded="false" aria-controls="eb-raw-'+c.id+'">查看规则原文</button><span class="eb-raw-refs">'+examEnc(examRef(c))+'</span></div><div class="eb-raw-panel" id="eb-raw-'+c.id+'" hidden></div></div>'+examDecision(c)+examQuizBack(c)+'</section>';
+function examVisualTag(c){
+const figs=examChassisDiagrams[c.id];
+if(c.id==='T5.1.1')return '动画 + 3 幅图解 · 交互图谱';
+if(Array.isArray(figs))return figs.length+' 幅图解 · 交互图谱';
+if(examChapterOf(c.id)?.id==='TS')return '交互图谱';
+if(['T9.3.1','EV5.3.1','EV4.6.1','D6.4.1'].includes(c.id))return '配图解';
+return '';
+}
+function examCard(c,expandedId) {
+const vtag=examVisualTag(c),collapsible=Boolean(vtag),open=!collapsible||examMaskOn||expandedId===c.id;
+return '<section class="eb-lesson" id="eb-'+c.id+'"><div class="eb-lesson-top"><h2><span class="eb-clause-id">'+examEnc(c.id)+'</span>'+examEnc(c.title)+(vtag?'<span class="eb-illustrated-badge">已用图解释 · '+examEnc(vtag)+'</span>':'')+'</h2>'+
+'<div class="eb-lesson-actions">'+(collapsible?'<button type="button" class="eb-card-toggle" data-eb-card-toggle="'+c.id+'" aria-expanded="'+open+'" aria-controls="eb-body-'+c.id+'">'+(open?'收起详解':'展开详解')+'</button>':'')+
+'<button type="button" data-eb-mark="'+c.id+'" aria-pressed="'+examDone.has(c.id)+'">'+(examDone.has(c.id)?'✓ 已掌握':'标记掌握')+'</button></div></div>'+
+'<div class="eb-lesson-body" id="eb-body-'+c.id+'"'+(open?'':' hidden')+'><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+examDiagram(c.id)+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<div class="eb-raw-wrap"><div class="eb-raw-bar"><button type="button" class="eb-raw-toggle" data-eb-raw="'+c.id+'" aria-expanded="false" aria-controls="eb-raw-'+c.id+'">查看规则原文</button><span class="eb-raw-refs">'+examEnc(examRef(c))+'</span></div><div class="eb-raw-panel" id="eb-raw-'+c.id+'" hidden></div></div>'+examDecision(c)+examQuizBack(c)+'</div></section>';
 }
 function examMindmap(g){
 return '<section class="eb-map" aria-label="本章思维导图"><div class="eb-maphead"><small>本章路线 · 先读后答</small><h2>'+examEnc(g.title)+'</h2><p>顺着箭头回忆规则对象与判断次序，点节点直接读该知识点。</p></div><div class="eb-mapbranches">'+g.mindmap.map(([label,ids])=>'<div class="eb-branch"><h3>'+examEnc(label)+'</h3><div class="eb-nodes">'+ids.map((id,i)=>(i?'<span class="eb-arrow" aria-hidden="true">→</span>':'')+'<a href="#exam/'+g.id+'/'+id+'">'+examEnc(examById[id].title)+'</a>').join('')+'</div></div>').join('')+'</div></section>';
@@ -12718,7 +12730,10 @@ const downloads='<div class="eb-download"><a class="btn-pill solid" href="FSC202
 let content='';
 if(g){
 const i=examBook.chapters.indexOf(g);
-content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examDataTable(g)+g.cards.map(examCard).join('')+'<div class="eb-next">'+(i?'<a href="#exam/'+examBook.chapters[i-1].id+'">← 上一章</a>':'<a href="#exam">← 复习路线</a>')+'<a href="#exam/'+(examBook.chapters[i+1]?.id||'quiz')+'">下一章 '+(examBook.chapters[i+1]?.title||'闭卷模拟')+' →</a></div>';
+const visCount=g.cards.filter(examVisualTag).length;
+content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examDataTable(g)+
+(visCount?'<div class="eb-collapse-bar"><span>本章 <b>'+visCount+'</b> 张卡片已用图解释，默认折叠 · 点击展开查看</span><div class="eb-collapse-btns"><button type="button" data-eb-expand-all="1">全部展开</button><button type="button" data-eb-expand-all="0">全部折叠</button></div></div>':'')+
+g.cards.map(c=>examCard(c,anchor)).join('')+'<div class="eb-next">'+(i?'<a href="#exam/'+examBook.chapters[i-1].id+'">← 上一章</a>':'<a href="#exam">← 复习路线</a>')+'<a href="#exam/'+(examBook.chapters[i+1]?.id||'quiz')+'">下一章 '+(examBook.chapters[i+1]?.title||'闭卷模拟')+' →</a></div>';
 } else if(current==='quiz'){
 const subset=examBook.quiz.map((q,i)=>({q,i})).filter(({q,i})=>!examOnlyWrong || (Array.isArray(examAnswers[i])&&!examCorrect(q,i)));
 const answered=examBook.quiz.filter((q,i)=>Array.isArray(examAnswers[i])).length,right=examBook.quiz.filter(examCorrect).length;
@@ -12750,6 +12765,12 @@ const id=vis[0]?.target.id.slice(3);if(id&&examById[id]&&storeGet('exam48.lastCa
 if(num==='quiz'&&/^q\d+$/.test(anchor||'')&&examOnlyWrong&&!document.getElementById('eb-'+anchor)){
 examOnlyWrong=false;$('main').innerHTML=renderExam(num,anchor);return mountExam(num,anchor,jumpOnMount);
 }
+function setCardOpen(id,open){
+const body=document.getElementById('eb-body-'+id),btn=page.querySelector('[data-eb-card-toggle="'+id+'"]');
+if(!body||!btn)return;
+body.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'收起详解':'展开详解';
+}
+if(anchor&&examById[anchor])setCardOpen(anchor,true);
 const jump=anchor&&document.getElementById('eb-'+anchor);if(jump&&jumpOnMount)setTimeout(()=>jump.scrollIntoView({block:'start'}),50);
 function rerender(restore){
 const y=window.scrollY;
@@ -12781,7 +12802,19 @@ examDrafts[i]=[...page.querySelectorAll('input[name="eb-q'+i+'"]:checked')].map(
 const pending=page.querySelector('[data-draft-status="'+i+'"]');if(pending)pending.textContent='已修改，待检查';
 });
 page.addEventListener('click',e=>{
+const a=e.target.closest('a[href^="#exam/"]');
+if(a){const parts=a.getAttribute('href').split('/');if(parts[1]===num&&parts[2]&&examById[parts[2]])setCardOpen(parts[2],true);}
 const b=e.target.closest('button');if(!b)return;
+if(b.dataset.ebCardToggle){
+const id=b.dataset.ebCardToggle,body=document.getElementById('eb-body-'+id);
+if(body)setCardOpen(id,body.hidden);
+return;
+}
+if(b.dataset.ebExpandAll!==undefined){
+const open=b.dataset.ebExpandAll==='1';
+page.querySelectorAll('[data-eb-card-toggle]').forEach(btn=>setCardOpen(btn.dataset.ebCardToggle,open));
+return;
+}
 if(b.dataset.ebRaw){
 const id=b.dataset.ebRaw,panel=document.getElementById('eb-raw-'+id);
 if(!panel)return;

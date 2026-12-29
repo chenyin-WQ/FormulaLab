@@ -140,8 +140,20 @@ function examRenderRaw(c){
  return head+items.map(it=>'<div class="eb-raw-clause"><div class="eb-raw-meta"><span class="eb-raw-id">'+examEnc(it.id)+'</span><a href="'+examPdfPage({page:it.page})+'" target="_blank" rel="noopener">PDF 第 '+it.page+' 页 ↗</a></div><div class="eb-raw-text">'+examEnc(it.text)+'</div></div>').join('');
 }
 
-function examCard(c) {
-  return '<section class="eb-lesson" id="eb-'+c.id+'"><div class="eb-lesson-top"><h2><span class="eb-clause-id">'+examEnc(c.id)+'</span>'+examEnc(c.title)+'</h2><button type="button" data-eb-mark="'+c.id+'" aria-pressed="'+examDone.has(c.id)+'">'+(examDone.has(c.id)?'✓ 已掌握':'标记掌握')+'</button></div><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+examDiagram(c.id)+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<div class="eb-raw-wrap"><div class="eb-raw-bar"><button type="button" class="eb-raw-toggle" data-eb-raw="'+c.id+'" aria-expanded="false" aria-controls="eb-raw-'+c.id+'">查看规则原文</button><span class="eb-raw-refs">'+examEnc(examRef(c))+'</span></div><div class="eb-raw-panel" id="eb-raw-'+c.id+'" hidden></div></div>'+examDecision(c)+examQuizBack(c)+'</section>';
+function examVisualTag(c){
+ const figs=examChassisDiagrams[c.id];
+ if(c.id==='T5.1.1')return '动画 + 3 幅图解 · 交互图谱';
+ if(Array.isArray(figs))return figs.length+' 幅图解 · 交互图谱';
+ if(examChapterOf(c.id)?.id==='TS')return '交互图谱';
+ if(['T9.3.1','EV5.3.1','EV4.6.1','D6.4.1'].includes(c.id))return '配图解';
+ return '';
+}
+function examCard(c,expandedId) {
+  const vtag=examVisualTag(c),collapsible=Boolean(vtag),open=!collapsible||examMaskOn||expandedId===c.id;
+  return '<section class="eb-lesson" id="eb-'+c.id+'"><div class="eb-lesson-top"><h2><span class="eb-clause-id">'+examEnc(c.id)+'</span>'+examEnc(c.title)+(vtag?'<span class="eb-illustrated-badge">已用图解释 · '+examEnc(vtag)+'</span>':'')+'</h2>'+
+   '<div class="eb-lesson-actions">'+(collapsible?'<button type="button" class="eb-card-toggle" data-eb-card-toggle="'+c.id+'" aria-expanded="'+open+'" aria-controls="eb-body-'+c.id+'">'+(open?'收起详解':'展开详解')+'</button>':'')+
+   '<button type="button" data-eb-mark="'+c.id+'" aria-pressed="'+examDone.has(c.id)+'">'+(examDone.has(c.id)?'✓ 已掌握':'标记掌握')+'</button></div></div>'+
+   '<div class="eb-lesson-body" id="eb-body-'+c.id+'"'+(open?'':' hidden')+'><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+examDiagram(c.id)+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<div class="eb-raw-wrap"><div class="eb-raw-bar"><button type="button" class="eb-raw-toggle" data-eb-raw="'+c.id+'" aria-expanded="false" aria-controls="eb-raw-'+c.id+'">查看规则原文</button><span class="eb-raw-refs">'+examEnc(examRef(c))+'</span></div><div class="eb-raw-panel" id="eb-raw-'+c.id+'" hidden></div></div>'+examDecision(c)+examQuizBack(c)+'</div></section>';
 }
 function examMindmap(g){
   return '<section class="eb-map" aria-label="本章思维导图"><div class="eb-maphead"><small>本章路线 · 先读后答</small><h2>'+examEnc(g.title)+'</h2><p>顺着箭头回忆规则对象与判断次序，点节点直接读该知识点。</p></div><div class="eb-mapbranches">'+g.mindmap.map(([label,ids])=>'<div class="eb-branch"><h3>'+examEnc(label)+'</h3><div class="eb-nodes">'+ids.map((id,i)=>(i?'<span class="eb-arrow" aria-hidden="true">→</span>':'')+'<a href="#exam/'+g.id+'/'+id+'">'+examEnc(examById[id].title)+'</a>').join('')+'</div></div>').join('')+'</div></section>';
@@ -162,7 +174,10 @@ function renderExam(num, anchor) {
  let content='';
  if(g){
   const i=examBook.chapters.indexOf(g);
-  content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examDataTable(g)+g.cards.map(examCard).join('')+'<div class="eb-next">'+(i?'<a href="#exam/'+examBook.chapters[i-1].id+'">← 上一章</a>':'<a href="#exam">← 复习路线</a>')+'<a href="#exam/'+(examBook.chapters[i+1]?.id||'quiz')+'">下一章 '+(examBook.chapters[i+1]?.title||'闭卷模拟')+' →</a></div>';
+  const visCount=g.cards.filter(examVisualTag).length;
+  content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examDataTable(g)+
+   (visCount?'<div class="eb-collapse-bar"><span>本章 <b>'+visCount+'</b> 张卡片已用图解释，默认折叠 · 点击展开查看</span><div class="eb-collapse-btns"><button type="button" data-eb-expand-all="1">全部展开</button><button type="button" data-eb-expand-all="0">全部折叠</button></div></div>':'')+
+   g.cards.map(c=>examCard(c,anchor)).join('')+'<div class="eb-next">'+(i?'<a href="#exam/'+examBook.chapters[i-1].id+'">← 上一章</a>':'<a href="#exam">← 复习路线</a>')+'<a href="#exam/'+(examBook.chapters[i+1]?.id||'quiz')+'">下一章 '+(examBook.chapters[i+1]?.title||'闭卷模拟')+' →</a></div>';
  } else if(current==='quiz'){
   const subset=examBook.quiz.map((q,i)=>({q,i})).filter(({q,i})=>!examOnlyWrong || (Array.isArray(examAnswers[i])&&!examCorrect(q,i)));
   const answered=examBook.quiz.filter((q,i)=>Array.isArray(examAnswers[i])).length, right=examBook.quiz.filter(examCorrect).length;
@@ -194,6 +209,12 @@ let examReadObserver;function mountExam(num,anchor,jumpOnMount=true){
  if(num==='quiz'&&/^q\d+$/.test(anchor||'')&&examOnlyWrong&&!document.getElementById('eb-'+anchor)){
   examOnlyWrong=false;$('main').innerHTML=renderExam(num,anchor);return mountExam(num,anchor,jumpOnMount);
  }
+ function setCardOpen(id,open){
+  const body=document.getElementById('eb-body-'+id),btn=page.querySelector('[data-eb-card-toggle="'+id+'"]');
+  if(!body||!btn)return;
+  body.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'收起详解':'展开详解';
+ }
+ if(anchor&&examById[anchor])setCardOpen(anchor,true);
  const jump=anchor&&document.getElementById('eb-'+anchor);if(jump&&jumpOnMount)setTimeout(()=>jump.scrollIntoView({block:'start'}),50);
 
  function rerender(restore){
@@ -226,7 +247,19 @@ let examReadObserver;function mountExam(num,anchor,jumpOnMount=true){
   const pending=page.querySelector('[data-draft-status="'+i+'"]');if(pending)pending.textContent='已修改，待检查';
  });
  page.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#exam/"]');
+  if(a){const parts=a.getAttribute('href').split('/');if(parts[1]===num&&parts[2]&&examById[parts[2]])setCardOpen(parts[2],true);}
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ebCardToggle){
+   const id=b.dataset.ebCardToggle,body=document.getElementById('eb-body-'+id);
+   if(body)setCardOpen(id,body.hidden);
+   return;
+  }
+  if(b.dataset.ebExpandAll!==undefined){
+   const open=b.dataset.ebExpandAll==='1';
+   page.querySelectorAll('[data-eb-card-toggle]').forEach(btn=>setCardOpen(btn.dataset.ebCardToggle,open));
+   return;
+  }
   if(b.dataset.ebRaw){
    const id=b.dataset.ebRaw,panel=document.getElementById('eb-raw-'+id);
    if(!panel)return;

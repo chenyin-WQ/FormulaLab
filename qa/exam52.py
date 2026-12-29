@@ -121,6 +121,7 @@ def run(page):
     page.click(".eb-mask-reset")
     assert not page.locator(".eb-revealed").count()
     page.click("[data-eb-mask]")
+    page.click('[data-eb-expand-all="1"]')
     layout(page, [".fl-rule-value", ".eb-key b", ".eb-diagram figcaption"])
     for route in ("TS/T4.10.5", "TS/T5.1.1", "TT/T9.3.1", "EV/EV5.3.1", "EV/EV4.6.1", "D/D6.4.1"):
         selector = f'[id="eb-{route.split("/")[1]}"] .eb-diagram svg'

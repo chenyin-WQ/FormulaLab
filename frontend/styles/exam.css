@@ -186,6 +186,16 @@
 .eb-lesson{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.6vw,24px);margin:18px 0}
 .eb-lesson:hover{border-color:var(--muted)}
 .eb-lesson-top{flex-wrap:wrap}
+.eb-lesson-top h2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+.eb-illustrated-badge{display:inline-block;font:700 .66em/1.35 var(--sans);color:var(--ok);background:var(--ok-soft);border:1px solid var(--ok);border-radius:999px;padding:2px 8px;white-space:nowrap;max-width:100%;overflow-wrap:anywhere}
+.eb-lesson-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none;max-width:100%}
+.eb-page .eb-card-toggle{font-size:.74em;font-weight:650;color:var(--accent-text);border-color:var(--accent-text);background:var(--surface)}
+.eb-page .eb-card-toggle[aria-expanded=true]{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.eb-collapse-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:12px 0 6px;background:var(--subtle);border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:8px;font-size:.82em;color:var(--ink)}
+.eb-collapse-btns{display:flex;gap:6px;flex-wrap:wrap}
+.eb-collapse-btns button{font-size:.9em;padding:4px 10px}
+.eb-lesson:has(.eb-lesson-body[hidden]){padding-block:12px}
+@media(max-width:600px){.eb-illustrated-badge{white-space:normal}.eb-lesson-top{gap:8px}}
 .eb-clause-id,.rush-cls-band{display:inline-block;font:700 13px/1.2 var(--mono);color:var(--accent-text);background:var(--subtle);border:1px solid var(--line);border-radius:5px;padding:3px 7px;white-space:nowrap}
 .eb-clause-id{font-size:.72em;margin-right:8px}
 .eb-label{display:inline-block;font-size:.74em;font-weight:750;letter-spacing:.04em;color:var(--ok);margin-bottom:4px}

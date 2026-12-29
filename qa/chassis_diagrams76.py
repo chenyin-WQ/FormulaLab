@@ -18,6 +18,7 @@ def shot(target, name):
 def atlas(page):
     page.goto(HTML.as_uri() + "#exam/TS")
     page.click("details.eb-atlas:not([open]) > summary")
+    page.click('[data-eb-expand-all="1"]')
     links = page.locator(".eb-atlas-links a")
     links.first.wait_for()
     assert links.count() == 19
