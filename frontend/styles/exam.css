@@ -219,3 +219,10 @@
 .rush-cls-FSAC{background:#deedff;color:#194e89}.rush-cls-FSCC{background:#ffe6e2;color:#94251b}
 .rush-rank-note{text-align:center;font-size:.82em}
 @media(max-width:600px){.rush-classes{grid-template-columns:1fr}.rush-bests>div{padding:5px}.rush-board-tabs~div :is(th,td){padding:7px 3px}}
+
+.eb-mod-banner,.eb-mod-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.eb-mod-banner a,.eb-mod-bar button,.eb-mod-chip{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:5px 10px;font-size:14px}
+.eb-mod-bar button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.eb-mod-chip{font-size:12px;padding:2px 6px;margin-left:6px}
+.eb-mod-mat{color:var(--ok)}
+.eb-mod-dim{color:var(--accent-text)}

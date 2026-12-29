@@ -491,6 +491,16 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "vehicle-atlas.html").write_text(vready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    materials = ROOT / "frontend/materials"
+    mtpl = (materials / "materials.html").read_text("utf-8-sig")
+    mat_keys = ["T1.3.1","T2.6.1","T2.7.1","T4.4.1","T4.5.1","T4.7.1","T4.22.1","T4.24.1","T4.31.1","T6.1.2","T6.4.1","T6.7.1","T11.1.1","M1.1.1","M6.1.1","EV5.1.1"]
+    mat_raw = {k: exam_raw[k] for k in mat_keys if k in exam_raw}
+    mat_raw_js = "const materialsRawClauses=" + json.dumps(mat_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    mlogic = mat_raw_js + read_js(materials, [shared_js, "data.js", "ui.js"])
+    mready = mtpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", mlogic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "materials.html").write_text(mready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

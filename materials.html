@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>材料与等效专馆 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{max-width:1200px;overflow-wrap:anywhere}
+header .lab-bar{margin:0 auto 0 8px}
+header>*,.tools>*,.fields>*{min-width:0;max-width:100%}
+.tools,#tabs,.metrics,.fields,#presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools{margin:16px 0}
+input{height:42px;background:var(--card);border:1px solid var(--sub);border-radius:7px;min-width:0;padding:7px 10px;width:100%}
+input::placeholder{color:var(--sub);opacity:1}
+#search{width:min(340px,100%)}
+#status{margin-right:auto;color:var(--sub)}
+#tabs button{flex:1 1 180px;font-weight:650;padding:10px 5px}
+button[aria-selected=true]{background:var(--act);color:var(--card)}
+article{display:block;margin:14px 0}
+[hidden]{display:none}
+article>a{float:right;margin-left:10px}
+.metrics span,mark{background:var(--bg);color:var(--act);font-weight:650}
+.metrics span{padding:4px 10px;border-radius:6px}
+.raw{white-space:pre-wrap;border-top:1px solid var(--line);padding-top:10px}
+.hl-must,.fail{color:var(--bad)}
+.hl-num,.pass{color:var(--good)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 176px;gap:12px;align-items:center;margin:16px 0}
+.fields label{flex:1}
+#presets button{font-size:14px;padding:4px 9px}
+svg{max-height:none;display:block;width:100%;height:auto;max-width:440px;margin:auto}
+svg text{font:16px system-ui;fill:var(--ink);text-anchor:middle}
+table{width:100%;border-collapse:collapse;text-align:center;margin-top:14px;table-layout:fixed}
+th,td{padding:8px 2px;border-bottom:1px solid var(--line)}
+th{background:var(--bg)}
+#result{font-weight:650}
+@media(max-width:650px){
+ main{padding:10px}header .lab-bar{order:3;width:100%;margin:0}
+ #tabs button{flex-basis:45%;font-size:14px}
+ .calc{grid-template-columns:100%}.calc svg{width:136px}
+ table{font-size:13px}article>a{float:none;display:block;margin:0 0 6px}
+ #search{width:100%}
+}
+</style>
+<body><main>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="总控快捷入口">
+  <a href="labs.html">工坊目录</a><a href="atlas.html">车架图谱</a><a href="vehicle-atlas.html">整车图谱</a>
+  <a href="方程式工坊.html#exam/TS">TS 规则</a><a href="方程式工坊.html#exam/TL">TL 规则</a>
+ </div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>材料与等效专馆</h1>
+<p>2026 规则答题版 · 核查截面、材料等级与试验依据。展开原文可对照适用条件及例外。</p>
+<div class="tools">
+ <input id="search" type="search" placeholder="跨模块检索，如 8.8、头枕、T4.6" aria-label="跨模块检索">
+ <span id="status" role="status"></span><button id="save">导出材料核查 JSON</button>
+</div>
+<div id="tabs" role="tablist" aria-label="材料模块"></div>
+<div id="cards" role="tabpanel"></div>
+<template id="tube">
+ <div class="calc">
+  <div>
+   <h3>圆管截面实时验算器</h3>
+   <div class="fields">
+    <label>外径 D / mm<input id="D" type="number" min="0" step="any" value="25.4"></label>
+    <label>壁厚 t / mm<input id="t" type="number" min="0" step="any" value="2.4"></label>
+   </div>
+   <p id="presets"></p>
+   <div id="result" aria-live="polite"></div>
+  </div>
+  <svg viewBox="0 0 180 180" role="img" aria-label="按输入比例绘制的圆管截面">
+   <circle cx="90" cy="90" r="84" fill="var(--act)"/>
+   <circle id="bore" cx="90" cy="90" r="68" fill="var(--card)"/>
+  </svg>
+ </div>
+ <p id="rounding" hidden>25.4×1.6 mm 的 I 约为 8508.815 mm⁴，低于第二类下限 8509 mm⁴。</p>
+ <p>d = D − 2t　 A = π(D² − d²)/4　 I = π(D⁴ − d⁴)/64</p>
+ <table aria-label="表 2.1 四项下限及验算结果">
+  <thead><tr><th>类别</th><th>D ≥<br>mm</th><th>t ≥<br>mm</th><th>I ≥<br>mm⁴</th><th>A ≥<br>mm²</th><th>判定</th></tr></thead>
+  <tbody id="grades"></tbody>
+ </table>
+</template>
+<template id="ses">
+ <table aria-label="钢材性能参数"><thead><tr><th>位置</th><th>Sy / MPa</th><th>Su / MPa</th></tr></thead>
+ <tbody><tr><td>母材</td><td>305</td><td>365</td></tr><tr><td>焊点</td><td>180</td><td>300</td></tr></tbody></table>
+</template>
+<template id="sample">
+ <svg viewBox="0 -40 400 350" role="img" aria-label="两根长管错位，横管距左管上端和右管下端各 50 mm">
+  <path d="M178 80V283M216 -23V180M178 130H216" stroke="var(--act)" stroke-width="12"/>
+  <path d="M178 80V283M216 -23V180" stroke="var(--card)" stroke-dasharray="5 4"/>
+  <path d="M168 80H74V283H168M226 -23H318V180H226M226 130H318M168 130H74M178 256H216V188" fill="none" stroke="var(--sub)"/>
+  <text x="36" y="134">203</text><text x="360" y="85">203</text>
+  <text x="122" y="110">50</text><text x="270" y="162">50</text>
+  <text x="252" y="263">38 mm</text>
+ </svg>
+</template>
+</main>
+<script>
+const materialsRawClauses={"T1.3.1":[{"id":"T1.3.1","page":23,"text":"阻燃材料——符合下面标准之一的材料：\na) UL94-V0；\nb) FAR 25;\nc) 泡沫材料仅限使用：UL94HF-1 和UL94VTM-0;\nd) 厚度0.5-0.7 mm 的铝板。\n[备注] 材料厚度应满足标准要求的最低厚度，提供证明材料后可使用等价标准的材料。"},{"id":"T1.3.2","page":23,"text":"绝缘材料——符合下面标准之一的材料：\na) UL；\n[备注] 提供证明材料后可使用等价标准的材料。\nT 2\n总体的设计要求"}],"T2.6.1":[{"id":"T2.6.1","page":24,"text":"赛车轮辋直径必须至少为203.2 mm。"},{"id":"T2.6.2","page":24,"text":"任何只使用一个安装螺母的车轮安装系统必须配有防松装置，用来固定安装螺母。当安装螺母松动时，该装置还可以固定车轮。双螺母防松不符合该项规定。"},{"id":"T2.6.5","page":24,"text":"干胎和雨胎的轮辋可以不同，但所有干胎组合和所有雨胎组合的轮辋必须相同。"}],"T2.7.1":[{"id":"T2.7.1","page":24,"text":"赛车可使用以下两种轮胎：干胎——在技术检查时安装在赛车上的轮胎被定义为干胎。\n干胎的尺寸和型号不限，可以是光头胎，也可是花纹胎；雨胎——雨胎可以是符合以下规定的任意尺寸和型号的有花纹或沟槽的轮胎：\n• 花纹或沟槽可以由轮胎生产商使用模具成型，或由轮胎生产商（或其指定的机构）切割成型。任何使用刀具刻制的轮胎花纹或沟槽，必须有文件证明其符合本条规则的规定。\n• 花纹或沟槽的深度至少2.4 mm。\n[备注] 禁止车队手工刻制和修改轮胎的花纹和沟槽。"},{"id":"T2.7.2","page":25,"text":"静态项目比赛开始后，两种轮胎的型号和尺寸、轮辋的型号和尺寸都不得改变，其中前轴或者后轴上的轮胎必须是相同制造商、同一尺寸和配方的轮胎。在比赛现场不得采用任何提升轮胎附着力的方法(如暖胎器)。\nT 3\n底盘基本规则"}],"T4.4.1":[{"id":"T4.4.1","page":29,"text":"基准钢铁材料：赛车的基本结构材料必须满足以下条件之一：\na) 低碳钢或合金钢（含碳量至少为0.1 %）制造的圆管（最小尺寸规格要求如下表，每种管材必须满足表格中所有四项要求）；\nb)"},{"id":"T4.4.2","page":29,"text":"管件存在尺寸公差是规则所允许的。"},{"id":"T4.4.3","page":29,"text":"SES 中用于计算钢材弯曲和屈服强度等的性能参数必须如下或依据材料特性文件中记载的特性，以较低者为准。\n• 杨氏模量（E）= 200 GPa（29,000 ksi）；\n• 屈服强度(Sy) = 305 MPa (44.2 ksi)；\n• 极限强度（Su）= 365 MPa（52.9 ksi）。\n• [焊接单体壳连接点或焊接钢管焊点]屈服强度（Sy）= 180 MPa（26 ksi）；\n• [焊接单体壳连接点或焊接钢管焊点]极限强度（Su）= 300 MPa（43.5 ksi）。"},{"id":"T4.4.4","page":29,"text":"所有外径小于25.0 mm 或壁厚小于1.2 mm 的钢管不认为具有结构性，在评定是否符合规则时不予考虑。"},{"id":"T4.6.7","page":32,"text":"测试样件在拉力测试中必须测试到失效为止。在SES 中必须提交所有样件的力与变形曲线进行审查。如果替换管测试样件的最小失效载荷在相应的基准管测试样件的95%以内，即认为通过物理测试要求。测试结果必须记录在SES 或SRCF。在比赛时测试样件必须能够提供给技术检查员。"}],"T4.5.1":[{"id":"T4.5.1","page":30,"text":"除主环和主环斜撑必须使用钢材以外，其他管件均可使用替代尺寸规格和材料。"},{"id":"T4.5.4","page":30,"text":"如果参赛车队选用替代管件或材料，则必须提交《结构等同性表格》（T 4.9 ）。参赛车队必须提交他们所选材料的计算结果，来证明所选材料与T 4.4 中的最小尺寸规格的钢材在弯曲、扭转、拉伸的有相同的屈服强度和极限强度，也有相同的抗弯刚度和吸能能力。（抗弯刚度被定义为EI，其中E= 弹性模量，I= 最脆弱轴处的惯性矩。）"},{"id":"T4.5.6","page":30,"text":"如果使用了弯管（或者是由不在一条直线上的多段管件组成），\na) 在管中心线测量的任何弯曲的最小半径，必须至少是管外径的三倍。\nb) 弯管必须是光滑的，连续的，没有卷曲或壁破裂的迹象。\nc) 如果在基本结构（主环前环除外）中使用，则必须使用额外的管件与其相连作为支承。并且满足以下要求：\n• 连接点必须是弯管上与其两端连线偏离最远的点。\n• 支撑管件必须与弯管有同样的直径和厚度，其另一端要必须连接在车架的节点上，且与弯管平面的角度不能超过30°。\n• 与上侧边防撞杆相连接的斜撑不需要满足与弯管平面夹角小于30° 的要求。\n• 如果使用多个管件组成的弯管，杆端需要斜接在一起形成连续的载荷传递路径，在限定的载荷传递路径里不能出现开口的杆端。"},{"id":"T4.6.7","page":32,"text":"测试样件在拉力测试中必须测试到失效为止。在SES 中必须提交所有样件的力与变形曲线进行审查。如果替换管测试样件的最小失效载荷在相应的基准管测试样件的95%以内，即认为通过物理测试要求。测试结果必须记录在SES 或SRCF。在比赛时测试样件必须能够提供给技术检查员。"},{"id":"T4.5.2","page":30,"text":"焊接过的钛制或镁制管材禁止在基本结构中使用，禁用范围包括基本结构管件、车架结构的连接件、其他部件的连接件。"},{"id":"T4.6.4","page":31,"text":"代表赛车基本结构连接方法的测试样件必须由车队自制，并且通过拉力测试以确保连接强度与质量。"},{"id":"T4.6.5","page":31,"text":"测试样件必须用两个长203mm，中心线相距38mm 的平行长管构造成“H”型。连接管必须垂直于平行管，离一管顶端和另一管末端均50mm"},{"id":"T4.6.6","page":31,"text":"测试样件必须满足以下要求：\n• 测试样件必须使用和构造底盘时相同的低碳钢或合金钢。\n• 在赛车设计中每使用一种替换管件，都要进行对替换管和基准管件进行测试和对比。\n• 同等材料等效认可原则：如果替代管件是同一种材料，那么只需对同一种尺寸进行测试。此原则可以推广到其他本规则允许的替换件测试及证明中。\n图2.5\n测试样管示意图\n• 每个接合处的两个样品都要制作并测试，每个基准管两个样品，每个替换管两个样品, 即测试时最少测试四个。\n• 最小壁厚管必须是平行管之间的短垂直管。\n• 为了安装至拉力试验机，可以在测试样件的端部修改或添加材料。所有测试样件安装端的修改必须一致。\n• 所有测试样件和真实赛车车架上的所有焊后热处理（如退火）必须一致。不允许改变焊缝形状（不能研磨）。\n表2.4\n测试样件要求\n基准连接处\n替换管连接处\n英制(inch)\n公制(mm)\n英制(inch)\n公制(mm)\n1.0*0.095 ~ 1.0*0.049\n25.4*2.4 ~ 25.4*1.2\n1.0*0.095 ~\n1.375*0.035\n25.4*2.4 ~ 34.9*0.9\n1.0*0.063 ~ 1.0*0.049\n25.4*1.6 ~ 25.4*1.2\n1.0*0.063 ~\n1.375*0.035\n25.4*1.6 ~ 34.9*0.9\n1.0*0.049 ~ 1.0*0.049\n25.4*1.2 ~ 25.4*1.2\n1.0*0.049 ~\n1.375*0.035\n25.4*1.2 ~ 34.9*0.9\n1.0*0.049 ~ 1.0*0.049\n25.4*1.2 ~ 25.4*1.2\n1.375*0.035 ~\n1.375*0.035\n34.9*0.9 ~ 34.9*0.9"},{"id":"T4.6.1","page":31,"text":"最小壁厚要求：\n表2.2\n替代钢管最小壁厚要求\n部件或用途\n(材料) 最小壁厚\n前环、主环、肩带安装杆钢管2.0mm (0.079Inch)防滚架斜撑、主环斜撑支撑、前隔板和侧边防撞结构、前隔板支撑钢管、安全带固定杆（不包括上述部分）、高压蓄电池保护、高压驱动系统保护钢管1.2mm (0.047Inch)"},{"id":"T4.6.2","page":31,"text":"符合物理测试要求的车队的最小壁厚要求：\n表2.3\n替代钢管最小壁厚要求（符合物理测试要求的车队）部件或用途(材料) 最小壁厚前环、主环、肩带安装杆钢管1.6mm (0.065Inch)防滚架斜撑、主环斜撑支撑、前隔板和侧边防撞结构、前隔板支撑钢管、安全带固定杆（不包括上述部分）、高压蓄电池保护、高压驱动系统保护钢管0.9mm (0.035Inch)"},{"id":"T4.6.3","page":31,"text":"替代管件必须满足以下要求：\n• 所有的钢材必须同等处理——不允许合金钢管件的壁厚，如SAE4130，比所用的低碳钢的壁厚更薄。\n• 当采用了比T 4.4.1 中指定规格壁厚更薄的钢管，为了保证EI 相同，外径必须增加。\n• 为了保持相同的屈服强度和极限抗拉强度，替代管件必须保持与T 4.4.1 中规定的规格有相同的横截面面积。\n• 采用替代车架规则的队伍必须符合T 4.6 。"}],"T4.7.1":[{"id":"T4.7.1","page":32,"text":"铝制管件只能在T 4.5 的允许范围内使用。"},{"id":"T4.7.2","page":32,"text":"如果使用了铝制管件，SES 中必须包括材料类型文件，（购买发票、运输文件或赞助证明）和材料性能。"},{"id":"T4.8.1","page":33,"text":"如果使用复合材料或其他材料，车队必须提供材料类型文件。例如：购买发票，运输单据或者捐献信以及材料的特性。复合材料的层布技术细节和使用过的结构材料（材料类型、重量、树脂类型、层数、核心材料、表面材料（金属）、胶膜类型）的说明文件必须提交。车队必须提交相关计算过程，以证明所用的复合材料结构与符合T 4.4.1最低要求的钢管构成的类似结构等同。等同计算结果中必须包括能源耗散量和在弯曲、扭转和拉伸时的屈服强度和极限强度。提交完成的《结构等同性表格》，见T 4.9 。"},{"id":"T4.9.1","page":34,"text":"所有的等同性计算必须证明车队所使用的材料与SAE/AISI 1010 中钢材的特性等同。"}],"T4.22.1":[{"id":"T4.22.1","page":40,"text":"在前视图中，防侵平板前方允许放置的物品只有防撞块、紧固件头和非承载车身或鼻头（对于无人赛车，允许放置传感器）。紧固件的螺母应朝向后方。"},{"id":"T4.23.1","page":40,"text":"在前隔板之前必须安装缓冲部件，包括缓冲结构和防侵平板，缓冲块和防侵板以及防侵板和前隔板的所有的连接方式都必须能在受到偏轴撞击下能提供适当的横向和垂直载荷传递路径。"},{"id":"T4.23.2","page":40,"text":"防侵平板必须满足以下要求：\n• 厚度为1.5 mm（0.060 inch）的钢板，或厚度为4.0 mm（0.157 inch）的铝板，或符合复合材料防侵平板要求且被批准的替代件。\n• 安全地直接连接到前隔板。\n• 满足T 4.23.3 对于外轮廓的要求。\n• 使用粘合剂的部件在任何方向上都必须能承受至少60 kN 的荷载。\n• 用于将标准缓冲结构安装到防侵平板上的粘合剂必须具备至少24 MPa 的剪切强度。\n• 螺栓连接需要至少2 mm 厚的钢垫板。如果SES 中记录的物理测试中螺栓连接在任何方向上都能承受15 kN 的载荷，则可以作为例外使用盲孔预埋件。"},{"id":"T4.23.3","page":40,"text":"防侵平板外轮廓与其连接到前隔板的方式有关：\n• 如果缓冲部件是焊接在前隔板上的，那么它们必须越过各个方向上的前隔板管件的轴线；\n• 如果缓冲部件是通过螺栓连接、粘合、层压至前隔板，则必须大于或和前隔板的外轮廓尺寸完全相同。"},{"id":"T4.23.4","page":40,"text":"对于钢管车架前隔板，防侵平板与前隔板的连接方式必须与车队提交的结构等同性报告中一致，可以接受的连接方式如下：\n• 焊接，焊缝可以是连续的或间断的。如果焊缝是间断的，那么焊缝/未焊接长度比至少为1:1。每条焊缝长度都要大于25 mm（1 inch）。\n• 螺栓连接，使用至少8 个有效防松的公制8.8 级M8（5/16 inch SAE 5 级）螺栓。任意两螺栓中心距不得少于50 mm（2 inch）。每个螺栓连接点必须具有15 kN 的抗拉伸、断裂和弯曲能力。\n• 粘合，前隔板必须没有开口，且防侵平板的整个表面必须被粘合，其剪切和剥离强度应大于120 kN。\n• 层压，防侵平板必须在前隔板的外表面之前，且层压板必须完全包围防侵平板，其抗剪能力大于120 kN。"},{"id":"T4.23.6","page":41,"text":"所有传感器和空气动力学装置的安装点必须固定于防侵入平板之后。吊耳向前延伸至防侵入平板前方不得超过25 mm。正面碰撞时，所有不可挤压部件必须能够全部向后移动至防侵入平板之后。"},{"id":"T4.25.1","page":44,"text":"缓冲结构总成和作用于其他位于防侵平板之前的物件使之压溃或分离的力，其组合的减速度不能超过T 4.24.2 规定的峰值减速度。忽略轻型车体、轻型鼻头和外侧车轮总成。"},{"id":"T4.26.1","page":44,"text":"禁止车身前部有锐边或其它突出的部件。"},{"id":"T4.22.2","page":40,"text":"前翼和车身附件（含无人赛车传感器）：\n• 前翼和前翼固定装置必须能够完全移到防侵平板的后方，并且在正面撞击时不会接触到前隔板；\n• 前翼和车身固定装置的连接点应位于防侵平板后方；\n• 翼片和车身固定装置的连接点不得超出防侵平板前方25 mm。"},{"id":"T4.23.8","page":41,"text":"缓冲结构必须满足以下要求：\n• 沿赛车前后方向至少长200 mm；\n• 在前隔板之前200 mm 范围内，至少高100 mm，宽200 mm；\n• 缓冲结构安全地与防侵平板相连，或直接连接在前隔板上\n• 多块的泡沫缓冲结构必须使所有分块相连接以防止其滑移或产生平行四边形变形。"}],"T4.24.1":[{"id":"T4.24.1","page":42,"text":"无论是采用自主设计的缓冲结构或者官方认证的标准缓冲结构，所有的车队都必须按照缓冲结构数据模板，上交一份缓冲结构数据报告。"},{"id":"T4.24.2","page":42,"text":"参赛车队必须提交实验数据来说明其前端缓冲结构满足以下要求：当前端缓冲安装在总重量为300 kg 的赛车上，并以7.0 m/s 的初速度与刚性障碍物发生碰撞时，整车的平均减速度不能超过20 g，最大减速度不能超过40 g，总吸收能量必须达到7350 J。"},{"id":"T4.24.3","page":42,"text":"等效（或更高）的测试速度只被允许应用于更低的总测试质量上，同时吸收的能量应达到或超过7350 J。如果不能满足这些要求，则参赛队必须使用标准的前端缓冲结构。\n[备注]\n• 以上是缓冲块的功能要求，而不是实验要求。准静态实验是允许的。如何得到总吸收能量、平均减速度、最大减速度等数据的试验方法和计算过程必须包含在所提交的报告和附加说明中。\n• 以下从测试中得出值的计算过程必须附在报告模板中：能量吸收值，平均减速度值和最高减速度值。\n• 不使用标准缓冲结构时缓冲结构数据报告必须包括：\n• 测试数据证明缓冲结构部件符合功能要求\n• 计算显示报告的吸收能量和减速量是如何得出的\n• 测试方法的示意图\n• 缓冲结构测试前后的照片，度并标注测试前后缓冲结构的高度。"},{"id":"T4.24.5","page":43,"text":"必须提供实验方法的概要，并附有实验前和实验后标注有缓冲结构高度的照片。"},{"id":"T4.24.6","page":43,"text":"在技术检查时要呈现一块实验后的前端缓冲结构的测试件，以对照前端缓冲结构的实验照片和安装在赛车上前端缓冲结构。"},{"id":"T4.24.9","page":43,"text":"在缓冲结构测试过程中，须使用与实车固定方式相同的方式将缓冲结构固定在防侵平板上。防侵平板与其后部的刚性平面必须至少有50 mm 的距离。在碰撞后，防侵平板的任何一部分的向后的塑性变形都不能超过25 mm。防侵平板必须连接在一个具有代表性的结构上，这一结构必须能代表车架在前隔板后至少50 mm 内的结构。这一预期使用的基本结构的具有代表性的夹具在测试后不能出现结构性损伤。\n[备注]\n• 25 mm 的间隔代表了前隔板支撑并且保证防侵平板不能穿透到座舱。\n• 一个制成前隔板形状的固体块件不能认为具有结构代表性。一个具有代表性的夹具应该与实际的前隔板具有相同的截面惯性矩。"},{"id":"T4.24.10","page":43,"text":"复合材料防撞块必须经过动态测试，其他防撞块结构可以进行动态测试或准静态测试。\n缓冲结构的动态测试（如重锤台，摆锤设施，落塔等）必须在专用的测试设备上完成，测试设备可以是大学拥有的，但是必须是由专业人员或者大学教师监管的。车队不允许建造自己的动态测试设备。准静态测试可使用大学内的设备/设施进行准静态测试，但建议车队须谨慎小心。"},{"id":"T4.24.11","page":43,"text":"标准缓冲结构——官方认证的缓冲结构包括FSAE 标准防撞块、北京固睿科技有限公司生产的GRIPTECH™CF-01 FSAE 专用标准防撞块和FSG 标准蜂窝铝质防撞块，详见图AT-2.1 ~ 图AT-4.1 。选择使用官方认证的标准缓冲结构和相应的连接细节设计的车队，不用在IAD 报告中提交缓冲结构测试数据, 但IAD 报告的下述部分仍需提交，包括但不仅限于车队缓冲结构的照片，来证明其符合网站上给出的设计标准。\n• 标准缓冲结构数据报表的使用；\n• 车队缓冲结构的照片，来证明其符合图AT-2.1 ~ 图AT-4.1 的设计标准，例如供应商的收据和装箱单；\n• 缓冲结构防侵入板的尺寸；\n• 车队是否会使用前翼，使用的需要提交满足T 4.22.2 中前翼支座强度的计算过程；\n• 缓冲部件和防侵板的连接方式等。"}],"T4.31.1":[{"id":"T4.31.1","page":46,"text":"所有等效计算必须证明其对于强度等级为SAE/AISI 1010 的钢的相对等效性。"},{"id":"T4.32.1","page":46,"text":"由于单体壳规则的限制以及单体壳制造技术的复杂性，在技术检查中对单体壳的检查不能总是做到面面俱到。在裁判无法检查到的地方，车队有责任提供相应的文件说明证明他们的车符合技术要求（以图片或文字的形式，或两者皆有）。一般来说裁判需要确认以下项目符合技术规范：\n• 检查暴露在单体壳之外的主环部分的外径和厚度；\n• 检查主环是否延伸到单体壳的底部。由于钢管允许被整合到单体壳层合板中，这项检查或许有些困难，但是一般来说，钢管的轮廓是可见的；\n• 检查主环和单体壳所有在SES 上说明的机械连接点；\n• 检查前环是否安装。检查SES 上说明的机械连接点（若有）。"},{"id":"T4.33.1","page":47,"text":"本规则中提及的单体壳的抗弯刚度（EI）都以具有相同结构的等效平板的关于其中性轴的抗弯刚度（EI）计算。计算过程中忽略平板的曲率和单体壳的具体横截面形状。[备注] 不依照T 4.31 计算的EI，可考虑按照单体壳实际几何形状计算。"},{"id":"T4.34.1","page":47,"text":"任何测试样品必须刻有完整的测试日期、样品名称。"},{"id":"T4.35.1","page":49,"text":"单向布铺层必须由编织布包围，单向布铺层不应是离芯材最近的铺层。"},{"id":"T4.37.1","page":49,"text":"除了必须证明单体壳有足够的强度，还必须证明单体壳的抗弯刚度等效于其替代的6根基准钢管。"},{"id":"T4.38.1","page":49,"text":"如果侧边防撞结构不是由管件制成，那板材必须包裹赛车长度方向上主环与前环之间、垂直方向上从单体壳底板下表面最低点到该点最小290 mm 之间的区域。（图2.11 ）图2.11单体壳侧边防撞区域"},{"id":"T4.44.1","page":51,"text":"单体壳或复合板与其他基本结构之间的每个连接点，在任何方向上必须至少能够承受30 kN 的载荷。"},{"id":"T4.45.1","page":52,"text":"对于单体壳肩带安装点，要求在两个肩带上分布30 kN 的力情况下，肩带的每个安装点必须能够承受最小15 kN 的载荷而不失效。"},{"id":"T4.38.3","page":50,"text":"单体壳在单体壳底板下表面最低点到该点往上345 mm 之间的垂直侧防撞区域的抗弯刚度（EI）须等效于两根基准钢管，同时水平底板的抗弯刚度（EI）须等效于一根基准钢管。"},{"id":"T4.38.4","page":50,"text":"单体壳底板下表面最低点到该点往上345 mm 之间的垂直侧防撞栏区域必须具有：\n• 相当于T 4.4.1 中至少两根钢管；\n• 在侧视图中前环和主环之间没有开口；\n• 能量吸收值须等效于两根基准钢管，且大于65 J；"},{"id":"T4.38.5","page":50,"text":"对于一个直径为25 mm 的区域来说，单体壳层压材料的周向剪切强度至少为7.5 kN）。\n这必须通过拉伸或者压缩直径为25 mm 的层压材料样件的强度测试来测量，并且将结果写入SES。"}],"T6.1.2":[{"id":"T6.1.2","page":56,"text":"所有车手必须使用满足以下要求的5 点、6 点或7 点式安全带：\n• 所有车手约束系统都必须满足SFI 规范16.1，SFI 规范16.5 或FIA 规范8853/98 或FIA 规范8853/2016 的要求；\n• 安全带必须带有许用期限标签，且不能超出许用期限；\n• 所有带的材料必须有良好的状态；\n• 腰带和肩带必须使用同一个“金属-金属”连接的快速松开式插扣；\n• 为了方便不同体型的车手，所有腰带必须包含倾斜固定调整扣（快速调整扣）。相比压拉式调整扣，更推荐使用拉起式调整扣；\n• 具有“斜躺驾驶姿势”（T 6.1.1 ）的赛车必须使用一个6 点或7 点式的安全带并且其反潜带须具有倾斜固定调整扣（快速调整扣）或安装两套反潜带；\n• 肩带必须为越肩式。两根肩带必须互相独立，即Y 型肩带不被允许。允许使用H型肩带；\n• 除了下条中列出的情况，肩带在跨过肩膀处必须为76 mm 宽。肩带必须穿过一个“日”字型的调整扣，其具体穿法必须依照制造商的说明；\n• 当车手使用头颈保护系统（HANS）时，允许使用FIA 认证的51 mm 宽的肩带。一旦车手没有使用头颈保护系统（HANS），则必须使用76 mm 宽的肩带。"},{"id":"T6.1.3","page":57,"text":"安全带更换：SFI 认证安全带在生产日期之后的第5 年12 月31 日之后必须更换。FIA认证安全带在标识年份（该日期通常为有效截止日期）的12 月31 日之后必须更换（注：\nFIA 认证安全带的有效日期通常为五年）。"},{"id":"T6.2.1","page":57,"text":"腰带、肩带及反潜带必须安全可靠地安装在车架基本结构上，用于安装安全带的结构必须满足T 4.4.1 的要求。\n[备注] 安全带安装杆如果是弯曲的，必须参考T 4.5.6 增加支撑结构。"},{"id":"T6.2.3","page":57,"text":"吊环螺栓或焊接吊环必须满足：\n• 一体式，不允许内螺纹的吊环螺母或带销轴的装配式吊环；\n• 由安全带制造商提供或至少符合T 6.2.2 T 6.2.2-c （15 kN）的额定负载；螺纹应为M10 或更大；\n• 吊环和安全带卡扣的排列布置应合理，卡扣要能够在吊环上自由转动。在系紧安全带时，卡扣与其他零件或卡扣之间不能发生干涉；\n• 螺纹或安全带本身具有可靠的防松功能；\n• 焊接吊环必须通过一根轴焊接嵌入进焊接插管内。"},{"id":"T6.3.1","page":58,"text":"腰带必须绕在车手髋骨以下的骨盆区域。任何情况下都不允许腰带高于车手的腹部。"},{"id":"T6.3.2","page":58,"text":"腰带的安装必须从固定点沿直线延伸，一直到其接触车手的身体，而不接触座椅上的任何孔或中间的任何其他结构。"},{"id":"T6.4.2","page":58,"text":"肩带必须使用以下四种方式之一进行安装：\n• 环绕肩带安装杆；\n• 使用螺栓，通过焊接管件插入件或经过测试的单体壳连接件安装，见T 4.45 ；\n• 用螺栓固定在肩带安装杆后妥善焊接的耳件上，或用卡扣卡在肩带安装杆上一个可承受拉力的吊环上，且满足T 6.2.2 的要求；\n• 缠绕在单体壳上经过物理测试的硬件上。"},{"id":"T6.5.1","page":59,"text":"反潜带必须使用以下三种方式之一进行安装：\n• 使用螺栓或吊环螺栓，通过焊接管件插入件或经过测试的单体壳连接件安装，见"},{"id":"T6.2.2","page":57,"text":"安全带固定环必须满足：\na) 最小横截面积为60 mm²（0.093 平方英寸）的钢材，在任意位置受剪切力与拉应力都不会失效；\nb) 最小厚度为1.6 mm（0.063 inch）；\nc) 在失效之前能承受的最小拉力以及负载：如果仅有一根安全带连接在卡口或支架或吊环上，则为15 kN；如果有两根安全带连接在卡口或支架或吊环上，则为30 kN；\nd) 固定支架与车架的固定必须使用两个公制8.8 级M6 或更高强度螺栓；\ne) 当使用单剪吊耳焊接在车架时，吊耳底部两侧均需要焊接；\nf)\n焊接的支架或吊环的底座必须至少与支架或吊环的外径一样大。\n[备注]\n• 优先使用双剪吊耳，且双剪吊耳和支架的两侧均应焊接。\n• 螺栓卡口在双剪情况下进行检查。"},{"id":"T6.3.5","page":58,"text":"对于“直立驾驶姿势”，从侧面看，腰带与水平线的夹角必须在45° 至65° 之间，腰带中心线与坐垫的交点必须在靠背和坐垫的接缝前0 至76 mm 的范围内处（见图2.15 ）；\n对于“斜躺驾驶姿势”，可以在连接点后方。\n图2.15\n腰带的角度"},{"id":"T6.3.6","page":58,"text":"对于斜躺驾驶姿势，从侧面看，腰带在与水平面呈60° 到80°。"},{"id":"T6.3.7","page":58,"text":"所有固定腰带的螺栓，不管是直接固定在车架上还是吊耳上，都必须至少为公制8.8 级M10 螺栓（3/8 inch SAE 5 级）。"}],"T6.4.1":[{"id":"T6.4.1","page":58,"text":"肩带必须安装在车手后方满足T 4.4.1 要求的管件上。在没有其他支撑防止载荷传递到主环斜撑上的情况下，不允许将肩带安装在主环斜撑或其附属结构上。"},{"id":"T6.4.3","page":59,"text":"如果肩带被安装到一根非直管件上，该管件和车架的连接处必须使用三角结构加强（从侧面看），以防止该管件发生扭转。肩带安装杆斜撑所用钢管规格需满足T 4.4.1 中“肩带安装杆及其斜撑”的要求。从侧面看，肩带安装杆斜撑与肩带安装杆所在平面的夹角不得小于30°。"},{"id":"T6.4.5","page":59,"text":"从中点到中点测量，肩带安装点间距必须在175 mm 到235 mm 之间。（图2.16 ）图2.16肩带安装点"},{"id":"T6.4.6","page":59,"text":"肩带安装杆允许的负载有且仅有肩带。头枕、防火墙、座椅以及非承载车身部分可以安装在肩带安装杆上。"},{"id":"T6.4.7","page":59,"text":"在车手肩部向后至安装点的范围内，肩带与水平线所成夹角，必须在高于水平线10° 到低于水平线20° 之间。（图2.17 ）图2.17肩带安装角"},{"id":"T6.4.8","page":59,"text":"所有固定肩带的螺栓，不管是直接固定在车架上还是吊耳上，都必须至少为公制8.8 级M10 螺栓（3/8 inch SAE 5 级）。"},{"id":"T6.6.2","page":61,"text":"头枕必须满足以下要求：\n• 从侧面看，头枕必须垂直或接近垂直；\n• 填充满足SFI 45.2 标准或者作为单座赛车B 类材料或列在FIA No.17 技术列表里的吸能材料，比如CONFORT™foam CF-42(blue) or CF-42M(blue) or CF-42AC(blue)。\n允许车队使用性能相等的材料，但必须进行试验测试或提供相关证明材料；\n• 厚度至少为40 mm；在方形区域内宽度至少为15 cm；面积至少为235 cm²，且至少有17.5 cm 的高度可调范围；或高度至少为28 cm；\n• 头枕的位置要求如下：\n• 车手在正常坐姿下，头枕在非挤压状态下距离头盔后部不超过25 mm；\n• 头盔后部与头枕的接触点，离头枕的边缘不小于50 mm；\n[备注]\n• 头枕可以更换以适合不同的车手，见T 1.2 。\n• 头枕必须在所有车手乘坐时都满足要求。\n• 大约100 mm 的纵向可调是为了适应从第5 百分位至第95 百分位的车手。这不是一个特定的规则要求，但是各车队必须设计足够的纵向可调或者厚度可替换的头枕，以使所有的车手满足上述要求。"},{"id":"T6.6.3","page":61,"text":"头枕安装必须牢固，使其足以承受最小：\n• 向后900 N 的力；\n• 轴向或垂向300 N 的力。"},{"id":"T6.6.4","page":61,"text":"头枕的所有材料和结构都要在以下一个或两者之内：\n• 防滚架包络面内；\n• 头枕保护装置（如有）, 见T 4.13.11 。"},{"id":"T6.6.5","page":61,"text":"其他外部附件不得连接至头枕的材料或结构上，也不得距离头枕25mm 或更近。"},{"id":"T4.13.11","page":38,"text":"如果使用了头枕保护装置其构件必须：\n• 连接到主环斜撑与主环的连接点；\n• 由与主环斜撑相同钢管尺寸要求的单根未切割、连续、封闭截面钢管制成；\n• 满足T 4.5.6 的a 和b 的弯管（如适用）（无需满足T 4.5.6 c）。"},{"id":"T6.4.2","page":58,"text":"肩带必须使用以下四种方式之一进行安装：\n• 环绕肩带安装杆；\n• 使用螺栓，通过焊接管件插入件或经过测试的单体壳连接件安装，见T 4.45 ；\n• 用螺栓固定在肩带安装杆后妥善焊接的耳件上，或用卡扣卡在肩带安装杆上一个可承受拉力的吊环上，且满足T 6.2.2 的要求；\n• 缠绕在单体壳上经过物理测试的硬件上。"},{"id":"T6.4.4","page":59,"text":"SES 报告中需提交肩带安装杆和支撑管的强度证明。"}],"T6.7.1":[{"id":"T6.7.1","page":61,"text":"防滚架、防滚架斜撑、以及车架的任何可能接触到车手头盔的部分，都必须包裹一层至少12 mm 厚的包裹物，该包裹物应满足SFI 45.1 或FIA 8857-2001 的要求。"},{"id":"T6.8.1","page":61,"text":"为了避免驾驶舱内可运动的及尖锐的零部件伤及车手的腿部，在驾驶舱内部，距离踏板后端100 mm 的垂直平面至前环的范围内，所有可移动的车架和转向零部件，以及其它有锐边的零部件，必须使用固体材料掩盖。可运动的零部件包括但不仅限于：弹簧、减震器，摇臂、横向稳定杆、转向齿条和转向柱等速万向节。"}],"T11.1.1":[{"id":"T11.1.1","page":70,"text":"车架座舱部分，转向、制动、安全带、悬架系统以及连接进气歧管、燃油油轨等关键紧固件必须至少为公制8.8 级、SAE 5 级、或AN/MS 规格、相当于或优先于上述，并由规则提问官员批准或在技术检查时批准。"},{"id":"T11.2.1","page":70,"text":"所有重要的螺栓和螺母，以及安装在转向、制动、安全带、悬架系统、燃油油轨、进气系统中节气门后的螺栓螺母，必须使用有效的锁紧机构防止紧固件松脱。有效锁紧机构被定义如下：\n• 检查裁判（和车队队员）可以看见装置或系统。\n• 有效的锁紧机构不是依靠夹紧力来实现锁紧或者防松。即如果略微松动，该机构依然可以防止螺栓和螺母完全松开。"},{"id":"T11.2.2","page":70,"text":"有效锁紧机构包括：\n• 正确安装的锁紧线；\n• 开口销；\n• 尼龙防松螺母（尼龙可能会在80 °C 以上的高温中失效，高温处禁止使用）；\n• 预置扭矩式螺母（即金属防松螺母）；\n• 锁紧片；\n• 带耳止动垫圈。\n[备注] 防松垫圈，尼龙防松螺栓和螺纹防松粘合剂如Loctite®，不满足有效锁紧要求。插销需要额外的有效锁紧机构。"}],"M1.1.1":[{"id":"M1.1.1","page":83,"text":"这些替代结构车架规则旨在为车队提供一种对现有规则的替代方法。这些替代规则的目的在于为单体壳的替代结构提供一个更简单的替代方案，并为空间桁架车架和单体壳提供更大的自由设计空间。其目的并非改变允许的结构，而是提供了另一种满足规则的结构要求。\n[备注] 一些双重参考的替代车架，规则中使用通用国际单位。"},{"id":"M3.1.1","page":83,"text":"接下来的附加定义适用于所有规则文件。\n• 失效形式——拉伸，压缩，剪切和屈服极限载荷低于指定载荷。所有失效形式必须考虑每种载荷工况。\n• 方向——使用图3.1 的坐标系统和命名规则。\nM 4\n结构要求"},{"id":"M4.1.1","page":83,"text":"预加载荷：Fx = 6.0 kN、Fy = 5.0 kN、Fz =–9.0 kN"},{"id":"M4.2.1","page":84,"text":"预加载荷：Fx = 6.0 kN、Fy =–5.0 kN、Fz =–9.0 kN"},{"id":"M4.3.1","page":84,"text":"预加载荷：Fx = 0 kN、Fy = 7 kN、Fz = 0 kN，横向载荷方向是朝着车手的。"},{"id":"M4.4.1","page":84,"text":"预加载荷：Fx = 120 kN、Fy = 0 kN、Fz = 0 kN。"},{"id":"M5.1.1","page":86,"text":"合格的分析实例必须采用所有与结构要求认证过程中近似的假设条件和模型。分析实例应包含但不限于对机械结构、网格尺寸以及网格质量的要求。"}],"M6.1.1":[{"id":"M6.1.1","page":86,"text":"因为侵入物体的形式在规则中没有明确指出，这份规则拟限制能侵入座舱的物体大小。"},{"id":"M6.1.2","page":86,"text":"检测板定义为直径为254 mm 的圆盘，其厚度没有要求，但是在车检时厚度一般在2 mm左右。"},{"id":"M6.1.3","page":86,"text":"检测板不能侵入前隔板和主环之间的基本结构内。"}],"EV5.1.1":[{"id":"EV5.1.1","page":113,"text":"单体：电池单体或者超级电容。"},{"id":"EV5.2.1","page":113,"text":"禁止使用熔盐电池和热电池。"},{"id":"EV5.2.2","page":113,"text":"禁止使用燃料电池。"},{"id":"EV5.4.1","page":114,"text":"如果电池箱体由导电材料制成，那么电池单体及电池模组的正负极必须用额定值符合最大驱动系统电压的绝缘材料与电池箱内壁隔离。"},{"id":"EV5.4.4","page":114,"text":"要使用维护插头使内部电池组在电气上分离。电池箱内所有电池模组（见EV 5.3.2 ）的正负极都必须可以实现分离，包括第一个和最后一个电池组在内的所有电池模组的网极。"},{"id":"EV5.5.1","page":115,"text":"所有电池箱都必须在车架基本结构之内，或满足T 4.4.1 表格要求的附加结构之内，且不可高于侧防撞结构顶面。见T 4.27 或T 4.38 。"},{"id":"EV5.5.2","page":115,"text":"电池箱必须受到保护以防止受到侧面或背部的冲击，实现保护功能所采取的结构要符合T 4.4 。电池箱不能是该防撞结构的一部分。"},{"id":"EV5.5.10","page":115,"text":"电池箱、电池箱固定以及单体的固定设计指导方针的提出是为了形成一个能够实现下属要求的电池箱结构：\n• 在纵向（前后方向）可以承受40 g；\n• 在侧向（左右方向）可以承受40 g；\n• 在垂直方向（上下方向）可以承受20 g。\n计算和/或测试必须记录在SES 中。所有被认为是驱动系统电池箱的附着点都要符合"},{"id":"EV5.6.1","page":116,"text":"每个电池箱中都必须至少有两个电池箱隔离继电器。"},{"id":"EV5.7.1","page":117,"text":"需要设计电路保证在闭合第二个电池箱隔离继电器之前，中间回路电容的电压值达到了电池箱电压的95 %。因此中间回路电容的电压必须被测量。"},{"id":"EV5.8.1","page":117,"text":"当低压系统处于激活状态或者驱动系统电池箱连接到充电机时，每个电池箱都必须被AMS 监控。"},{"id":"EV5.8.3","page":117,"text":"电池管理系统必须持续监测：\n• 每一块电池单体的电压；\n• 驱动系统的电流；\n• 电池典型点的温度；\n• 若所用电池为锂电池，则电池管理系统要监测至少30 % 的电池温度，并且被监测的电池要在电池箱内均匀分布。"},{"id":"EV5.8.5","page":117,"text":"必须保证电池温度低于电池参数表中规定的温度范围和60 °C 中较小的一个。"},{"id":"EV5.8.6","page":117,"text":"如果电压、温度和电流数据超过规则或者说明书限制达到如下时间，电池管理系统必须通过安全回路关闭驱动系统：\n• 电压和电流数据超限500 ms；\n• 温度超限1 s。\n精确度和传感器噪声必须被考虑到阈值设定中。"},{"id":"EV5.8.8","page":117,"text":"当且仅当电池管理系统断开了安全回路时，那么，需要点亮驾驶员座舱中的AMS 指示灯。AMS 指示灯必须：\n• 颜色：红色；\n• 在强烈阳光照射下，从座舱外和座舱内都清晰可见；\n• 明显标有“AMS”字样；\n• 指示灯必须保持发亮状态直至错误状态被手动重置（见EV 6.1.6 ）。\n控制该指示灯的信号属于系统关键信号，需满足T 12.10 。"},{"id":"EV5.4.3","page":114,"text":"除了不可或缺的器件外，电池箱中不得包含低压系统。例外包括电池箱隔离继电器\n（AIRs）、驱动系统DC/DC 转换器、电池管理系统（AMS）、绝缘检测装置（IMD）、TSAL绿灯相关电路和冷却风扇。"}]};
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const materialGrades=[
+ ['第一类',25,2,11320,173],
+ ['第二类',25,1.2,8509,114],
+ ['第三类',25,1.2,6695,91],
+ ['特殊弯曲上杆',35,1.2,18015,126]
+];
+const materialTabs={
+ tubing:'钢管四类与 SES 参数',
+ alt:'替代钢管与 H 形试样',
+ shield:'防侵板、阻燃与包裹',
+ comp:'单体壳复材夹层等效',
+ fast:'紧固、安全带与轮胎'
+};
+// 模块、精读章、原文组、标题、核查要点、指标、可选图表
+const materialItems=[
+ ['tubing','TS','T4.4.1','表 2.1 · 基准圆管','低碳钢或合金钢圆管须同时满足对应类别的四项下限。按未舍入值判定，仅核查截面几何。','含碳量 ≥0.1%|D ≥25 mm|t ≥1.2 mm','tube'],
+ ['tubing','TS','T4.4.1','T4.4.3 · SES 钢材基准','计算取下表与材料特性文件中较低的值。焊接单体壳连接点和钢管焊点单列。','E = 200 GPa|含碳量 ≥0.1%','ses'],
+ ['tubing','TS','T4.7.1','复材等效文件','提交材料来源与性能、铺层和芯材说明，按基准钢管结构计算耗能及弯曲、扭转、拉伸时的屈服与极限强度。','SES|对照 T4.4.1'],
+ ['alt','TS','T4.5.1','替代钢管 · 两档壁厚','每组数值依次对应前环、主环及肩带安装杆，以及表中其余指定构件。主环及其斜撑须用钢。替代方案仍须提交 SES 并证明等效。','表 2.2 免物理试验 ≥2.0 / 1.2 mm|表 2.3 通过物理试验 ≥1.6 / 0.9 mm'],
+ ['alt','TS','T4.5.1','T4.6 · H 形拉伸试样','两长管错位平行，最薄管作垂直连接管。按实车工艺制作，拉至失效，提交全部力与变形曲线。','长 203 mm|中心距 38 mm|两端各 50 mm|基准与替代各 ≥2 件','sample'],
+ ['alt','M','M1.1.1','替代结构的适用范围','按 M 章核对所选车架方案，逐个载荷工况考虑拉伸、压缩、剪切和屈服失效。','空间桁架|单体壳'],
+ ['shield','TS','T4.22.1','防侵平板与前隔板','直接牢固连接，复材替代件须获批准。采用螺栓连接时逐个检查有效防松和任意两孔中心距。','钢 1.5 mm / 铝 4.0 mm|≥8×M8 8.8 级|间距 ≥50 mm'],
+ ['shield','TS','T4.24.1','前端缓冲结构','核对功能工况、吸收能量及减速度。报告需说明测试方法和计算过程。','300 kg|7.0 m/s|≥7350 J'],
+ ['shield','TL','T1.3.1','阻燃材料','按材料类型核对标准与认证最低厚度。泡沫仅限指定等级，采用等价标准须提供证明。','铝板 0.5–0.7 mm|UL94-V0 / FAR 25|泡沫 UL94 HF-1 / VTM-0'],
+ ['shield','TS','T6.7.1','头盔接触区包裹','检查防滚架、斜撑和车架上所有可能触及头盔的部分。','厚 ≥12 mm|SFI 45.1 或 FIA 8857-2001'],
+ ['shield','TS','T6.4.1','T6.6 · 头枕泡棉','核查方形区域内的宽度。面积方案还须有至少 175 mm 高度调节范围，另一方案为高度至少 280 mm。','厚 ≥40 mm|宽 ≥150 mm|面积方案 ≥235 cm²'],
+ ['comp','TS','T4.31.1','单体壳 · 侧防撞夹层','从底板下表面最低点向上量，覆盖前环至主环间区域。按 SAE/AISI 1010 钢作等效比较，垂直区域吸能还须等效两根基准管。','覆盖 ≥290 mm|评估高度 345 mm|侧壁 EI 等效 2 根|底板 EI 等效 1 根|吸能 >65 J|Φ25 mm 周向剪切 ≥7.5 kN'],
+ ['comp','M','M6.1.1','座舱侵入检测','圆盘不得侵入前隔板与主环间的基本结构，规则未限定检测板厚度。','圆盘 Φ254 mm'],
+ ['fast','TT','T11.1.1','关键紧固件','检查强度等级和可视锁紧措施。其他等效规格按原文履行批准程序。','公制 ≥8.8 级|SAE 5 级|AN/MS'],
+ ['fast','TS','T6.1.2','安全带固定环与支架','核对钢制固定环的最小截面与厚度，区分安全带固定螺栓和支架连接车架的螺栓。','≥60 mm²|厚 ≥1.6 mm|固定 ≥M10 8.8 级|支架 2×M6 8.8 级或更高'],
+ ['fast','TL','T2.6.1','轮辋与车轮固定','按轮辋直径检查。单螺母固定须有独立防松装置，禁用双螺母防松。','≥203.2 mm (8″)'],
+ ['fast','TL','T2.7.1','雨胎沟槽','检查胎面至沟底的深度及证明文件。禁止自行刻槽和使用暖胎器。','沟深 ≥2.4 mm'],
+ ['fast','EV','EV5.1.1','蓄电池热监测','温度须低于参数表上限与 60°C 中较低者。锂电池测温对象须在箱内均匀分布。','<60°C|锂电池测温覆盖 ≥30%']
+];
+
+initLabTheme();
+const baseHref=document.querySelector('header a')?.getAttribute('href') || 'index.html';
+const byId=id=>document.getElementById(id);
+const cards=byId('cards'),tabs=byId('tabs'),search=byId('search');
+let active='tubing',calculation=null;
+function addElement(parent,tag,text,cls){
+ const el=document.createElement(tag);
+ el.textContent=text;
+ if(cls)el.className=cls;
+ parent.append(el);
+ return el;
+}
+function highlight(parent,text){
+ let start=0;
+ for(const match of text.matchAll(/必须|禁止|不得|不能|不允许|至少|不小于|不超过|[≥≤<>]?\d+(?:\.\d+)?\s*(?:mm[²⁴]?|MPa|GPa|kN|°C|%|J)?/g)){
+  parent.append(document.createTextNode(text.slice(start,match.index)));
+  addElement(parent,'mark',match[0],/\d/.test(match[0])?'hl-num':'hl-must');
+  start=match.index+match[0].length;
+ }
+ parent.append(document.createTextNode(text.slice(start)));
+}
+function sectionCheck(D,t){
+ const d=D-2*t,A=Math.PI*(D**2-d**2)/4,I=Math.PI*(D**4-d**4)/64;
+ if(!(t>0&&d>0&&A>0&&I>0&&Number.isFinite(I)))return null;
+ const grades=materialGrades.map(([name,minD,minT,minI,minA])=>({
+  name,pass:D>=minD&&t>=minT&&I>=minI&&A>=minA
+ }));
+ return {D,t,d,A,I,grades};
+}
+function updateTube(){
+ const c=calculation=sectionCheck(byId('D').valueAsNumber,byId('t').valueAsNumber);
+ byId('result').textContent=c?'内径 '+c.d.toFixed(3)+' mm · A '+c.A.toFixed(3)+' mm² · I '+c.I.toFixed(3)+' mm⁴':'请输入有效尺寸，须满足 D > 2t > 0。';
+ byId('rounding').hidden=!(c?.D===25.4&&c.t===1.6);
+ const bore=byId('bore');
+ bore.ownerSVGElement.style.visibility=c?'visible':'hidden';
+ if(c)bore.setAttribute('r',84*c.d/c.D);
+ byId('grades').replaceChildren();
+ materialGrades.forEach((row,i)=>{
+  const tr=addElement(byId('grades'),'tr','');
+  for(const value of row)addElement(tr,'td',value);
+  const pass=c?.grades[i].pass;
+  addElement(tr,'td',c?(pass?'PASS':'FAIL'):'—',c?(pass?'pass':'fail'):'');
+ });
+}
+function mountTube(){
+ for(const size of ['25.4×2.4','25.4×1.6','25.4×1.2','35.0×1.2','25.4×2.0','25.4×1.25']){
+  addElement(byId('presets'),'button',size).onclick=()=>{
+   [byId('D').value,byId('t').value]=size.split('×');
+   updateTube();
+  };
+ }
+ byId('D').oninput=byId('t').oninput=updateTube;
+ updateTube();
+}
+const entries=materialItems.map(([tab,ch,rule,title,summary,metrics,template])=>{
+ const card=addElement(cards,'article','');
+ addElement(card,'a','精读卡片 ↗').href=baseHref+'#exam/'+ch+'/'+rule;
+ addElement(card,'small',rule+' · '+materialTabs[tab]);
+ addElement(card,'h2',title);
+ addElement(card,'p',summary);
+ const badges=addElement(card,'div','','metrics');
+ for(const label of metrics.split('|'))addElement(badges,'span',label);
+ if(template)card.append(byId(template).content.cloneNode(true));
+ const panel=addElement(card,'details','');
+ addElement(panel,'summary','查看规则原文');
+ const raw=materialsRawClauses[rule];
+ panel.ontoggle=()=>{
+  if(!panel.open||panel.childElementCount>1)return;
+  for(const {id,page,text} of raw){
+   const p=addElement(panel,'p','','raw');
+   addElement(p,'strong',id+' · PDF '+page+' 页\n');
+   highlight(p,text);
+  }
+ };
+ const index=[card.textContent,template==='tube'?materialGrades.flat().join(' '):'',...raw.map(x=>x.id+' '+x.text)].join(' ').toLowerCase();
+ return {tab,card,index,item:{tab,ch,rule,title,summary,metrics:metrics.split('|')}};
+});
+mountTube();
+function showMaterials(){
+ const q=search.value.trim().toLowerCase();
+ let count=0;
+ for(const e of entries){
+  e.card.hidden=q?!e.index.includes(q):e.tab!==active;
+  if(!e.card.hidden)count++;
+ }
+ for(const b of tabs.children){
+  const selected=b.id===active;
+  b.setAttribute('aria-selected',selected);
+  b.tabIndex=selected?0:-1;
+ }
+ cards.setAttribute('aria-labelledby',q?'status':active);
+ byId('status').textContent=(q?'全部模块 · ':'')+count+' 项'+(count?'':'，请更换关键词');
+}
+for(const [id,title] of Object.entries(materialTabs)){
+ const button=addElement(tabs,'button',title);
+ button.id=id;
+ button.setAttribute('role','tab');
+ button.setAttribute('aria-controls','cards');
+ button.onclick=()=>{active=id;search.value='';showMaterials()};
+ button.onkeydown=e=>{
+  const list=[...tabs.children],i=list.indexOf(button),n=list.length;
+  const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
+  if(next===undefined)return;
+  e.preventDefault();list[next].click();list[next].focus();
+ };
+}
+search.oninput=showMaterials;
+showMaterials();
+byId('save').onclick=()=>{
+ const report={year:2026,units:{D:'mm',t:'mm',d:'mm',A:'mm²',I:'mm⁴'},calculation,
+  limits:materialGrades,items:entries.map(e=>e.item)};
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ link.download='材料核查-2026.json';
+ document.body.append(link);
+ link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+
+</script>
+</body></html>

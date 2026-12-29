@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>材料与等效专馆 · 方程式工坊</title>
+<style>
+/*THEME*/
+main{max-width:1200px;overflow-wrap:anywhere}
+header .lab-bar{margin:0 auto 0 8px}
+header>*,.tools>*,.fields>*{min-width:0;max-width:100%}
+.tools,#tabs,.metrics,.fields,#presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools{margin:16px 0}
+input{height:42px;background:var(--card);border:1px solid var(--sub);border-radius:7px;min-width:0;padding:7px 10px;width:100%}
+input::placeholder{color:var(--sub);opacity:1}
+#search{width:min(340px,100%)}
+#status{margin-right:auto;color:var(--sub)}
+#tabs button{flex:1 1 180px;font-weight:650;padding:10px 5px}
+button[aria-selected=true]{background:var(--act);color:var(--card)}
+article{display:block;margin:14px 0}
+[hidden]{display:none}
+article>a{float:right;margin-left:10px}
+.metrics span,mark{background:var(--bg);color:var(--act);font-weight:650}
+.metrics span{padding:4px 10px;border-radius:6px}
+.raw{white-space:pre-wrap;border-top:1px solid var(--line);padding-top:10px}
+.hl-must,.fail{color:var(--bad)}
+.hl-num,.pass{color:var(--good)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 176px;gap:12px;align-items:center;margin:16px 0}
+.fields label{flex:1}
+#presets button{font-size:14px;padding:4px 9px}
+svg{max-height:none;display:block;width:100%;height:auto;max-width:440px;margin:auto}
+svg text{font:16px system-ui;fill:var(--ink);text-anchor:middle}
+table{width:100%;border-collapse:collapse;text-align:center;margin-top:14px;table-layout:fixed}
+th,td{padding:8px 2px;border-bottom:1px solid var(--line)}
+th{background:var(--bg)}
+#result{font-weight:650}
+@media(max-width:650px){
+ main{padding:10px}header .lab-bar{order:3;width:100%;margin:0}
+ #tabs button{flex-basis:45%;font-size:14px}
+ .calc{grid-template-columns:100%}.calc svg{width:136px}
+ table{font-size:13px}article>a{float:none;display:block;margin:0 0 6px}
+ #search{width:100%}
+}
+</style>
+<body><main>
+<header>
+ <a href="/*MAIN*/">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="总控快捷入口">
+  <a href="labs.html">工坊目录</a><a href="atlas.html">车架图谱</a><a href="vehicle-atlas.html">整车图谱</a>
+  <a href="/*MAIN*/#exam/TS">TS 规则</a><a href="/*MAIN*/#exam/TL">TL 规则</a>
+ </div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>材料与等效专馆</h1>
+<p>2026 规则答题版 · 核查截面、材料等级与试验依据。展开原文可对照适用条件及例外。</p>
+<div class="tools">
+ <input id="search" type="search" placeholder="跨模块检索，如 8.8、头枕、T4.6" aria-label="跨模块检索">
+ <span id="status" role="status"></span><button id="save">导出材料核查 JSON</button>
+</div>
+<div id="tabs" role="tablist" aria-label="材料模块"></div>
+<div id="cards" role="tabpanel"></div>
+<template id="tube">
+ <div class="calc">
+  <div>
+   <h3>圆管截面实时验算器</h3>
+   <div class="fields">
+    <label>外径 D / mm<input id="D" type="number" min="0" step="any" value="25.4"></label>
+    <label>壁厚 t / mm<input id="t" type="number" min="0" step="any" value="2.4"></label>
+   </div>
+   <p id="presets"></p>
+   <div id="result" aria-live="polite"></div>
+  </div>
+  <svg viewBox="0 0 180 180" role="img" aria-label="按输入比例绘制的圆管截面">
+   <circle cx="90" cy="90" r="84" fill="var(--act)"/>
+   <circle id="bore" cx="90" cy="90" r="68" fill="var(--card)"/>
+  </svg>
+ </div>
+ <p id="rounding" hidden>25.4×1.6 mm 的 I 约为 8508.815 mm⁴，低于第二类下限 8509 mm⁴。</p>
+ <p>d = D − 2t　 A = π(D² − d²)/4　 I = π(D⁴ − d⁴)/64</p>
+ <table aria-label="表 2.1 四项下限及验算结果">
+  <thead><tr><th>类别</th><th>D ≥<br>mm</th><th>t ≥<br>mm</th><th>I ≥<br>mm⁴</th><th>A ≥<br>mm²</th><th>判定</th></tr></thead>
+  <tbody id="grades"></tbody>
+ </table>
+</template>
+<template id="ses">
+ <table aria-label="钢材性能参数"><thead><tr><th>位置</th><th>Sy / MPa</th><th>Su / MPa</th></tr></thead>
+ <tbody><tr><td>母材</td><td>305</td><td>365</td></tr><tr><td>焊点</td><td>180</td><td>300</td></tr></tbody></table>
+</template>
+<template id="sample">
+ <svg viewBox="0 -40 400 350" role="img" aria-label="两根长管错位，横管距左管上端和右管下端各 50 mm">
+  <path d="M178 80V283M216 -23V180M178 130H216" stroke="var(--act)" stroke-width="12"/>
+  <path d="M178 80V283M216 -23V180" stroke="var(--card)" stroke-dasharray="5 4"/>
+  <path d="M168 80H74V283H168M226 -23H318V180H226M226 130H318M168 130H74M178 256H216V188" fill="none" stroke="var(--sub)"/>
+  <text x="36" y="134">203</text><text x="360" y="85">203</text>
+  <text x="122" y="110">50</text><text x="270" y="162">50</text>
+  <text x="252" y="263">38 mm</text>
+ </svg>
+</template>
+</main>
+<script>
+/*LOGIC*/
+</script>
+</body></html>

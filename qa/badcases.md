@@ -1,5 +1,11 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v102 · 尺寸约束 vs 材料要求分模块拆解、`materials.html` 与 `T3.4.1 / T3.6.1` 精解图（2026-12-29）
+
+- `#exam` 在 `TS / TL / TT` 等混合章节完成尺寸约束 / 材料要求 / 检验流程模块切签与双入口横幅，并上线独立离线 `materials.html`（5 模块 / 18 卡 / `D×t` 圆管实时验算器 / 原文高亮 / JSON 导出，`0 B` 主包增量，`labs.html` 增至 45 入口）。
+- `T3.4.1` 升级为双图精解（后视端面放大 + 三态高度基准），`T3.6.1` 补齐重心 CG 垂线与错误侧翻越界虚线；修正 `qa/exam52.py` `check_svg` 跳过 `display:none` 的隐藏故障标注、`qa/materials_tl102.py` 对零宽竖直 `path.fault` 改查计算样式、`qa/vehicle_atlas99.py` 期望图数 `8 → 9`。
+- 7 张核心截图目检清晰零溢出；`方程式工坊.html = 4,491,243` B，`exam-diagrams.js = 25,142` B，`exam-vehicle-diagrams.js = 4,715` B。
+
 ## v101 · UX 增强包（红线高亮 / 671 条款全文检索 / 刷题原文 / 图谱直达）与三路分片提速（2026-12-29）
 
 - `#exam`、`atlas.html`、`vehicle-atlas.html` 全部原文面板接入红线关键词与数值自动高亮（最低计算对比度 `5.57:1`），`#exam/search` 支持检索全部 671 条 PDF 原文并返回命中摘录；`#exam/quiz` 与 `#exam/rush` 复盘卡支持懒加载内联原文；双图谱新增「精读卡片 ↗」。

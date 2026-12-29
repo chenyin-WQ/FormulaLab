@@ -173,26 +173,31 @@ function examVehicleDiagramHtml(id){
  if(!Array.isArray(figs))return '';
  return figs.map(([title,refs,caption,...drawing],i)=>{
   let svg=examDimensionSvg('ev'+id.replaceAll('.','-')+'-'+i,title,...drawing);
-  if(id==='T3.4.1')svg=svg.replace('var(--ok-soft)','#ff8000');
+  if(id==='T3.4.1')svg=svg.replace('var(--ok-soft)','#ff8000').replaceAll('fill="var(--accent-text)"','fill="#c82822"');
   return '<figure class="eb-dim-figure eb-diagram"><div class="eb-dim-head"><b>'+title+'</b><button type="button" data-dim-zoom aria-label="放大查看'+title+'" aria-haspopup="dialog">放大</button></div><div class="eb-dim-scroll" tabindex="0" role="region" aria-label="'+title+'">'+svg+'</div><figcaption>'+examEnc(caption)+'<br>'+refs.map(p=>'<a href="'+examPdfPage({page:p})+'" target="_blank" rel="noopener">PDF '+p+' 页 ↗</a>').join('　')+' <button type="button" class="eb-fig-raw" data-eb-raw-jump="'+id+'">查看原文</button></figcaption></figure>';
  }).join('');
 }
 function examVehicleAtlas(g){
  if(g?.id!=='TL'||typeof examVehicleDiagrams==='undefined')return '';
- return '<details class="eb-atlas"><summary>整车尺寸图解索引 · 8 条 / 8 幅图（展开按条款直达）</summary><div class="eb-atlas-links">'+Object.entries(examVehicleDiagrams).map(([id,f])=>'<a href="#exam/TL/'+id+'">'+id+'　'+f[0][0].split(' · ')[0]+'</a>').join('')+'<a href="vehicle-atlas.html">交互图谱　17 图版正误双基准 →</a></div></details>';
+ return '<details class="eb-atlas"><summary>整车尺寸图解索引 · 8 条 / 9 幅图（展开按条款直达）</summary><div class="eb-atlas-links">'+Object.entries(examVehicleDiagrams).map(([id,f])=>'<a href="#exam/TL/'+id+'">'+id+'　'+f[0][0].split(' · ')[0]+'</a>').join('')+'<a href="vehicle-atlas.html">交互图谱　17 图版正误双基准 →</a></div></details>';
 }
+const examMatIds=new Set('T1.3.1 T2.6.1 T2.7.1 T4.4.1 T4.5.1 T4.7.1 T4.22.1 T4.24.1 T4.31.1 T6.1.2 T6.7.1 T11.1.1 M1.1.1 M6.1.1 EV5.1.1'.split(' '));
+const examProcIds=new Set('T1.1.1 T2.5.1 T4.1.1 T4.15.2 T8.1.1 T8.3.1 T12.6.1 T13.1.2 T14.1.2 T15.1.1 T15.5.1'.split(' '));
+function examModuleOf(c){return examMatIds.has(c.id)?'mat':examProcIds.has(c.id)?'proc':'dim'}
+let examModFilter='all';
 function examVisualTag(c){
  const figs=examChassisDiagrams[c.id];
  if(c.id==='T5.1.1')return '动画 + 3 幅图解 · 交互图谱';
  if(Array.isArray(figs))return figs.length+' 幅图解 · 交互图谱';
  if(examChapterOf(c.id)?.id==='TS')return '交互图谱';
- if(examChapterOf(c.id)?.id==='TL')return (typeof examVehicleDiagrams!=='undefined'&&examVehicleDiagrams[c.id])?'1 幅图解 · 整车图谱':'整车图谱';
+ if(examChapterOf(c.id)?.id==='TL'){const vf=typeof examVehicleDiagrams!=='undefined'&&examVehicleDiagrams[c.id];return Array.isArray(vf)?vf.length+' 幅图解 · 整车图谱':'整车图谱'}
  if(['T9.3.1','EV5.3.1','EV4.6.1','D6.4.1'].includes(c.id))return '配图解';
  return '';
 }
-function examCard(c,expandedId) {
+function examCard(c,expandedId,chips) {
+  const m=examModuleOf(c),chip=chips?'<span class="eb-mod-chip eb-mod-'+m+'">'+({dim:'尺寸',mat:'材料',proc:'流程'})[m]+'</span>':'';
   const vtag=examVisualTag(c),collapsible=Boolean(vtag),open=!collapsible||examMaskOn||expandedId===c.id;
-  return '<section class="eb-lesson" id="eb-'+c.id+'"><div class="eb-lesson-top"><h2><span class="eb-clause-id">'+examEnc(c.id)+'</span>'+examEnc(c.title)+(vtag?'<span class="eb-illustrated-badge">已用图解释 · '+examEnc(vtag)+'</span>':'')+'</h2>'+
+  return '<section class="eb-lesson" data-eb-mod="'+m+'"'+(examModFilter==='all'||examModFilter===m?'':' hidden')+' id="eb-'+c.id+'"><div class="eb-lesson-top"><h2><span class="eb-clause-id">'+examEnc(c.id)+'</span>'+examEnc(c.title)+chip+(vtag?'<span class="eb-illustrated-badge">已用图解释 · '+examEnc(vtag)+'</span>':'')+'</h2>'+
    '<div class="eb-lesson-actions">'+(collapsible?'<button type="button" class="eb-card-toggle" data-eb-card-toggle="'+c.id+'" aria-expanded="'+open+'" aria-controls="eb-body-'+c.id+'">'+(open?'收起详解':'展开详解')+'</button>':'')+
    '<button type="button" data-eb-mark="'+c.id+'" aria-pressed="'+examDone.has(c.id)+'">'+(examDone.has(c.id)?'✓ 已掌握':'标记掌握')+'</button></div></div>'+
    '<div class="eb-lesson-body" id="eb-body-'+c.id+'"'+(open?'':' hidden')+'><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+(examDiagram(c.id)||examVehicleDiagramHtml(c.id))+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<div class="eb-raw-wrap"><div class="eb-raw-bar"><button type="button" class="eb-raw-toggle" data-eb-raw="'+c.id+'" aria-expanded="false" aria-controls="eb-raw-'+c.id+'">查看规则原文</button><span class="eb-raw-refs">'+examEnc(examRef(c))+'</span></div><div class="eb-raw-panel" id="eb-raw-'+c.id+'" hidden></div></div>'+examDecision(c)+examQuizBack(c)+'</div></section>';
@@ -216,10 +221,15 @@ function renderExam(num, anchor) {
  let content='';
  if(g){
   const i=examBook.chapters.indexOf(g);
+  if(anchor&&examById[anchor]||storeGet('exam48.last','')!==g.id)examModFilter='all';
+  const n={all:g.cards.length,dim:0,mat:0,proc:0};
+  for(const c of g.cards)n[examModuleOf(c)]++;
+  const bar=n.dim&&n.mat?'<div class="eb-mod-bar" role="group" aria-label="按要求类型筛选">'+Object.entries({all:'全部',dim:'尺寸约束',mat:'材料要求',proc:'检验流程'}).map(([k,t])=>n[k]?'<button data-eb-mod-filter="'+k+'" aria-pressed="'+(examModFilter===k)+'">'+t+' ('+n[k]+')</button>':'').join('')+'</div>':'';
+  const banner=['TS','TL'].includes(g.id)?'<div class="eb-mod-banner"><a href="'+(g.id==='TS'?'atlas.html">📐 尺寸约束图谱 · 35':'vehicle-atlas.html">📐 整车尺寸图谱 · 17')+'图 →</a><a href="materials.html">🧪 材料与等效专馆 · 5模块 →</a></div>':'';
   const visCount=g.cards.filter(examVisualTag).length;
-  content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examVehicleAtlas(g)+examDataTable(g)+
+  content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+banner+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examVehicleAtlas(g)+examDataTable(g)+
    (visCount?'<div class="eb-collapse-bar"><span>本章 <b>'+visCount+'</b> 张卡片已用图解释，默认折叠 · 点击展开查看</span><div class="eb-collapse-btns"><button type="button" data-eb-expand-all="1">全部展开</button><button type="button" data-eb-expand-all="0">全部折叠</button></div></div>':'')+
-   g.cards.map(c=>examCard(c,anchor)).join('')+'<div class="eb-next">'+(i?'<a href="#exam/'+examBook.chapters[i-1].id+'">← 上一章</a>':'<a href="#exam">← 复习路线</a>')+'<a href="#exam/'+(examBook.chapters[i+1]?.id||'quiz')+'">下一章 '+(examBook.chapters[i+1]?.title||'闭卷模拟')+' →</a></div>';
+   bar+g.cards.map(c=>examCard(c,anchor,['TS','TL','TT'].includes(g.id))).join('')+'<div class="eb-next">'+(i?'<a href="#exam/'+examBook.chapters[i-1].id+'">← 上一章</a>':'<a href="#exam">← 复习路线</a>')+'<a href="#exam/'+(examBook.chapters[i+1]?.id||'quiz')+'">下一章 '+(examBook.chapters[i+1]?.title||'闭卷模拟')+' →</a></div>';
  } else if(current==='quiz'){
   const subset=examBook.quiz.map((q,i)=>({q,i})).filter(({q,i})=>!examOnlyWrong || (Array.isArray(examAnswers[i])&&!examCorrect(q,i)));
   const answered=examBook.quiz.filter((q,i)=>Array.isArray(examAnswers[i])).length, right=examBook.quiz.filter(examCorrect).length;
@@ -293,9 +303,20 @@ let examReadObserver;function mountExam(num,anchor,jumpOnMount=true){
   const pending=page.querySelector('[data-draft-status="'+i+'"]');if(pending)pending.textContent='已修改，待检查';
  });
  page.addEventListener('click',e=>{
+  function filter(k){
+   examModFilter=k;
+   page.querySelectorAll('[data-eb-mod-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ebModFilter===k));
+   page.querySelectorAll('[data-eb-mod]').forEach(s=>s.hidden=k!=='all'&&s.dataset.ebMod!==k);
+  }
   const a=e.target.closest('a[href^="#exam/"]');
-  if(a){const parts=a.getAttribute('href').split('/');if(parts[1]===num&&parts[2]&&examById[parts[2]])setCardOpen(parts[2],true);}
+  if(a){const parts=a.getAttribute('href').split('/');const id=parts[2],el=document.getElementById('eb-'+id);
+   if(parts[1]===num&&examById[id]&&el&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+    e.preventDefault();filter('all');setCardOpen(id,true);storeSet('exam48.lastCard',id);
+    if(location.hash!==a.hash)history.pushState(null,'',a.hash);
+    el.scrollIntoView({behavior:'smooth',block:'start'});
+   }}
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ebModFilter)return filter(b.dataset.ebModFilter);
   if(b.dataset.ebCardToggle){
    const id=b.dataset.ebCardToggle,body=document.getElementById('eb-body-'+id);
    if(body)setCardOpen(id,body.hidden);
@@ -303,7 +324,7 @@ let examReadObserver;function mountExam(num,anchor,jumpOnMount=true){
   }
   if(b.dataset.ebExpandAll!==undefined){
    const open=b.dataset.ebExpandAll==='1';
-   page.querySelectorAll('[data-eb-card-toggle]').forEach(btn=>setCardOpen(btn.dataset.ebCardToggle,open));
+   page.querySelectorAll('.eb-lesson:not([hidden]) [data-eb-card-toggle]').forEach(btn=>setCardOpen(btn.dataset.ebCardToggle,open));
    return;
   }
   if(b.dataset.ebRaw||b.dataset.ebQraw){

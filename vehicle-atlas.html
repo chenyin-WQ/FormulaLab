@@ -560,18 +560,28 @@ function drawPlate(p){
   // 前视车轮接地点与台面共用旋转中心，台面相对水平线转过 60°。
   const car=node('g',{transform:'translate(364 318) rotate(-60)'},svg);
   path('M0 0H284',steel,7,'none','none',car);
-  for(const x of [34,207]){
+  for(const x of [0,207]){
    node('rect',{x,y:-60,width:35,height:60,rx:6,fill:mist,stroke:steel,'stroke-width':3},car);
   }
-  path('M66 -21L139 -62L211 -21M66 -44L138 -25L211 -44',steel,5,'none','none',car);
+  path('M34 -21L139 -62L211 -21M34 -44L138 -25L211 -44',steel,5,'none','none',car);
   path('M97 -17L86 -62H190L179 -17Z',steel,3,mist,'none',car);
   path('M101 -63L112 -119Q138 -132 164 -119L175 -63',steel,6,'none','none',car);
   node('circle',{cx:138,cy:-87,r:21,fill:paper,stroke:steel,'stroke-width':3},car);
   path('M121 -91H155V-82H121Z',steel,2,mist,'none',car);
   const [b,a]=sector(364,318,140,-60,0);
-  label(202,134,'最高车手就座');
+  label(175,115,'最高车手就座');
   label(668,142,'侧向 1.7 G');
-  label(670,228,'60° 不侧翻');
+  label(665,235,'45° 漏液 / 60° 侧翻');
+  path('M385 178V318',green,3);
+  arrow(385,318,90,green);
+  ring(385,178,7,green,paper,2);
+  guide('M392 178H535');
+  label(550,184,'重心 CG','start');
+  label(542,290,'重力垂线','start');
+  guide('M385 284H530');
+  path('M308 165V318',red,3,'none','7 6').setAttribute('class','fault');
+  ring(308,165,6,red,paper,2).setAttribute('class','fault');
+  label(167,268,'重心过高越过支点','middle','fault');
   mark(a,b,[[364,318],[574,108]],null);
   break;
  }

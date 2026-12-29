@@ -151,7 +151,7 @@ def handbook(page):
     page.click('[data-eb-expand-all="1"]')
     state(RULES)
     figures = cards.locator(".eb-dim-figure")
-    assert figures.count() == 8
+    assert figures.count() == 9
     for figure in figures.all():
         check_svg(figure.locator("svg"))
     zoom = figures.first.locator("[data-dim-zoom]")

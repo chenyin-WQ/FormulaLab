@@ -16,6 +16,7 @@ def check_svg(svg):
     issues = svg.evaluate("""s => {
         const {width:w,height:h}=s.viewBox.baseVal, errors=[], boxes=[];
         for (const t of s.querySelectorAll('text')) {
+            if (getComputedStyle(t).display === 'none') continue;
             const b=t.getBBox(), name=t.textContent;
             if (!b.width || !b.height || b.x<0 || b.y<0 || b.x+b.width>w || b.y+b.height>h)
                 errors.push(name);
