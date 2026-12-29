@@ -532,6 +532,16 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "tt-atlas.html").write_text(tt_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    ev_anim = ROOT / "frontend/ev-anim"
+    ev_tpl = (ev_anim / "ev-anim.html").read_text("utf-8-sig")
+    ev_keys = ["EV5.3.1", "EV4.6.1", "EV6.1.1", "EV6.2.1", "AV1.1.1", "AV2.3.1"]
+    ev_raw = {k: exam_raw[k] for k in ev_keys}
+    ev_raw_js = "const evAnimRawClauses=" + json.dumps(ev_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    ev_logic = ev_raw_js + read_js(ev_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    ev_ready = ev_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", ev_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "ev-anim.html").write_text(ev_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

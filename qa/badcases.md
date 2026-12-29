@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v106 · 《电车高压与无人安全回路动态演示影院》（`ev-anim.html`）（2026-12-29）
+
+- 新增独立离线 `ev-anim.html`（`frontend/ev-anim/{ev-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕高压与无人安全实时模拟（预充 `≥95%` AIR 门控、TSAL 5 s 放电曲线、SDC 串联高侧锁存复位、ASSI 三灯状态机与高度校验、EBS `≤200 ms` 制动与 `15%` 坡度驻车）。
+- 同步更新 `qa/labs88.py` 第 121 行导出总数断言 `48 → 49`；6 张核心截图目检清晰零溢出；主离线包保持 **`4,491,427` B**。
+
 ## v105 · 第 04 章 `TT` 17 图版全尺寸交互图谱（`tt-atlas.html`）（2026-12-29）
 
 - 新增独立离线 `tt-atlas.html`（`frontend/tt-atlas/{tt-atlas.html,data.js,render.js,ui.js}`），17 幅双基准交互图版全覆盖 16 条 `TT` 规则，含正误量法切换、实测判定、原文高亮与 JSON 导出；`#exam/TT` 新增双入口横幅（仅 `+72` B），`labs.html` 增至 48 入口。

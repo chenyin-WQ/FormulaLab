@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电车与无人安全五幕 · 方程式工坊</title>
+<style>
+:root{color-scheme:dark;--night:#060b14;--panel:#0a1424;--line:#283b54;--steel:#cbd5e1;--muted:#a7bad1;--gold:#facc15;--cyan:#67e8f9;--red:#ff929e}
+*{box-sizing:border-box}
+[hidden]{display:none}
+#steps span{font-family:Consolas,monospace;margin-right:.35em}
+#quick button.open,output.over{color:var(--red);border-color:var(--red)}
+#quick button:disabled{color:var(--muted);border-color:var(--line)}
+#view.switches{cursor:pointer}
+#adjust label{width:100%}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#f1f5f9;background:var(--night);font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;border:none;padding:0;background:none}
+button:disabled{cursor:default;color:#97a9c1}
+button:enabled:hover,a:hover{color:white;text-shadow:0 0 12px #38bdf8}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+header,header nav,#steps,#quick,#transport,#segments,.drawerTitle{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+header{justify-content:space-between;gap:6px 20px;padding:11px 3.6%;color:var(--steel);font-size:13px;border-bottom:1px solid var(--line)}
+header>a{font-weight:bold;color:white}
+header nav{gap:6px clamp(12px,2.4vw,40px)}
+#steps{background:var(--panel);border-bottom:1px solid var(--line);gap:0 clamp(16px,3.4vw,62px);padding:0 8px;color:var(--muted)}
+#steps button{position:relative;min-height:52px;font-size:clamp(12px,1.12vw,16px);font-weight:600}
+#steps [aria-current]::after{content:"";position:absolute;bottom:0;left:30%;right:30%;height:3px;background:var(--gold);box-shadow:0 0 12px #facc1580}
+#steps .done,#segments .done{color:var(--cyan)}
+#steps [aria-current],#segments [aria-current]{color:var(--gold)}
+main{flex:auto;display:flex;flex-direction:column;min-width:0}
+#stage{flex:auto;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(214px,24vw,378px);min-height:clamp(400px,53vh,680px);padding:0 4%;overflow:hidden;background:radial-gradient(ellipse at 47% 46%,#0e1d33 12%,#060b14 86%)}
+#lights,#floor{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#lights{display:flex;justify-content:space-around}
+#lights i{width:40%;margin:0 -4%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(#cfeaff14,transparent 93%)}
+#floor{top:48%;perspective:300px;overflow:hidden;mask-image:linear-gradient(transparent,#000 60%,#0005)}
+#floor::before{content:"";position:absolute;inset:0 -75% -350%;transform-origin:50% 0;transform:rotateX(69deg);background-image:linear-gradient(#6aaee13b 1px,transparent 1px),linear-gradient(90deg,#6aaee13b 1px,transparent 1px);background-size:52px 52px}
+#model{display:flex;flex-direction:column;min-width:0;padding-top:18px}
+#headline{pointer-events:none;text-shadow:0 2px 6px #060b14}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,min(2.65vw,4.2vh),52px);line-height:1.24;letter-spacing:.01em}
+#subtitle{font-size:clamp(16px,min(1.8vw,3vh),34px);font-weight:700;color:var(--accent)}
+#view{display:block;width:100%;height:0;min-height:238px;flex:1}
+#detail{align-self:center;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;text-align:center;padding:18px 0}
+#inset{display:block;width:85%;max-width:310px;aspect-ratio:1;height:auto}
+#data{min-width:0}
+#code,#brand,#counter,output,#metric{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+#code{font-size:13px;letter-spacing:.1em;color:var(--steel)}
+#metric{font-size:clamp(24px,2.35vw,40px);font-weight:bold;color:var(--gold);overflow-wrap:anywhere;line-height:1.25;margin:.16em 0}
+#result{color:var(--cyan);font-weight:bold;font-size:clamp(14px,1.18vw,20px)}
+#stage.fault :is(#subtitle,#result,#metric){color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) #stage.fault #result{animation:warning .65s ease-out 2}
+ @keyframes warning{50%{color:#fff1f2;text-shadow:0 0 12px #ef4444}}
+}
+#note{color:var(--steel);margin:.45em auto 0;max-width:24em;font-size:13px}
+#panel{padding:13px 4%;background:var(--panel);border-top:1px solid var(--line)}
+#quick{gap:6px 10px;margin-bottom:10px}
+#quick button{border:1px solid #48627e;border-radius:6px;padding:5px 13px;color:var(--steel);font-size:13px}
+#quick [aria-pressed=true]{background:#facc1512;border-color:var(--gold);color:var(--gold)}
+#adjust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 4vw}
+#adjust label{display:grid;grid-template-columns:auto minmax(75px,1fr) 6.6em;align-items:center;gap:10px;flex:1 1 42%;max-width:560px;min-width:0}
+input{width:100%;min-width:0;margin:0;height:32px;accent-color:var(--gold);cursor:ew-resize}
+output{color:var(--gold);font-weight:bold;text-align:right}
+#console{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr minmax(455px,48%) 1fr;align-items:center;padding:9px 3.6% 14px;color:var(--steel)}
+#brand{color:var(--muted);font-size:12px;letter-spacing:.18em}
+#brand i{color:var(--cyan);font-style:normal}
+#counter{text-align:right;color:var(--muted);letter-spacing:.08em}
+#counter b{color:white;font-size:20px}
+#segments{gap:6px;color:#748aa5}
+#segments button{flex:1;position:relative;height:26px}
+#segments button::after{content:"";position:absolute;inset:11px 0;background:currentColor;border-radius:8px}
+#segments [aria-current]::after{box-shadow:0 0 10px #facc1570}
+#transport{gap:clamp(12px,2.1vw,35px);font-size:13px}
+#transport button{min-height:36px}
+#play{background:var(--gold);color:#111827;min-width:80px;border-radius:22px;font-weight:bold}
+#play:hover{color:#060b14;background:#fde047;text-shadow:none}
+#rules{margin:0 0 0 auto;padding:0;width:min(490px,100%);max-width:100%;height:100%;max-height:100%;color:#e2e8f0;background:var(--panel);border:1px solid var(--line);overscroll-behavior:contain}
+#rules::backdrop{background:#020617ab}
+.drawerTitle{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:16px 20px;justify-content:space-between;gap:8px}
+h2{font-size:16px}
+#closeRules{padding:5px;color:var(--cyan)}
+#clauses,#rules footer{padding:0 22px 22px}
+#clauses h3{color:var(--cyan);font:600 15px Consolas,monospace;margin:22px 0 8px}
+#clauses p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+.hl-must{color:#ffadb6;background:#492338}
+.hl-num{color:#fde047;background:#39321b}
+#rules footer{font-size:13px;color:var(--muted)}
+@media(max-width:900px){
+ header{justify-content:center;font-size:12px;padding:8px 12px}
+ #steps{gap:0 1.6vw}
+ #steps button{min-height:40px}
+ #stage{padding:0 2.5%}
+ #adjust{gap:4px 2vw;font-size:13px}
+ #adjust label{flex-basis:305px;gap:6px}
+ #brand{max-width:105px}
+}
+@media(max-width:700px){
+ #console{display:flex;flex-wrap:wrap;justify-content:space-between;padding:5px 4% 10px}
+ #brand{max-width:none;font-size:10px}
+ #counter,#counter b{font-size:13px}
+ #player{order:-1;width:100%;margin-bottom:8px}
+ #transport{gap:4px;justify-content:space-between;font-size:12px}
+ #play{min-width:54px}
+}
+@media(max-width:640px){
+ header{gap:4px 12px}
+ header nav{gap:5px 12px}
+ #steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px}#steps span{display:block;font:600 11px Consolas,monospace}
+ #steps button{min-height:32px}
+ #stage{display:flex;flex-direction:column;min-height:0;padding:0 4%}
+ #model{flex:1 0 clamp(255px,70vw,380px)}
+ #model{padding-top:10px}#view{min-height:190px}
+ h1{font-size:clamp(20px,5.6vw,26px)}
+ #detail{width:100%;padding:8px 0 12px;border-top:1px solid var(--line);grid-template-columns:38% minmax(0,1fr);text-align:left;gap:12px;justify-items:start}
+ #inset{width:100%;max-width:170px;justify-self:center}
+ #code,#note{font-size:12px}
+ #metric{font-size:22px;margin:2px 0}
+ #note{margin:4px 0 0}
+ #panel{padding:9px 4%}
+ #quick{gap:6px;margin-bottom:5px}
+ #quick button{font-size:12px;padding:5px 7px}
+ #adjust label{flex-basis:100%;grid-template-columns:auto minmax(48px,1fr) 6.3em}
+ #rules{margin:auto 0 0;height:78svh;border-radius:15px 15px 0 0}
+}
+</style>
+<body>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <nav aria-label="相关工坊"><a href="frame-order.html">设计顺序</a><a href="scrut-anim.html">动态车检</a><a href="evpack.html">电池箱</a><a href="autonomous.html">无人驾驶</a><a href="labs.html">工坊目录</a></nav>
+</header>
+<nav id="steps" aria-label="电车与无人安全五幕"></nav>
+<main>
+ <section id="stage" aria-labelledby="title">
+  <div id="lights" aria-hidden="true"><i></i><i></i><i></i></div><div id="floor" aria-hidden="true"></div>
+  <div id="model">
+   <div id="headline"><h1 id="title"></h1><p id="subtitle"></p></div>
+   <canvas id="view" role="img" aria-describedby="result note"></canvas>
+  </div>
+  <aside id="detail" aria-label="局部放大与判定">
+   <canvas id="inset" role="img" width="300" height="300"></canvas>
+   <div id="data"><div id="code"></div><div id="metric"></div><p id="result" role="status"></p><p id="note"></p></div>
+  </aside>
+ </section>
+ <section id="panel" aria-label="本幕参数">
+  <div id="quick" role="group" aria-label="本幕操作"></div>
+  <div id="adjust"></div>
+ </section>
+</main>
+<footer id="console">
+ <div id="brand">EV <i>/</i> AUTONOMOUS</div>
+ <div id="player">
+  <nav id="segments" aria-label="选择幕次"></nav>
+  <div id="transport">
+   <button id="prev">◀ 上一幕</button><button id="play">播放</button><button id="next">下一幕 ▶</button>
+   <button id="reset">重置参数</button><button id="openRules" aria-label="查看当前幕规则原文" aria-haspopup="dialog" aria-controls="rules">规则原文</button>
+  </div>
+ </div>
+ <div id="counter">E <b id="number">01</b> / 05</div>
+</footer>
+<dialog id="rules" aria-labelledby="drawerLabel">
+ <div class="drawerTitle"><h2 id="drawerLabel">2026 · 规则原文</h2><button id="closeRules" autofocus>关闭 ×</button></div>
+ <div id="clauses"></div>
+ <footer>教学原理动画仅供入门理解，实车高压与无人系统施工、检测及放行必须由合格团队按当季官方规则执行。</footer>
+</dialog>
+<script>
+const evAnimRawClauses={"EV5.3.1":[{"id":"EV5.3.1","page":113,"text":"所有储存驱动系统能量的电芯或超级电容都要做成电池模组，并置于电池箱中。"},{"id":"EV5.5.1","page":115,"text":"所有电池箱都必须在车架基本结构之内，或满足T 4.4.1 表格要求的附加结构之内，且不可高于侧防撞结构顶面。见T 4.27 或T 4.38 。"},{"id":"EV5.6.1","page":116,"text":"每个电池箱中都必须至少有两个电池箱隔离继电器。"},{"id":"EV5.7.1","page":117,"text":"需要设计电路保证在闭合第二个电池箱隔离继电器之前，中间回路电容的电压值达到了电池箱电压的95 %。因此中间回路电容的电压必须被测量。"},{"id":"EV5.3.2","page":113,"text":"每个电池模组必须：\n• 最大电压不超过120 VDC；\n• 最大能量不超过6 MJ（1.67 kWh），能量计算方法见EV 5.1.2 ；\n• 最大重量不超过12 kg。"},{"id":"EV5.1.2","page":113,"text":"单体能量：单体最大电压乘以标称容量。"},{"id":"EV5.4.2","page":114,"text":"每个电池箱中都至少有一个熔断器（见EV 3.2.7 ）和两个电池隔离继电器（AIRs，见"},{"id":"EV5.6.2","page":116,"text":"电池箱隔离继电器必须断开电池两极。如果这些继电器处于断开状态，电池箱外就不应有高压存在。继电器的输入、输出端必须满足电气隔离（见EV 1.2.1 ）。"},{"id":"EV5.7.2","page":117,"text":"预充回路必须使用机械式常开继电器。所有预充电电流都必须经过这个继电器。"}],"EV4.6.1":[{"id":"EV4.6.1","page":109,"text":"一个经过校准的数据记录仪将由官方提供，并且必须在比赛中使用。数据记录器测量驱动系统（TS）电压和驱动TS 电流。"},{"id":"EV4.9.1","page":111,"text":"如果使用放电回路来满足EV 6.1.5 的要求，该回路必须能够永久地承受最大驱动系统电压。如果在15 s 内的连续三个放电过程之后，EV 6.1.5 所要求的放电时间可能已经超出但是仍然没有完成放电。必须要等待足够长的时间才能接触赛车，以保证在放电回路失效的情况下放电过程完成。"},{"id":"EV4.10.1","page":111,"text":"赛车必须有一个TSAL 用于指示驱动系统（TS）状态。TSAL 不允许执行其他的功能，允许在一个TSAL 的外壳内包含多个LED 灯。"},{"id":"EV4.10.2","page":111,"text":"TSAL 本身必须有红灯，以2–5 Hz 的频率和50 % 的占空比连续闪烁，当且仅当LVS 激活且任何直流链路电容器两端的电压超过以下数值的才激活（以较低者为准）：\n• 60 VDC 或50 VAC RMS；\n• 标称TS 电压的一半。"},{"id":"EV4.10.3","page":111,"text":"TSAL 必须有绿灯，保持常亮，当且仅当LVS 激活且以下全部条件都成立时：\n• 全部的电池箱隔离继电器（AIRs，见EV 5.6 ）断开；\n• 预充继电器（见EV 5.7.2 ）断开；\n• 电池箱总体内部的电压不超过60 VDC 或者50 VAC RMS。"},{"id":"EV4.10.5","page":111,"text":"上述规则提及的继电器状态（断开/闭合）都是指其实际的机械状态。机械状态可能与意向的控制状态不同。例如继电器被卡住。任何检测机械状态的电路必须符合EV 5.6.2 。"},{"id":"EV4.11.1","page":113,"text":"电池箱隔离继电器（AIRs）或预充继电器闭合时都可以激活驱动系统。"},{"id":"EV6.1.5","page":119,"text":"如果安全回路断开，则驱动系统必须通过断开所有电池箱隔离继电器和预充继电器来断开驱动系统，并且驱动系统电压必须在安全回路断开5 s 内降至60 VDC 或50 VAC RMS 以下。所有动力电池电流必须立刻停止。断开AIRs 的动作可以有≤250 ms 的延迟以用来在AIRs 断开前向电机控制器发出降低TS 电流的信号。在达到AIRs 最低供应电压之前，AIRs 的电源必须被立即切断，以防止继电器粘连。"},{"id":"EV4.9.2","page":111,"text":"无论何时只要安全回路断开，放电回路必须接通。此外，放电回路必须是故障自动保护的，即使HVD 被断开或电池箱移除，放电电路依旧能为中间回路的电容放电。"},{"id":"EV4.9.3","page":111,"text":"放电回路的主回路禁止使用熔断器。"}],"EV6.1.1":[{"id":"EV6.1.1","page":118,"text":"安全回路必须直接承载驱动电池箱隔离继电器（AIRs，见EV 5.6 ）线圈的电流和预充回路（EV 5.7 ）的电流。"},{"id":"EV6.1.2","page":118,"text":"安全回路由以下部件串联连接组成：\n• 电池管理系统（见EV 5.8 ）；\n• 绝缘检测装置（IMD）（见EV 6.4 ）；\n• 制动系统可信度检测装置（BSPD）（见T 12.6 ）；\n• 惯性开关（见T 12.5 ）；\n• 所有所需的互锁回路；\n• 两个主开关（LVMS, TSMS）（见EV 6.2 ）；\n• 三个急停开关（见T 12.4 ）；\n• 制动超行程开关（BOTS）（见T 7.3 ）。\n除了任何可能的互锁电路之外，所需安全回路的解释性示意图如图5.2 所示。\n图5.2\n安全回路原理图示例图"},{"id":"EV7.1.1","page":120,"text":"只有在电气技术检查中通过检查的充电机才被允许使用。充电机的所有连接处都要绝缘并覆盖住，不允许有露出的连接点。"},{"id":"EV6.1.3","page":118,"text":"安全回路的所有部分（见EV 6.1.2 ）必须位于电池箱隔离继电器的线圈和预充回路高侧（靠近电源正极）。"},{"id":"EV6.1.4","page":119,"text":"驱动系统主开关（TSMS，见EV 6.2 ）必须是除了预充回路和高压互锁以外电池箱隔离继电器（AIRs）前的最后一个开关。"},{"id":"EV6.1.6","page":119,"text":"如果安全回路被电池管理系统（AMS）或绝缘检测装置（IMD）断开，安全回路必须保持被断开的状态直到被除车手以外的人手动重置。这个逻辑的实现不允许使用可编程电路。例如：在TS+ 和LVS 接地之间施加IMD 测试电阻必须断开安全回路。移开测试电阻不得重新激活系统。"},{"id":"EV6.1.7","page":119,"text":"安全回路中的所有电路都必须这样设计：当处于断开状态/断电状态时，这些电路都要断路，使得每个安全回路部件都能切断控制电池箱隔离继电器的电流。"},{"id":"EV6.1.9","page":119,"text":"每一个被要求开断安全回路的系统都必须由不可编程的驱动电路来实现。对应的驱动电路需要能够承受安全回路电流，比如说电池箱隔离继电器（AIRs）的线圈冲击电流，当出现故障时，不可能出现向安全回路输入电流的情况发生。"},{"id":"EV6.1.10","page":119,"text":"急停开关、制动超行程开关（BOTS）、驱动系统主开关（TSMS）和所有互锁回路必须直接承载电池箱隔离继电器的电流，不允许通过次级回路驱动。（即必须直接串联在安全回路中）。"}],"EV6.2.1":[{"id":"EV6.2.1","page":119,"text":"每辆赛车都必须有两个主开关，一个低压系统主开关（LVMS），一个驱动系统主开关\n（TSMS）。"},{"id":"EV6.3.1","page":120,"text":"车辆上必须安装三个急停开关，参考T 12.4 。"},{"id":"EV6.4.1","page":120,"text":"所有赛车的驱动系统中都必须安装一个绝缘检测装置。"},{"id":"EV6.4.2","page":120,"text":"绝缘检测装置要为Bender A-ISOMETER iso-F1 IR155-3203 或-3204 或同等用于汽车的IMD。等同性需要得到规则委员会的批准，该批准是基于以下的标准：对于振动的鲁棒性、运行温度范围、IP 等级、有效的直接输出、能够目检并且不是由其检测的系统来供电。"},{"id":"EV6.4.3","page":120,"text":"IMD 响应值应设置为≥500 Ω/V，也就是说，当IMD 检测到绝缘电阻小于该值时触发，其具体值取决于驱动系统最高电压。例如，TS 最大电压为400 V，IMD 响应值设置为600 Ω/V，当绝缘电阻小于400 V×600 Ω/V = 240 kΩ 时，IMD 触发。"},{"id":"EV6.4.5","page":120,"text":"IMD 模块整车接地测量线必须有一条接电池箱，另一条回路应连接主环。每一条回路应相互独立，使用不同的导体，均能承受驱动系统最高电压。这些接地测量线中的任何一处出现开路都必须导致安全回路断开。"},{"id":"EV7.1.1","page":120,"text":"只有在电气技术检查中通过检查的充电机才被允许使用。充电机的所有连接处都要绝缘并覆盖住，不允许有露出的连接点。"},{"id":"EV7.2.1","page":121,"text":"充电时，安全回路需包含：\n• 至少一个急停开关（见EV 7.1.6 ）；\n• 绝缘检测装置（IMD）（见EV 6.4 ）；\n• 电池管理系统（AMS）（见EV 5.8 ）。"},{"id":"EV7.1.6","page":121,"text":"充电机必须包括一个最小直径为24 mm 的推入式急停开关。此开关必须被清楚标记出来。"},{"id":"EV7.2.2","page":121,"text":"如果安全回路被电池管理系统或者绝缘检测装置断开，则充电系统必须保持不可用、安全回路保持开路，直至它被手动重置。"}],"AV1.1.1":[{"id":"AV1.1.1","page":124,"text":"电气系统规则同电车规则一致，即无人驾驶赛车是满足所有电车所有规则的一台赛车"},{"id":"AV2.2.1","page":127,"text":"每辆无人驾驶赛车必须安装ASMS，满足规则T 12.2 要求。"},{"id":"AV2.7.1","page":130,"text":"赛车必须包含三个ASSI，用于指示AS 图6.2 状态，具体对应关系如表表6.1 所示，且不允许显示其他状态。\n表6.1\nASSI 状态\nAS OFF\nAS READY\nAS\nDRIVING\nAS EMER-\nGENCY\nAS\nFINISHED\n关闭\n黄色常亮\n黄色闪烁\n蓝色闪烁\n蓝色常亮"},{"id":"AV3.1.1","page":132,"text":"所有T 7 定义的制动系统规则仍然适用。"},{"id":"AV3.2.1","page":133,"text":"鉴于EBS 的安全关键属性，系统必须在所有允许的工况下保持完整功能，并在任何单一失效模式下自动使赛车进入安全状态。"},{"id":"AV2.7.2","page":130,"text":"在“AS DRIVING”与“AS EMERGENCY”状态下，ASSI 必须以2Hz-5Hz 频率和50% 的占空比持续闪烁，ASSIs 不得执行任何其他功能。"},{"id":"AV2.7.4","page":130,"text":"在赛车两侧，车手驾驶舱后部分别要安装两个的ASSI，安装位置在主环顶点160mm 以下离地高600mm 以上的区域。第三个ASSI 必须安装在赛车后侧，赛车中心线上，近乎垂直的在主环顶点160mm 以下制动灯100mm 以上的区域内。"},{"id":"AV2.6.3","page":128,"text":"在AS 状态机转换时，带有编号的状态转换必须按照规定编号顺序执行，禁止跳转或旁路操作。如果满足某一无人驾驶系统状态的所有条件，则赛车必须执行且仅执行转换至该状态的动作。在转换完成前，ASSI 必须指示转换前的AS 状态。\nAS Off\n无人驾驶系统关闭状态\n———————————驱动系统：\n关闭\nR2D：\n关闭\n转向执行器：\n不可用\n制动执行器：\n不可用\n紧急制动系统：不可用/使能ASSI：\n关闭\nAS Ready\n无人驾驶系统准备状态\n———————————驱动系统：\n开启\nR2D：\n关闭\n转向执行器：\n可用\n制动执行器：\n占用\n紧急制动系统：使能\nASSI：\n黄灯常亮\nManual Driving手动驾驶状态\n———————————驱动系统：\n开启\nR2D：\n可用\n转向执行器：\n不可用\n制动执行器：\n不可用\n紧急制动系统：不可用\nASSI：\n关闭\nAS Driving\n无人驾驶系统行驶状态\n———————————驱动系统：\n开启\nR2D：\n开启\n转向执行器：\n可用\n制动执行器：\n可用\n紧急制动系统：使能\nASSI：\n黄灯闪烁\n注：R2D鸣笛结束后车辆开始跑动AS Finished无人驾驶系统完成状态\n———————————驱动系统：\n关闭\nR2D：\n关闭\n转向执行器：\n不可用\n制动执行器：\n(任意)\n紧急制动系统：激活\nASSI：\n蓝灯常亮\nAS Emergency紧急制动状态\n———————————驱动系统：\n关闭\nR2D：\n关闭\n转向执行器：\n(任意)\n制动执行器：\n(任意)\n紧急制动系统：激活\nASSI：\n蓝灯闪烁\n初始状态\n无人驾驶模式任务 选择且ASMS 打开且ASB自检 完成且TS 激活手动驾驶模式 选择且EBS不可用 检查且ASMS 关闭且TS激活TS 关闭\n1、5s延迟\n2、“Go”信号\n任务完成\n且车速为0\nASMS 关闭\n且制动 释放\nEBS触发\nEBS触发\nRES触发\nEBS鸣笛 结束\n且ASMS 关闭\n且制动 释放\n图6.2\nAS 状态机"}],"AV2.3.1":[{"id":"AV2.3.1","page":128,"text":"转向驱动系统允许在赛车处于R2D 状态与AS EMERGENCY 时激活。"},{"id":"AV2.4.1","page":128,"text":"无人驾驶赛车在赛道运行时，必须配备包含EBS 的ASB。"},{"id":"AV3.1.1","page":132,"text":"所有T 7 定义的制动系统规则仍然适用。"},{"id":"AV3.2.1","page":133,"text":"鉴于EBS 的安全关键属性，系统必须在所有允许的工况下保持完整功能，并在任何单一失效模式下自动使赛车进入安全状态。"},{"id":"AV3.3.1","page":133,"text":"系统响应时间（从进入触发状态到产生减速）不得超过200 ms。"},{"id":"AV3.3.2","page":133,"text":"在干燥赛道条件下，赛车的平均减速度必须大于10 m/s2。"},{"id":"AV3.2.2","page":133,"text":"安全状态定义为：\n• 赛车静止\n• 制动系统激活以防止车辆移动\n• 安全回路断开"},{"id":"AV3.2.4","page":133,"text":"在AS 切换至”AS READY” 状态之前，必须执行初始状态检查并持续监测EBS 状态与SCS，以确认EBS 及其冗余系统能够按预期建立制动压力。"},{"id":"AV2.6.6","page":129,"text":"制动系统仅允许存在以下状态：\n• 不可用（unavailable）：驱动器能源供应断开，可以手动制动操作；\n• 占用（engaged）：保证赛车在15% 的坡度上不发生滚动；\n• 可用（available）：听从AS 的命令迅速响应。\n注意：对于制动驱动器的状态转换，不允许手动操作。（例如，操作手动阀/连接或断开机械元件）。"}]};
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const evAnim=(()=>{
+ const switches=['E-Stop','BOTS','IMD','AMS','TSMS','Interlock'];
+ const modes=['AS Off','Ready','Driving','Emergency','Finished'];
+ const acts=[
+  {id:'EV5.3.1',step:'模组',title:'单模组有三条上限',subtitle:'先预充到 ≥95%，再合第二个 AIR',
+   view:'电池模组、预充支路和两只隔离继电器',detail:'母线电压与电池箱电压之比',
+   sliders:[['模组电压',60,140,108,' V'],['模组能量',2,8,5.4,' MJ',.1],['模组质量',6,15,11,' kg',.1],['预充比例',0,100,80,'%']]},
+  {id:'EV4.6.1',step:'TSAL',title:'断开 SDC，母线仍有余压',subtitle:'5 s 内降至 60 VDC 以下',
+   view:'直流母线的放电曲线与五秒限时',detail:'驱动系统状态灯，红闪或绿常亮',
+   buttons:['SDC 闭合','断开 SDC'],sliders:[['母线初始电压',0,600,480,' V']]},
+  {id:'EV6.1.1',extra:'EV6.2.1',step:'回路',title:'安全回路串在电源高侧',subtitle:'任一处断开，AIR 与预充线圈失电',
+   view:'六个可开断的串联触点与硬件锁存',detail:'线圈失电时常开触点释放',
+   buttons:[...switches,'非车手手动复位'],sliders:[]},
+  {id:'AV1.1.1',step:'ASSI',title:'三盏灯，同步显示无人状态',subtitle:'驾驶黄闪，紧急蓝闪，手动熄灭',
+   view:'赛车后视图，座舱后两侧各一灯，车尾中心一灯',detail:'侧灯相对主环顶点的高度差',
+   buttons:modes,sliders:[['侧灯离地',500,1000,870,' mm'],['主环顶高',750,1100,1000,' mm']]},
+  {id:'AV2.3.1',step:'EBS',title:'紧急制动，先看多久起效',subtitle:'≤200 ms 响应，干地平均减速度 >10 m/s²',
+   view:'触发后先滑行，再减速至零的车速曲线',detail:'停车后独立检查 15% 坡道保持',
+   buttons:['触发 EBS','15% 坡道保持','模拟溜车'],sliders:[['响应延迟',50,300,180,' ms'],['平均减速度',6,15,11,' m/s²',.1]]}
+ ];
+ function initial(index){
+  return {index,values:acts[index].sliders.map(a=>a[3]),time:0,open:false,
+   broken:switches.map(()=>false),latched:false,mode:2,hold:true,triggered:false};
+ }
+ function contact(s,i){
+  if(i===switches.length){
+   if(!s.broken[2]&&!s.broken[3])s.latched=false;
+   return;
+  }
+  s.broken[i]=!s.broken[i];
+  if((i===2||i===3)&&s.broken[i])s.latched=true;
+ }
+ // Illustrative RC decay and constant-deceleration run from 15 m/s.
+ const discharge=(v,t)=>v*Math.exp(-t/1.8);
+ function brake(s){
+  const [ms,a]=s.values,delay=ms/1000;
+  const stop=delay+15/a,elapsed=Math.max(0,Math.min(s.time,stop)-delay);
+  const speed=Math.max(0,15-a*elapsed);
+  const distance=15*Math.min(s.time,delay)+elapsed*(15+speed)/2;
+  return {delay,a,stop,speed,distance};
+ }
+ function duration(s){
+  return s.index===4?brake(s).stop:[4,5,3,6][s.index];
+ }
+ function advance(s,t){
+  s.time=Math.min(duration(s),t);
+  switch(s.index){
+   case 0:s.values[3]=Math.round(Math.min(100,s.time*30));break;
+   case 1:s.open=true;break;
+   case 2:
+    // Only demonstrate a fault. Playback never clears a hardware latch.
+    if(s.time>=1&&!s.latched)contact(s,2);
+    if(s.time>=2&&s.broken[2])contact(s,2);
+    break;
+   // The normal run ends in Finished. Emergency is a separate branch.
+   case 3:s.mode=[0,1,2,4,4][Math.floor(s.time/1.5)];break;
+   case 4:s.triggered=true;break;
+  }
+ }
+ function sample(s){
+  const [v,e,m,p]=s.values;
+  switch(s.index){
+   case 0:{
+    const over=[v>120,e>6,m>12],ready=p>=95,fault=over.some(Boolean);
+    const errors=['电压','能量','质量'].filter((_,i)=>over[i]).join('、');
+    return {over,ready,fault,metric:p+'%',result:fault?errors+'超限':ready?'三项达标 · AIR ② 闭合':'三项达标 · AIR ② 待闭合',
+     note:'单模组 ≤120 VDC、≤6 MJ、≤12 kg。预充比例取实测母线电压与电池箱电压之比。'};
+   }
+   case 1:{
+    const volts=s.open?discharge(v,s.time):v;
+    const red=volts>60,green=s.open&&volts<60;
+    const signal=red?'红闪':green?'绿灯常亮':'绿灯条件未满足';
+    return {volts,red,green,flash:red,fault:s.open&&s.time>=5&&!green,
+     metric:(s.open?volts.toFixed(1):v)+' V',result:signal+(s.open?(s.time>=5?' · 计时结束':' · 放电中'):' · SDC 闭合'),
+     note:'示例标称 600 V，低压系统开启。红闪 2 Hz / 50%（允许 2–5 Hz）。绿灯另需全部 AIR 和预充继电器实际断开，箱内电压达标。'};
+   }
+   case 2:{
+    const fault=s.latched||s.broken.some(Boolean),active=s.broken[2]||s.broken[3];
+    return {fault,active,metric:fault?'SDC 断开':'SDC 导通',
+     result:s.latched?(active?'故障锁存 · 先排除故障':'锁存保持 · 等待非车手复位'):fault?'高侧开路 · 线圈失电':'高侧接通 · 线圈得电',
+     note:'点击触点模拟开断。IMD / AMS 故障消失后仍须非车手手动复位。锁存须用不可编程硬件，图中仅列部分串联元件。'};
+   }
+   case 3:{
+    const gap=e-v,over=[v<=600,gap<0||gap>160],fault=over.some(Boolean);
+    const flash=s.mode===2||s.mode===3;
+    return {fault,gap,over,flash,metric:['手动 / 熄灭','黄色常亮','黄色闪烁','蓝色闪烁','蓝色常亮'][s.mode],
+     result:modes[s.mode]+' · '+(fault?'位置越界':'侧灯位置达标'),
+     note:'侧灯离地 >600 mm，距主环顶点向下 ≤160 mm。第三灯位于车尾中心线、制动灯上方至少 100 mm。闪烁示例 2 Hz / 50%。'};
+   }
+   case 4:{
+    const b=brake(s),over=[v>200,e<=10],stopped=s.triggered&&s.time>=b.stop;
+    const phase=!s.triggered?'待触发':stopped?'已停车':s.time<b.delay?'响应等待':'制动中';
+    const failures=['响应超时','减速度不足','坡道溜车'].filter((_,i)=>[...over,!s.hold][i]);
+    return {...b,over,stopped,fault:!!failures.length,metric:b.speed.toFixed(1)+' m/s',
+     result:phase+' · '+(failures.join('、')||'三项满足'),
+     note:'示例初速 15 m/s，延迟后匀减速。停车距离 '+(15*b.delay+112.5/b.a).toFixed(2)+' m。15% 坡道保持独立检查，安全状态还须断开 SDC。'};
+   }
+  }
+ }
+ return {acts,switches,initial,contact,discharge,duration,advance,sample};
+})();
+
+// A shared 800 × 400 drawing plane keeps the contacts and their hit areas aligned.
+function createEvStudio(view,inset){
+ const ice='#68e6ff',gold='#ffda52',red='#ff919d',green='#70efbf',white='#edf6ff';
+ const steel='#afc7df',edge='#587998',dark='#091423',tau=2*Math.PI;
+ let c,k,ox,oy,mainScale,left,top;
+ function surface(el,W,H){
+  const w=el.clientWidth,h=el.clientHeight,d=Math.min(3,window.devicePixelRatio||1);
+  if(el.width!==Math.round(w*d))el.width=Math.round(w*d);
+  if(el.height!==Math.round(h*d))el.height=Math.round(h*d);
+  c=el.getContext('2d');
+  k=Math.min(w/W,h/H)||1;ox=(w-W*k)/2;oy=(h-H*k)/2;
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+  c.translate(ox,oy);c.scale(k,k);
+  c.lineCap=c.lineJoin='round';
+ }
+ function grad(x,y,X,Y,...colors){
+  const g=c.createLinearGradient(x,y,X,Y);
+  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g;
+ }
+ const alloy=(x,w)=>grad(x,0,x+w,0,'#23354c','#8ba5be','#e1ecf7','#586e88','#192942');
+ function paint(fill,col,width=1.5){
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(col){c.lineWidth=Math.max(1/k,width);c.strokeStyle=col;c.stroke()}
+ }
+ function path(points,col,width,fill){
+  c.beginPath();
+  points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  if(fill)c.closePath();
+  paint(fill,col,width);
+ }
+ function line(x,y,X,Y,col=steel,width=2){path([[x,y],[X,Y]],col,width)}
+ function box(x,y,w,h,r,fill,col,width){
+  c.beginPath();c.roundRect(x,y,w,h,r);paint(fill,col,width);
+ }
+ function dot(x,y,r,fill,col,width){
+  c.beginPath();c.arc(x,y,r,0,tau);paint(fill,col,width);
+ }
+ function label(str,x,y,col=white,size=21,max=760){
+  c.font='bold '+Math.max(size,11.5/k)+'px "Microsoft YaHei",system-ui,sans-serif';
+  c.textAlign='center';c.textBaseline='middle';c.lineWidth=5;c.strokeStyle='#071121';
+  c.strokeText(str,x,y,max);c.fillStyle=col;c.fillText(str,x,y,max);
+ }
+ function dashed(x,y,X,Y,col){
+  c.setLineDash([7,8]);line(x,y,X,Y,col);c.setLineDash([]);
+ }
+ function bolt(x,y,r=7){
+  dot(x,y,r,alloy(x-r,r*2),'#0b1829');line(x-r*.45,y+r*.4,x+r*.45,y-r*.4,dark);
+ }
+ function lamp(x,y,r,color,on){
+  dot(x,y,r+6,'#050b13',steel,3);
+  c.save();
+  if(on){c.shadowColor=color;c.shadowBlur=22*k}
+  dot(x,y,r,on?color:'#1c2b3e',on?white:edge,2);
+  c.restore();
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+   if(i*i+j*j<=5)dot(x+i*r*.35,y+j*r*.35,r*.105,on?'#ffffffbc':'#425770');
+  }
+ }
+ function contact(x,y,closed,color){
+  line(x-39,y,x+39,y-(closed?0:38),color,7);
+  for(const a of [-39,39])dot(x+a,y,8,dark,color,4);
+ }
+ function modulePack(s,m){
+  const warn=m.fault?red:ice;
+  // Prismatic cells, bus bars and the cutaway tray.
+  path([[32,288],[140,211],[446,211],[338,288]],edge,2,'#192e44');
+  for(let i=0;i<8;i++){
+   const x=48+i*36,y=258;
+   path([[x,y],[x+32,y],[x+128,y-69],[x+128,86],[x+96,86],[x,155]],steel,1.5,'#293c54');
+   box(x,155,32,103,3,grad(x,155,x+32,155,'#445872','#a6bed2','#3b516b'),edge);
+   path([[x,155],[x+96,86],[x+128,86],[x+32,155]],'#d8e6f2',1.5,'#8da9c1');
+  }
+  for(const offset of [18,78]){
+   const b=145-offset*.72;
+   for(let i=0;i<8;i++)box(52+i*36+offset,b-4,22,12,3,'#23354a');
+   for(let i=offset===18?0:1;i<7;i+=2){
+    box(56+i*36+offset,b-5,50,11,4,'#e18c48','#ffd39d');
+   }
+   for(let i=0;i<8;i++)bolt(63+i*36+offset,b);
+  }
+  path([[338,260],[444,185],[444,243],[338,318]],edge,2,'#1a2a3f');
+  box(32,257,306,61,5,grad(0,257,0,318,'#4c657e','#172b42','#293f55'),warn,3);
+  for(const x of [48,322])for(const y of [269,306])bolt(x,y,5);
+  for(const x of [84,267]){
+   box(x,147,14,165,2,alloy(x,14));
+   path([[x,147],[x+95,79],[x+109,79],[x+14,147]],steel,2,'#4f6880');
+  }
+  label('HV   /   01',183,289,warn,23,145);
+  const tags=['120 VDC','6 MJ','12 kg'];
+  tags.forEach((v,i)=>{
+   const x=84+i*145,col=m.over[i]?red:green;
+   line(x-56,53,x+56,53,col,4);label('≤'+v,x,29,col,20,138);
+  });
+  label(m.fault?'单模组超限':'单模组三项达标',225,361,warn,24);
+  const col=m.ready?green:gold;
+  const wire=(points,color)=>path(points,color,5);
+  wire([[393,89],[507,89],[507,52],[562,52]],gold);
+  bolt(393,89,9);
+  wire([[640,52],[708,52],[708,94],[775,94],[775,213]],col);
+  contact(601,52,m.ready,col);
+  label('AIR ② '+(m.ready?'闭合':'断开'),601,104,col,21);
+  wire([[507,89],[507,167],[530,167]],gold);
+  contact(569,167,!m.ready,m.ready?steel:gold);
+  wire([[608,167],[625,167],[634,154],[647,180],[660,154],[673,180],[684,167],[708,167],[708,94]],m.ready?edge:gold);
+  label('预充支路',606,213,m.ready?steel:gold);
+  for(const y of [213,232])line(751,y,798,y,white,6);
+  wire([[775,232],[775,300],[640,300]],ice);
+  contact(601,300,true,ice);
+  wire([[562,300],[455,300],[455,332],[14,332],[14,89],[141,89]],ice);
+  bolt(141,89,9);
+  label('AIR ① 闭合',601,352,ice);
+ }
+ function grid(x,y,w,h){
+  box(x,y,w,h,9,'#081426ca',edge);
+  for(let i=1;i<5;i++)line(x+w*i/5,y,x+w*i/5,y+h,'#28415b');
+  for(let i=1;i<4;i++)line(x,y+h*i/4,x+w,y+h*i/4,'#28415b');
+ }
+ function discharge(s,m){
+  const start=s.values[0],x=t=>96+128*t,y=v=>319-v*.36;
+  grid(96,103,640,216);
+  label('母线 / VDC',176,53,steel,23);
+  label(s.open?'剩余 '+(5-s.time).toFixed(2)+' s':'SDC 闭合',608,51,m.green?green:gold,34,303);
+  [600,300,60].forEach(v=>label(String(v),47,y(v),v===60?gold:steel));
+  for(let i=0;i<=5;i++)label(i+' s',x(i),355,steel);
+  dashed(96,y(60),736,y(60),gold);
+  const point=t=>[x(t),y(evAnim.discharge(start,t))];
+  const points=Array.from({length:101},(_,i)=>point(i/20));
+  path(points,edge,3);
+  const passed=points.slice(0,Math.floor(s.time*20)+1);
+  passed.push(point(s.time));
+  path([...passed,[x(s.time),319],[96,319]],null,0,grad(0,103,0,319,'#42dcff55','#42dcff08'));
+  path(passed,ice,5);
+  dashed(x(s.time),103,x(s.time),319,ice);
+  dot(x(s.time),y(m.volts),9,m.green?green:gold,white,2);
+  label(s.open?'RC 放电示例':'预测曲线',575,149,white);
+ }
+ const layout=[[185,91],[407,91],[629,91],[629,238],[407,238],[185,238]];
+ function circuit(s,m){
+  const power=m.fault?edge:ice;
+  path([[54,91],[746,91],[746,238],[54,238],[54,353],[158,353]],power,5);
+  label('LV +',53,44,ice,20,98);dot(54,91,10,ice);
+  layout.forEach(([x,y],i)=>{
+   const open=s.broken[i],color=open?red:ice;
+   box(x-85,y-58,170,112,14,grad(x,y-58,x,y+54,'#2a435d','#0a192c','#101e30'),open?red:edge,3);
+   for(const dx of [-1,1])line(x+dx*84,y,x+dx*48,y,color,4);
+   contact(x,y,!open,color);
+   label(evAnim.switches[i],x,y+32,open?red:white,21,159);
+  });
+  box(158,324,169,57,8,dark,s.latched?red:edge);
+  label(s.latched?'已锁存':'未锁存',242,354,s.latched?red:steel,20,153);
+  line(327,353,423,353,power,5);
+  box(423,324,238,57,8,dark,power);
+  label('AIR + 预充线圈',542,354,m.fault?steel:ice,22,220);
+  line(661,353,746,353,steel,4);
+  for(let i=0;i<3;i++)line(746+i*9,330+i*7,746+i*9,376-i*7,steel,3);
+ }
+ function hit(x,y){
+  x=(x-left)/mainScale;y=(y-top)/mainScale;
+  return layout.findIndex(([a,b])=>Math.abs(x-a)<=88&&Math.abs(y-b)<=60);
+ }
+ function assi(s,m,lit){
+  const [height,hoop]=s.values,y=h=>354-h*.28;
+  const color=s.mode>=3?'#369aff':'#ffce20',on=s.mode!==0&&lit;
+  const H=y(hoop),L=y(height);
+  line(26,354,776,354,steel);
+  dashed(35,y(600),752,y(600),gold);
+  dashed(35,H,752,H,steel);
+  label('主环顶',87,H-27,steel,20,119);
+  label('600',80,y(600)+22,gold,19);
+  // Rear elevation: exposed suspension, diffuser, main hoop and paired slicks.
+  for(const dir of [-1,1]){
+   c.save();c.translate(400,0);c.scale(dir,1);
+   for(const a of [215,300]){
+    line(81,a,199,284,'#06101e',14);line(81,a,199,284,steel,6);
+    line(78,a,200,310,edge,4);
+   }
+   box(183,215,110,138,23,grad(183,0,293,0,'#101821','#334354','#152131','#030810'),edge);
+   for(const x of [200,211,264,275])line(x,227,x,344,'#07101a',3);
+   line(61,279,137,L,edge,9);line(53,H+9,137,L,steel,5);
+   c.restore();
+  }
+  const hoopPath=[[302,272],[329,H+33],[347,H],[453,H],[471,H+33],[498,272]];
+  path(hoopPath,'#030814',22);path(hoopPath,steel,11);path(hoopPath,white,3);
+  path([[267,317],[292,202],[355,178],[445,178],[508,202],[533,317]],edge,3,alloy(267,266));
+  box(319,218,162,92,15,dark,steel,3);
+  for(let x=330;x<480;x+=16)line(x,232,x,296,'#405875',6);
+  box(371,240,58,24,4,'#951e36',red);
+  path([[223,341],[253,309],[547,309],[577,341]],edge,2,'#0a1524');
+  for(let i=0;i<7;i++)line(268+i*44,313,258+i*47,340,edge,4);
+  const back=y(hoop-130);
+  for(const [x,a] of [[263,L],[537,L],[400,back]])lamp(x,a,23,color,on);
+  label('左侧',193,L,white,20,78);label('右侧',607,L,white,20,78);
+  label('后中',400,back-55,white,20,92);
+  line(711,L,711,354,m.fault?red:ice,3);
+  for(const a of [L,354])line(695,a,727,a,m.fault?red:ice,3);
+  label(height+' mm',704,379,m.fault?red:ice,21,178);
+  label('车尾视图',400,379,steel);
+ }
+ function car(x,y,scale,angle,travel,braking){
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale);
+  path([[-74,-13],[-56,-34],[-18,-35],[-10,-63],[1,-63],[15,-31],[49,-24],[89,-13],[90,-8],[-74,-8]],steel,2,grad(0,-46,0,-8,'#f1f8ff','#4084ac','#122b46'));
+  path([[-61,-25],[-15,-21],[29,-25],[6,-13],[-52,-13]],ice,1,'#0e4868');
+  line(-66,-28,-79,-52,steel,5);box(-92,-56,32,8,2,alloy(-92,32));
+  box(68,-10,32,7,1,steel);box(-80,-39,10,10,2,braking?red:edge);
+  for(const a of [-53,57]){
+   dot(a,-18,18,'#030914',edge,2);
+   dot(a,-18,11,alloy(a-11,22));
+   for(let i=0;i<5;i++){
+    const p=tau*i/5+travel;
+    line(a,-18,a+9*Math.cos(p),-18+9*Math.sin(p),dark,3);
+   }
+   dot(a,-18,3,gold);
+  }
+  c.restore();
+ }
+ function braking(s,m){
+  const x=t=>90+230*t,y=v=>324-v*8.4;
+  grid(90,198,644,126);
+  const profile=[[90,198],[x(m.delay),198],[x(m.stop),324]];
+  path([...profile,[90,324]],null,0,grad(0,198,0,324,'#67e8f938','#67e8f904'));
+  path(profile,steel,3);
+  path([[90,198],[x(Math.min(s.time,m.delay)),198],[x(s.time),y(m.speed)]],ice,5);
+  dashed(x(.2),177,x(.2),325,gold);
+  dot(x(s.time),y(m.speed),9,ice,white);
+  label('15',50,198);label('0',50,324);
+  label('200 ms',136,359,gold,21);
+  label('1 s',x(1),359);label('2 s',x(2),359);
+  label('速度 / (m/s)',611,168,steel);
+  label('t = '+s.time.toFixed(2)+' s',632,36,ice,23);
+  line(24,132,777,132,steel,3);
+  for(let i=0;i<=10;i++)line(132+i*53,134,132+i*53,145,edge);
+  car(132+21*m.distance,132,1.12,0,m.distance/.22,s.triggered&&s.time>=m.delay);
+ }
+ function detail(s,m,lit){
+  surface(inset,300,300);
+  dot(150,150,145,'#0a192b',edge,3);
+  dot(150,150,135,grad(0,15,0,285,'#203956','#081423','#14273b'),'#446686');
+  for(let i=0;i<60;i++){
+   const a=i*tau/60,u=Math.cos(a),v=Math.sin(a),r=i%5?137:130;
+   line(150+r*u,150+r*v,150+142*u,150+142*v,i%5?edge:steel,1.5);
+  }
+  if(s.index===0){
+   const arc=p=>Math.PI*(.75+1.5*p/100);
+   for(const [p,col] of [[100,'#3c526a'],[s.values[3],m.ready?green:gold]]){
+    c.beginPath();c.arc(150,150,101,arc(0),arc(p));paint(null,col,13);
+   }
+   const a=arc(95);
+   line(150+85*Math.cos(a),150+85*Math.sin(a),150+117*Math.cos(a),150+117*Math.sin(a),white,4);
+   label('AIR ②',150,113,steel,23);
+   label(m.ready?'闭合':'等待',150,160,m.ready?green:gold,40);
+   label('≥95%',150,234,white,24,100);
+  }else if(s.index===1){
+   box(47,101,206,99,15,alloy(47,206),steel);
+   box(52,106,196,89,12,dark);
+   lamp(104,150,32,'#ff3949',m.red&&lit);
+   lamp(196,150,32,'#2bf09b',m.green);
+   label('TSAL',150,66,white,26);
+   label(m.red?'2 Hz / 50%':m.green?'绿常亮':'熄灭',150,230,m.green?green:white,22,176);
+  }else if(s.index===2){
+   label('AIR',150,67,white,24);
+   contact(150,132,!m.fault,m.fault?red:ice);
+   for(let i=0;i<10;i++)box(91+12*i,166,10,47,4,grad(0,166,0,213,'#713d26','#ffcf98','#924923'));
+   label(m.fault?'释放':'吸合',150,242,m.fault?red:ice,23);
+  }else if(s.index===3){
+   label('主环顶点',150,63,steel,21);
+   line(70,93,230,93,steel,6);
+   const y=Math.max(76,Math.min(205,93+m.gap*.55)),color=m.fault?red:ice;
+   box(80,96,139,85,2,'#34d39925');
+   dashed(68,181,232,181,gold);
+   line(115,93,115,y,color,4);dot(115,y,9,color);
+   label('160',189,159,gold,20,66);
+   label(m.gap+' mm',150,232,color,24,170);
+  }else{
+   const angle=-Math.atan(.15);
+   label('15% 坡度',150,68,gold,23);
+   line(39,194,261,161,steel,4);line(39,194,261,194,edge);line(261,161,261,194,edge);
+   const dx=!s.hold&&m.stopped?-27:0;
+   car(150+dx,177-dx*.15,.93,angle,dx/17,true);
+   label(s.hold?'保持静止':'发生溜车',150,233,s.hold?green:red,23);
+  }
+ }
+ function render(s,m,lit){
+  surface(view,800,400);
+  mainScale=k;left=ox;top=oy;
+  [modulePack,discharge,circuit,assi,braking][s.index](s,m,lit);
+  detail(s,m,lit);
+ }
+ return {render,hit};
+}
+
+;(()=>{
+ const $=id=>document.getElementById(id);
+ const {acts,initial,sample,contact,advance,duration}=evAnim;
+ const view=$('view'),inset=$('inset'),stage=$('stage'),rules=$('rules');
+ const {render,hit}=createEvStudio(view,inset);
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=()=>media.matches||document.documentElement.dataset.motion==='reduced';
+ const states=acts.map((_,i)=>initial(i));
+ let s,controls,quick,frame=0,blink=0,start=0;
+ const number=i=>String(i+1).padStart(2,'0');
+ function button(parent,name,action){
+  const b=document.createElement('button');
+  b.textContent=name;b.onclick=action;parent.append(b);
+  return b;
+ }
+ const steps=acts.map((act,i)=>{
+  const b=button($('steps'),act.step,()=>go(i)),tag=document.createElement('span');
+  tag.textContent='E'+number(i);b.prepend(tag);return b;
+ });
+ const segments=acts.map((act,i)=>{
+  const b=button($('segments'),'',()=>go(i));
+  b.title='E'+number(i)+' · '+act.title;
+  b.setAttribute('aria-label',b.title);return b;
+ });
+ function draw(m=sample(s)){
+  clearTimeout(blink);
+  // 250 ms on + 250 ms off. In reduced motion the caption carries the flash state.
+  const flash=m.flash&&!reduced()&&!document.hidden&&!rules.open;
+  const phase=performance.now()%500;
+  render(s,m,!flash||phase<250);
+  if(flash&&!frame)blink=setTimeout(()=>draw(),Math.ceil(250-phase%250));
+ }
+ function update(){
+  const m=sample(s);
+  controls.forEach(({input,out,unit},i)=>{
+   input.value=s.values[i];
+   out.textContent=input.value+unit;
+   out.classList.toggle('over',!!m.over?.[i]);
+   input.setAttribute('aria-valuetext',out.textContent);
+  });
+  quick.forEach((b,i)=>{
+   if(s.index===2){
+    if(i===6){b.disabled=!s.latched||m.active;return}
+    b.setAttribute('aria-label',evAnim.switches[i]);
+    b.classList.toggle('open',s.broken[i]);
+    b.textContent=evAnim.switches[i]+(s.broken[i]?' · 断':' · 合');
+    b.setAttribute('aria-pressed',String(!s.broken[i]));
+   }else if(s.index!==4||i!==0){
+    const selected=s.index===1?Number(s.open):s.index===3?s.mode:s.hold?1:2;
+    b.setAttribute('aria-pressed',String(i===selected));
+   }
+  });
+  stage.classList.toggle('fault',m.fault);
+  $('play').disabled=s.index===2&&s.latched&&!frame;
+  $('reset').disabled=s.index===2&&s.latched;
+  for(const id of ['metric','result','note']){
+   if($(id).textContent!==m[id])$(id).textContent=m[id];
+  }
+  draw(m);
+ }
+ function pause(){
+  cancelAnimationFrame(frame);frame=0;
+  $('play').textContent=reduced()?'单步播放':'播放';
+  $('result').setAttribute('aria-live','polite');
+ }
+ function tick(now){
+  advance(s,Math.max(0,(now-start)/1000));
+  if(s.time>=duration(s))pause();
+  else frame=requestAnimationFrame(tick);
+  update();
+ }
+ function play(restart=false){
+  if(s.index===2&&s.latched&&!frame)return;
+  if(!restart&&frame){pause();update();return}
+  pause();
+  if(restart||s.time>=duration(s))s.time=0;
+  if(reduced()){
+   const points=[[2,3.2,4],[1,2,3,4,5],[1,2,3],[1.5,3,4.5,6],[s.values[0]/1000,duration(s)]];
+   advance(s,points[s.index].find(t=>t>s.time)||duration(s));
+  }else{
+   start=performance.now()-s.time*1000;
+   advance(s,s.time);
+   $('play').textContent='暂停';
+   $('result').setAttribute('aria-live','off');
+   frame=requestAnimationFrame(tick);
+  }
+  update();
+ }
+ function action(i){
+  if(s.index===4&&i===0){
+   if(reduced()){advance(s,duration(s));update()}
+   else play(true);
+   return;
+  }
+  if(s.index===4){s.hold=i===1;update();return}
+  pause();s.time=0;
+  if(s.index===1){
+   s.open=i===1;
+   if(s.open&&!reduced()){play(true);return}
+  }else if(s.index===2)contact(s,i);
+  else s.mode=i;
+  update();
+ }
+ function slider([name,min,max,value,unit,step=1],i){
+  const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+  input.type='range';input.id='range'+i;
+  input.min=min;input.max=max;input.step=step;input.value=value;
+  input.setAttribute('aria-label',name);
+  label.htmlFor=input.id;out.setAttribute('for',input.id);out.setAttribute('aria-live','off');
+  label.append(document.createTextNode(name),input,out);$('adjust').append(label);
+  input.oninput=()=>{
+   pause();s.time=0;s.values[i]=Number(input.value);
+   if(s.index===4)s.triggered=false;
+   if(s.index===1&&s.open&&!reduced())play(true);
+   else update();
+  };
+  return {input,out,unit};
+ }
+ function go(index){
+  const act=acts[index];if(!act)return;
+  pause();s=states[index];
+  for(const nodes of [steps,segments])nodes.forEach((b,i)=>{
+   b.classList.toggle('done',i<index);
+   if(i===index)b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  });
+  $('number').textContent=number(index);
+  $('title').textContent=act.title;$('subtitle').textContent=act.subtitle;
+  $('code').textContent=act.id;
+  stage.style.setProperty('--accent',index===0||index===4?'var(--gold)':'var(--cyan)');
+  view.setAttribute('aria-label',act.view);inset.setAttribute('aria-label',act.detail);
+  view.classList.toggle('switches',index===2);
+  $('prev').disabled=index===0;$('next').disabled=index===acts.length-1;
+  $('adjust').replaceChildren();controls=act.sliders.map(slider);
+  $('quick').replaceChildren();$('quick').hidden=!act.buttons;
+  quick=(act.buttons||[]).map((name,i)=>button($('quick'),name,()=>action(i)));
+  update();
+ }
+ view.onclick=e=>{
+  if(s.index!==2)return;
+  const i=hit(e.offsetX,e.offsetY);if(i>=0)action(i);
+ };
+ function clause({id,page,text}){
+  const heading=document.createElement('h3'),p=document.createElement('p');
+  heading.textContent=id+' · P.'+page;
+  const tokens=/必须|不得|不允许|不可|不能|不超过|不低于|不小于|至少|须|严禁|禁止|应当|[≤≥<>]?\d+(?:\.\d+)?(?:[–—-]\d+)?(?:[ \t]*(?:VDC|VAC|m\/s[2²]|Hz|mm|ms|MJ|kg|kWh|V|s|%))?/gu;
+  let start=0;
+  for(const match of text.matchAll(tokens)){
+   p.append(document.createTextNode(text.slice(start,match.index)));
+   const mark=document.createElement('mark');
+   mark.className=/\d/.test(match[0])?'hl-num':'hl-must';
+   mark.append(document.createTextNode(match[0]));p.append(mark);
+   start=match.index+match[0].length;
+  }
+  p.append(document.createTextNode(text.slice(start)));
+  $('clauses').append(heading,p);
+ }
+ $('openRules').onclick=()=>{
+  pause();update();
+  const act=acts[s.index],seen=new Set();
+  $('clauses').replaceChildren();
+  for(const key of [act.id,act.extra].filter(Boolean)){
+   const raw=evAnimRawClauses[key];
+   for(const row of Array.isArray(raw)?raw:[raw]){
+    if(!row||seen.has(row.id))continue;
+    seen.add(row.id);clause(row);
+   }
+  }
+  if(!seen.size)$('clauses').append(document.createTextNode('本幕原文未载入，请查阅当季官方规则。'));
+  rules.showModal();rules.scrollTop=0;draw();
+ };
+ $('closeRules').onclick=()=>rules.close();
+ rules.onclose=()=>draw();
+ $('prev').onclick=()=>go(s.index-1);
+ $('next').onclick=()=>go(s.index+1);
+ $('reset').onclick=()=>{
+  if(s.latched)return;
+  states[s.index]=initial(s.index);go(s.index);
+ };
+ $('play').onclick=()=>play();
+ document.addEventListener('keydown',e=>{
+  if(rules.open){
+   if(e.key==='Escape'){e.preventDefault();rules.close()}
+   return;
+  }
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'||e.key===' '){
+   if(e.target.closest('button,a')&&e.target!==$('play'))return;
+   e.preventDefault();if(!e.repeat)play();
+  }else if(!e.target.closest('input')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();go(s.index+(e.key==='ArrowLeft'?-1:1));
+  }else if(e.key==='Escape'){pause();update()}
+ });
+ function motionChanged(){pause();update()}
+ media.addEventListener('change',motionChanged);
+ new MutationObserver(motionChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+ document.addEventListener('visibilitychange',motionChanged);
+ go(0);
+ const observer=new ResizeObserver(()=>draw());
+ observer.observe(view);observer.observe(inset);
+})();
+
+</script>
+</body></html>
