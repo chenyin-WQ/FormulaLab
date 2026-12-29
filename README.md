@@ -1,8 +1,14 @@
-# 方程式工坊 · Formula Lab v103
+# 方程式工坊 · Formula Lab v104
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v104 · 《高危车检动态演示影院》（`scrut-anim.html`，62 套件里程碑）
+
+- **5 幕高危动态车检交互影院**：延续 `frame-order.html` 暗场 CAD 影棚视觉语言，新增独立离线 [scrut-anim.html](./site/scrut-anim.html)（**`0 B` 主包增量**），涵盖 `T3.6.1` 60° 斜台侧翻实时重心垂线（含 `45°` 漏液对比与红 `X` 越界告警）、`T3.4.1` 后部橙管三态举升（`75 / 200 / 100 mm` + `180°` 端面）、`T5.3.1` 防火墙 `100 mm`（1/3 头盔高）视线阻断扫掠、`T4.12.4` 方向盘 `≤250 mm` 转角包络、`T4.27.2` 侧防撞 `77 kg` 满载下沉。
+- **全站联动**：挂接 [labs.html](./site/labs.html)（**47 入口 / 39 可追踪**）、[vehicle-atlas.html](./site/vehicle-atlas.html) 及 [atlas.html](./site/atlas.html)，内置高亮 2026 原文抽屉。
+- **回归验收**：新增 [scrut_anim104.py](./qa/scrut_anim104.py) 并入 `qa/run_all.py`，全量 **62/62 套件并发全绿**；主离线单文件保持 **`4,491,355` B**（稳守 `4,500,000` B 黄线）。
 
 ## v103 · 《车架设计顺序 · 10 幕三维交互影院》（`frame-order.html`，61 套件里程碑）
 

@@ -512,6 +512,16 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "frame-order.html").write_text(fo_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    scrut_anim = ROOT / "frontend/scrut-anim"
+    sa_tpl = (scrut_anim / "scrut-anim.html").read_text("utf-8-sig")
+    sa_keys = ["T3.4.1","T3.6.1","T4.12.4","T4.27.2","T5.3.1"]
+    sa_raw = {k: exam_raw[k] for k in sa_keys if k in exam_raw}
+    sa_raw_js = "const scrutAnimRawClauses=" + json.dumps(sa_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    sa_logic = sa_raw_js + read_js(scrut_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    sa_ready = sa_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", sa_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "scrut-anim.html").write_text(sa_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

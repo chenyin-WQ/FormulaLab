@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v104 · 《高危车检动态演示影院》（`scrut-anim.html`）（2026-12-29）
+
+- 新增独立离线 `scrut-anim.html`（`frontend/scrut-anim/{scrut-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），延续 `BV1MuUPzYEHx` 暗场 CAD 影棚视觉语言，覆盖 5 幕高危动态车检交互模拟（`T3.6.1` 60° 侧翻、`T3.4.1` 后部橙管举升、`T5.3.1` 防火墙 100 mm 视线阻断、`T4.12.4` 方向盘包络、`T4.27.2` 侧防撞 77 kg 下沉）。
+- 7 张核心截图目检清晰、零重叠零溢出；主离线包保持 **`4,491,355` B**，`labs.html` 增至 47 入口。
+
 ## v103 · 《车架设计顺序 · 10 幕三维交互影院》（`frame-order.html`）（2026-12-29）
 
 - 新增独立离线 `frame-order.html`（`frontend/frame-order/{frame-order.html,scenes.js,studio.js,ui.js}`），基于真实 59 根空间桁架中心线 1:1 复刻 `BV1MuUPzYEHx` 暗场 CAD 影棚视觉语言，支持自由旋转缩放、实时滑块（`M03` 踏板净距 / `M04` 前环 POV 视线遮挡 / `M05` 主环 `≥50 mm` 净空 / `M08` 半腰 vs 角点三角 / `M09` 逐批长管 + 四类管材截面）、`M07` 左右分屏节点对比与 2026 规则原文高亮抽屉。

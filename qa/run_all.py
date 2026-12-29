@@ -65,6 +65,7 @@ SUITES = [
     ("ux_pack101", [sys.executable, str(ROOT / "qa/ux_pack101.py")]),
     ("materials_tl102", [sys.executable, str(ROOT / "qa/materials_tl102.py")]),
     ("frame_order103", [sys.executable, str(ROOT / "qa/frame_order103.py")]),
+    ("scrut_anim104", [sys.executable, str(ROOT / "qa/scrut_anim104.py")]),
     ("chassis_diagrams76", [sys.executable, str(ROOT / "qa/chassis_diagrams76.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("exam_rush77", [sys.executable, str(ROOT / "qa/exam_rush77.py")]),
