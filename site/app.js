@@ -12410,6 +12410,32 @@ document.body.append(d);
 d.onclose=()=>{d.remove();btn.focus()};
 d.showModal();
 }
+const examVehicleDiagrams={
+'T2.1.1':[['开轮式与前后 75 mm 轮胎排除区',[23],'直行干胎侧视。阴影带沿胎宽延伸，赛车部件不得侵入。',310,
+'上半 180° 无遮挡|车头朝右 →|75 mm|75 mm|干胎',[656,28,235,291,525,291,380,153],
+'M280 146A100 100 0 0 1 480 146','M160 146H334M426 146H600|M150 246H610','M190 263H280M480 263H570',[380,146,100,380,146,46],'M190 46H280V246H190ZM480 46H570V246H480Z',[280,146,480,146]]],
+'T2.3.1':[['轴距 ≥1525 mm 与较小轮距 ≥75%',[23],'俯视取轮心投影。前后轮距中较小者除以较大者。',286,
+'小轮距 / 大轮距 ≥75%|车头朝右 →|后轮距|前轮距|轴距 ≥1525 mm',[660,28,62,160,698,160,380,136],
+'M150 65h80v34h-80ZM150 211h80v34h-80ZM530 48h80v34h-80ZM530 228h80v34h-80Z','M110 82H250M110 228H250M510 65H650M510 245H650|M190 82V228M570 65V245','M110 82V228M650 65V245M190 155H570',[],'',[190,82,190,228,570,65,570,245]]],
+'T2.6.1':[['轮辋直径 ≥203.2 mm 与单螺母防松',[24],'量轮辋直径，轮胎外径不计入。',292,
+'轮辋与轮胎同心|车头朝右 →|轮胎外径|≥203.2 mm (8")|单螺母须独立防松（双螺母禁）',[660,28,70,164,545,164,551,266],
+'M280 143l14 8v16l-14 8-14-8v-16Z','M280 48H136M280 270H136M280 91H438M280 227H438|M294 159L382 249H412','M136 48V270M438 91V227',[280,159,111,280,159,68,280,159,60],'',[280,91,280,227]]],
+'T2.7.1':[['雨胎沟槽深度 ≥2.4 mm · 胎面剖视',[24],'从相邻胎面顶端垂直量至沟底，核对制造商或指定机构证明。',258,
+'禁手工刻制 / 禁暖胎器|车头朝右 →|胎面顶端|沟底|≥2.4 mm',[660,28,146,72,334,181,453,123],
+'M65 90H240L256 153H504L520 90H695V221H65Z','M240 90H520','M380 90V153',[],1,[380,90,380,153]]],
+'T3.1.1':[['悬架跳动 ≥50 mm · 静态离地 ≥30 mm',[25],'车手在车内，主动悬架置最低位核静态离地。轮跳量取上下极限之差。',282,
+'方向盘自由行程 ≤7°|车头朝右 →|跳动 ≥50 mm|静态 ≥30 mm|地面',[660,28,87,161,560,230,678,268],
+'M362 120H425L620 182V197H362Z','M160 113H292M160 197H292|M32 246H728M260 113V197','M160 113V197M480 197V246',[260,155,91,260,155,35],'',[260,113,260,197,480,197,480,246]]],
+'T3.3.1':[['后轮转向 ≤6° · 自由行程 ≤7°',[25,26],'俯视对比直行基线与后轮偏转方向，检查机械限位。',300,
+'后轮机械限位|车头朝右 →|≤6°|闭合无内凹 / 可戴手套快拆|自由行程 ≤7°',[660,28,390,147,555,252,555,280],
+'M66 130L305 105L312 175L73 200ZM493 135L560 155L627 135M560 155V225','M40 155H360|M42 170L355 138M337 139V155','',[560,155,70,560,155,13],'',[188,155,337,139]]],
+'T3.4.1':[['尾部橙色举升点 · 75 / 200 / 100 mm 基准',[26],'静态与快举均量管底。车队举升器单独核查驱动轮离地。',322,
+'尾部橙色管 Φ25–30 mm|车头朝右 →|静态 ≥75 mm|快举至 200 mm · 全轮离地|车队举升 · 驱动轮离地 ≥100 mm',[660,28,81,207,185,293,544,293],
+'M189 143H233L302 78H382L460 150L529 162M651 181L677 190V197H651M349 197H537','M149 157H175|M40 248H718M175 128V49H258','M149 157V248',[294,193,55,592,193,55],'M161 143a14 14 0 1 0 28 0a14 14 0 1 0-28 0',[175,157,149,248]]],
+'T3.6.1':[['60° 侧翻斜台稳定性（等效 1.7 G）',[27],'正视横向倾斜，斜台角度以水平地面为基准。',372,
+'最高车手标准坐姿 · 不侧翻|车头朝右 →|60°|水平地面|等效 1.7 G',[660,28,337,309,640,363,595,160],
+'M282 284L259 271L279 236L302 249ZM382 111L359 98L379 63L402 76ZM267 257L234 238L317 94L350 113ZM234 238L184 151Q171 124 199 98Q218 80 247 85L317 94M249 149L236 175L259 191M249 149L264 122L285 140','M256 330H718|M60 330H256L426 36M311 330A55 55 0 0 0 283.5 282.37','',[219,130,18],'M227 147L237 132L259 136L293 154L269 196L237 167Z',[282,284,402,76]]]
+};
 if(!searchIndex.some(x=>x[0]==='exam/rush'))
 searchIndex.push(['exam/rush','模拟抢车号 · 规则竞速考场','规则备考','还原 FSC 满分提交抢号、防刷冷却与车号牌生成','抢车号 模拟抢车号 规则测试 限时 车号 选号 FSCC FSEC FSAC']);
 const rushClasses={
@@ -12696,11 +12722,29 @@ const head='<div class="eb-raw-head"><span>2026 赛事规则（答题版）原�
 if(!items.length)return head+'暂无原文摘录，请点击上方 PDF 链接查看。';
 return head+items.map(it=>'<div class="eb-raw-clause"><div class="eb-raw-meta"><span class="eb-raw-id">'+examEnc(it.id)+'</span><a href="'+examPdfPage({page:it.page})+'" target="_blank" rel="noopener">PDF 第 '+it.page+' 页 ↗</a></div><div class="eb-raw-text">'+examEnc(it.text)+'</div></div>').join('');
 }
+for(const id of ['T2.1.1','T2.3.1','T2.6.1','T2.7.1','T3.1.1','T3.4.1','T3.6.1']){
+if(!examDesignPaths[id])examDesignPaths[id]=[id==='T3.4.1'?['定位尾管','量管底高度','核实车轮离地']:['最高车手就座','斜台升至60°','核实不侧翻'],[]];
+examDesignPaths[id][1].push(['vehicle-atlas.html','整车尺寸图谱']);
+}
+function examVehicleDiagramHtml(id){
+const figs=typeof examVehicleDiagrams!=='undefined'&&examVehicleDiagrams[id];
+if(!Array.isArray(figs))return '';
+return figs.map(([title,refs,caption,...drawing],i)=>{
+let svg=examDimensionSvg('ev'+id.replaceAll('.','-')+'-'+i,title,...drawing);
+if(id==='T3.4.1')svg=svg.replace('var(--ok-soft)','#ff8000');
+return '<figure class="eb-dim-figure eb-diagram"><div class="eb-dim-head"><b>'+title+'</b><button type="button" data-dim-zoom aria-label="放大查看'+title+'" aria-haspopup="dialog">放大</button></div><div class="eb-dim-scroll" tabindex="0" role="region" aria-label="'+title+'">'+svg+'</div><figcaption>'+examEnc(caption)+'<br>'+refs.map(p=>'<a href="'+examPdfPage({page:p})+'" target="_blank" rel="noopener">PDF '+p+' 页 ↗</a>').join('　')+' <button type="button" class="eb-fig-raw" data-eb-raw-jump="'+id+'">查看原文</button></figcaption></figure>';
+}).join('');
+}
+function examVehicleAtlas(g){
+if(g?.id!=='TL'||typeof examVehicleDiagrams==='undefined')return '';
+return '<details class="eb-atlas"><summary>整车尺寸图解索引 · 8 条 / 8 幅图（展开按条款直达）</summary><div class="eb-atlas-links">'+Object.entries(examVehicleDiagrams).map(([id,f])=>'<a href="#exam/TL/'+id+'">'+id+'　'+f[0][0].split(' · ')[0]+'</a>').join('')+'<a href="vehicle-atlas.html">交互图谱　17 图版正误双基准 →</a></div></details>';
+}
 function examVisualTag(c){
 const figs=examChassisDiagrams[c.id];
 if(c.id==='T5.1.1')return '动画 + 3 幅图解 · 交互图谱';
 if(Array.isArray(figs))return figs.length+' 幅图解 · 交互图谱';
 if(examChapterOf(c.id)?.id==='TS')return '交互图谱';
+if(examChapterOf(c.id)?.id==='TL')return (typeof examVehicleDiagrams!=='undefined'&&examVehicleDiagrams[c.id])?'1 幅图解 · 整车图谱':'整车图谱';
 if(['T9.3.1','EV5.3.1','EV4.6.1','D6.4.1'].includes(c.id))return '配图解';
 return '';
 }
@@ -12709,7 +12753,7 @@ const vtag=examVisualTag(c),collapsible=Boolean(vtag),open=!collapsible||examMas
 return '<section class="eb-lesson" id="eb-'+c.id+'"><div class="eb-lesson-top"><h2><span class="eb-clause-id">'+examEnc(c.id)+'</span>'+examEnc(c.title)+(vtag?'<span class="eb-illustrated-badge">已用图解释 · '+examEnc(vtag)+'</span>':'')+'</h2>'+
 '<div class="eb-lesson-actions">'+(collapsible?'<button type="button" class="eb-card-toggle" data-eb-card-toggle="'+c.id+'" aria-expanded="'+open+'" aria-controls="eb-body-'+c.id+'">'+(open?'收起详解':'展开详解')+'</button>':'')+
 '<button type="button" data-eb-mark="'+c.id+'" aria-pressed="'+examDone.has(c.id)+'">'+(examDone.has(c.id)?'✓ 已掌握':'标记掌握')+'</button></div></div>'+
-'<div class="eb-lesson-body" id="eb-body-'+c.id+'"'+(open?'':' hidden')+'><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+examDiagram(c.id)+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<div class="eb-raw-wrap"><div class="eb-raw-bar"><button type="button" class="eb-raw-toggle" data-eb-raw="'+c.id+'" aria-expanded="false" aria-controls="eb-raw-'+c.id+'">查看规则原文</button><span class="eb-raw-refs">'+examEnc(examRef(c))+'</span></div><div class="eb-raw-panel" id="eb-raw-'+c.id+'" hidden></div></div>'+examDecision(c)+examQuizBack(c)+'</div></section>';
+'<div class="eb-lesson-body" id="eb-body-'+c.id+'"'+(open?'':' hidden')+'><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+(examDiagram(c.id)||examVehicleDiagramHtml(c.id))+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<div class="eb-raw-wrap"><div class="eb-raw-bar"><button type="button" class="eb-raw-toggle" data-eb-raw="'+c.id+'" aria-expanded="false" aria-controls="eb-raw-'+c.id+'">查看规则原文</button><span class="eb-raw-refs">'+examEnc(examRef(c))+'</span></div><div class="eb-raw-panel" id="eb-raw-'+c.id+'" hidden></div></div>'+examDecision(c)+examQuizBack(c)+'</div></section>';
 }
 function examMindmap(g){
 return '<section class="eb-map" aria-label="本章思维导图"><div class="eb-maphead"><small>本章路线 · 先读后答</small><h2>'+examEnc(g.title)+'</h2><p>顺着箭头回忆规则对象与判断次序，点节点直接读该知识点。</p></div><div class="eb-mapbranches">'+g.mindmap.map(([label,ids])=>'<div class="eb-branch"><h3>'+examEnc(label)+'</h3><div class="eb-nodes">'+ids.map((id,i)=>(i?'<span class="eb-arrow" aria-hidden="true">→</span>':'')+'<a href="#exam/'+g.id+'/'+id+'">'+examEnc(examById[id].title)+'</a>').join('')+'</div></div>').join('')+'</div></section>';
@@ -12731,7 +12775,7 @@ let content='';
 if(g){
 const i=examBook.chapters.indexOf(g);
 const visCount=g.cards.filter(examVisualTag).length;
-content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examDataTable(g)+
+content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examVehicleAtlas(g)+examDataTable(g)+
 (visCount?'<div class="eb-collapse-bar"><span>本章 <b>'+visCount+'</b> 张卡片已用图解释，默认折叠 · 点击展开查看</span><div class="eb-collapse-btns"><button type="button" data-eb-expand-all="1">全部展开</button><button type="button" data-eb-expand-all="0">全部折叠</button></div></div>':'')+
 g.cards.map(c=>examCard(c,anchor)).join('')+'<div class="eb-next">'+(i?'<a href="#exam/'+examBook.chapters[i-1].id+'">← 上一章</a>':'<a href="#exam">← 复习路线</a>')+'<a href="#exam/'+(examBook.chapters[i+1]?.id||'quiz')+'">下一章 '+(examBook.chapters[i+1]?.title||'闭卷模拟')+' →</a></div>';
 } else if(current==='quiz'){

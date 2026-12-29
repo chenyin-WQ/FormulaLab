@@ -1,8 +1,14 @@
-# 方程式工坊 · Formula Lab v98
+# 方程式工坊 · Formula Lab v99
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v99 · 整车与轮胎（`TL` 全部 11 条规则）17 图版交互图谱 `vehicle-atlas.html` + `#exam/TL` 8 幅内嵌图解（55 套件里程碑）
+
+- **独立交互图谱**：新增 [vehicle-atlas.html](./site/vehicle-atlas.html)（`frontend/vehicle-atlas/`），**17 幅双基准交互图版**完整覆盖全部 **11 条 `TL` 规则**（`T1.1.1` / `T1.3.1` / `T2.1.1` / `T2.3.1` / `T2.5.1` / `T2.6.1` / `T2.7.1` / `T3.1.1` / `T3.3.1` / `T3.4.1` / `T3.6.1`），支持 **✅ 正确双基准点 vs ❌ 常见错误量法** 切换、实时通过/红线测值判定、6 分类筛选、检索、真实规则原文折叠展开及 `VEHICLE-RULES-AUDIT.json` 导出（每图精确 2 枚基准红点）。
+- **`#exam/TL` 内嵌图解与默认折叠**：新增紧凑矢量组件 [exam-vehicle-diagrams.js](./frontend/components/exam-vehicle-diagrams.js)（仅 **`3,799` B**），复用 `examDimensionSvg` 提供 **8 幅内嵌尺寸图解**（放大弹窗 + 「查看原文」跳转）；全部 **11 张 `TL` 卡片**打上 **`已用图解释`** 徽章并默认折叠，挂接 [labs.html](./site/labs.html)（**44 入口 / 39 可追踪**）与 [atlas.html](./site/atlas.html)。
+- **回归验收**：新增 [qa/vehicle_atlas99.py](./qa/vehicle_atlas99.py) 并入 `qa/run_all.py`，同步更新 `qa/labs88.py`；全量 **55/55 套件并发全绿（wall `224.9s`，sum `889.3s`，`4.0×`）**；主离线单文件 **`4,484,997` B**（低于 `4,500,000` B 黄线 `15,003` B），`exam-diagrams.js` 保持 **`25,029` B**。
 
 ## v98 · 主/前环斜撑连接点精校 + `#exam` 已用图解释卡片标明并默认折叠（54 套件里程碑）
 

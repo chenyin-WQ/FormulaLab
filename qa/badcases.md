@@ -457,3 +457,9 @@
 - `frontend/pages/exam.js` / `exam.css`：`#exam` 全部 25 张已用图解释卡片加 `已用图解释` 徽章并默认折叠，提供单卡与「全部展开 / 全部折叠」控制，支持深链/目录/搜索/测验回跳/遮罩模式自动展开。
 - 新增 `qa/collapse_conn98.py` 并更新 `chassis_diagrams76` / `exam_rush77` / `exam52` / `raw_toggle96`（仅增加展开动作，零弱化断言）。全量 `py qa/run_all.py`：**54/54 PASS（wall `226.9s`，sum `881.7s`，`3.9×`，`jobs=6`）**。主离线包 `方程式工坊.html` 为 **4,479,292 B**。
 - 注：用户附带的第一张截图含 `主环顶外表面 / 前环向前直斜撑 / 放大查看` 文案，不属于当前仓库源文件；已在本仓库现存全部 3 处同类斜撑连接图完成精校，并提醒用户刷新打开最新版或提供旧稿路径。
+
+## v99 · 整车与轮胎（`TL` 全部 11 条规则）17 图版交互图谱与 8 幅内嵌图解（2026-12-29）
+- 新增独立离线图谱 `frontend/vehicle-atlas/`（`vehicle-atlas.html` / `data.js` / `render.js` / `ui.js`），**17 幅双基准图版 / 11 条 TL 规则全覆盖**，每图精确 2 枚红点与错误量法虚线，127 个文字标签零重叠，四主题最低对比度 `5.61:1`。
+- 新增紧凑矢量组件 `frontend/components/exam-vehicle-diagrams.js`（仅 **3,799 B**），复用 `examDimensionSvg` 嵌入 `#exam/TL` 8 幅尺寸图解；全部 11 张 `TL` 卡片标明 `已用图解释` 并默认折叠；`exam-diagrams.js` 保持 **25,029 B**。
+- 全站挂接：`atlas.html` 快捷栏、`labs.html`（**44 入口 / 39 可追踪**）、`scripts/build.py`（自动打包 root/site/ZIP）。
+- 新增 `qa/vehicle_atlas99.py` 并更新 `qa/labs88.py`；首轮即全绿！全量 `py qa/run_all.py`：**55/55 PASS（wall `224.9s`，sum `889.3s`，`4.0×`，`jobs=6`）**。主离线包 `方程式工坊.html` 为 **4,484,997 B**（余量 15,003 B）。6 张实拍截图已逐张人工目检通过。

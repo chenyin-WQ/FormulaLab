@@ -140,11 +140,29 @@ function examRenderRaw(c){
  return head+items.map(it=>'<div class="eb-raw-clause"><div class="eb-raw-meta"><span class="eb-raw-id">'+examEnc(it.id)+'</span><a href="'+examPdfPage({page:it.page})+'" target="_blank" rel="noopener">PDF 第 '+it.page+' 页 ↗</a></div><div class="eb-raw-text">'+examEnc(it.text)+'</div></div>').join('');
 }
 
+for(const id of ['T2.1.1','T2.3.1','T2.6.1','T2.7.1','T3.1.1','T3.4.1','T3.6.1']){
+ if(!examDesignPaths[id])examDesignPaths[id]=[id==='T3.4.1'?['定位尾管','量管底高度','核实车轮离地']:['最高车手就座','斜台升至60°','核实不侧翻'],[]];
+ examDesignPaths[id][1].push(['vehicle-atlas.html','整车尺寸图谱']);
+}
+function examVehicleDiagramHtml(id){
+ const figs=typeof examVehicleDiagrams!=='undefined'&&examVehicleDiagrams[id];
+ if(!Array.isArray(figs))return '';
+ return figs.map(([title,refs,caption,...drawing],i)=>{
+  let svg=examDimensionSvg('ev'+id.replaceAll('.','-')+'-'+i,title,...drawing);
+  if(id==='T3.4.1')svg=svg.replace('var(--ok-soft)','#ff8000');
+  return '<figure class="eb-dim-figure eb-diagram"><div class="eb-dim-head"><b>'+title+'</b><button type="button" data-dim-zoom aria-label="放大查看'+title+'" aria-haspopup="dialog">放大</button></div><div class="eb-dim-scroll" tabindex="0" role="region" aria-label="'+title+'">'+svg+'</div><figcaption>'+examEnc(caption)+'<br>'+refs.map(p=>'<a href="'+examPdfPage({page:p})+'" target="_blank" rel="noopener">PDF '+p+' 页 ↗</a>').join('　')+' <button type="button" class="eb-fig-raw" data-eb-raw-jump="'+id+'">查看原文</button></figcaption></figure>';
+ }).join('');
+}
+function examVehicleAtlas(g){
+ if(g?.id!=='TL'||typeof examVehicleDiagrams==='undefined')return '';
+ return '<details class="eb-atlas"><summary>整车尺寸图解索引 · 8 条 / 8 幅图（展开按条款直达）</summary><div class="eb-atlas-links">'+Object.entries(examVehicleDiagrams).map(([id,f])=>'<a href="#exam/TL/'+id+'">'+id+'　'+f[0][0].split(' · ')[0]+'</a>').join('')+'<a href="vehicle-atlas.html">交互图谱　17 图版正误双基准 →</a></div></details>';
+}
 function examVisualTag(c){
  const figs=examChassisDiagrams[c.id];
  if(c.id==='T5.1.1')return '动画 + 3 幅图解 · 交互图谱';
  if(Array.isArray(figs))return figs.length+' 幅图解 · 交互图谱';
  if(examChapterOf(c.id)?.id==='TS')return '交互图谱';
+ if(examChapterOf(c.id)?.id==='TL')return (typeof examVehicleDiagrams!=='undefined'&&examVehicleDiagrams[c.id])?'1 幅图解 · 整车图谱':'整车图谱';
  if(['T9.3.1','EV5.3.1','EV4.6.1','D6.4.1'].includes(c.id))return '配图解';
  return '';
 }
@@ -153,7 +171,7 @@ function examCard(c,expandedId) {
   return '<section class="eb-lesson" id="eb-'+c.id+'"><div class="eb-lesson-top"><h2><span class="eb-clause-id">'+examEnc(c.id)+'</span>'+examEnc(c.title)+(vtag?'<span class="eb-illustrated-badge">已用图解释 · '+examEnc(vtag)+'</span>':'')+'</h2>'+
    '<div class="eb-lesson-actions">'+(collapsible?'<button type="button" class="eb-card-toggle" data-eb-card-toggle="'+c.id+'" aria-expanded="'+open+'" aria-controls="eb-body-'+c.id+'">'+(open?'收起详解':'展开详解')+'</button>':'')+
    '<button type="button" data-eb-mark="'+c.id+'" aria-pressed="'+examDone.has(c.id)+'">'+(examDone.has(c.id)?'✓ 已掌握':'标记掌握')+'</button></div></div>'+
-   '<div class="eb-lesson-body" id="eb-body-'+c.id+'"'+(open?'':' hidden')+'><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+examDiagram(c.id)+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<div class="eb-raw-wrap"><div class="eb-raw-bar"><button type="button" class="eb-raw-toggle" data-eb-raw="'+c.id+'" aria-expanded="false" aria-controls="eb-raw-'+c.id+'">查看规则原文</button><span class="eb-raw-refs">'+examEnc(examRef(c))+'</span></div><div class="eb-raw-panel" id="eb-raw-'+c.id+'" hidden></div></div>'+examDecision(c)+examQuizBack(c)+'</div></section>';
+   '<div class="eb-lesson-body" id="eb-body-'+c.id+'"'+(open?'':' hidden')+'><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+(examDiagram(c.id)||examVehicleDiagramHtml(c.id))+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<div class="eb-raw-wrap"><div class="eb-raw-bar"><button type="button" class="eb-raw-toggle" data-eb-raw="'+c.id+'" aria-expanded="false" aria-controls="eb-raw-'+c.id+'">查看规则原文</button><span class="eb-raw-refs">'+examEnc(examRef(c))+'</span></div><div class="eb-raw-panel" id="eb-raw-'+c.id+'" hidden></div></div>'+examDecision(c)+examQuizBack(c)+'</div></section>';
 }
 function examMindmap(g){
   return '<section class="eb-map" aria-label="本章思维导图"><div class="eb-maphead"><small>本章路线 · 先读后答</small><h2>'+examEnc(g.title)+'</h2><p>顺着箭头回忆规则对象与判断次序，点节点直接读该知识点。</p></div><div class="eb-mapbranches">'+g.mindmap.map(([label,ids])=>'<div class="eb-branch"><h3>'+examEnc(label)+'</h3><div class="eb-nodes">'+ids.map((id,i)=>(i?'<span class="eb-arrow" aria-hidden="true">→</span>':'')+'<a href="#exam/'+g.id+'/'+id+'">'+examEnc(examById[id].title)+'</a>').join('')+'</div></div>').join('')+'</div></section>';
@@ -175,7 +193,7 @@ function renderExam(num, anchor) {
  if(g){
   const i=examBook.chapters.indexOf(g);
   const visCount=g.cards.filter(examVisualTag).length;
-  content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examDataTable(g)+
+  content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examVehicleAtlas(g)+examDataTable(g)+
    (visCount?'<div class="eb-collapse-bar"><span>本章 <b>'+visCount+'</b> 张卡片已用图解释，默认折叠 · 点击展开查看</span><div class="eb-collapse-btns"><button type="button" data-eb-expand-all="1">全部展开</button><button type="button" data-eb-expand-all="0">全部折叠</button></div></div>':'')+
    g.cards.map(c=>examCard(c,anchor)).join('')+'<div class="eb-next">'+(i?'<a href="#exam/'+examBook.chapters[i-1].id+'">← 上一章</a>':'<a href="#exam">← 复习路线</a>')+'<a href="#exam/'+(examBook.chapters[i+1]?.id||'quiz')+'">下一章 '+(examBook.chapters[i+1]?.title||'闭卷模拟')+' →</a></div>';
  } else if(current==='quiz'){

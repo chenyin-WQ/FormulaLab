@@ -83,6 +83,7 @@ JS_FILES = [
     "frontend/patches/motion.js",
     "frontend/components/chassis-iso.js",
     "frontend/components/exam-diagrams.js",
+    "frontend/components/exam-vehicle-diagrams.js",
     "frontend/components/exam-rush.js",
     "frontend/pages/exam.js",
     "frontend/app.js",
@@ -478,6 +479,17 @@ def build_static_site():
     tmpl_ready = tmpl_html.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", tmpl_logic)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "template.html").write_text(tmpl_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
+    vatlas = ROOT / "frontend/vehicle-atlas"
+    vtpl = (vatlas / "vehicle-atlas.html").read_text("utf-8-sig")
+    vdata_src = (vatlas / "data.js").read_text("utf-8-sig")
+    vrules = set(re.findall(r"plate\(\d+,'([^']+)'", vdata_src))
+    vraw = {k: exam_raw[k] for k in sorted(vrules) if k in exam_raw}
+    vraw_js = "const vehicleAtlasRawClauses=" + json.dumps(vraw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    vlogic = vraw_js + read_js(vatlas, [shared_js, "data.js", "render.js", "ui.js"])
+    vready = vtpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", vlogic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "vehicle-atlas.html").write_text(vready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
