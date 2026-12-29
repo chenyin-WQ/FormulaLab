@@ -575,6 +575,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "scoring-sim.html").write_text(scoring_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    vd_anim = ROOT / "frontend/vd-anim"
+    vd_tpl = (vd_anim / "vd-anim.html").read_text("utf-8-sig")
+    vd_logic = read_js(vd_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    vd_ready = vd_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", vd_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "vd-anim.html").write_text(vd_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

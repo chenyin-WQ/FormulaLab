@@ -11,7 +11,7 @@ OUT = ROOT / "work/v88_check"
 PAYLOAD = "<img src=x onerror=alert(1)>"
 GROUPS = {
     "车架结构": "layout handoff partflow composites iad stiffness weldjig atlas template materials frame-order",
-    "底盘操稳": "wheel suspension roll aero brake steering tire setup damper weight vehicle-atlas",
+    "底盘操稳": "wheel suspension roll aero brake steering tire setup damper weight vehicle-atlas vd-anim",
     "动力电控": "evpack powertrain electronics autonomous drivetrain workshop thermal intake cooling harness gearbox safety ev-anim cv-anim dynoecu regen",
     "车检赛场": "testing static scrut scrut-anim tt-atlas cheat-sheet scoring-sim ergo telemetry pitops costbom judge review mastery",
 }
@@ -90,7 +90,7 @@ def main():
         def shot(name):
             page.screenshot(path=OUT / f"v88_labs_{name}.png", full_page=True)
 
-        assert cards.count() == 52 and page.locator(".done").count() == 0
+        assert cards.count() == 53 and page.locator(".done").count() == 0
         assert page.locator("#chart svg").get_attribute("viewBox") == "0 0 860 220"
         record({"all": {"code": PAYLOAD}, "hard": {"code": "S-88"}, "wheel": [],
                 "layout": {}, "review": {"code": "ignored"}, "mastery": {"code": "ignored"}})
@@ -103,9 +103,11 @@ def main():
             assert cards.evaluate_all("nodes=>nodes.map(n=>n.getAttribute('href'))") == [
                 f"{key}.html" for key in ids.split()]
         select("全部")
-        for query, target in [("焊装", "weldjig"), ("SUSPENSION.HTML", "suspension"), ("阿克曼", "steering")]:
+        for query, targets in [("焊装", ["weldjig"]), ("SUSPENSION.HTML", ["suspension"]),
+                               ("阿克曼", ["steering", "vd-anim"])]:
             search.fill(query)
-            assert cards.count() == 1 and cards.get_attribute("href") == target + ".html"
+            assert cards.evaluate_all("nodes=>nodes.map(n=>n.getAttribute('href'))") == [
+                f"{key}.html" for key in targets]
         search.fill(PAYLOAD)
         assert cards.count() == 0 and page.locator("img").count() == 0
         search.fill("")
@@ -118,7 +120,7 @@ def main():
         file = download.value
         assert file.suggested_filename == "FORMULA-LAB-ALL-LABS-BUNDLE.json"
         bundle = json.loads(file.path().read_bytes())
-        assert (bundle["completed"], bundle["total"], len(bundle["items"])) == (2, 39, 52)
+        assert (bundle["completed"], bundle["total"], len(bundle["items"])) == (2, 39, 53)
         assert bundle["items"][1]["report"]["code"] == PAYLOAD
         assert [d["total"] for d in bundle["domains"]] == [7, 10, 14, 8]
         select("全部")

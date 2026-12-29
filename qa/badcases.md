@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v110 · 《车辆动力学 · 5 幕暗场 CAD 影院》（`vd-anim.html`）（2026-12-30）
+
+- 新增独立离线 `vd-anim.html`（`frontend/vd-anim/{vd-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕车辆动力学核心定律交互演示（摩擦圆 / 载荷转移 / 侧倾中心 / 阿克曼 / 制动分配 I 曲线），内嵌移动端 `#stage/#model/#view` 高度防回流锁；`labs.html` 增至 **53 入口**（同步更新 `qa/labs88.py` 第 93/121 行与共享词检索断言）。
+- 6 张截图（`V01`–`V05` 1440px 与 `390px` 移动端）目检极佳、零重叠零溢出；主离线包保持 **`4,491,427` B**。
+
 ## v109 · 《2026 油/电/无人动态计分与耐久效率交互沙盘》（`scoring-sim.html`）（2026-12-30）
 
 - 新增独立离线 `scoring-sim.html`（`frontend/scoring-sim/{scoring-sim.html,data.js,ui.js}`，`0 B` 主包增量），支持 `FSCC / FSEC / FSAC` 三组计分模型、DOO 撞桶罚时、`D6.7.2` 切换、千分堆叠预算条、SVG 得分-时间曲线、耐久效率/回收计算器与 JSON 导出；`labs.html` 增至 **52 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
