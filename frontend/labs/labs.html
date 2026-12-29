@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工程工坊全景目录 · 方程式工坊</title>
+<style>
+/*THEME*/
+main{max-width:1140px;overflow-wrap:anywhere}
+header,.lab-bar,.tools,#filters,.status{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.status{justify-content:space-between}
+.tools{margin:16px 0 10px}
+#count{margin-right:auto}
+#search{box-sizing:border-box;min-width:0;width:19rem;max-width:100%;padding:9px 12px;border:1px solid currentColor;border-radius:6px;font:inherit;background:var(--card);color:inherit}
+#search::placeholder{color:inherit;opacity:1}
+#filters button{padding:7px 10px;font-size:14px}
+button[aria-pressed=true],#export{color:var(--card);background:var(--act);border-color:var(--act)}
+#chart svg{display:block;width:100%;height:auto;background:var(--card);box-shadow:none}
+#chart text{stroke:none;font-size:19px}
+#chart .percent{fill:var(--act);font-size:32px;font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lab-card{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.lab-card:hover,.lab-card:focus-visible{border-color:var(--act)}
+.status,footer,#matches{font-size:14px;color:var(--sub)}
+.done strong,.lab-card code{color:var(--act)}
+.lab-card code{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:960px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ main{padding:12px}.cards{grid-template-columns:100%}
+ #search{width:100%}#filters button{padding:6px}
+ #filters{gap:5px}
+}
+</style>
+<body><main>
+<header><a href="/*MAIN*/">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="总控快捷入口"><a href="labs.html" aria-current="page">工坊目录</a><a href="review.html">评审总控</a><a href="mastery.html">24 项矩阵</a></div>
+<h1>工程工坊全景目录</h1>
+<div id="chart"></div>
+<div class="tools">
+ <strong id="count" aria-live="polite"></strong>
+ <input type="search" id="search" aria-label="搜索工坊" placeholder="搜索名称、文件名或关键词">
+ <button id="export">导出总包 JSON</button>
+</div>
+<div id="filters" role="group" aria-label="筛选工坊"></div>
+<p id="matches" role="status"></p>
+<div id="directory"></div>
+<footer>进度按本机已有记录统计。评审总控和 24 项矩阵仅作导航。导出包含全部工坊记录，不受筛选影响。</footer>
+</main>
+<script>
+/*LOGIC*/
+</script></body></html>

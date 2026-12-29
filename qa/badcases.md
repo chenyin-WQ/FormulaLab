@@ -1,5 +1,12 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v87–v89 · `#series/chassis` 三维扭转、全景目录 `labs.html` 与焊装工坊 `weldjig.html`（2026-12-29）
+
+- **v87**：`frontend/components/explainer.js` 删除旧 12 点 `space()`（净删 25 行），第 `3 / 6 / 7（过弯）` 阶段接入 `renderChassisIsoSeries()` 真实 59 根杆件三维空间桁架与纵轴扭转，零 `skewY`。
+- **v88**：新增 `labs.html`（`frontend/labs/{labs.html,catalog.js,ui.js}` + `qa/labs88.py`），汇总全站 38 个入口（36 可追踪 + 2 导航），修正 `qa/labs88.py` 静态/离线链接差异与 `executable_path=CHROME`。
+- **v89**：新增 `weldjig.html`（`frontend/weldjig/*` + `qa/weldjig89.py`），修复 `view.js` 第 36 行 Stage 2 `s.heat → r.heat` 笔误及 QA `executable_path=CHROME` / 链接对比后一次全绿。
+- `py qa/run_all.py` **47/47 套件并发全绿（wall `209.5s`，sum `790.6s`，`3.8×`，`jobs=6`）**；8 张核心截图目检清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 **`4,498,501` B**（`< 4.50 MB` 黄线）。
+
 ## v80–v86 · 59 根杆件三维空间桁架 `T4.1.1`、可复用底座与 7 大专项工坊（2026-12-29）
 
 - 新增 `frontend/components/chassis-iso.js`（`4,544` B）并接入 `#exam/TS` `T4.1.1`（复用全局 `framePoints`/`frameLines`，零硬编码浅色 `#fbfaf6`/`#223e42`、零 `skewY`，钢蓝 `--blue` 四主题 AA+，修复 `examDimensionZoom` 无 `<marker>` 空指针保护）；另沉淀 `frontend/lab-shell.js`（`5,528` B）与 `qa/lab_qa_base.py`（`5,644` B）。

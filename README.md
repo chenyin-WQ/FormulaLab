@@ -1,8 +1,15 @@
-# 方程式工坊 · Formula Lab v86
+# 方程式工坊 · Formula Lab v89
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v87–v89 · `#series/chassis` 三维扭转、全站 38 工坊全景目录与焊装工装工坊
+
+- **v87 (`#series/chassis`)**：[explainer.js](./frontend/components/explainer.js) 删除旧简化 `space()`（净删 **25 行**），第 `3 / 6 / 7` 阶段升级为 **59 根杆件真实三维空间桁架与纵轴扭转**（零 `skewY`）。
+- **v88 (`labs.html`)**：新增全站工程工坊全景目录与进度总控 [labs.html](./site/labs.html)（**38 入口 / 36 可追踪 / 2 导航**，支持实时搜索、四大系统筛选、XSS 安全渲染与 `FORMULA-LAB-ALL-LABS-BUNDLE.json` 总包导出），保持原有 `mastery.html` 24 项契约零改动。
+- **v89 (`weldjig.html`)**：新增车架焊装工装、管端鱼嘴与焊后变形控制工坊 [weldjig.html](./site/weldjig.html)（`4130 CrMo` / `1020` 双预设 × 5 关交互与双人签核回写 `fl_lab_relay_v1.weldjig`）。
+- 全量 **47/47 套件并发全绿（wall `209.5s`，sum `790.6s`，`3.8×`）**；主离线单文件 **`4,498,501` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v80–v86 · 59 根杆件三维空间桁架 `T4.1.1`、可复用底座与 7 大专项工坊
 

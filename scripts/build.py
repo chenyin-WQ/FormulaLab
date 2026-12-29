@@ -443,13 +443,20 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "weight.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
-    for lab_name in ("cooling", "harness", "setup", "gearbox", "damper", "costbom", "safety"):
+    for lab_name in ("cooling", "harness", "setup", "gearbox", "damper", "costbom", "safety", "weldjig"):
         folder_src = ROOT / "frontend" / lab_name
         template = (folder_src / f"{lab_name}.html").read_text("utf-8-sig")
         logic = read_js(folder_src, [shared_js, "presets.js", "model.js", "view.js", "ui.js"])
         ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
         for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
             (folder / f"{lab_name}.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
+    labs = ROOT / "frontend/labs"
+    template = (labs / "labs.html").read_text("utf-8-sig")
+    logic = read_js(labs, [shared_js, "catalog.js", "ui.js"])
+    ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "labs.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)

@@ -49,6 +49,8 @@ SUITES = [
     ("damper84", [sys.executable, str(ROOT / "qa/damper84.py")]),
     ("costbom85", [sys.executable, str(ROOT / "qa/costbom85.py")]),
     ("safety86", [sys.executable, str(ROOT / "qa/safety86.py")]),
+    ("labs88", [sys.executable, str(ROOT / "qa/labs88.py")]),
+    ("weldjig89", [sys.executable, str(ROOT / "qa/weldjig89.py")]),
     ("chassis_diagrams76", [sys.executable, str(ROOT / "qa/chassis_diagrams76.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("exam_rush77", [sys.executable, str(ROOT / "qa/exam_rush77.py")]),

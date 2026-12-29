@@ -152,33 +152,6 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
   const node = (x,y,r=6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--surface)" stroke="var(--green)" stroke-width="4"/>`;
   const pulse = (x,y) => `<circle class="pulse" cx="${x}" cy="${y}" r="11"/>${node(x,y)}`;
   const tri = 'M110 305V226L310 168V305H110L310 216H520V89L715 216H810V305H310L520 216H715V305L810 216M520 216V305L715 216M110 226L310 216';
-  function space(ox,oy,k,mode) {
-    const iso = (x,y,z) => [ox+k*(x*.92+z*.36),oy-k*(y*.88+x*.14-z*.24)].map(v=>Math.round(v*10)/10);
-    // Each pair runs from the far side to the near side.
-    const pair = (x,y,w) => [iso(x,y,-w),iso(x,y,w)];
-    const nose=pair(0,0,62), tower=pair(0,86,62), front=pair(180,0,88), rail=pair(180,88,88),
-      shoulder=pair(180,121,88), brow=pair(180,145,60), main=pair(410,0,88),
-      hip=pair(410,88,88), crown=pair(410,190,88), top=pair(410,210,62),
-      rear=pair(560,0,74), deck=pair(560,88,74);
-    const link = (...points) => 'M'+points.join('L');
-    const side = i => link(nose[i],tower[i],shoulder[i])+link(tower[i],front[i],nose[i])+
-      link(front[i],main[i],rear[i],deck[i],hip[i],rail[i],front[i],hip[i])+
-      link(main[i],deck[i],crown[i]);
-    const hoop = (base,bend,roof) => link(base[0],bend[0],roof[0],roof[1],bend[1],base[1]);
-    let svg=line(side(0)+[nose,tower,front,main,rear,deck].map(p=>link(...p)).join(''),'muted',2.8)+
-      line(side(1)+hoop(front,shoulder,brow)+hoop(main,crown,top),'blue',4,'draw');
-    if(mode==='turn'){
-      svg+=line(link(nose[1],front[1],hip[1],rail[1],front[1],main[1],deck[1],rear[1]),'red',5);
-      for(const [x,y] of [brow[1],top[1]]) svg+=flow(`M${x} ${y}l105 70`);
-      for(const [x,y] of [nose[1],rear[1]]) svg+=flow(`M${x} 412V${y}`);
-    }
-    if(mode==='torsion'){
-      svg+=tower.map(([x,y],i)=>flow(`M${x} ${y}v${i?86:-102}`)+label(x+13,y+(i?89:-108),i?'−F':'+F','red')).join('');
-      for(const [x,y] of rear) svg+=line(`M${x} ${y}l-15 27h30Z`,'blue');
-      svg+=line(`M${deck[0]}l-12 -22h24ZM${deck[1]}l22 -12v24Z`,'blue');
-    }
-    return svg+[...tower,front[1],hip[1],...rear].map(p=>pulse(...p)).join('');
-  }
   const driver = `<g class="driver">
     <path d="M515 180L555 194L512 297Q499 319 462 310L320 266L185 302L176 273L320 232L460 267Z"/>
     <path d="M528 199L452 235L380 184" fill="none" stroke-width="16"/>
@@ -211,7 +184,7 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
       break;
     case 3:
       art = `${label(42,50,'01   冻结悬架 / 动力硬点','green')}${label(42,85,'02   连接空间中心线','red')}
-        ${space(60,346,1)}
+        ${renderChassisIsoSeries({cx:320, cy:248, scale:0.0022, yawDeg:-24, pitchDeg:22})}
         <circle cx="752" cy="123" r="106" fill="var(--surface)" stroke="var(--blue)" stroke-width="3"/>
         ${line('M678 87L711 130L744 87M711 130V164M682 130H744','green',4)}${node(711,130)}
         ${line('M765 87L789 130H824M813 87V166','red',4)}${pulse(789,130)}
@@ -242,18 +215,20 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
         ${label(45,397,'≈0 Hz · 6 阶刚体模态')}${label(289,397,'路面 / 悬架激振带','red')}${label(570,397,'目标 1 阶弹性模态安全区','green')}`;
       break;
     case 6:
-      art = `${space(58,272,.86,'torsion')}
-        ${line('M160 330H290M160 330L256 296M222 330A62 62 0 0 0 218 309','green',3)}
-        ${label(238,323,'θ','green')}${label(45,48,'前减振塔 · 反向力偶')}${label(396,314,'后隔板固定','blue')}
+      art = `${renderChassisIsoSeries({cx:285, cy:205, scale:0.00205, yawDeg:-22, pitchDeg:24, twistDeg:11, showArrows:true})}
+        ${line('M320 353H450M320 353L416 319M382 353A62 62 0 0 0 378 332','green',3)}
+        ${label(410,348,'θ','green')}${label(45,48,'前减振塔 · 反向力偶')}${label(55,350,'后隔板固定','blue')}
         <rect x="584" y="75" width="308" height="198" rx="8" fill="var(--surface)" stroke="var(--blue)"/>
         ${label(610,116,'扭转刚度','blue')}${label(610,163,'K_t = (F·L) / θ','red')}${label(610,201,'单位  N·m/°')}${label(610,245,'L 为力线间距')}
-        ${line('M44 388H400','blue',10)}${line('M481 388H867','green',10)}
-        ${label(44,365,'弯曲挠度 δ  ·  同载荷下越小越好','blue')}${label(481,365,'比刚度 K_t / m  ·  越高越好','green')}`;
+        ${line('M44 416H400','blue',10)}${line('M481 416H867','green',10)}
+        ${label(44,393,'弯曲挠度 δ  ·  同载荷下越小越好','blue')}${label(481,393,'比刚度 K_t / m  ·  越高越好','green')}`;
       break;
     case 7: {
       const load = s.subModes[subMode];
       art = `${label(40,43,load.label,'red')}${label(410,43,load.highlight)}
-        ${subMode === 1 ? `${space(145,343,1.1,'turn')}
+        ${subMode === 1 ? `${renderChassisIsoSeries({cx:375, cy:228, scale:0.0024, yawDeg:-26, pitchDeg:20, highlightGroups:[1,2,5,8]})}
+          ${flow('M310 150l105 74')}${flow('M485 204l105 74')}
+          ${flow('M165 395V275')}${flow('M590 395V320')}
           ${label(704,125,'横向惯性力','red')}${label(292,407,'弯外侧 · 轮心反力增大','green')}` :
           `${line(tri,'blue',4)}${[142,779].map(x=>`<circle cx="${x}" cy="282" r="49" fill="none" stroke="var(--muted)" stroke-width="5"/>`).join('')}
           ${subMode === 0 ? `${[[220,194],[380,216],[480,216],[700,206]].map(([x,y])=>flow(`M${x} 70V${y}`)).join('')}
@@ -272,7 +247,7 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
         ${line('M759 108V168L719 211','muted',2)}${label(615,95,'虚线 · 待验证冗余杆')}
         ${flow('M810 319C888 418 365 428 206 357')}${label(44,396,'01 · 规则 / SES 复核','green')}`;
   }
-  return workflowSheet(s,subMode,art);
+  return workflowSheet(s,subMode,art.replaceAll('var(--warn)','var(--accent-text)'));
 }
 
 function blueprintGrid(id, height) {
