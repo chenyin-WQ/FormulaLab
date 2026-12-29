@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v68 · 人机座舱、95% 模板、六点安全带与头枕工作台（2026-12-29）
+
+- 新增独立专项工作台 `ergo.html`（`frontend/ergo/{ergo.html,presets.js,model.js,view.js,ui.js}`），内置直立钢管/斜躺单体壳两套预设 × 5 关交互与 SVG 图解（95% 三圆模板侧视、六点安全带侧/后视角度扇区、头枕剖面与四项阈值尺、下视角与方向盘可达性、签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.ergo`；原有 12/7 契约零改动。
+- `py qa/run_all.py` 27/27 套件一次全绿（`432.0s`）；逐张目检 `work/v68_check/v68_*.png` 全部 7 张截图，SVG 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,467,299` 字节（距 `4.50 MB` 黄线余量 `32.7 KB`）。
+
 ## v67 · 七大专项工程工作台统一进度汇总（2026-12-29）
 
 - 新增 `.spechub67`（`frontend/pages/study.js`、`frontend/styles/study.css`）与 `#specHub67`（`frontend/review/review.html`、`frontend/review/review.js`），实时汇总 `composites / electronics / scrut / workshop / autonomous / steering / iad` 七项本机签核状态并支持导出 `SPECIALIZED-PRECHECK-BUNDLE.json`；保留 `.labhub59`（12 卡）与 `#extHub56`（7 卡）契约零改动。

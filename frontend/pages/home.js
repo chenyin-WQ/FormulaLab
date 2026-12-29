@@ -92,6 +92,7 @@ function renderHome() {
           <a href="#article/1"><span>${pad(articles[1].order)}. 新队伍怎么活过第一年？</span>${icon('arrow-right', 14)}</a>
           <a href="#import"><span>＋ 快速导入分析视频</span>${icon('arrow-right', 14)}</a>
           <a href="#chapter/1"><span>原书卷壹 · 整车总布置与人机</span>${icon('arrow-right', 14)}</a>
+          <a href="ergo.html" target="_blank" rel="noopener"><span>专项 · 人机座舱、安全带与头枕 ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
       <div class="route-card">
