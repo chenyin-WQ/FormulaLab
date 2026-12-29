@@ -10904,6 +10904,7 @@ return `
  <a href="#import"><span>＋ 快速导入分析视频</span>${icon('arrow-right', 14)}</a>
  <a href="#chapter/1"><span>原书卷壹 · 整车总布置与人机</span>${icon('arrow-right', 14)}</a>
  <a href="ergo.html" target="_blank" rel="noopener"><span>专项 · 人机座舱、安全带与头枕 ↗</span>${icon('arrow-right', 14)}</a>
+ <a href="tire.html" target="_blank" rel="noopener"><span>专项 · 轮胎特性与胎压窗口 ↗</span>${icon('arrow-right', 14)}</a>
  </div>
  </div>
  <div class="route-card">
@@ -12657,7 +12658,7 @@ const tasks42=[
 ];
 const dest42=k=>k.includes('.html')?`href="${k}" target="_blank" rel="noopener"`:`href="#${k}"`;
 function path42(){
-return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a><a href="evpack.html" target="_blank" rel="noopener">实训 · 电车三电与高压安全回路 ↗</a><a href="aero.html" target="_blank" rel="noopener">实训 · 空气动力学与规则包络 ↗</a><a href="brake.html" target="_blank" rel="noopener">实训 · 制动液压与抱死车检 ↗</a><a href="powertrain.html" target="_blank" rel="noopener">实训 · 动力齿比与冷却热平衡 ↗</a><a href="testing.html" target="_blank" rel="noopener">实训 · 赛道动态计分与胎温诊断 ↗</a><a href="static.html" target="_blank" rel="noopener">实训 · 静态三赛与千分策略 ↗</a><a href="composites.html" target="_blank" rel="noopener">专项 · 复材夹层 SES 与工艺 ↗</a><a href="electronics.html" target="_blank" rel="noopener">专项 · 低压线束、CAN 与数采 ↗</a><a href="scrut.html" target="_blank" rel="noopener">专项 · 赛场车检六关记录表 ↗</a><a href="workshop.html" target="_blank" rel="noopener">专项 · 紧固件、公差与焊缝轴承 ↗</a><a href="autonomous.html" target="_blank" rel="noopener">专项 · 无人驾驶感知、EBS 与 ASSI ↗</a><a href="steering.html" target="_blank" rel="noopener">专项 · 阿克曼转向与跳动转向 ↗</a><a href="iad.html" target="_blank" rel="noopener">专项 · 缓冲吸能与防侵板 ↗</a><a href="ergo.html" target="_blank" rel="noopener">专项 · 人机座舱与安全带 ↗</a></div>';
+return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a><a href="evpack.html" target="_blank" rel="noopener">实训 · 电车三电与高压安全回路 ↗</a><a href="aero.html" target="_blank" rel="noopener">实训 · 空气动力学与规则包络 ↗</a><a href="brake.html" target="_blank" rel="noopener">实训 · 制动液压与抱死车检 ↗</a><a href="powertrain.html" target="_blank" rel="noopener">实训 · 动力齿比与冷却热平衡 ↗</a><a href="testing.html" target="_blank" rel="noopener">实训 · 赛道动态计分与胎温诊断 ↗</a><a href="static.html" target="_blank" rel="noopener">实训 · 静态三赛与千分策略 ↗</a><a href="composites.html" target="_blank" rel="noopener">专项 · 复材夹层 SES 与工艺 ↗</a><a href="electronics.html" target="_blank" rel="noopener">专项 · 低压线束、CAN 与数采 ↗</a><a href="scrut.html" target="_blank" rel="noopener">专项 · 赛场车检六关记录表 ↗</a><a href="workshop.html" target="_blank" rel="noopener">专项 · 紧固件、公差与焊缝轴承 ↗</a><a href="autonomous.html" target="_blank" rel="noopener">专项 · 无人驾驶感知、EBS 与 ASSI ↗</a><a href="steering.html" target="_blank" rel="noopener">专项 · 阿克曼转向与跳动转向 ↗</a><a href="iad.html" target="_blank" rel="noopener">专项 · 缓冲吸能与防侵板 ↗</a><a href="ergo.html" target="_blank" rel="noopener">专项 · 人机座舱与安全带 ↗</a><a href="tire.html" target="_blank" rel="noopener">专项 · 轮胎特性与胎压窗口 ↗</a></div>';
 }
 const nodes42=[
 ['layout.html','车架总布置','设计车架 车架设计 车架总布置 空间布置 车架入门','先定位 59 根教学中心线，再定车手和踏板'],
@@ -12727,7 +12728,8 @@ searchIndex.push(
 ['autonomous.html','无人驾驶系统实战','工程专项','LiDAR 视场、EBS ≤200 ms/>10 m/s²、D9.4 循迹计分与 ASSI 状态机','无人驾驶 FSAC 感知 激光雷达 锥桶 EBS ASSI 循迹 D9.4 AV2.3.1 AV4.1.1'],
 ['steering.html','转向几何与阿克曼实战','工程专项','阿克曼比例、主销偏移距、转向力矩、≤7°自由行程与跳动转向','转向 阿克曼 主销 偏移距 后倾 自由行程 7度 跳动转向 bump steer T2.3.1 T3.1.1'],
 ['iad.html','缓冲吸能与防侵板实战','工程专项','7350 J 吸能、20g/40g 减速度、1.5/4.0 mm 防侵板与 8×M8 螺接','缓冲 吸能 防侵板 IAD AIP 7350 20g 40g 蜂窝 T4.24.1 T4.22.1'],
-['ergo.html','人机座舱与安全带实战','工程专项','95% 模板、915 mm 踏板距、六点安全带角度、头枕间距与方向盘可达性','人机 座舱 95百分位 踏板 安全带 腰带 肩带 头枕 T4.10.5 T6.1.2 T6.4.1']
+['ergo.html','人机座舱与安全带实战','工程专项','95% 模板、915 mm 踏板距、六点安全带角度、头枕间距与方向盘可达性','人机 座舱 95百分位 踏板 安全带 腰带 肩带 头枕 T4.10.5 T6.1.2 T6.4.1'],
+['tire.html','轮胎特性与胎压窗口实战','工程专项','载荷敏感性、侧偏角曲线、纵侧摩擦圆、外倾推力与雨胎规则','轮胎 侧偏 载荷敏感性 摩擦圆 胎压 外倾 雨胎 暖胎器 T2.6.1 T2.7.1']
 );
 let hubTransfer=null;
 const hubFields=[
@@ -13666,6 +13668,8 @@ for(const id of ["D6.4.1","D8.18.1"]) examDesignPaths[id][1].push(["testing.html
 for(const id of ["T4.22.1","T4.24.1"]) examDesignPaths[id][1].push(["iad.html","缓冲防侵实战"]);
 examDesignPaths["T6.1.2"]=[["腰带/肩带锚点、角度与认证有效期","核对 45°–65° 腰带与 60 mm²/1.6 mm 固定环，斜躺选 6/7 点带","保留认证标签照片与 ≥M6 8.8 螺栓检查记录"],[["ergo.html","人机座舱实战"]]];
 for(const id of ["T6.4.1","T4.10.5"]) examDesignPaths[id][1].push(["ergo.html","人机座舱实战"]);
+examDesignPaths["T2.6.1"]=[["轮辋直径与单螺母防松保留装置","核对轮辋 ≥203.2 mm 且干湿组合各自一致","核验单螺母独立防松结构并留存检查记录"],[["tire.html","轮胎特性实战"]]];
+examDesignPaths["T2.7.1"]=[["干胎/雨胎规格与沟槽深度","雨胎沟槽 ≥2.4 mm 且禁止车队手工刻制与使用暖胎器","对照制造商证明并核查同轴同型号同配方"],[["tire.html","轮胎特性实战"]]];
 examDesignPaths["S1.1"]=[["油电组静态三项分值和文件期限","从千分目标倒推动态赛所需得分","核对实测证据、成本清单和盈亏假设"],[["static.html","静态总分实战"]]];
 examDesignPaths["M6.1.1"]=[["侵入检测圆盘与基本结构边界","检查单体壳侧壁布置与夹层刚度","分别记录几何检查和三点弯试验结果"],[["composites.html","复材夹层实战"]]];
 examDesignPaths["EV6.1.1"][1].push(["electronics.html","低压电控实战"]);

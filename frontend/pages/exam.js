@@ -101,6 +101,8 @@ for(const id of ["D6.4.1","D8.18.1"]) examDesignPaths[id][1].push(["testing.html
 for(const id of ["T4.22.1","T4.24.1"]) examDesignPaths[id][1].push(["iad.html","缓冲防侵实战"]);
 examDesignPaths["T6.1.2"]=[["腰带/肩带锚点、角度与认证有效期","核对 45°–65° 腰带与 60 mm²/1.6 mm 固定环，斜躺选 6/7 点带","保留认证标签照片与 ≥M6 8.8 螺栓检查记录"],[["ergo.html","人机座舱实战"]]];
 for(const id of ["T6.4.1","T4.10.5"]) examDesignPaths[id][1].push(["ergo.html","人机座舱实战"]);
+examDesignPaths["T2.6.1"]=[["轮辋直径与单螺母防松保留装置","核对轮辋 ≥203.2 mm 且干湿组合各自一致","核验单螺母独立防松结构并留存检查记录"],[["tire.html","轮胎特性实战"]]];
+examDesignPaths["T2.7.1"]=[["干胎/雨胎规格与沟槽深度","雨胎沟槽 ≥2.4 mm 且禁止车队手工刻制与使用暖胎器","对照制造商证明并核查同轴同型号同配方"],[["tire.html","轮胎特性实战"]]];
 examDesignPaths["S1.1"]=[["油电组静态三项分值和文件期限","从千分目标倒推动态赛所需得分","核对实测证据、成本清单和盈亏假设"],[["static.html","静态总分实战"]]];
 examDesignPaths["M6.1.1"]=[["侵入检测圆盘与基本结构边界","检查单体壳侧壁布置与夹层刚度","分别记录几何检查和三点弯试验结果"],[["composites.html","复材夹层实战"]]];
 examDesignPaths["EV6.1.1"][1].push(["electronics.html","低压电控实战"]);
