@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v116 · 《六大部门新队员通关学习路径》（`role-tracks.html`）（2026-12-30）
+
+- 新增独立离线 `role-tracks.html`（`frontend/role-tracks/{role-tracks.html,data.js,ui.js}`，`0 B` 主包增量），涵盖 6 大部门 × 47 个学习站点与 `30 分钟速通 / 完整进阶` 双模式；同步将缺失的 `roll.html` 修正为 `suspension.html#roll`，并通过全站链接存在性校验；`labs.html` 增至 **59 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（车架速通浅色、三电进阶深色、`390px` 移动端）目检清晰零重叠零溢出；主离线包保持 **`4,491,427` B**。
+
 ## v115 · 《FSCC vs FSEC vs FSAC · 2026 规则差异对照》（`class-diff.html`）（2026-12-30）
 
 - 新增独立离线 `class-diff.html`（`frontend/class-diff/{class-diff.html,data.js,ui.js}`，`0 B` 主包增量），三栏矩阵对照 5 维度 × 24 项关键规则（20 差异 + 4 共用），含 `仅看差异`、18 组原文逐字高亮（对比度 `7.89:1 / 9.23:1`）与 `CLASS-DIFF-2026.json` 导出；`labs.html` 增至 **58 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

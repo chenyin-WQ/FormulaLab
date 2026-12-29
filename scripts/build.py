@@ -631,6 +631,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "class-diff.html").write_text(diff_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    tracks = ROOT / "frontend/role-tracks"
+    tracks_tpl = (tracks / "role-tracks.html").read_text("utf-8-sig")
+    tracks_logic = read_js(tracks, [shared_js, "data.js", "ui.js"])
+    tracks_ready = tracks_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", tracks_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "role-tracks.html").write_text(tracks_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

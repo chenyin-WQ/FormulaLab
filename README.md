@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v115
+# 方程式工坊 · Formula Lab v116
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v116 · 《六大部门新队员通关学习路径》（`role-tracks.html`，74 套件里程碑）
+
+- **部门级新手导航**：新增独立离线 [role-tracks.html](./site/role-tracks.html)（`frontend/role-tracks/{role-tracks.html,data.js,ui.js}`，**`0 B` 主包增量**），串联 **6 大部门 × 47 个学习站点**（车架结构 / 悬架操稳 / 燃油动力 / 电车三电与无人 / 空气动力 / 车检与静态运营），支持 `30 分钟速通 / 完整进阶` 双模式、实时 SVG 进度环、`localStorage` 持久化、全部相对链接零断链校验与 `ROLE-TRACKS-PROGRESS.json` 导出；挂接 [labs.html](./site/labs.html)（**59 入口**）。
+- **回归验收**：新增 [role_tracks116.py](./qa/role_tracks116.py) 并入 `qa/run_all.py`，全量 **74/74 套件并发全绿**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v115 · 《FSCC vs FSEC vs FSAC · 2026 规则差异对照》（`class-diff.html`，73 套件里程碑）
 
