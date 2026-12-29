@@ -15,6 +15,7 @@ const labGroups=[
   ['frame-order','车架设计顺序3D影院','车架 设计顺序 10幕 空间桁架 中心线 长管 动画 BV1MuUPzYEHx',null],
   ['ses-atlas','单体壳与替代车架图谱','SES 单体壳 夹层 290 345 254mm 65J 7.5kN 三点弯 替代车架 图谱',null],
   ['machining-atlas','机加工配合与GD&T图谱','机加工 公差 H7 k6 g6 p6 焊口 马鞍口 坡口 CNC 圆角 DFM 螺纹旋合 三坐标 CMM 粗糙度 Ra 图谱',null],
+  ['composites-anim','碳纤维复材与真空袋5幕影院','碳纤维 复材 铺层 各向异性 夹层 EI 真空袋 灌注 VARI 预埋件 动画',null],
  ],
  [
   ['wheel','车轮边界','轮辋 轮毂'],

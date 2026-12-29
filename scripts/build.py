@@ -647,6 +647,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "wiring-anim.html").write_text(wiring_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    composites_anim = ROOT / "frontend/composites-anim"
+    composites_tpl = (composites_anim / "composites-anim.html").read_text("utf-8-sig")
+    composites_logic = read_js(composites_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    composites_ready = composites_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", composites_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "composites-anim.html").write_text(composites_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

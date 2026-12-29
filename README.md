@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v117
+# 方程式工坊 · Formula Lab v118
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v118 · 《碳纤维复材与真空袋工艺 · 5 幕暗场 CAD 影院》（`composites-anim.html`，76 套件里程碑）
+
+- **5 幕复材与工艺影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [composites-anim.html](./site/composites-anim.html)（`frontend/composites-anim/{composites-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `C01` 铺层角度各向异性极图、`C02` 夹层板芯厚 `I ∝ h³` 与芯材剪切、`C03` 真空袋 8 层爆炸堆叠与漏气告警、`C04` VARI 树脂灌注 Darcy 流锋与干斑风险、`C05` 金属预埋件 `e/D` 与拉脱剥离；挂接 [labs.html](./site/labs.html)（**61 入口**）。
+- **回归验收**：新增 [composites_anim118.py](./qa/composites_anim118.py) 并入 `qa/run_all.py`，全量 **76/76 套件并发全绿**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v117 · 《线束与 CAN 总线 · 5 幕暗场 CAD 影院》（`wiring-anim.html`，60 入口 & 75 套件双里程碑）
 

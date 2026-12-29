@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v118 · 《碳纤维复材与真空袋工艺 · 5 幕暗场 CAD 影院》（`composites-anim.html`）（2026-12-30）
+
+- 新增独立离线 `composites-anim.html`（`frontend/composites-anim/{composites-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕复材铺层/夹层弯曲/真空袋 8 层堆叠/VARI 灌注/预埋件拉脱交互演示（含移动端防回流锁）；`labs.html` 增至 **61 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`C01`–`C05` 1440px 与 `390px` 移动端）目检极佳、零重叠零溢出；主离线包保持 **`4,491,427` B**。
+
 ## v117 · 《线束与 CAN 总线 · 5 幕暗场 CAD 影院》（`wiring-anim.html`，60 入口里程碑）（2026-12-30）
 
 - 新增独立离线 `wiring-anim.html`（`frontend/wiring-anim/{wiring-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕线束压降/CAN 终端/屏蔽环路/熔丝 `I²t`/采样混叠交互演示（含移动端防回流锁与 3 组规则原文高亮）；`labs.html` 突破 **60 入口里程碑**（同步更新 `qa/labs88.py` 第 93/121 行）。
