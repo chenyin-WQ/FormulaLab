@@ -80,6 +80,7 @@ SUITES = [
     ("role_tracks116", [sys.executable, str(ROOT / "qa/role_tracks116.py")]),
     ("wiring_anim117", [sys.executable, str(ROOT / "qa/wiring_anim117.py")]),
     ("composites_anim118", [sys.executable, str(ROOT / "qa/composites_anim118.py")]),
+    ("formula_sheet119", [sys.executable, str(ROOT / "qa/formula_sheet119.py")]),
     ("chassis_diagrams76", [sys.executable, str(ROOT / "qa/chassis_diagrams76.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("exam_rush77", [sys.executable, str(ROOT / "qa/exam_rush77.py")]),

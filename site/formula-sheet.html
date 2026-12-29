@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FSAE 核心工程公式与 15 秒速算手册</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+</style>
+<style>
+/* 直接打开源码时沿用工坊配色。 */
+*{box-sizing:border-box}
+@media screen{
+.source body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b}
+.source body.blue{--act:#344f9c}
+.source body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;color-scheme:dark}
+.source body.dark.blue{--act:#a3baff}
+}
+body{background:var(--bg);color:var(--ink);margin:0;font:16px/1.55 system-ui,"Microsoft YaHei";font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:auto;padding:clamp(12px,3vw,30px);overflow-wrap:anywhere}
+header,.tools,nav,.result{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.result{justify-content:space-between}
+a,small,h1 span,.invalid{color:var(--act)}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--sub);padding:8px 12px;border-radius:7px;min-width:0}
+button,select{cursor:pointer}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+h1{font-size:clamp(24px,3vw,36px);margin:24px 0 8px;line-height:1.3}
+p{margin:6px 0 14px}
+.tools{margin-top:20px}
+input{height:auto}
+#search{flex:1 1 300px}
+input::placeholder{color:var(--sub);opacity:1}
+nav{margin:12px 0}
+nav button{flex:1;white-space:nowrap;font-size:15px}
+button[aria-pressed=true]{background:var(--act);color:var(--card);border-color:var(--act)}
+#count,.note,footer,label,.intro{color:var(--sub);font-size:14px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,355px),1fr));gap:14px}
+article{min-width:0;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+article:not([hidden]){display:flex;flex-direction:column}
+article[hidden]{display:none}
+article small{color:var(--act);font-weight:700;letter-spacing:.07em}
+h2{font-size:20px;margin:3px 0 10px}
+.equation{font:600 21px/1.5 Georgia,serif;background:var(--bg);padding:9px 12px;border-left:3px solid var(--act)}
+.fields{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:auto}
+label{display:flex;flex-direction:column;justify-content:end;min-width:0;font-size:13px}
+label span{display:block}
+label input{width:100%;padding:7px;color:var(--ink);font-size:16px;margin-top:4px}
+input[aria-invalid=true]{border-color:var(--act)}
+.result{margin:12px 0 8px;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:14px}
+output{color:var(--act);font-size:21px;font-weight:700}
+output.invalid{font-size:15px}
+.note{margin:0}
+footer{margin:24px 0}
+@media(max-width:620px){
+ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ nav button{padding:9px 2px}
+ article{padding:13px}
+ .tools button{font-size:14px;padding:9px}
+}
+@page{size:A4;margin:12mm}
+@media print{
+ body,body.dark,body.blue,body.dark.blue{--bg:white;--card:white;--ink:black;--sub:#333;--line:#888;--act:black;font-size:10pt;color-scheme:light}
+ main{padding:0}
+ header,.tools,nav,.intro{display:none}
+ h1{font-size:16pt;margin:0}
+ #cards{display:block;columns:2;column-gap:5mm}
+ article{break-inside:avoid;margin-bottom:4mm;padding:3mm;border-radius:0}
+ article:not([hidden]){display:block}
+ h2,.equation,output{font-size:12pt;margin:0;padding:0}
+ .equation{border:0}
+ label,.note,footer{font-size:9pt}
+ label input{appearance:textfield;border:0;padding:0;font-size:10pt;font-weight:bold}
+ .result,p,footer{margin:4px 0}
+}
+</style>
+<main>
+<header>
+  <a href="index.html">← 方程式工坊</a>
+  <select id="theme" aria-label="主题">
+    <option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option>
+    <option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option>
+  </select>
+</header>
+<h1>FSAE 核心工程公式与 <span>15 秒速算手册</span></h1>
+<p class="intro">按标注单位改数，即时查看结果。重力加速度 g 取 9.81 m/s²。打印当前筛选，导出全部算例。</p>
+<div class="tools">
+  <input id="search" type="search" aria-label="搜索公式" placeholder="搜索公式、变量或单位，如「下压力」">
+  <button id="print">打印当前页</button>
+  <button id="save">导出公式与算例 JSON</button>
+</div>
+<nav id="domains" aria-label="按工程领域筛选"></nav>
+<p id="count" role="status"></p>
+<section id="cards" aria-label="公式与算例"></section>
+<footer id="notice">教学速算公式用于方案初筛与数量级估算，实车设计与校核须结合材料手册、实测数据及当季官方规则。</footer>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+// 默认输入为正数。允许零或有方向的量单独注明下界。
+const formulaSheet = (() => {
+  const field = (label, unit, value, min = null) => ({ label, unit, value, min });
+  const speed = field('速度 v', 'm/s', 20, 0);
+  const mass = field('总质量 m', 'kg', 300);
+  const radius = field('弯道半径 R', 'm', 25);
+  const friction = field('附着系数 μ', '1', 1.5, 0);
+  const air = field('空气密度 ρ', 'kg/m³', 1.2);
+  const current = field('电流 I', 'A', 120, 0);
+  const card = (name, equation, intuition, fields, unit, calculate, pitfall) =>
+    ({ name, equation, intuition, fields, unit, calculate, pitfall });
+  return {
+    '车辆动力学': [
+      card('纵向加速度', 'a = F / m', '同样的合力推更轻的车，加速更快。',
+        [field('纵向合力 F', 'N', 1800, -Infinity), mass], 'm/s²', (f,m) => f/m,
+        '驱动力要先扣除滚阻、风阻和坡道阻力。'),
+      card('弯道侧向加速度', 'aᵧ = v² / R', '同一弯道，车速翻倍就需要四倍侧向加速度。',
+        [speed, radius], 'm/s²', (v,r) => v*v/r,
+        'R 取质心轨迹半径，车速从 km/h 换算要除以 3.6。'),
+      card('稳态过弯极限速度', 'v = √(μgR)', '抓地越强、半径越大，允许的弯速越高。',
+        [friction, radius], 'm/s', (mu,r) => Math.sqrt(mu*9.81*r),
+        '假定平路、纯侧向抓地，忽略下压力和坡度。'),
+      card('纵向载荷转移', 'ΔF = m a (h / L)', '质心越高，制动时后轴向前轴转移的载荷越多。',
+        [mass, field('减速度 a', 'm/s²', 12, 0), field('质心高/轴距 h/L', '1', 0.18, 0)], 'N',
+        (m,a,k) => m*a*k, '这是整轴变化量，质心高和轴距须用同一单位。')
+    ],
+    '悬架转向': [
+      card('轮心刚度', 'kᵥ = kₛ × MR²', '弹簧行程相对轮跳越小，轮端越软。',
+        [field('弹簧刚度 kₛ', 'N/mm', 60), field('运动比 MR', '1', 0.8)], 'N/mm',
+        (k,r) => k*r*r, 'MR 取弹簧压缩量除以轮跳量，别把比值倒过来。'),
+      card('悬架偏频', 'f = √(1000 kᵥ / mₛ) / (2π)', '轮端越硬、单轮簧载质量越小，振动越快。',
+        [field('轮心刚度 kᵥ', 'N/mm', 38.4), field('簧载质量 mₛ', 'kg', 65)], 'Hz',
+        (k,m) => Math.sqrt(1000*k/m)/(2*Math.PI), '用单角簧载质量，简化模型忽略轮胎柔度。'),
+      card('弹簧静压缩量', 'x = F / k', '在线性工作区，载荷翻倍，压缩量也翻倍。',
+        [field('弹簧力 F', 'N', 840, 0), field('刚度 k', 'N/mm', 60)], 'mm',
+        (f,k) => f/k, '从自由长度算起，装车后的新增压缩量要扣除预压。'),
+      card('等效前轮转角', 'δ = arctan(L / R) × 180 / π', '同样的转弯半径，轴距越长，转向角越大。',
+        [field('轴距 L', 'm', 1.6), field('后轴半径 R', 'm', 6)], '°',
+        (l,r) => Math.atan(l/r)*180/Math.PI, '低速单轨模型取后轴中点轨迹，结果不是方向盘角。')
+    ],
+    '制动轮胎': [
+      card('理想制动距离', 's = v² / (2a)', '减速度不变时，初速翻倍，停车距离变成四倍。',
+        [speed, field('减速度 a', 'm/s²', 12)], 'm', (v,a) => v*v/(2*a),
+        '减速度填正值，另计反应和建压距离。'),
+      card('单轮附着力上限', 'F = μ Fz', '固定附着系数时，法向载荷越大，可用抓地力越大。',
+        [friction, field('法向载荷 Fz', 'N', 750, 0)], 'N', (mu,f) => mu*f,
+        '转弯和制动共享抓地力，不能各自用满。'),
+      card('制动主缸液压', 'p = 4F / (πd²)', '相同推力下，主缸缸径越小，管路压力越高。',
+        [field('推杆力 F', 'N', 1200, 0), field('缸径 d', 'mm', 19.05)], 'MPa',
+        (f,d) => 4*f/(Math.PI*d*d), '用分配到该主缸的推杆力，脚力需先换算。'),
+      card('单盘制动力矩', 'T = μ N r', '夹紧力相同时，摩擦半径越大，制动力矩越大。',
+        [field('片盘摩擦系数 μ', '1', 0.4, 0), field('两侧正压力和 N', 'N', 6000, 0),
+          field('有效半径 r', 'm', 0.09)], 'N·m', (mu,n,r) => mu*n*r,
+        '已汇总两片正压力，别再乘二。')
+    ],
+    '空动动力': [
+      card('空气阻力', 'D = ½ ρ v² CᴅA', '气动参数不变时，相对风速翻倍，阻力变成四倍。',
+        [air, field('相对风速 v', 'm/s', 20, 0), field('阻力面积 CᴅA', 'm²', 0.9, 0)], 'N',
+        (rho,v,area) => 0.5*rho*v*v*area, '阻力面积已含参考面积，别重复相乘。'),
+      card('气动下压力', 'F↓ = ½ ρ v² (−CʟA)', '相同风速下，下压力面积越大，轮胎增载越多。',
+        [air, field('相对风速 v', 'm/s', 20, 0), field('下压力面积 −CʟA', 'm²', 2.4, -Infinity)], 'N',
+        (rho,v,area) => 0.5*rho*v*v*area, '向下为正，若升力系数向上为正，输入前先反号。'),
+      card('克服风阻的功率', 'P = D v / 1000', '无风且阻力面积固定时，所需功率随车速三次方增长。',
+        [field('空气阻力 D', 'N', 216, 0), speed], 'kW', (d,v) => d*v/1000,
+        '这里只算风阻，轮端还要克服滚阻等阻力。'),
+      card('轴端机械功率', 'P = 2π n T / 60000', '扭矩不变时，转速翻倍，轴功率也翻倍。',
+        [field('转速 n', 'rpm', 6000, 0), field('扭矩 T', 'N·m', 80, -Infinity)], 'kW',
+        (n,t) => 2*Math.PI*n*t/60000, '转速和扭矩必须来自同一根轴的同一工况。')
+    ],
+    '结构三电': [
+      card('轴向正应力', 'σ = F / A', '同样的轴力，承载截面越小，平均应力越高。',
+        [field('轴力 F', 'N', 6000, -Infinity), field('净面积 A', 'mm²', 120)], 'MPa',
+        (f,a) => f/a, '拉正压负，平均应力无法反映孔边应力集中或失稳。'),
+      card('直流母线功率', 'P = U I / 1000', '电压一定时，放电电流越大，输出功率越高。',
+        [field('电压 U', 'V', 400, 0), current], 'kW', (u,i) => u*i/1000,
+        '用带载母线电压，别直接套用开路电压。'),
+      card('电池包标称能量', 'E = U Q / 1000', '相同容量下，标称电压越高，标称能量越大。',
+        [field('标称电压 U', 'V', 400), field('容量 Q', 'Ah', 16)], 'kWh',
+        (u,q) => u*q/1000, '串联增加电压，并联增加容量，实际可用能量还受放电窗口限制。'),
+      card('电阻发热功率', 'P = I² R / 1000', '电阻不变时，电流翻倍，发热功率变成四倍。',
+        [current, field('电阻 R', 'mΩ', 5, 0)], 'W', (i,r) => i*i*r/1000,
+        '脉动电流用有效值，电阻填毫欧。')
+    ]
+  };
+})();
+
+(() => {
+  initLabTheme();
+  const byId = id => document.getElementById(id);
+  const search = byId('search');
+  const tabs = byId('domains');
+  const entries = [];
+  let active = '全部';
+
+  function add(parent, tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    parent.append(node);
+    return node;
+  }
+
+  function update(entry) {
+    const { formula, inputs, output } = entry;
+    const values = inputs.map(input => input.valueAsNumber);
+    let error = '';
+    formula.fields.forEach(({ label, min }, i) => {
+      const value = values[i];
+      const invalid = !Number.isFinite(value) || (min === null ? value <= 0 : value < min);
+      inputs[i].setAttribute('aria-invalid', String(invalid));
+      if (invalid && !error) {
+        error = !Number.isFinite(value) ? '请填写' + label : label + (min === null ? '须大于 0' : '不能为负');
+      }
+    });
+    const result = error ? null : formula.calculate(...values);
+    if (!error && !Number.isFinite(result)) error = '数值超出计算范围';
+    output.textContent = error || Number(result.toPrecision(6)) + ' ' + formula.unit;
+    output.classList.toggle('invalid', Boolean(error));
+    return { values, result: error ? null : result, error };
+  }
+
+  for (const [domain, formulas] of Object.entries(formulaSheet)) {
+    for (const formula of formulas) {
+      const { name, equation, fields, intuition, pitfall, unit } = formula;
+      const card = add(byId('cards'), 'article');
+      const index = String(entries.length + 1).padStart(2, '0');
+      add(card, 'small', index + '  /  ' + domain);
+      add(card, 'h2', name);
+      add(card, 'div', equation, 'equation');
+      add(card, 'p', intuition);
+      const row = add(card, 'div', undefined, 'fields');
+      const inputs = fields.map(field => {
+        const label = add(row, 'label', field.label);
+        add(label, 'span', field.unit === '1' ? '无量纲' : field.unit);
+        const input = add(label, 'input');
+        input.type = 'number';
+        input.step = 'any';
+        if (field.min !== -Infinity) input.min = '0';
+        input.value = field.value;
+        input.required = true;
+        return input;
+      });
+      const line = add(card, 'div', '结果', 'result');
+      const output = add(line, 'output');
+      output.setAttribute('aria-label', name);
+      add(card, 'p', '易错点 · ' + pitfall, 'note');
+      const keywords = [domain, name, equation, intuition, pitfall, unit,
+        ...fields.map(f => f.label + ' ' + f.unit)].join(' ').toLowerCase();
+      const entry = { domain, formula, card, inputs, output, keywords };
+      entries.push(entry);
+      row.addEventListener('input', () => update(entry));
+      update(entry);
+    }
+  }
+
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const { domain, card, keywords } of entries) {
+      card.hidden = (active !== '全部' && domain !== active) || !keywords.includes(query);
+      if (!card.hidden) count++;
+    }
+    for (const tab of tabs.children) tab.setAttribute('aria-pressed', String(tab.textContent === active));
+    byId('count').textContent = count ? count + ' / ' + entries.length + ' 条公式' : '未找到公式，请换个关键词或选择全部领域。';
+  }
+
+  for (const domain of ['全部', ...Object.keys(formulaSheet)]) {
+    add(tabs, 'button', domain).onclick = () => {
+      active = domain;
+      filter();
+    };
+  }
+  search.addEventListener('input', filter);
+  filter();
+  byId('print').onclick = () => window.print();
+  byId('save').onclick = () => {
+    const formulas = entries.map(entry => {
+      const { domain, formula } = entry;
+      const { name, equation, intuition, pitfall, unit, fields } = formula;
+      const { values, result, error } = update(entry);
+      const inputs = fields.map(({ label, unit }, i) => ({ label, unit, value: values[i] }));
+      return { domain, name, equation, intuition, inputs, result, unit, error, pitfall };
+    });
+    const data = { gravity_m_s2: 9.81, formulas, disclaimer: byId('notice').textContent };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const link = add(document.body, 'a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'FSAE-FORMULAS-2026.json';
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+})();
+
+</script>
+<script>
+if (typeof initLabTheme === 'undefined') {
+  document.documentElement.classList.add('source');
+  document.querySelector('header a').hidden = true;
+  for (const src of ['../lab-shared.js', 'data.js', 'ui.js']) {
+    const script = document.createElement('script');
+    script.async = false;
+    script.src = src;
+    document.body.append(script);
+  }
+}
+</script>
+</html>

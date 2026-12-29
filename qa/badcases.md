@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v119 · 《FSAE 核心工程公式与 15 秒速算手册》（`formula-sheet.html`）（2026-12-30）
+
+- 新增独立离线 `formula-sheet.html`（`frontend/formula-sheet/{formula-sheet.html,data.js,ui.js}`，`0 B` 主包增量），涵盖 5 大工程领域 × 20 条核心公式、实时单位安全速算器、搜索筛选、A4 打印与 `FSAE-FORMULAS-2026.json` 导出；`labs.html` 增至 **62 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（桌面端暖纸 20 条全览、夜墨车辆动力学筛选、`390px` 移动端）逐张目检通过、对比度清晰、零溢出；全量 `py qa/run_all.py` **77/77 PASS（wall `154.7s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v118 · 《碳纤维复材与真空袋工艺 · 5 幕暗场 CAD 影院》（`composites-anim.html`）（2026-12-30）
 
 - 新增独立离线 `composites-anim.html`（`frontend/composites-anim/{composites-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕复材铺层/夹层弯曲/真空袋 8 层堆叠/VARI 灌注/预埋件拉脱交互演示（含移动端防回流锁）；`labs.html` 增至 **61 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

@@ -654,6 +654,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "composites-anim.html").write_text(composites_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    formula_sheet = ROOT / "frontend/formula-sheet"
+    formula_tpl = (formula_sheet / "formula-sheet.html").read_text("utf-8-sig")
+    formula_logic = read_js(formula_sheet, [shared_js, "data.js", "ui.js"])
+    formula_ready = formula_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", formula_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "formula-sheet.html").write_text(formula_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

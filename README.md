@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v118
+# 方程式工坊 · Formula Lab v119
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v119 · 《FSAE 核心工程公式与 15 秒速算手册》（`formula-sheet.html`，77 套件里程碑）
+
+- **公式速算手册**：新增独立离线 [formula-sheet.html](./site/formula-sheet.html)（`frontend/formula-sheet/{formula-sheet.html,data.js,ui.js}`，**`0 B` 主包增量**），覆盖五大领域（车辆动力学 / 悬架转向 / 制动轮胎 / 空动动力 / 结构三电）共 **20 条核心公式**，每条内置单位安全实时速算器、物理直觉一句话、易错提示、领域筛选、全文检索、A4 打印当前页与 `FSAE-FORMULAS-2026.json` 全量导出；挂接 [labs.html](./site/labs.html)（**62 入口**）。
+- **回归验收**：新增 [formula_sheet119.py](./qa/formula_sheet119.py) 并入 `qa/run_all.py`，全量 **77/77 套件并发全绿（wall `154.7s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v118 · 《碳纤维复材与真空袋工艺 · 5 幕暗场 CAD 影院》（`composites-anim.html`，76 套件里程碑）
 
