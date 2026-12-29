@@ -1,0 +1,348 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FSAE 设计答辩演练 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;fill:inherit}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside input[type=range]{min-width:0;margin-inline:0}
+#work svg{fill:var(--ink)}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+#steps{align-items:stretch}
+#work svg{display:block;width:100%;height:auto}
+#work label{min-width:0}
+#work input{max-width:100%}
+#work output{color:var(--act)}
+</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="wheel.html">轮距包络</a><a href="suspension.html">悬架几何</a><a href="tire.html">轮胎特性</a><a href="scrut.html">赛场车检</a><a href="weight.html">整车称重</a><a href="judge.html" aria-current="page">设计答辩</a></div>
+<h1>FSAE 设计答辩 <small>/ 150 分裁判追问与证据链演练</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>六维等权配分和通过阈值用于队内模拟，实际评分以参赛赛事规则为准。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const judgeSteps=['01 150 分六维配分雷达图','02 论断-仿真-台架-赛道四级证据链','03 裁判三连追问压力得分','04 15 分钟答辩节奏与资料清单','05 设计答辩演练双人签核'];
+const judgeInputs=[
+ [['architecture','总体架构'],['chassis','机械底盘'],['power','动力电控'],['production','制造工艺'],['testing','测试验证'],['team','表达协作']],
+ [['claim','论断'],['simulation','仿真'],['bench','台架'],['track','赛道']],
+ [['choice','为什么选这方案'],['limit','失效边界与权衡'],['feedback','实测怎么反推设计']],
+ [['opening','开场'],['proposal','方案'],['validation','验证'],['questions','问答'],['pages','核心图册'],['attachments','证据附件']]
+];
+const judgePresets={
+ rookie115:{name:'新队稳拿 115+ 分防线',target:115,threshold:70,
+  defaults:{architecture:21,chassis:20,power:19,production:18,testing:19,team:20,
+   claim:95,simulation:80,bench:75,track:50,choice:8,limit:7,feedback:6,
+   opening:1,proposal:5,validation:4,questions:5,pages:12,attachments:90}},
+ finalist138:{name:'强队冲刺 138+ 分决赛答辩',target:138,threshold:90,
+  defaults:{architecture:24,chassis:23,power:23,production:22,testing:24,team:23,
+   claim:100,simulation:95,bench:95,track:90,choice:10,limit:9,feedback:9,
+   opening:1,proposal:4,validation:5,questions:5,pages:18,attachments:100}}
+};
+
+function evaluateJudge(s,{target,threshold}){
+ const [scores,chain,drill,materials]=judgeInputs.map(group=>group.map(([key])=>s[key]));
+ const minutes=materials.slice(0,4);
+ const sum=values=>values.reduce((a,b)=>a+b,0);
+ const total=sum(scores),support=sum(chain)/4,time=sum(minutes);
+ const weakest=judgeInputs[0].filter((_,i)=>scores[i]===Math.min(...scores)).map(([,label])=>label);
+ const issues=[
+  total<target?'总分还差 '+(target-total)+' 分':'',
+  !s.bench||!s.track?'补齐台架和赛道实测':support<threshold?'四级平均支撑率不足':'',
+  drill.some(v=>v<6)?'追问低于 6 分':'',
+  time>15?'总时长超限':s.questions<4?'问答不足 4 分钟':!s.pages?'缺少核心图册':s.attachments<90?'证据附件不足 90%':''
+ ];
+ const stages=issues.map(msg=>!msg);
+ stages.push(stages.every(Boolean));
+ issues.push(judgeSteps.slice(0,4).filter((_,i)=>!stages[i]).join('、'));
+ return {scores,chain,drill,minutes,total,target,threshold,support,time,weakest,issues,stages,
+  pages:s.pages,attachments:s.attachments,passed:stages.filter(Boolean).length};
+}
+function judgeSignature({round,owner,reviewer}){
+ const person=v=>typeof v==='string'&&/^[\u3400-\u9fffA-Za-z0-9_][\u3400-\u9fffA-Za-z0-9_-]{0,47}$/.test(v);
+ return [/^[1-9]\d{0,5}$/.test(round),person(owner),person(reviewer)&&owner.toLowerCase()!==reviewer.toLowerCase()];
+}
+
+function drawJudgeView(r,step){
+ const ink='var(--ink)',act='var(--act)',good='var(--good)',bad='var(--bad)',line='var(--line)';
+ const label=(x,y,t,c=ink)=>`<g fill="${c}"><text x="${x}" y="${y}" text-anchor="middle">${t}</text></g>`;
+ const bar=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+ let plot='';
+ if(step===0){
+  const point=(i,v)=>{
+   const a=i*Math.PI/3;
+   return [250+v*5*Math.sin(a),175-v*5*Math.cos(a)];
+  };
+  const ring=(values,color,dash='none',fill='none')=>
+   `<polygon points="${values.map((v,i)=>point(i,v)).join(' ')}" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}" fill="${fill}" fill-opacity=".12"/>`;
+  for(let v=5;v<=25;v+=5) plot+=ring(Array(6).fill(v),line);
+  plot+=ring(r.scores,act,'none',act)+ring(Array(6).fill(r.target/6),ink,'6 5');
+  r.scores.forEach((v,i)=>{
+   const [x,y]=point(i,v),[tx,ty]=point(i,i%3?40:29);
+   plot+=`<circle cx="${x}" cy="${y}" r="5" fill="${act}"/>`+label(tx,ty+6,judgeInputs[0][i][1]+' '+v);
+  });
+ }else if(step===1){
+  r.chain.forEach((v,i)=>{
+   const y=20+i*80,w=216-32*i;
+   plot+=`<path d="M${250-w} ${y}h${2*w}l-28 68H${278-w}Z" fill="${act}" fill-opacity=".08" stroke="${act}"/>`;
+   plot+=label(250,y+35,judgeInputs[1][i][1]+' · '+v+'%',!v&&i>=2?bad:ink);
+   plot+=bar(250-(w-32)*v/100,y+49,2*(w-32)*v/100,6,act);
+  });
+ }else if(step===2){
+  r.drill.forEach((v,i)=>{
+   const y=64+i*100;
+   plot+=label(250,y-14,`第 ${i+1} 问 · ${judgeInputs[2][i][1]} · ${v}/10`);
+   plot+=bar(40,y,420,22,line)+bar(40,y,42*v,22,v<6?bad:good)+bar(291,y-5,2,32,ink);
+  });
+  plot+=label(250,326,'竖线为 6 分通过线');
+ }else if(step===3){
+  const scale=420/Math.max(15,r.time);
+  let x=40;
+  plot+=bar(x,76,420,48,line);
+  r.minutes.forEach((v,i)=>{
+   const c=[act,good,'var(--sub)',ink][i],w=v*scale;
+   plot+=bar(x,76,w,48,c)+bar(68,163+i*42,18,18,c)+label(250,179+i*42,judgeInputs[3][i][1]+' · '+v+' min');
+   x+=w;
+  });
+  plot+=bar(39+15*scale,66,2,68,bad)+label(250,46,`限时 15 min · 已分配 ${r.time} min`,r.time>15?bad:ink);
+ }else{
+  const values=[r.total+'/150 分',r.support+'%',Math.min(...r.drill)+'/10 分',r.time+' min',r.passed+'/5 关'];
+  r.stages.forEach((ok,i)=>{
+   const y=52+i*62,c=ok?good:bad;
+   plot+=bar(23,y-20,5,24,c)+label(120,y,['六维总分','证据支撑率','最低追问分','总时长','签核准备度'][i])+label(295,y,values[i])+label(425,y,ok?'通过':'红线',c);
+  });
+ }
+ return `<svg viewBox="0 0 500 350" role="img" aria-label="${judgeSteps[step]}">${plot}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const fields=['round','owner','reviewer'];
+ const demos=[
+  ['demoScoreFault','测试验证失分','testing',0],
+  ['demoChainFault','赛道证据缺位','track',0],
+  ['demoDrillFault','第三问失守','feedback',5],
+  ['demoTimeFault','方案讲解超时','proposal',12]
+ ];
+ const rules=[
+  '虚线为目标均分。先从最低分维度找一个设计取舍，说明备选方案和淘汰依据。',
+  '按核心论断统计各级完成率，四级取平均。台架、赛道均须有记录。核对仿真和实测是否使用同一工况。',
+  '每问至少 6 分。用失效工况解释方案边界，再用一次实测偏差说明改了哪个设计参数。',
+  '总计 ≤15 分钟，问答 ≥4 分钟。至少准备一页核心图册，证据附件准备度 ≥90%。',
+  '前四关通过后可签核。轮次填 1–999999，主答人和模拟裁判须不同。代号限 1–48 位汉字、字母、数字、下划线或非首位短横线。'
+ ];
+ let presetId,step,s;
+ const previous=[];
+ function select(id){
+  presetId=id;
+  step=0;
+  previous.length=0;
+  s={...judgePresets[id].defaults,round:'',owner:'',reviewer:''};
+  render();
+ }
+ function submit(format){
+  const r=evaluateJudge(s,judgePresets[presetId]);
+  if(!r.stages[4]||!judgeSignature(s).every(Boolean)) return;
+  const report={presetId,...s,...r,signedAt:new Date().toISOString()};
+  saveRelay('judge',report);
+  el('receipt').textContent=readRelay().judge?.signedAt===report.signedAt?
+   `第 ${s.round} 轮已签核 · ${s.owner} / ${s.reviewer}`:'本地签核保存失败';
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const entries=Object.entries(report).filter(([,v])=>!Array.isArray(v));
+  r.stages.forEach((ok,i)=>entries.push(['stage'+(i+1),ok]));
+  const data=csv?'\ufeff'+[0,1].map(i=>entries.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([data],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`JUDGE-${presetId}-${s.round}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function update(){
+  const r=evaluateJudge(s,judgePresets[presetId]);
+  el('diagram').innerHTML=drawJudgeView(r,step);
+  el('status').style.color=r.stages[step]?'var(--good)':'var(--bad)';
+  el('status').textContent=(r.stages[step]?'通过':'红线 · '+r.issues[step])+` · ${r.passed}/5 关`;
+  el('detail').textContent=[
+   `总分 ${r.total}/150 · 目标 ${r.target} · 短板 ${r.weakest.join('、')}`,
+   `平均支撑率 ${r.support}% · 目标 ≥${r.threshold}%`,
+   `追问合计 ${r.drill.reduce((a,b)=>a+b,0)}/30 · 最低 ${Math.min(...r.drill)} 分`,
+   `${r.time} 分钟 · 问答 ${r.minutes[3]} 分钟 · 图册 ${r.pages} 页 · 附件 ${r.attachments}%`,
+   `${judgePresets[presetId].name} · 四关达标后填写双人签核`
+  ][step];
+  if(step<4){
+   for(const [key] of judgeInputs[step]) el(key+'Val').textContent=s[key];
+   return;
+  }
+  const valid=judgeSignature(s);
+  fields.forEach((key,i)=>el(key).setAttribute('aria-invalid',String(!!s[key]&&!valid[i])));
+  for(const key of ['sign','json','csv']) el(key).disabled=!r.stages[4]||!valid.every(Boolean);
+  el('receipt').textContent=s.owner&&s.reviewer&&s.owner.toLowerCase()===s.reviewer.toLowerCase()?'请由不同人员签核':'';
+ }
+ function controls(){
+  if(step===4) return fields.map((key,i)=>`<label>${['演练轮次','主答人','模拟裁判'][i]}<input type="text" id="${key}"></label>`).join('')+
+   `<div class="actions"><button id="sign">双人签核</button><button id="json">导出 JSON</button><button id="csv">导出 CSV</button></div><small id="receipt" role="status"></small>`;
+  const [id,title]=demos[step];
+  return judgeInputs[step].map(([key,name],i)=>{
+   const [max,unit,inc]=[[25,'分',1],[100,'%',1],[10,'分',1],i<4?[15,'min',.5]:i===4?[100,'页',1]:[100,'%',1]][step];
+   return `<label>${name} / ${unit}<output id="${key}Val"></output><input type="range" id="${key}" min="0" max="${max}" step="${inc}" value="${s[key]}"></label>`;
+  }).join('')+`<button id="${id}">${previous[step]===undefined?'演示'+title:'恢复演示前参数'}</button>`;
+ }
+ function render(){
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${judgeSteps[step]}</h2><div id="diagram"></div>
+   <div id="status" role="status"></div><p id="detail"></p><p class="rule">${rules[step]}</p></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  if(step<4){
+   for(const [key] of judgeInputs[step]) el(key).oninput=()=>{s[key]=+el(key).value;update()};
+   const [id,,key,value]=demos[step];
+   el(id).onclick=()=>{
+    if(previous[step]===undefined){
+     previous[step]=s[key];
+     s[key]=value;
+    }else{
+     s[key]=previous[step];
+     delete previous[step];
+    }
+    render();
+   };
+  }else{
+   for(const key of fields){
+    el(key).value=s[key];
+    el(key).oninput=()=>{s[key]=el(key).value;update()};
+   }
+   for(const key of ['sign','json','csv']) el(key).onclick=()=>submit(key);
+  }
+  update();
+ }
+ el('presets').innerHTML=Object.entries(judgePresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>目标 ${p.target}/150 · 实测支撑率 ≥${p.threshold}%</span></button>`).join('');
+ el('steps').innerHTML=judgeSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>select(b.dataset.preset);
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ select('rookie115');
+})();
+
+</script></html>

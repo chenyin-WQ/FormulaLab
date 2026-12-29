@@ -1,8 +1,15 @@
-# 方程式工坊 · Formula Lab v89
+# 方程式工坊 · Formula Lab v92
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v90–v92 · 测功标定、电制动回收与设计答辩 150 分演练（50 套件里程碑）
+
+- **v90 (`dynoecu.html`)**：新增发动机测功机外特性、空燃比 `λ`/EGT、点火提前角爆震裕量与瞬态加浓/热机重启工坊 [dynoecu.html](./site/dynoecu.html)（`single450` / `inline4_600` 双预设 × 5 关）。
+- **v91 (`regen.html`)**：新增 FSEC 电制动能量回收功率与充电倍率（`≤2.0C`）、前后制动力分配防后轮先抱死、BSPD 防误触发与 22 km 续航温升工坊 [regen.html](./site/regen.html)（`rwd15kw` / `awd30kw` 双预设 × 5 关）。
+- **v92 (`judge.html`)**：新增 FSAE 设计答辩（150 分）六维雷达图、四级证据链漏斗、三连追问压力得分与 15 分钟节奏演练工坊 [judge.html](./site/judge.html)（`rookie115` / `finalist138` 双预设 × 5 关）。
+- **目录同步**：[labs.html](./site/labs.html) 扩容至 **41 入口 / 39 可追踪 / 2 导航**；全量 **50/50 套件并发全绿（wall `211.6s`，sum `814.9s`，`3.9×`）**；主离线单文件零膨胀 **`4,498,501` B**。
 
 ## v87–v89 · `#series/chassis` 三维扭转、全站 38 工坊全景目录与焊装工装工坊
 

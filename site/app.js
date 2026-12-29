@@ -10527,7 +10527,7 @@ return `
  <a href="#article/1"><span>${pad(articles[1].order)}. 新队伍怎么活过第一年？</span>${icon('arrow-right', 14)}</a>
  <a href="#import"><span>＋ 快速导入分析视频</span>${icon('arrow-right', 14)}</a>
  <a href="#chapter/1"><span>原书卷壹 · 整车总布置与人机</span>${icon('arrow-right', 14)}</a>
-          ${extL([['ergo.html','专项 · 人机座舱、安全带与头枕'],['tire.html','专项 · 轮胎特性与胎压窗口'],['telemetry.html','专项 · 赛道遥测与数采分析'],['drivetrain.html','专项 · 驱动传动与半轴校核'],['stiffness.html','专项 · 车架扭刚与焊缝疲劳'],['pitops.html','专项 · P 房运维与耐久换手'],['mastery.html','总控 · 整车工程 24 项全景矩阵'],['labs.html','总控 · 全站 38 工坊全景目录']])}
+          ${extL([['ergo.html','专项 · 人机座舱、安全带与头枕'],['tire.html','专项 · 轮胎特性与胎压窗口'],['telemetry.html','专项 · 赛道遥测与数采分析'],['drivetrain.html','专项 · 驱动传动与半轴校核'],['stiffness.html','专项 · 车架扭刚与焊缝疲劳'],['pitops.html','专项 · P 房运维与耐久换手'],['mastery.html','总控 · 整车工程 24 项全景矩阵'],['labs.html','总控 · 全站 41 工坊全景目录']])}
  </div></div><div class="route-card"><div class="route-cover" style="background-image:var(--img-route-2);background-position:center 50%"><span>ROUTE 02</span></div>
  <span class="route-tag">其二 · 机械与底盘组</span><h3>车架 / 悬架 / 轮胎 / 制动</h3><p>先定车手与踏板，再查车轮扫掠。空间留够后，复算杆件并交接加工图。</p><div class="route-links">
  <a href="#study"><span>五项设计任务 · 从依据到验收</span>${icon('arrow-right', 14)}</a>

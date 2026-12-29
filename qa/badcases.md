@@ -1,5 +1,11 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v90–v92 · 测功标定、电制动回收与设计答辩 150 分演练（2026-12-29）
+
+- 3 路并行 Codex（共 `99.9K` tokens）一次过 QA 新增 3 大专项工坊：`dynoecu.html`（`v90`）、`regen.html`（`v91`）、`judge.html`（`v92`），全部内置双预设 5/5 开箱全绿、4 类故障红线、双人签核回写 `fl_lab_relay_v1` 与 JSON/CSV 导出。
+- 同步将 3 项工坊登记至 `labs.html`（**41 入口 / 39 可追踪 / 2 导航**），主离线单文件零字节膨胀保持 **`4,498,501` B**。
+- `py qa/run_all.py` **50/50 套件并发全绿（wall `211.6s`，sum `814.9s`，`3.9×`，`jobs=6`）**；7 张核心截图（含双轴外特性、爆震红线、I 曲线防抱死、六维雷达图、四级证据链与夜墨签核）目检清晰零重叠。
+
 ## v87–v89 · `#series/chassis` 三维扭转、全景目录 `labs.html` 与焊装工坊 `weldjig.html`（2026-12-29）
 
 - **v87**：`frontend/components/explainer.js` 删除旧 12 点 `space()`（净删 25 行），第 `3 / 6 / 7（过弯）` 阶段接入 `renderChassisIsoSeries()` 真实 59 根杆件三维空间桁架与纵轴扭转，零 `skewY`。

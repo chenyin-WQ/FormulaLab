@@ -12,8 +12,8 @@ PAYLOAD = "<img src=x onerror=alert(1)>"
 GROUPS = {
     "车架结构": "layout handoff partflow composites iad stiffness weldjig",
     "底盘操稳": "wheel suspension roll aero brake steering tire setup damper weight",
-    "动力电控": "evpack powertrain electronics autonomous drivetrain workshop thermal intake cooling harness gearbox safety",
-    "车检赛场": "testing static scrut ergo telemetry pitops costbom review mastery",
+    "动力电控": "evpack powertrain electronics autonomous drivetrain workshop thermal intake cooling harness gearbox safety dynoecu regen",
+    "车检赛场": "testing static scrut ergo telemetry pitops costbom judge review mastery",
 }
 
 CHECK_LAYOUT = r"""() => {
@@ -90,11 +90,11 @@ def main():
         def shot(name):
             page.screenshot(path=OUT / f"v88_labs_{name}.png", full_page=True)
 
-        assert cards.count() == 38 and page.locator(".done").count() == 0
+        assert cards.count() == 41 and page.locator(".done").count() == 0
         assert page.locator("#chart svg").get_attribute("viewBox") == "0 0 860 220"
         record({"all": {"code": PAYLOAD}, "hard": {"code": "S-88"}, "wheel": [],
                 "layout": {}, "review": {"code": "ignored"}, "mastery": {"code": "ignored"}})
-        assert page.locator("#count").inner_text() == "已记录 2 / 36 项"
+        assert page.locator("#count").inner_text() == "已记录 2 / 39 项"
         assert page.locator("a[href='handoff.html'] code").text_content() == PAYLOAD
         assert page.locator("img").count() == 0
         shot("1440")
@@ -118,9 +118,9 @@ def main():
         file = download.value
         assert file.suggested_filename == "FORMULA-LAB-ALL-LABS-BUNDLE.json"
         bundle = json.loads(file.path().read_bytes())
-        assert (bundle["completed"], bundle["total"], len(bundle["items"])) == (2, 36, 38)
+        assert (bundle["completed"], bundle["total"], len(bundle["items"])) == (2, 39, 41)
         assert bundle["items"][1]["report"]["code"] == PAYLOAD
-        assert [d["total"] for d in bundle["domains"]] == [7, 10, 12, 7]
+        assert [d["total"] for d in bundle["domains"]] == [7, 10, 14, 8]
         select("全部")
         for theme in ("", "blue", "dark", "dark blue"):
             page.select_option("#theme", value=theme)
@@ -131,7 +131,7 @@ def main():
                 if theme == "dark blue" and width in (1440, 390):
                     shot("dark_blue" if width == 1440 else "390")
         keys = [item["relayKey"] for item in bundle["items"] if item["relayKey"]]
-        assert len(set(keys)) == 36
+        assert len(set(keys)) == 39
         record({key: {"code": "OK"} for key in keys})
         assert page.locator(".percent").text_content() == "100%"
         assert not page.evaluate(CHECK_LAYOUT)

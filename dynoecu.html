@@ -1,0 +1,359 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>发动机测功机与 ECU 标定工坊 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;fill:inherit}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside input[type=range]{min-width:0;margin-inline:0}
+#work svg{fill:var(--ink)}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+aside label{min-width:0}#work input{width:100%}#status{background:var(--card)}#work svg{background-color:var(--card)}button{min-width:0}</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="wheel.html">轮距包络</a><a href="suspension.html">悬架几何</a><a href="tire.html">轮胎特性</a><a href="scrut.html">赛场车检</a><a href="dynoecu.html" aria-current="page">发动机标定</a></div>
+<h1>发动机标定 <small>/ 测功机、空燃比 AFR 与爆震边界</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>教学示意 · 曲线由输入参数拟合，排温与爆震极限需实测。请勿将示例值直接写入实车 ECU。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const dynoSteps=[
+ '01 测功机外特性与有效功率','02 空燃比 λ 与排温 EGT 窗口','03 点火提前角与爆震裕量',
+ '04 瞬态加浓与热机重启稳态','05 ECU 标定双人签核'
+];
+const dynoPresets={
+ single450:{
+  name:'单缸 450 cc 耐力标定',target:42,maxPower:40,maxEgt:860,
+  defaults:{torque:42,low:4000,high:8500,lambda:.88,egt:820,spark:24,mbt:28,knock:27,enrich:15,idle:60}
+ },
+ inline4_600:{
+  name:'直四 600 cc 高转标定',target:62,maxPower:65,maxEgt:900,
+  defaults:{torque:62,low:5500,high:9800,lambda:.90,egt:875,spark:29,mbt:30,knock:33,enrich:18,idle:-90}
+ }
+};
+
+function evaluateDyno(s,p){
+ const power=s.torque*s.high/9549,windowRpm=s.high-s.low;
+ const afr=s.lambda*14.7,margin=s.knock-s.spark,idleError=Math.abs(s.idle);
+ const stages=[
+  power<=p.maxPower && windowRpm>=3500,
+  s.lambda>=.84 && s.lambda<=.92 && s.egt<=p.maxEgt,
+  margin>=2,
+  s.enrich>=8 && s.enrich<=22 && idleError<=150
+ ];
+ const allPass=stages.every(Boolean);
+ stages.push(allPass);
+ return {...s,power,windowRpm,afr,margin,idleError,stages,allPass};
+}
+function validDynoCode(v){
+ return typeof v==='string' && /^[\u3400-\u9fffA-Za-z0-9_][\u3400-\u9fffA-Za-z0-9_.-]{0,47}$/.test(v);
+}
+
+function drawDynoView(r,step,p){
+ const ink='var(--ink)',act='var(--act)',good='var(--good)',bad='var(--bad)',line='var(--line)';
+ const text=(x,y,t,c=ink)=>`<g fill="${c}"><text x="${x}" y="${y}" text-anchor="middle">${t}</text></g>`;
+ const path=(d,c,dash='none')=>`<path d="${d}" stroke="${c}" stroke-width="3" stroke-dasharray="${dash}" fill="none"/>`;
+ const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}" stroke="var(--card)" stroke-width="2"/>`;
+ function band(y,title,v,min,max,a,b){
+  const x=n=>50+500*(n-min)/(max-min);
+  return text(300,y-34,title)+path(`M50 ${y}H550`,line)
+   +`<rect x="${x(a)}" y="${y-9}" width="${x(b)-x(a)}" height="18" fill="${good}" opacity=".3"/>`
+   +dot(x(v),y,v>=a&&v<=b?good:bad)+text(50,y+36,min)+text(550,y+36,max)
+   +text(300,y+36,`合格区间  ${a} ～ ${b}`,good);
+ }
+ let art='';
+ if(step===0){
+  const top=Math.ceil(Math.max(r.power,p.maxPower)/10)*10;
+  const y=n=>254-180*n/top;
+  art=text(150,34,'扭矩 / N·m',act)+text(450,34,'功率 / kW',good);
+  for(let i=0;i<=4;i++){
+   const h=254-45*i;
+   art+=path(`M64 ${h}H536`,line)+text(30,h+6,25*i)+text(570,h+6,top*i/4);
+  }
+  let torque='',power='';
+  for(let i=0;i<=40;i++){
+   const t=i/40,x=64+472*t,n=r.low+r.windowRpm*t;
+   // 低转扭矩平滑升至平台，窗口末端达到峰值功率。
+   const m=r.torque*(1-.32*(1-t)**3);
+   torque+=(i?'L':'M')+x+' '+(254-1.8*m);
+   power+=(i?'L':'M')+x+' '+y(m*n/9549);
+  }
+  art+=path(torque,act)+path(power,good)+path(`M64 ${y(p.maxPower)}H536`,bad,'6 6')
+   +dot(536,y(r.power),r.power>p.maxPower?bad:good)
+   +text(65,290,r.low)+text(300,290,'转速 / rpm')+text(535,290,r.high);
+ }else if(step===1){
+  art=band(86,'满负荷 λ  '+r.lambda.toFixed(2),r.lambda,.75,1.05,.84,.92)
+     +band(230,'排温 EGT  '+r.egt+' °C',r.egt,650,1000,650,p.maxEgt);
+ }else if(step===2){
+  const x=n=>50+n*10;
+  art=text(300,45,'上止点前提前角 / °BTDC')
+   +path(`M50 149H${x(r.knock)}`,good)+path(`M${x(r.knock)} 149H550`,bad)
+   +`<rect x="${x(r.knock-2)}" y="131" width="20" height="36" fill="${bad}" opacity=".35"/>`
+   +path(`M${x(r.mbt)} 80V163`,act,'5 4')+text(300,84,'MBT  '+r.mbt+'°',act)
+   +dot(x(r.spark),149,ink)+text(50,192,'0°')+text(550,192,'50°')
+   +text(155,235,'● 当前  '+r.spark+'°')+text(440,235,'爆震起点  '+r.knock+'°',bad)
+   +text(300,280,'爆震裕量  '+r.margin+'°',r.stages[2]?good:bad);
+ }else if(step===3){
+  const peak=140-r.enrich*2.4;
+  art=text(300,33,'急开加浓峰值  '+r.enrich+'%')
+   +`<rect x="50" y="87.2" width="500" height="33.6" fill="${good}" opacity=".2"/>`
+   +path('M50 140H550',line)+path(`M50 140H120L140 ${peak} C220 ${peak} 245 140 550 140`,act)
+   +dot(140,peak,r.enrich>=8&&r.enrich<=22?good:bad)
+   +band(242,'热机重启偏差 / rpm  '+r.idle,r.idle,-400,400,-150,150);
+ }else{
+  const values=[r.power.toFixed(2)+' kW',r.egt+' °C',r.margin+'°',r.idleError+' rpm',r.stages.filter(Boolean).length+' / 5'];
+  art=dynoSteps.map((name,i)=>{
+   const y=42+56*i,c=r.stages[i]?good:bad;
+   return dot(28,y-6,c)+text(195,y,name)+text(418,y,values[i])+text(540,y,r.stages[i]?'通过':'红线',c);
+  }).join('');
+ }
+ return `<svg viewBox="0 0 600 316" role="img" aria-label="${dynoSteps[step]}">${art}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...dynoPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='single450',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const active=[];
+ const inputs=[
+  [['torque','平台扭矩 / N·m',20,90,1],['low','起始转速 / rpm',2000,6500,100],['high','终止转速 / rpm',7000,15000,100]],
+  [['lambda','满负荷 λ',.75,1.05,.01],['egt','排温 / °C',650,1000,5]],
+  [['spark','当前角 / °',0,50,.5],['mbt','最佳扭矩角 / °',0,50,.5],['knock','爆震极限角 / °',5,50,.5]],
+  [['enrich','急开加浓 / %',0,35,1],['idle','重启偏差 / rpm',-400,400,10]],[]
+ ];
+ const demos=[
+  ['demoPowerFault','功率超限',{torque:90,high:12000}],
+  ['demoAfrFault','混合气偏稀、排温超限',{lambda:.98,egt:950}],
+  ['demoKnockFault','爆震裕量不足',{spark:36,knock:35}],
+  ['demoTransFault','急开加浓不足、重启波动',{enrich:5,idle:260}]
+ ];
+ const samePerson=()=>s.owner.toLowerCase()===s.reviewer.toLowerCase();
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validDynoCode(s[k]))&&!samePerson();
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&samePerson();
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validDynoCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluateDyno(s,dynoPresets[presetId]);
+  if(!valid(r)) return;
+  const report={presetId,...r,signedAt:new Date().toISOString()};
+  saveRelay('dynoecu', report);
+  el('receipt').textContent=JSON.stringify(readRelay().dynoecu)===JSON.stringify(report)?'已签核 · '+s.code:'本地签核保存失败';
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([csv?'\ufeff':'',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`ECU-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function render(){
+  const sliders=inputs[step];
+  const p=dynoPresets[presetId];
+  const rules=[
+   `P = T·n/9549。扭矩升至平台后保持，红虚线为 ${p.maxPower} kW 上限。有效转速窗须 ≥3500 rpm。`,
+   `汽油理论空燃比按 14.7 估算，AFR = 14.7 × λ。满负荷 λ 取 0.84–0.92，实测排温 ≤${p.maxEgt} °C。`,
+   '虚线为最佳扭矩所需的最小提前角 MBT。爆震极限独立测得，减去当前提前角须 ≥2.0°。',
+   '急开节气门后加浓应在 8–22% 之间，再逐渐回落。热机重启后，稳态转速与目标怠速之差须在 ±150 rpm 内。',
+   '前四关全部通过后，请标定师与复核员核对参数并签核。'
+  ];
+  function controls(){
+   const html=sliders.map(([id,label,min,max,inc])=>
+    `<label>${label}<output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+   return `<div id="summary"></div><p>版号和人员代号限 1–48 位汉字、字母、数字、下划线，可在首位后使用点和短横线。两人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['标定版号','标定师','复核员'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function update(){
+   const r=evaluateDyno(s,dynoPresets[presetId]);
+   el('diagram').innerHTML=drawDynoView(r,step,p);
+   for(const [k] of sliders) el(k+'Val').textContent=s[k];
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   const failed=dynoSteps.slice(0,4).filter((_,i)=>!r.stages[i]);
+   status.textContent=r.stages[step]?'通过 · '+dynoSteps[step]:'红线 · '+(step===4?failed.join('，'):'参数超出本关窗口');
+   el('detail').textContent=[
+    `峰值 ${r.power.toFixed(2)} kW · 转速窗 ${r.windowRpm} rpm · 目标扭矩 ${p.target} N·m`,
+    `AFR ${r.afr.toFixed(2)} ∶ 1 · 排温余量 ${p.maxEgt-r.egt} °C`,
+    `距 MBT ${r.mbt-r.spark}° · 爆震裕量 ${r.margin.toFixed(1)}°`,
+    `瞬态加浓 ${r.enrich}% · 怠速绝对偏差 ${r.idleError} rpm`,
+    `${p.name} · 已通过 ${r.stages.filter(Boolean).length} / 5 关`
+   ][step];
+   if(step<4) el(demos[step][0]).textContent=active[step]?'恢复演示前参数':'演示'+demos[step][1];
+   else{
+    el('summary').innerHTML=dynoSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${dynoSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  for(const [k] of sliders) el(k).oninput=()=>{s[k]=+el(k).value;update()};
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   if(active[step]){
+    Object.assign(s,active[step]);
+    active[step]=null;
+   }else{
+    const fault=demos[step][2];
+    active[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  update();
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluateDyno(s,dynoPresets[presetId]))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().dynoecu;
+   if(validDynoCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }
+ }
+ el('presets').innerHTML=Object.entries(dynoPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>目标 ${p.target} N·m · ≤${p.maxPower} kW · EGT ≤${p.maxEgt} °C</span></button>`).join('');
+ el('steps').innerHTML=dynoSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  active.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

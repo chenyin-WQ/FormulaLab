@@ -443,7 +443,7 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "weight.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
-    for lab_name in ("cooling", "harness", "setup", "gearbox", "damper", "costbom", "safety", "weldjig"):
+    for lab_name in ("cooling", "harness", "setup", "gearbox", "damper", "costbom", "safety", "weldjig", "dynoecu", "regen", "judge"):
         folder_src = ROOT / "frontend" / lab_name
         template = (folder_src / f"{lab_name}.html").read_text("utf-8-sig")
         logic = read_js(folder_src, [shared_js, "presets.js", "model.js", "view.js", "ui.js"])
