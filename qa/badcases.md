@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v78 · FSCC `20 mm` 限流阀进气与喷油标定工作台（2026-12-29）
+
+- 新增独立专项工作台 `intake.html`（`frontend/intake/{intake.html,presets.js,model.js,view.js,ui.js}`），内置单缸 450 cc / 直四 600 cc 双预设 × 5 关交互与 SVG 图解（文丘里限流阀剖面、Helmholtz 谐振腔、喷油占空比与 Lambda 带、22 km 耐久油耗红线、双人签核板），修正汽油密度 `0.745 kg/L` 单位换算，支持 JSON/CSV 与 `fl_lab_relay_v1.intake`。
+- `py qa/run_all.py` **37/37 套件全绿（`511.0s`）**；全部 7 张 `v78_*.png` 人工目检清晰无重叠、夜墨主题自适应优异、`390px` 零溢出。离线单文件 **`4,498,941` B**（稳守 `4.50 MB` 黄线以下）。
+
 ## v77 · `#exam` 规则可读性重构与 `#exam/rush` 分组别抢车号（2026-12-29）
 
 - 重构 `frontend/pages/exam.js` 与 `frontend/styles/exam.css`（圆角规则卡片、条款编号徽章、四色语义标签、TS 折叠图谱索引）；重构 `frontend/components/exam-rush.js`（三组别动态题池与专属号段、持久化 `exam52.cls`、三组最快成绩栏、四档榜单筛选、`组别` 色彩徽章、考场组别徽章与组内排名）。

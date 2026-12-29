@@ -146,6 +146,7 @@ function renderHome() {
           <a href="testing.html" target="_blank" rel="noopener"><span>实训 · 赛道动态计分与胎温诊断 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="static.html" target="_blank" rel="noopener"><span>实训 · 静态三赛与千分策略 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="thermal.html" target="_blank" rel="noopener"><span>专项 · 电池包热管理与 60 °C 红线 ↗</span>${icon('arrow-right', 14)}</a>
+          <a href="intake.html" target="_blank" rel="noopener"><span>专项 · 进气限流与喷油标定 ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
     </div>

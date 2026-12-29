@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v77
+# 方程式工坊 · Formula Lab v78
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v78 · FSCC `20 mm` 限流阀进气与喷油标定工作台 `intake.html`
+
+- 新增独立专项工作台 [进气限流实战 `intake.html`](./site/intake.html)（保持原有 12/7/24 契约零改动），内置 **单缸 450 cc 轻量方案** 与 **直四 600 cc 高转方案** 双预设 × 5 关交互：`20 mm 临界阻塞流量（CV1.1.1） → Helmholtz 谐振腔 → 喷油占空比与 Lambda → 22 km 耐久油耗（26 L/100 km 零分线） → 双人签核（JSON/CSV + fl_lab_relay_v1.intake）`。
+- `CV1.1.1`、`#home` 路线 03 与 `Ctrl+K` 直达；新增 [qa/intake78.py](./qa/intake78.py) 并入 `qa/run_all.py`（**37/37 套件全绿**）。主离线单文件现 **`4,498,941` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v77 · `#exam` 规则可读性重构 + `#exam/rush` 分组别抢车号与分榜单
 
