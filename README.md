@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v116
+# 方程式工坊 · Formula Lab v117
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v117 · 《线束与 CAN 总线 · 5 幕暗场 CAD 影院》（`wiring-anim.html`，60 入口 & 75 套件双里程碑）
+
+- **5 幕电气与信号影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [wiring-anim.html](./site/wiring-anim.html)（`frontend/wiring-anim/{wiring-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `W01` AWG 线径压降与焦耳热、`W02` CAN `120 Ω` 终端振铃波形、`W03` 高低压隔离与单点屏蔽接地、`W04` 熔断器 `I²t` 双对数保护配合曲线、`W05` Nyquist 采样混叠演示；挂接 [labs.html](./site/labs.html)（突破 **60 入口里程碑**）。
+- **回归验收**：新增 [wiring_anim117.py](./qa/wiring_anim117.py) 并入 `qa/run_all.py`，全量 **75/75 套件并发全绿**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v116 · 《六大部门新队员通关学习路径》（`role-tracks.html`，74 套件里程碑）
 

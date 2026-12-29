@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v117 · 《线束与 CAN 总线 · 5 幕暗场 CAD 影院》（`wiring-anim.html`，60 入口里程碑）（2026-12-30）
+
+- 新增独立离线 `wiring-anim.html`（`frontend/wiring-anim/{wiring-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕线束压降/CAN 终端/屏蔽环路/熔丝 `I²t`/采样混叠交互演示（含移动端防回流锁与 3 组规则原文高亮）；`labs.html` 突破 **60 入口里程碑**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`W01`–`W05` 1440px 与 `390px` 移动端）目检惊艳、零重叠零溢出；主离线包保持 **`4,491,427` B**。
+
 ## v116 · 《六大部门新队员通关学习路径》（`role-tracks.html`）（2026-12-30）
 
 - 新增独立离线 `role-tracks.html`（`frontend/role-tracks/{role-tracks.html,data.js,ui.js}`，`0 B` 主包增量），涵盖 6 大部门 × 47 个学习站点与 `30 分钟速通 / 完整进阶` 双模式；同步将缺失的 `roll.html` 修正为 `suspension.html#roll`，并通过全站链接存在性校验；`labs.html` 增至 **59 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

@@ -638,6 +638,15 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "role-tracks.html").write_text(tracks_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    wiring_anim = ROOT / "frontend/wiring-anim"
+    wiring_tpl = (wiring_anim / "wiring-anim.html").read_text("utf-8-sig")
+    wiring_raw = {k: exam_raw[k] for k in ("EV4.2.1", "EV6.1.1", "T12.6.1")}
+    wiring_raw_js = "const wiringAnimRawClauses=" + json.dumps(wiring_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    wiring_logic = wiring_raw_js + read_js(wiring_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    wiring_ready = wiring_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", wiring_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "wiring-anim.html").write_text(wiring_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
