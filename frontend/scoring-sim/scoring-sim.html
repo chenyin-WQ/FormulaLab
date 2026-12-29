@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 油/电/无人动态计分与耐久效率交互沙盘</title>
+<style>
+/*THEME*/
+main{max-width:1100px;overflow-wrap:anywhere}
+main *{min-width:0}
+#races,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article,details,#races{margin:14px 0}
+main article{display:block}
+input[type=checkbox]{display:inline-block;width:18px;height:18px;vertical-align:middle}
+#static{flex:0 1 300px}
+#races text{font-size:16px}
+#rules h2{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+#races article{margin:0}
+h1{line-height:1.35;margin:22px 0}
+h2{margin:0}
+strong,output{color:var(--act);font-weight:750}
+#total{font-size:clamp(34px,5vw,56px);letter-spacing:-.045em}
+#budget{background:none;border:0;box-shadow:none;border-radius:3px;height:24px;margin:10px 0}
+#key{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:14px}
+#key span{border-left:5px solid;padding-left:6px}
+label{display:block;margin-top:9px;font-size:15px}
+input[type=range]{display:block;width:100%;height:28px;margin:0}
+svg{margin:10px 0}
+p,small{font-size:14px;color:var(--sub)}
+summary{cursor:pointer;font-weight:700}
+details p{white-space:pre-wrap;color:var(--ink)}
+mark{background:var(--bg);color:var(--act);font-weight:700}
+.hl-num{color:var(--good)}
+#energy:empty{display:none}
+@media(max-width:740px){
+ main{padding:14px}
+ #races,.pair{grid-template-columns:minmax(0,1fr);gap:10px}
+ article,details{padding:13px}
+ select,button{max-width:100%}
+}
+</style>
+<main>
+<header><a href="/*MAIN*/">← 方程式工坊</a>
+<select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<h1>2026 油/电/无人动态计分与耐久效率交互沙盘</h1>
+<div class="row">
+<select id="group" aria-label="参赛车组"><option value="FSCC">FSCC 油车</option><option value="FSEC">FSEC 电车</option><option value="FSAC">FSAC 无人车</option></select>
+<button id="save" class="next">导出计分方案 JSON</button>
+</div>
+<article>
+<div class="row"><div><small>锦标赛预计总分</small><div><strong id="total" aria-live="polite"></strong> / 1,000</div></div>
+<div id="static"></div></div>
+<svg id="budget" viewBox="0 0 1000 24" preserveAspectRatio="none" role="img" aria-label="千分预算，实色为已得分，浅色为剩余分"></svg>
+<div id="key"></div>
+<p id="summary"></p>
+</article>
+<h2>计时项目 · 完赛模拟</h2>
+<p>Tmin 为参考最快修正成绩。Tyour = 实测用时 + DOO 罚时（默认 +2 s/桶）。快于参考值按满分，超过 Tmax 保留完成分。曲线横轴为修正秒数，纵轴为得分。</p>
+<div id="races"></div>
+<article id="energy"></article>
+<details><summary>2026 规则原文 · 展开对照</summary><div id="rules"></div></details>
+</main>
+<script>
+/*LOGIC*/
+</script>
+</html>

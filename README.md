@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v108
+# 方程式工坊 · Formula Lab v109
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v109 · 《2026 油/电/无人动态计分与耐久效率交互沙盘》（`scoring-sim.html`，67 套件里程碑）
+
+- **1,000 分实时沙盘**：新增独立离线 [scoring-sim.html](./site/scoring-sim.html)（`frontend/scoring-sim/{scoring-sim.html,data.js,ui.js}`，**`0 B` 主包增量**），一键切换 `FSCC 油车 / FSEC 电车 / FSAC 无人车`，内置各项目得分-时间 SVG 曲线（标注 `Tmin / Tyour / Tmax`）、DOO 撞桶罚时（支持 `D6.7.2` 绕环 `+0.25 s/桶` 切换）、千分堆叠预算条、耐久效率与动能回收计算器、`2026` 原文高亮折叠面板与 JSON 导出；挂接 [labs.html](./site/labs.html)（**52 入口**）。
+- **回归验收**：新增 [scoring_sim109.py](./qa/scoring_sim109.py) 并入 `qa/run_all.py`，全量 **67/67 套件并发全绿**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v108 · 《燃油动力、进气限流、噪声与双回路制动影院》（`cv-anim.html`，66 套件里程碑）
 

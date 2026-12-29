@@ -70,6 +70,7 @@ SUITES = [
     ("ev_anim106", [sys.executable, str(ROOT / "qa/ev_anim106.py")]),
     ("cheat_sheet107", [sys.executable, str(ROOT / "qa/cheat_sheet107.py")]),
     ("cv_anim108", [sys.executable, str(ROOT / "qa/cv_anim108.py")]),
+    ("scoring_sim109", [sys.executable, str(ROOT / "qa/scoring_sim109.py")]),
     ("chassis_diagrams76", [sys.executable, str(ROOT / "qa/chassis_diagrams76.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("exam_rush77", [sys.executable, str(ROOT / "qa/exam_rush77.py")]),

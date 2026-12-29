@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v109 · 《2026 油/电/无人动态计分与耐久效率交互沙盘》（`scoring-sim.html`）（2026-12-30）
+
+- 新增独立离线 `scoring-sim.html`（`frontend/scoring-sim/{scoring-sim.html,data.js,ui.js}`，`0 B` 主包增量），支持 `FSCC / FSEC / FSAC` 三组计分模型、DOO 撞桶罚时、`D6.7.2` 切换、千分堆叠预算条、SVG 得分-时间曲线、耐久效率/回收计算器与 JSON 导出；`labs.html` 增至 **52 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（电车暖纸、无人车夜墨、390px 移动端）目检清晰零重叠零溢出；主离线包保持 **`4,491,427` B**。
+
 ## v108 · 《燃油动力、进气限流、噪声与双回路制动影院》（`cv-anim.html`）（2026-12-30）
 
 - 新增独立离线 `cv-anim.html`（`frontend/cv-anim/{cv-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕燃油/噪声/加油颈/双回路制动/BSPD 实时交互模拟；`labs.html` 增至 51 入口。

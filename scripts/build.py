@@ -565,6 +565,16 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "cv-anim.html").write_text(cv_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    scoring = ROOT / "frontend/scoring-sim"
+    scoring_tpl = (scoring / "scoring-sim.html").read_text("utf-8-sig")
+    scoring_keys = ["D1.1.1", "D5.2.1", "D6.4.1", "D7.2.1", "D8.18.1", "D9.1.1"]
+    scoring_raw = {k: exam_raw[k] for k in scoring_keys}
+    scoring_raw_js = "const scoringRawClauses=" + json.dumps(scoring_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    scoring_logic = scoring_raw_js + read_js(scoring, [shared_js, "data.js", "ui.js"])
+    scoring_ready = scoring_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", scoring_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "scoring-sim.html").write_text(scoring_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
