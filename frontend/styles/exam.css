@@ -1,7 +1,13 @@
+.eb-hl-must,.eb-hl-num{font-weight:700;padding:0 3px;border-radius:3px;background:var(--surface)}
+.eb-hl-must{color:var(--accent-text);box-shadow:inset 0 -2px var(--accent-text)}
+.eb-hl-num{color:var(--ok);font-variant-numeric:tabular-nums}
+.eb-search-raw{margin-top:6px;padding:7px 10px;background:var(--subtle);border-left:3px solid var(--accent-text);border-radius:4px;font-size:.82em;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
+.eb-qraw-wrap{margin:8px 0 4px}
+.eb-page .eb-qraw-btn{font-size:.76em;padding:4px 10px;color:var(--accent-text);border-color:var(--accent-text);background:var(--surface)}
 .eb-raw-wrap{margin:12px 0;overflow-wrap:anywhere}
 .eb-raw-bar,.eb-raw-head,.eb-raw-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .eb-page .eb-raw-toggle{font-size:.82em;font-weight:700;border-color:var(--accent-text);color:var(--accent-text);box-shadow:0 2px 0 var(--line)}
-.eb-page .eb-raw-toggle[aria-expanded=true]{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.eb-page .eb-qraw-btn[aria-expanded=true],.eb-page .eb-raw-toggle[aria-expanded=true]{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
 .eb-raw-refs{min-width:0;color:var(--muted);font-size:.74em}
 .eb-raw-panel{border:1px solid var(--line);border-left:3px solid var(--accent-text);background:var(--subtle);border-radius:6px;padding:12px 14px;margin-top:8px;font-size:.84em;line-height:1.75;overflow-wrap:anywhere}
 .eb-raw-head,.eb-raw-meta{justify-content:space-between;color:var(--muted)}

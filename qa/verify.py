@@ -1,4 +1,5 @@
 """Chrome acceptance tests for the offline bundle and portable site."""
+import argparse
 import base64
 import hashlib
 import json
@@ -2933,9 +2934,7 @@ def check_v24_dashboard(page, go, snap):
     print("v24 dashboard passed, live updates, resume links, completion and corrupt storage")
 
 
-def main():
-    OUT.mkdir(exist_ok=True,parents=True)
-    check_package()
+def run_shard(shard_num):
     errors = []
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=CHROME)
@@ -2964,258 +2963,261 @@ def main():
         def theme():
             page.click('[data-act="theme"]')
 
-        check_v24_dashboard(page,go,snap)
-        check_v23_quiz(page,go,snap)
-        check_v22_onboarding(page,go,snap)
-        check_motion(page,go)
-        check_ink_wash(page,go)
-        check_resonance(page,go,snap)
-        check_machining(page,go,snap)
-        check_covers(page,go,True)
-        check_resources_v7(page,go,snap)
-        check_v9_explainer(page,go,snap)
-        check_v10_series(page,go,snap)
-        check_v11_aero_and_importer(page,go,snap)
-        check_v12_suspension(page,go,snap)
-        check_v13_ev(page,go,snap)
-        check_v14_braking_and_progress(page,go,snap)
-        check_v15_coupling_and_mini(page,go,snap)
-        check_v16_machining_series(page,go,snap)
-        check_v17_testing_series(page,go,snap)
-        check_v18_calc_visuals(page,go,snap)
-        check_v19_powertrain(page,go,snap)
-        check_v20_scrutineering(page,go,snap)
-        check_v25_all_articles(page,go,snap)
-        check_v26_presentation(page,go,snap)
-        check_v27_instruments(page,go,snap)
-        check_v28_wire_edm(page,go,snap)
-        check_v29_3d_models(page,go,snap)
-        check_v30_dk7735_edm(page,go,snap)
-        check_v31_dk7735_layout(page,go,snap)
-        check_v32_cnc_lathe(page,go,snap)
-        check_v33_drill_tig(page,go,snap)
-        card_ids = "els=>els.map(el=>el.dataset.bv)"
-        top_three = [v["bv"] for v in videos[:3]]
-        assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
-        assert page.locator(".volume-number").all_text_contents()==[f"{i:02}" for i in range(1,11)]
-        assert page.evaluate("document.querySelector('.car').naturalWidth>1000 && document.querySelectorAll('.pillar').length===4")
-        assert page.evaluate("document.querySelector('.studio-stats').textContent.includes(videos.length+' 条')")
-        for mode in ("light","dark"):
-            if mode=="dark":
-                theme()
-            assert page.evaluate("document.documentElement.dataset.theme")==mode
-            assert page.evaluate("[...document.querySelectorAll('.car,.studio-bg')].every(el=>!getComputedStyle(el).filter.includes('invert'))")
-            snap("home_"+mode)
-            if mode=="light":
-                (ROOT/"首页预览.png").write_bytes((OUT/"home_light.png").read_bytes())
-            page.locator(".bulletins").evaluate("el=>el.scrollIntoView({block:'center'})")
-            snap("home_carousel_"+mode,False)
-            if mode=="light":
-                for si in range(1, 6):
-                    if si > 1:
-                        page.click(".bulletin-next")
+        if shard_num == 1:
+            check_v24_dashboard(page,go,snap)
+            check_v23_quiz(page,go,snap)
+            check_v22_onboarding(page,go,snap)
+            check_motion(page,go)
+            check_ink_wash(page,go)
+            check_resonance(page,go,snap)
+            check_machining(page,go,snap)
+            check_covers(page,go,True)
+            check_resources_v7(page,go,snap)
+            check_v9_explainer(page,go,snap)
+            check_v10_series(page,go,snap)
+            check_v11_aero_and_importer(page,go,snap)
+            check_v12_suspension(page,go,snap)
+            check_v13_ev(page,go,snap)
+            check_v14_braking_and_progress(page,go,snap)
+            check_v15_coupling_and_mini(page,go,snap)
+            check_v16_machining_series(page,go,snap)
+            check_v17_testing_series(page,go,snap)
+            check_v18_calc_visuals(page,go,snap)
+            check_v19_powertrain(page,go,snap)
+            check_v20_scrutineering(page,go,snap)
+            check_v25_all_articles(page,go,snap)
+        elif shard_num == 2:
+            check_v26_presentation(page,go,snap)
+            check_v27_instruments(page,go,snap)
+            check_v28_wire_edm(page,go,snap)
+            check_v29_3d_models(page,go,snap)
+            check_v30_dk7735_edm(page,go,snap)
+            check_v31_dk7735_layout(page,go,snap)
+            check_v32_cnc_lathe(page,go,snap)
+            check_v33_drill_tig(page,go,snap)
+        else:
+            card_ids = "els=>els.map(el=>el.dataset.bv)"
+            top_three = [v["bv"] for v in videos[:3]]
+            assert page.locator(".home-picks .video-card").evaluate_all(card_ids)==top_three
+            assert page.locator(".volume-number").all_text_contents()==[f"{i:02}" for i in range(1,11)]
+            assert page.evaluate("document.querySelector('.car').naturalWidth>1000 && document.querySelectorAll('.pillar').length===4")
+            assert page.evaluate("document.querySelector('.studio-stats').textContent.includes(videos.length+' 条')")
+            for mode in ("light","dark"):
+                if mode=="dark":
+                    theme()
+                assert page.evaluate("document.documentElement.dataset.theme")==mode
+                assert page.evaluate("[...document.querySelectorAll('.car,.studio-bg')].every(el=>!getComputedStyle(el).filter.includes('invert'))")
+                snap("home_"+mode)
+                if mode=="light":
+                    (ROOT/"首页预览.png").write_bytes((OUT/"home_light.png").read_bytes())
+                page.locator(".bulletins").evaluate("el=>el.scrollIntoView({block:'center'})")
+                snap("home_carousel_"+mode,False)
+                if mode=="light":
+                    for si in range(1, 6):
+                        if si > 1:
+                            page.click(".bulletin-next")
+                        page.wait_for_timeout(560)
+                        snap(f"home_carousel_slide{si}",False)
+                    page.click('.bulletin-dots [data-slide="0"]')
                     page.wait_for_timeout(560)
-                    snap(f"home_carousel_slide{si}",False)
-                page.click('.bulletin-dots [data-slide="0"]')
-                page.wait_for_timeout(560)
-            page.locator(".anatomy-card").evaluate("el=>el.scrollIntoView({block:'center'})")
-            snap("home_anatomy_"+mode,False)
-            if mode=="light":
-                page.evaluate("scrollTo(0,document.querySelector('.home-picks').offsetTop-100)")
-                snap("home_s_videos",False)
-                page.locator(".topic-grid").evaluate("""el=>{
+                page.locator(".anatomy-card").evaluate("el=>el.scrollIntoView({block:'center'})")
+                snap("home_anatomy_"+mode,False)
+                if mode=="light":
+                    page.evaluate("scrollTo(0,document.querySelector('.home-picks').offsetTop-100)")
+                    snap("home_s_videos",False)
+                    page.locator(".topic-grid").evaluate("""el=>{
                     const head=el.closest('section').querySelector('.sec-head');
                     scrollTo(0,head.getBoundingClientRect().top+scrollY-100);
                 }""")
-                snap("home_volumes",False)
-        for accent in ("indigo","cinnabar"):
-            page.click(f'[data-set-accent="{accent}"]')
-            assert page.evaluate("document.documentElement.dataset.accent")==accent
-        theme()
-        page.evaluate("scrollTo(0,0)")
-        page.click('[data-act="notice"]')
-        page.wait_for_selector("#noticeModal[open]")
-        snap("notice_modal")
-        page.click('[data-nm-tab="timeline"]')
-        assert "阶段" in page.inner_text("#noticeModal")
-        page.click('[data-act="notice-ack"]')
-        assert not page.is_visible("#noticeModal")
-        page.keyboard.press("Control+k")
-        page.fill("#finder input","刹车")
-        assert "制动" in page.inner_text(".matches")
-        for term in (videos[0]["bv"],videos[0]["uploader"],videos[0]["tier"],videos[0]["tags"][0]):
-            page.fill("#finder input",term)
-            assert page.locator(f'.matches a[href="#watch/{videos[0]["id"]}"]').count()==1,term
-        page.fill("#finder input","2.3.3")
-        page.click('.matches a[href="#chapter/2/2.3.3"]')
-        assert page.locator(".toc a").first.get_attribute("href")==BOOK.as_uri()+"#page=83"
-        with ctx.expect_page() as pdf_tab:
-            page.locator(".toc a").first.click()
-        pdf_tab.value.wait_for_url(BOOK.as_uri()+"#page=83",wait_until="commit")
-        pdf_tab.value.close()
-        page.bring_to_front()
-        page.locator(".done input").first.check()
-        page.locator("summary").first.click()
-        page.locator("textarea").first.fill("QA测试记录 2026")
-        page.reload()
-        assert page.locator("textarea").first.input_value()=="QA测试记录 2026"
-        assert "1 / 3" in page.inner_text("#progress")
-        go("chapter/2")
-        snap("chapter_detail")
-        snap("chapter_ch2")
-        for n in range(1,11):
-            go(f"chapter/{n}")
-            assert not page.locator(".collage").count()
-            if n<=4:
-                assert page.locator(f".blueprint.p{n-1}").count()==1
-            else:
-                panel=page.locator(".telemetry")
-                first=next(v for v in videos if v["chapter"]==n)
-                assert panel.locator(f'a[href="#watch/{first["id"]}"]').count()==1
-                matches=[i for i in (10,11,12,0,1,3,5,6,7) if arts[i]["linkedChapter"]==n]
-                links=panel.locator('a[href^="#article/"]')
-                assert links.count()==int(bool(matches))
-                if matches:
-                    assert links.first.get_attribute("href")==f"#article/{matches[0]}"
-        go("chapter/6")
-        page.locator(".done input").first.check()
-        assert page.locator(".telemetry progress").get_attribute("value")=="1"
-        snap("chapter_ch6")
-        page.locator(".done input").first.uncheck()
-        assert page.locator(".telemetry progress").get_attribute("value")=="0"
-        go("chapter/9")
-        snap("chapter_ch9")
-        go("articles")
-        assert page.locator('.article-card').evaluate_all('els=>els.map(e=>+e.hash.split("/")[1])')==[10,11,12,0,1,3,5,6,7,13,4,8,2,9]
-        snap("articles_list")
-        page.click('[data-art-sort="零基础优先"]')
-        assert page.evaluate("Array.from(document.querySelectorAll('.article-card')).slice(0,10).map(el=>articles[+el.hash.split('/')[1]].level).join('').indexOf('低门槛零基础')===-1")
-        page.click('[data-art-sort="系统分类"]')
-        ordered = page.evaluate("Array.from(document.querySelectorAll('.article-card'),el=>articles[+el.hash.split('/')[1]].linkedChapter)")
-        assert ordered==sorted(ordered)
-        page.click('[data-art-cat="空气动力学"]')
-        assert page.locator(".article-card").count()==sum(a["category"]=="空气动力学" for a in arts)
-        page.click('[data-art-cat="全部"]')
-        page.click('[data-art-sort="推荐阅读顺序"]')
-        go("article/2")
-        snap("article_detail")
-        assert page.locator(".reading-guide .doc-analogy").count()==1
-        page.click(".article-toc summary")
-        assert page.is_visible('.article-toc [data-jump="point-0"]')
-        snap("article_toc")
-        page.click('.article-toc [data-jump="point-0"]')
-        page.wait_for_function("document.querySelector('#point-0').getBoundingClientRect().top<160")
-        assert page.evaluate("getComputedStyle(document.querySelector('.article-page aside')).position==='sticky'")
-        page.wait_for_function("""() => {
+                    snap("home_volumes",False)
+            for accent in ("indigo","cinnabar"):
+                page.click(f'[data-set-accent="{accent}"]')
+                assert page.evaluate("document.documentElement.dataset.accent")==accent
+            theme()
+            page.evaluate("scrollTo(0,0)")
+            page.click('[data-act="notice"]')
+            page.wait_for_selector("#noticeModal[open]")
+            snap("notice_modal")
+            page.click('[data-nm-tab="timeline"]')
+            assert "阶段" in page.inner_text("#noticeModal")
+            page.click('[data-act="notice-ack"]')
+            assert not page.is_visible("#noticeModal")
+            page.keyboard.press("Control+k")
+            page.fill("#finder input","刹车")
+            assert "制动" in page.inner_text(".matches")
+            for term in (videos[0]["bv"],videos[0]["uploader"],videos[0]["tier"],videos[0]["tags"][0]):
+                page.fill("#finder input",term)
+                assert page.locator(f'.matches a[href="#watch/{videos[0]["id"]}"]').count()==1,term
+            page.fill("#finder input","2.3.3")
+            page.click('.matches a[href="#chapter/2/2.3.3"]')
+            assert page.locator(".toc a").first.get_attribute("href")==BOOK.as_uri()+"#page=83"
+            with ctx.expect_page() as pdf_tab:
+                page.locator(".toc a").first.click()
+            pdf_tab.value.wait_for_url(BOOK.as_uri()+"#page=83",wait_until="commit")
+            pdf_tab.value.close()
+            page.bring_to_front()
+            page.locator(".done input").first.check()
+            page.locator("summary").first.click()
+            page.locator("textarea").first.fill("QA测试记录 2026")
+            page.reload()
+            assert page.locator("textarea").first.input_value()=="QA测试记录 2026"
+            assert "1 / 3" in page.inner_text("#progress")
+            go("chapter/2")
+            snap("chapter_detail")
+            snap("chapter_ch2")
+            for n in range(1,11):
+                go(f"chapter/{n}")
+                assert not page.locator(".collage").count()
+                if n<=4:
+                    assert page.locator(f".blueprint.p{n-1}").count()==1
+                else:
+                    panel=page.locator(".telemetry")
+                    first=next(v for v in videos if v["chapter"]==n)
+                    assert panel.locator(f'a[href="#watch/{first["id"]}"]').count()==1
+                    matches=[i for i in (10,11,12,0,1,3,5,6,7) if arts[i]["linkedChapter"]==n]
+                    links=panel.locator('a[href^="#article/"]')
+                    assert links.count()==int(bool(matches))
+                    if matches:
+                        assert links.first.get_attribute("href")==f"#article/{matches[0]}"
+            go("chapter/6")
+            page.locator(".done input").first.check()
+            assert page.locator(".telemetry progress").get_attribute("value")=="1"
+            snap("chapter_ch6")
+            page.locator(".done input").first.uncheck()
+            assert page.locator(".telemetry progress").get_attribute("value")=="0"
+            go("chapter/9")
+            snap("chapter_ch9")
+            go("articles")
+            assert page.locator('.article-card').evaluate_all('els=>els.map(e=>+e.hash.split("/")[1])')==[10,11,12,0,1,3,5,6,7,13,4,8,2,9]
+            snap("articles_list")
+            page.click('[data-art-sort="零基础优先"]')
+            assert page.evaluate("Array.from(document.querySelectorAll('.article-card')).slice(0,10).map(el=>articles[+el.hash.split('/')[1]].level).join('').indexOf('低门槛零基础')===-1")
+            page.click('[data-art-sort="系统分类"]')
+            ordered = page.evaluate("Array.from(document.querySelectorAll('.article-card'),el=>articles[+el.hash.split('/')[1]].linkedChapter)")
+            assert ordered==sorted(ordered)
+            page.click('[data-art-cat="空气动力学"]')
+            assert page.locator(".article-card").count()==sum(a["category"]=="空气动力学" for a in arts)
+            page.click('[data-art-cat="全部"]')
+            page.click('[data-art-sort="推荐阅读顺序"]')
+            go("article/2")
+            snap("article_detail")
+            assert page.locator(".reading-guide .doc-analogy").count()==1
+            page.click(".article-toc summary")
+            assert page.is_visible('.article-toc [data-jump="point-0"]')
+            snap("article_toc")
+            page.click('.article-toc [data-jump="point-0"]')
+            page.wait_for_function("document.querySelector('#point-0').getBoundingClientRect().top<160")
+            assert page.evaluate("getComputedStyle(document.querySelector('.article-page aside')).position==='sticky'")
+            page.wait_for_function("""() => {
             const bar=document.querySelector('.reading-progress');
             return +bar.ariaValueNow>0 && +bar.ariaValueNow<100 &&
                 Math.abs(bar.getBoundingClientRect().width/bar.parentElement.clientWidth - bar.ariaValueNow/100)<.01;
         }""")
-        snap("article_reading",False)
-        page.locator(".citation").first.click()
-        assert page.evaluate("document.activeElement.id==='ref-1'")
-        page.evaluate("scrollTo(0,document.body.scrollHeight)")
-        page.wait_for_function("document.querySelector('.reading-progress').ariaValueNow==='100'")
-        page.click(".article-toc summary")
-        assert not page.is_visible('.article-toc [data-jump="point-0"]')
-        go("article/9")
-        page.click('.citation[data-jump="ref-2"]')
-        assert page.evaluate("document.activeElement.id==='ref-2' && document.querySelector('#ref-2 a').hostname==='github.com'")
-        go("article/2")
-        page.click('[data-act="copy-md"]')
-        page.wait_for_function("document.querySelector('#toast').textContent.includes('已复制')")
-        assert page.evaluate("async()=> (await navigator.clipboard.readText()).replaceAll('\\r','') === articleToMarkdown(articles[2])")
-        go("tools")
-        page.wait_for_selector("#chart-tire svg")
-        page.wait_for_selector("#chart-aero svg")
-        before=page.inner_text("#ct-kpis")
-        page.fill("#ct-xfer","20")
-        assert before!=page.inner_text("#ct-kpis")
-        page.fill("#ct-xfer","67")
-        snap("tools_charts")
-        go("calc/1")
-        assert "1,000" in page.inner_text("#results")
-        bar = page.locator(".bm-fill")
-        before = bar.get_attribute("style")
-        page.fill('[data-range="0"]',"1000")
-        assert page.input_value("#ci-0")=="1000" and "2,000" in page.inner_text("#results")
-        assert bar.get_attribute("style")!=before
-        page.fill("#ci-0","500")
-        assert page.input_value('[data-range="0"]')=="500"
-        with page.expect_download() as dl:
-            page.click('[data-act="download"]')
-        assert "1000" in Path(dl.value.path()).read_text("utf8")
-        snap("calc_detail")
-        go("calc/3")
-        page.fill("#ci-3","5")
-        assert "失效" in page.inner_text("#results") and page.is_disabled('[data-act="download"]')
-        page.fill("#ci-3","")
-        assert page.is_disabled('[data-act="download"]')
-        go("calc/0")
-        page.fill("#ci-0","1")
-        assert page.is_enabled('[data-act="download"]')
-        page.fill("#ci-0","0")
-        assert page.is_disabled('[data-act="download"]')
-        page.fill("#ci-0","300")
-        go("videos")
-        assert page.locator(".video-card").evaluate_all(card_ids)==[v["bv"] for v in videos]
-        assert page.locator(".podium-card").evaluate_all(card_ids)==top_three
-        for i,v in enumerate(videos[:3]):
-            card=page.locator(".podium-card").nth(i)
-            assert card.locator(".vc-foot a").first.get_attribute("href")==f'#watch/{v["id"]}'
-            assert card.locator(".vc-foot a").last.get_attribute("href")==f'https://www.bilibili.com/video/{v["bv"]}/'
-            assert v["uploader"] in card.inner_text() and v["durationText"] in card.inner_text()
-        assert page.locator(".rank-group .video-card").evaluate_all(card_ids)==[v["bv"] for v in videos[3:]]
-        assert page.locator(".filter-system b").all_text_contents()==list(map(str,[38]+counts))
-        check_palette(page,go)
-        snap("videos_wall")
-        page.click('[data-set-accent="indigo"]')
-        check_palette(page,go)
-        snap("videos_light_indigo")
-        page.click('[data-set-accent="cinnabar"]')
-        theme()
-        check_palette(page,go)
-        snap("videos_dark")
-        page.click('[data-set-accent="indigo"]')
-        check_palette(page,go)
-        snap("videos_indigo")
-        page.click('[data-set-accent="cinnabar"]')
-        theme()
-        page.click('[data-filter="tier"][value="S级·必看"]')
-        assert not page.locator(".podium").count()
-        assert page.locator(".video-card").count()==12
-        assert page.locator(".filter-system b").all_text_contents()==list(map(str,[12]+[
-            sum(v["chapter"]==n for v in videos[:12]) for n in range(1,11)]))
-        page.click('.catalog-bar [data-act="clear-video"]')
-        page.click('[data-filter="view"][value="按系统分组"]')
-        assert not page.locator(".podium").count()
-        assert page.locator(".rank-group").evaluate_all("gs=>gs.map(g=>g.querySelectorAll('.video-card').length)")==counts
-        snap("videos_grouped")
-        for key,value in (("system","空气动力学"),("level","零基础"),("tier","S级·必看")):
-            page.click(f'[data-filter="{key}"][value="{value}"]')
-        expected=[v["bv"] for v in videos if v["level"]=="零基础" and v["chapter"]==9 and v["tier"].startswith("S")]
-        assert expected and page.locator(".video-card").evaluate_all(card_ids)==expected
-        page.click('[data-filter="system"][value="驾驶与测试"]')
-        assert page.locator("#videoBoard .empty").count()==1
-        page.click('.catalog-bar [data-act="clear-video"]')
-        page.click('[data-filter="view"][value="阶梯总榜"]')
-        assert page.locator(".rank-group").count()==3
-        page.locator(".video-card h3 a").first.click()
-        page.wait_for_selector(".score-bars")
-        assert page.locator(".score-bars .track").count()==4
-        assert page.evaluate("""[...document.querySelectorAll('.track')].every(el=>
+            snap("article_reading",False)
+            page.locator(".citation").first.click()
+            assert page.evaluate("document.activeElement.id==='ref-1'")
+            page.evaluate("scrollTo(0,document.body.scrollHeight)")
+            page.wait_for_function("document.querySelector('.reading-progress').ariaValueNow==='100'")
+            page.click(".article-toc summary")
+            assert not page.is_visible('.article-toc [data-jump="point-0"]')
+            go("article/9")
+            page.click('.citation[data-jump="ref-2"]')
+            assert page.evaluate("document.activeElement.id==='ref-2' && document.querySelector('#ref-2 a').hostname==='github.com'")
+            go("article/2")
+            page.click('[data-act="copy-md"]')
+            page.wait_for_function("document.querySelector('#toast').textContent.includes('已复制')")
+            assert page.evaluate("async()=> (await navigator.clipboard.readText()).replaceAll('\\r','') === articleToMarkdown(articles[2])")
+            go("tools")
+            page.wait_for_selector("#chart-tire svg")
+            page.wait_for_selector("#chart-aero svg")
+            before=page.inner_text("#ct-kpis")
+            page.fill("#ct-xfer","20")
+            assert before!=page.inner_text("#ct-kpis")
+            page.fill("#ct-xfer","67")
+            snap("tools_charts")
+            go("calc/1")
+            assert "1,000" in page.inner_text("#results")
+            bar = page.locator(".bm-fill")
+            before = bar.get_attribute("style")
+            page.fill('[data-range="0"]',"1000")
+            assert page.input_value("#ci-0")=="1000" and "2,000" in page.inner_text("#results")
+            assert bar.get_attribute("style")!=before
+            page.fill("#ci-0","500")
+            assert page.input_value('[data-range="0"]')=="500"
+            with page.expect_download() as dl:
+                page.click('[data-act="download"]')
+            assert "1000" in Path(dl.value.path()).read_text("utf8")
+            snap("calc_detail")
+            go("calc/3")
+            page.fill("#ci-3","5")
+            assert "失效" in page.inner_text("#results") and page.is_disabled('[data-act="download"]')
+            page.fill("#ci-3","")
+            assert page.is_disabled('[data-act="download"]')
+            go("calc/0")
+            page.fill("#ci-0","1")
+            assert page.is_enabled('[data-act="download"]')
+            page.fill("#ci-0","0")
+            assert page.is_disabled('[data-act="download"]')
+            page.fill("#ci-0","300")
+            go("videos")
+            assert page.locator(".video-card").evaluate_all(card_ids)==[v["bv"] for v in videos]
+            assert page.locator(".podium-card").evaluate_all(card_ids)==top_three
+            for i,v in enumerate(videos[:3]):
+                card=page.locator(".podium-card").nth(i)
+                assert card.locator(".vc-foot a").first.get_attribute("href")==f'#watch/{v["id"]}'
+                assert card.locator(".vc-foot a").last.get_attribute("href")==f'https://www.bilibili.com/video/{v["bv"]}/'
+                assert v["uploader"] in card.inner_text() and v["durationText"] in card.inner_text()
+            assert page.locator(".rank-group .video-card").evaluate_all(card_ids)==[v["bv"] for v in videos[3:]]
+            assert page.locator(".filter-system b").all_text_contents()==list(map(str,[38]+counts))
+            check_palette(page,go)
+            snap("videos_wall")
+            page.click('[data-set-accent="indigo"]')
+            check_palette(page,go)
+            snap("videos_light_indigo")
+            page.click('[data-set-accent="cinnabar"]')
+            theme()
+            check_palette(page,go)
+            snap("videos_dark")
+            page.click('[data-set-accent="indigo"]')
+            check_palette(page,go)
+            snap("videos_indigo")
+            page.click('[data-set-accent="cinnabar"]')
+            theme()
+            page.click('[data-filter="tier"][value="S级·必看"]')
+            assert not page.locator(".podium").count()
+            assert page.locator(".video-card").count()==12
+            assert page.locator(".filter-system b").all_text_contents()==list(map(str,[12]+[
+                sum(v["chapter"]==n for v in videos[:12]) for n in range(1,11)]))
+            page.click('.catalog-bar [data-act="clear-video"]')
+            page.click('[data-filter="view"][value="按系统分组"]')
+            assert not page.locator(".podium").count()
+            assert page.locator(".rank-group").evaluate_all("gs=>gs.map(g=>g.querySelectorAll('.video-card').length)")==counts
+            snap("videos_grouped")
+            for key,value in (("system","空气动力学"),("level","零基础"),("tier","S级·必看")):
+                page.click(f'[data-filter="{key}"][value="{value}"]')
+            expected=[v["bv"] for v in videos if v["level"]=="零基础" and v["chapter"]==9 and v["tier"].startswith("S")]
+            assert expected and page.locator(".video-card").evaluate_all(card_ids)==expected
+            page.click('[data-filter="system"][value="驾驶与测试"]')
+            assert page.locator("#videoBoard .empty").count()==1
+            page.click('.catalog-bar [data-act="clear-video"]')
+            page.click('[data-filter="view"][value="阶梯总榜"]')
+            assert page.locator(".rank-group").count()==3
+            page.locator(".video-card h3 a").first.click()
+            page.wait_for_selector(".score-bars")
+            assert page.locator(".score-bars .track").count()==4
+            assert page.evaluate("""[...document.querySelectorAll('.track')].every(el=>
             getComputedStyle(el,'::after').backgroundSize==='25% 100%')""")
-        assert page.evaluate("document.querySelector('.watch-pdf a').hash==='#page='+refSection(videos[0].sectionId)[2]")
-        assert videos[0]["bv"] in page.inner_text(".watch-page .eyebrow")
-        assert page.locator(".watch-pdf a").evaluate("a=>getComputedStyle(a).display==='inline-flex'")
-        snap("watch_detail")
-        page.click(".score-guide summary")
-        assert page.is_visible(".score-guide p")
-        page.click(".score-guide summary")
-        theme()
-        snap("watch_dark")
-        theme()
-        bad = page.evaluate("""() => {
+            assert page.evaluate("document.querySelector('.watch-pdf a').hash==='#page='+refSection(videos[0].sectionId)[2]")
+            assert videos[0]["bv"] in page.inner_text(".watch-page .eyebrow")
+            assert page.locator(".watch-pdf a").evaluate("a=>getComputedStyle(a).display==='inline-flex'")
+            snap("watch_detail")
+            page.click(".score-guide summary")
+            assert page.is_visible(".score-guide p")
+            page.click(".score-guide summary")
+            theme()
+            snap("watch_dark")
+            theme()
+            bad = page.evaluate("""() => {
             window.qaRoutes = ['quiz','onboarding','series','series/powertrain', ...Array.from({length:6},(_,i)=>'series/powertrain/'+(i+1)),
                 'series/testing', ...Array.from({length:6},(_,i)=>'series/testing/'+(i+1)),
                 'series/machining', ...Array.from({length:6},(_,i)=>'series/machining/'+(i+1)),'series/braking', ...Array.from({length:6},(_,i)=>'series/braking/'+(i+1)),
@@ -3257,16 +3259,16 @@ def main():
                     html.includes('[object Object]') || (r.startsWith('watch/') && !document.querySelector('.watch-page'));
             });
         }""")
-        assert not bad,bad
-        assert page.evaluate("new Set(qaRoutes).size>=370")
-        print("Routes checked",page.evaluate("qaRoutes.length"))
-        go("home")
-        for w in [320,360,980,981,390,768,1024,1440]:
-            page.set_viewport_size({"width":w,"height":844})
+            assert not bad,bad
+            assert page.evaluate("new Set(qaRoutes).size>=370")
+            print("Routes checked",page.evaluate("qaRoutes.length"))
             go("home")
-            check_carousel_layout(page,w)
-            check_ink_wash(page,go)
-            overflow=page.evaluate("""() => {
+            for w in [320,360,980,981,390,768,1024,1440]:
+                page.set_viewport_size({"width":w,"height":844})
+                go("home")
+                check_carousel_layout(page,w)
+                check_ink_wash(page,go)
+                overflow=page.evaluate("""() => {
                 return [...qaRoutes,'grouped'].filter(r=>{
                     videoFilter.view=r==='grouped'?'按系统分组':'阶梯总榜';
                     history.replaceState(null,'','#'+(r==='grouped'?'videos':r));
@@ -3275,79 +3277,96 @@ def main():
                         [...document.querySelectorAll('.vstamp')].some(el=>getComputedStyle(el).whiteSpace!=='nowrap');
                 });
             }""")
-            print(f"width={w} overflow={overflow}")
-            assert not overflow,overflow
-            if w in (320,360,980,981):
-                continue
-            if w in (768,1024):
-                page.click('[data-filter="view"][value="阶梯总榜"]')
-                snap(f"videos_{w}")
-            if w>=1024:
-                assert page.evaluate("""Math.abs(document.querySelector('.filter-view').offsetTop -
+                print(f"width={w} overflow={overflow}")
+                assert not overflow,overflow
+                if w in (320,360,980,981):
+                    continue
+                if w in (768,1024):
+                    page.click('[data-filter="view"][value="阶梯总榜"]')
+                    snap(f"videos_{w}")
+                if w>=1024:
+                    assert page.evaluate("""Math.abs(document.querySelector('.filter-view').offsetTop -
                     document.querySelector('.filter-level').offsetTop)<10""")
-            assert page.locator(".filter-system").evaluate("el=>new Set([...el.querySelectorAll('button')].map(b=>b.offsetTop)).size===1")
-            if w==390:
-                snap("mobile_grouped")
-                page.click('[data-filter="view"][value="阶梯总榜"]')
-                snap("mobile_videos")
-                first=page.locator(".podium-card").first.bounding_box()
-                assert first["y"]<780 and first["height"]<420
-                print("390px first card top/bottom",round(first["y"]),round(first["y"]+first["height"]))
-                assert page.locator(".filter-system").evaluate("""el=>el.scrollWidth>el.clientWidth &&
+                assert page.locator(".filter-system").evaluate("el=>new Set([...el.querySelectorAll('button')].map(b=>b.offsetTop)).size===1")
+                if w==390:
+                    snap("mobile_grouped")
+                    page.click('[data-filter="view"][value="阶梯总榜"]')
+                    snap("mobile_videos")
+                    first=page.locator(".podium-card").first.bounding_box()
+                    assert first["y"]<780 and first["height"]<420
+                    print("390px first card top/bottom",round(first["y"]),round(first["y"]+first["height"]))
+                    assert page.locator(".filter-system").evaluate("""el=>el.scrollWidth>el.clientWidth &&
                     getComputedStyle(el).flexWrap==='nowrap' && new Set([...el.querySelectorAll('button')].map(b=>b.offsetTop)).size===1""")
-                page.locator(".filter-system button").last.click()
-                assert page.locator(".filter-system").evaluate("el=>el.scrollLeft>0 && document.documentElement.scrollWidth===390")
-                assert page.locator(".video-card").count()==counts[-1]
-                page.click('.catalog-bar [data-act="clear-video"]')
-                assert page.locator(".filter-system").evaluate("el=>el.scrollLeft===0")
-                go("home")
-                snap("mobile_390")
-                check_swipe(page)
-                page.set_viewport_size({"width":390,"height":1170})
-                page.locator(".bulletin-frame").evaluate("el=>el.scrollIntoView({block:'center'})")
-                snap("mobile_carousel",False)
-                page.click(".bulletin-next")
-                page.wait_for_timeout(560)
-                snap("mobile_e27",False)
-                page.click(".bulletin-prev")
-                page.set_viewport_size({"width":390,"height":844})
-                go("articles")
-                snap("mobile_articles")
-                go("article/2")
-                page.locator(".citation").first.click()
-                assert page.locator(".references").evaluate("e=>e.getBoundingClientRect().top>110 && e.getBoundingClientRect().bottom<innerHeight")
-                snap("mobile_references",False)
-                go("chapter/6")
-                snap("mobile_chapter")
-                go("watch/"+str(videos[0]["id"]))
-                snap("mobile_watch")
-        mobile = ctx.new_cdp_session(page)
-        mobile.send("Emulation.setDeviceMetricsOverride", dict(width=390,height=844,deviceScaleFactor=3,mobile=True))
-        go("home")
-        page.wait_for_function("devicePixelRatio===3 && $('#windTunnelCanvas').width===780")
-        mobile.send("Emulation.clearDeviceMetricsOverride")
-        mobile.detach()
-        page.goto((ROOT/"site/index.html").as_uri()+"#videos")
-        page.wait_for_selector(".video-card")
-        check_covers(page,go,False)
-        go("videos")
-        assert page.locator(".video-card").count()==len(videos)
-        go("home")
-        assert page.locator(".bulletin-slide").count()==5
-        assert page.evaluate("$$('.bulletin-image').every(el=>getComputedStyle(el).backgroundImage.includes('.webp'))")
-        go("library")
-        assert page.locator(".pit-wall .pit-led").count()==10
-        assert page.locator(".scrut-gates button").count()==6
-        go("chapter/2")
-        page.wait_for_selector("[data-page]")
-        page.set_input_files("#pdfFile", {"name":"bad.pdf","mimeType":"application/pdf","buffer":b"notpdf"})
-        page.wait_for_function("document.querySelector('#toast').textContent.includes('有效')")
-        page.set_input_files("#pdfFile",str(BOOK))
-        page.wait_for_selector('.toc a[href^="blob:"]')
-        assert page.locator('.toc a[href$="#page=83"]').count() >= 1
+                    page.locator(".filter-system button").last.click()
+                    assert page.locator(".filter-system").evaluate("el=>el.scrollLeft>0 && document.documentElement.scrollWidth===390")
+                    assert page.locator(".video-card").count()==counts[-1]
+                    page.click('.catalog-bar [data-act="clear-video"]')
+                    assert page.locator(".filter-system").evaluate("el=>el.scrollLeft===0")
+                    go("home")
+                    snap("mobile_390")
+                    check_swipe(page)
+                    page.set_viewport_size({"width":390,"height":1170})
+                    page.locator(".bulletin-frame").evaluate("el=>el.scrollIntoView({block:'center'})")
+                    snap("mobile_carousel",False)
+                    page.click(".bulletin-next")
+                    page.wait_for_timeout(560)
+                    snap("mobile_e27",False)
+                    page.click(".bulletin-prev")
+                    page.set_viewport_size({"width":390,"height":844})
+                    go("articles")
+                    snap("mobile_articles")
+                    go("article/2")
+                    page.locator(".citation").first.click()
+                    assert page.locator(".references").evaluate("e=>e.getBoundingClientRect().top>110 && e.getBoundingClientRect().bottom<innerHeight")
+                    snap("mobile_references",False)
+                    go("chapter/6")
+                    snap("mobile_chapter")
+                    go("watch/"+str(videos[0]["id"]))
+                    snap("mobile_watch")
+            mobile = ctx.new_cdp_session(page)
+            mobile.send("Emulation.setDeviceMetricsOverride", dict(width=390,height=844,deviceScaleFactor=3,mobile=True))
+            go("home")
+            page.wait_for_function("devicePixelRatio===3 && $('#windTunnelCanvas').width===780")
+            mobile.send("Emulation.clearDeviceMetricsOverride")
+            mobile.detach()
+            page.goto((ROOT/"site/index.html").as_uri()+"#videos")
+            page.wait_for_selector(".video-card")
+            check_covers(page,go,False)
+            go("videos")
+            assert page.locator(".video-card").count()==len(videos)
+            go("home")
+            assert page.locator(".bulletin-slide").count()==5
+            assert page.evaluate("$$('.bulletin-image').every(el=>getComputedStyle(el).backgroundImage.includes('.webp'))")
+            go("library")
+            assert page.locator(".pit-wall .pit-led").count()==10
+            assert page.locator(".scrut-gates button").count()==6
+            go("chapter/2")
+            page.wait_for_selector("[data-page]")
+            page.set_input_files("#pdfFile", {"name":"bad.pdf","mimeType":"application/pdf","buffer":b"notpdf"})
+            page.wait_for_function("document.querySelector('#toast').textContent.includes('有效')")
+            page.set_input_files("#pdfFile",str(BOOK))
+            page.wait_for_selector('.toc a[href^="blob:"]')
+            assert page.locator('.toc a[href$="#page=83"]').count() >= 1
         browser.close()
     assert not errors, errors
-    print("ALL QA CHECKS PASSED!", OUT)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--shard", choices=("1/3", "2/3", "3/3"))
+    args = parser.parse_args()
+    shard = int(args.shard[0]) if args.shard else None
+
+    def should_run(n):
+        return shard is None or shard == n
+
+    OUT.mkdir(exist_ok=True, parents=True)
+    if should_run(1):
+        check_package()
+    for shard_num in (1, 2, 3):
+        if should_run(shard_num):
+            run_shard(shard_num)
+    print(f"ALL QA CHECKS PASSED! {OUT}" + (f" (shard {shard}/3)" if shard else ""))
 
 
 if __name__ == "__main__":

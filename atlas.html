@@ -69,6 +69,10 @@ button[aria-pressed=true],#export{background:var(--act);color:var(--card);border
 #code{color:var(--act);font:700 15px/1.6 ui-monospace,monospace}
 h2{margin:0;font-size:clamp(18px,2vw,23px)}
 .strip-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card-link{font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--card);text-decoration:none;white-space:nowrap;font-weight:600}
+.card-link:hover{border-color:var(--act)}
+.hl-must{background:transparent;border-bottom:2px solid var(--bad);color:var(--bad);font-weight:700}
+.hl-num{background:var(--wash);color:var(--good);font-weight:700;padding:0 3px;border-radius:3px}
 #mode,#raw-toggle{font-size:14px;padding:7px 10px}
 .anim-link{font-size:14px;padding:6px 10px;border:1px solid var(--act);border-radius:8px;color:var(--act);background:var(--card);text-decoration:none;white-space:nowrap;font-weight:650}
 .anim-link:hover{background:var(--act);color:var(--card)}
@@ -132,7 +136,7 @@ footer,#empty{font-size:14px;color:var(--sub)}
  <section id="sheet" aria-labelledby="title">
   <div class="strip">
    <div><b id="code"></b><h2 id="title"></h2></div>
-   <div class="strip-actions"><button id="raw-toggle" type="button" aria-expanded="false" aria-controls="raw-box">查看规则原文</button><button id="mode" aria-pressed="false" aria-label="切换正确双基准点与常见错误量法"></button><a id="anim-link" class="anim-link" href="template.html" hidden>▶ 动画演练</a></div>
+   <div class="strip-actions"><button id="raw-toggle" type="button" aria-expanded="false" aria-controls="raw-box">查看规则原文</button><button id="mode" aria-pressed="false" aria-label="切换正确双基准点与常见错误量法"></button><a id="anim-link" class="anim-link" href="template.html" hidden>▶ 动画演练</a><a id="card-link" class="card-link" href="方程式工坊.html#exam/TS">精读卡片 ↗</a></div>
   </div>
   <div id="drawing"></div>
   <p id="method"></p><p id="warning" hidden></p><p id="note"></p>
@@ -819,6 +823,19 @@ function pdfHref(page){
  return (isRoot?'原始依据/2026赛事规则_答题版.pdf':'2026赛事规则_答题版.pdf')+'#page='+page;
 }
 
+const hlRe=/(必须|不得|禁止|不可|严禁)|(?:[≥≤<>±]|\d+(?:\.\d+)?(?:\s*[–~-]\s*\d+(?:\.\d+)?)?)\s*(?:mm²|mm⁴|mm|cm²|m\/s²|m\/s|km\/h|kN|kW|kΩ|Ω\/V|VDC|VAC|MJ|kg|cc|dB\(C\)|Hz|%|°|s|min|bar|GPa|MPa|N|A|V|J|G|g)(?![A-Za-z])/g;
+function appendHighlighted(parent,str){
+ let start=0;
+ for(const match of str.matchAll(hlRe)){
+  const mark=document.createElement('mark');
+  mark.className=match[1]?'hl-must':'hl-num';
+  mark.textContent=match[0];
+  parent.append(document.createTextNode(str.slice(start,match.index)),mark);
+  start=match.index+match[0].length;
+ }
+ parent.append(document.createTextNode(str.slice(start)));
+}
+
 function renderRaw(p){
  const items=(typeof atlasRawClauses!=='undefined'&&atlasRawClauses[p.rule])||[];
  const box=byId('raw-box');
@@ -842,7 +859,7 @@ function renderRaw(p){
   link.href=pdfHref(item.page);
   link.target='_blank';
   link.rel='noopener';
-  add(clause,'div','raw-text',item.text);
+  appendHighlighted(add(clause,'div','raw-text'),item.text);
  }
 }
 
@@ -876,6 +893,8 @@ function showMode(){
 }
 
 function selectPlate(p){
+ const cl=byId('card-link'),base=document.querySelector('header a')?.getAttribute('href')||'index.html';
+ if(cl)cl.href=base+'#exam/TS/'+p.rule;
  const anim=byId('anim-link');
  if(anim){
   anim.hidden=p.rule!=='T5.1.1';

@@ -32,6 +32,10 @@ button[aria-pressed=true],#export{background:var(--act);color:var(--card);border
 #code{color:var(--act);font:700 15px/1.6 ui-monospace,monospace}
 h2{margin:0;font-size:clamp(18px,2vw,23px)}
 .strip-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card-link{font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--card);text-decoration:none;white-space:nowrap;font-weight:600}
+.card-link:hover{border-color:var(--act)}
+.hl-must{background:transparent;border-bottom:2px solid var(--bad);color:var(--bad);font-weight:700}
+.hl-num{background:var(--wash);color:var(--good);font-weight:700;padding:0 3px;border-radius:3px}
 #mode,#raw-toggle{font-size:14px;padding:7px 10px}
 #raw-toggle[aria-expanded=true]{background:var(--good);color:var(--card);border-color:var(--good)}
 .raw-box{margin:12px 0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--act);border-radius:8px;font-size:15px;line-height:1.72;overflow-wrap:anywhere}
@@ -92,7 +96,7 @@ footer,#empty{font-size:14px;color:var(--sub)}
  <section id="sheet" aria-labelledby="title">
   <div class="strip">
    <div><b id="code"></b><h2 id="title"></h2></div>
-   <div class="strip-actions"><button id="raw-toggle" type="button" aria-expanded="false" aria-controls="raw-box">查看规则原文</button><button id="mode" aria-pressed="false" aria-label="切换正确双基准点与常见错误量法"></button></div>
+   <div class="strip-actions"><button id="raw-toggle" type="button" aria-expanded="false" aria-controls="raw-box">查看规则原文</button><button id="mode" aria-pressed="false" aria-label="切换正确双基准点与常见错误量法"></button><a id="card-link" class="card-link" href="/*MAIN*/#exam/TL">精读卡片 ↗</a></div>
   </div>
   <div id="drawing"></div>
   <p id="method"></p><p id="warning" hidden></p><p id="note"></p>

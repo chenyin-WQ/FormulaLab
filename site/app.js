@@ -12470,6 +12470,9 @@ function rushNumber(t){
 const {prefix,seed,max}=rushClasses[rushState.cls];
 return prefix+pad(seed+1+Math.min(max-seed-1,Math.floor(t/18)));
 }
+function examReviewRaw(card,key){
+return `<div class="eb-qraw-wrap"><button type="button" class="eb-qraw-btn" data-eb-qraw="${card}" data-eb-qkey="${key}" aria-expanded="false" aria-controls="eb-qraw-${key}">查看规则原文</button><div class="eb-raw-panel eb-qraw-panel" id="eb-qraw-${key}" hidden></div></div>`;
+}
 function renderExamRush(){
 const s=rushState,enc=examEnc,k=s.cls,v=rushClasses[k];
 if(s.phase==='lobby'){
@@ -12486,7 +12489,7 @@ if(done){
 const ch=examChapterOf(q.card).title,a=stats[ch]??=[0,0],wrong=s.firstWrong.includes(i);
 a[1]++;if(!wrong)a[0]++;
 const answer=ids=>ids.map(j=>enc(q.options[j])).join('、');
-body=`<p class="${wrong?'eb-trap':'eb-right'}">首答${wrong?'有误':'正确'} · ${answer(s.first[i])}<br>答案 · ${answer(q.correct)}</p>${enc(q.explain)} <a href="${examPathLink(q.card)}">回读 ${q.card}</a>`;
+body=`<p class="${wrong?'eb-trap':'eb-right'}">首答${wrong?'有误':'正确'} · ${answer(s.first[i])}<br>答案 · ${answer(q.correct)}</p>${enc(q.explain)} <a href="${examPathLink(q.card)}">回读 ${q.card}</a>${examReviewRaw(q.card,'r'+i)}`;
 }else body=`<fieldset><legend>${multi?'多选':'单选'}</legend>${q.options.map((o,j)=>`<label><input name="rush${i}" type="${multi?'checkbox':'radio'}" value="${j}" ${s.answers[i].includes(j)?'checked':''}>${enc(o)}</label>`).join('')}</fieldset><button data-rush-flag="${i}" aria-pressed="${!!s.flags[i]}">⚑ 标疑</button>`;
 return `<section class="eb-question" id="rush-q${i}"><h2>${i+1}. ${enc(q.question)}</h2>${body}</section>`;
 }).join('');
@@ -12594,7 +12597,31 @@ let examOnlyWrong = false;
 const examEnc = s => escapeText(String(s));
 const examChapterOf = id => examBook.chapters.find(g=>g.cards.some(c=>c.id===id));
 const examRef = c => c.refs.map(x=>x.id+' · PDF '+x.page+'页').join(' / ');
-const examNorm=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/．/g,'.').replace(/×/g,'x');const examMatch=(c,q)=>examNorm([c.title,c.key,c.why,c.trap,c.detail,examRef(c)].join(' ')).includes(examNorm(q));
+const examNorm=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/．/g,'.').replace(/×/g,'x');
+const examMatch=(c,q)=>examNorm([c.title,c.key,c.why,c.trap,c.detail,examRef(c)].join(' ')).includes(examNorm(q))||Boolean(examRawSnippet(c,q));
+const examHlRe=/(必须|不得|禁止|不可|严禁)|(?:[≥≤<>±]|\d+(?:\.\d+)?(?:\s*[–~-]\s*\d+(?:\.\d+)?)?)\s*(?:mm²|mm⁴|mm|cm²|m\/s²|m\/s|km\/h|kN|kW|kΩ|Ω\/V|VDC|VAC|MJ|kg|cc|dB\(C\)|Hz|%|°|s|min|bar|GPa|MPa|N|A|V|J|G|g)(?![A-Za-z])/g;
+function examHighlightRaw(text){
+return examEnc(text).replace(examHlRe,(match,must)=>'<mark class="eb-hl-'+(must?'must':'num')+'">'+match+'</mark>');
+}
+function examRawSnippet(c,q){
+const nq=examNorm(q);if(!nq||typeof examRawClauses==='undefined')return null;
+for(const {text,id,page} of examRawClauses[c.id]||[]){
+const txt=text.replace(/\s+/g,' '),idx=examNorm(txt).indexOf(nq);
+if(idx<0)continue;
+const pos=Array.from(txt.matchAll(/\S/g),hit=>hit.index);
+const start=pos[idx],end=pos[idx+nq.length-1]+1,lo=Math.max(0,start-22),hi=end+44;
+return {id,page,snippet:(lo?'…':'')+txt.slice(lo,hi)+(hi<txt.length?'…':''),offset:start-lo+(lo?1:0),length:end-start};
+}
+return null;
+}
+function examSnippetHtml({snippet,offset,length}){
+let end=offset+length;
+for(const match of snippet.matchAll(examHlRe)){
+const stop=match.index+match[0].length;
+if(match.index<end&&stop>offset){offset=Math.min(offset,match.index);end=Math.max(end,stop);}
+}
+return examHighlightRaw(snippet.slice(0,offset))+'<strong><u>'+examHighlightRaw(snippet.slice(offset,end))+'</u></strong>'+examHighlightRaw(snippet.slice(end));
+}
 const examCorrect = (q,i) => Array.isArray(examAnswers[i]) && [...examAnswers[i]].sort((a,b)=>a-b).join(',')===q.correct.join(',');
 const examNumbers=Object.fromEntries(`D9.1.1|无人高速循迹|满325 / 完成70|D9.4；Tmax=1.5Tmin，时间比一次方~最低速度标准|≥1.5 m/s|低于标准被停用已完成得分×v实/v标准~赛道限制|直道≤80 m|发夹弯最小外径9m、轨道宽≥3m
 D8.18.1|耐久评分|满300 / 完成50|Tmax=1.5Tmin，赛方可调高；未完赛另按圈数~效率零分时限|>1.333倍|相对完赛车队最短未修正时间；DNF/无法测量也0~油车油耗零分|>26 L/100km|仍需满足耐久完赛资格~电车回收系数|0.9|积分驱动用能减0.9×回收能量~电车效率因子下限|0.1|公式详本页~油/电效率满分|100|原式若分母为0需赛方确认
@@ -12720,7 +12747,7 @@ function examRenderRaw(c){
 const items=(typeof examRawClauses!=='undefined'&&examRawClauses[c.id])||[];
 const head='<div class="eb-raw-head"><span>2026 赛事规则（答题版）原文摘录</span><span>'+examLinksToPdf(c)+'</span></div>';
 if(!items.length)return head+'暂无原文摘录，请点击上方 PDF 链接查看。';
-return head+items.map(it=>'<div class="eb-raw-clause"><div class="eb-raw-meta"><span class="eb-raw-id">'+examEnc(it.id)+'</span><a href="'+examPdfPage({page:it.page})+'" target="_blank" rel="noopener">PDF 第 '+it.page+' 页 ↗</a></div><div class="eb-raw-text">'+examEnc(it.text)+'</div></div>').join('');
+return head+items.map(it=>'<div class="eb-raw-clause"><div class="eb-raw-meta"><span class="eb-raw-id">'+examEnc(it.id)+'</span><a href="'+examPdfPage({page:it.page})+'" target="_blank" rel="noopener">PDF 第 '+it.page+' 页 ↗</a></div><div class="eb-raw-text">'+examHighlightRaw(it.text)+'</div></div>').join('');
 }
 for(const id of ['T2.1.1','T2.3.1','T2.6.1','T2.7.1','T3.1.1','T3.4.1','T3.6.1']){
 if(!examDesignPaths[id])examDesignPaths[id]=[id==='T3.4.1'?['定位尾管','量管底高度','核实车轮离地']:['最高车手就座','斜台升至60°','核实不侧翻'],[]];
@@ -12783,7 +12810,7 @@ const subset=examBook.quiz.map((q,i)=>({q,i})).filter(({q,i})=>!examOnlyWrong ||
 const answered=examBook.quiz.filter((q,i)=>Array.isArray(examAnswers[i])).length,right=examBook.quiz.filter(examCorrect).length;
 content='<div class="eb-chapterhead"><small>ACTIVE RECALL</small><h1>闭卷模拟</h1><p>自编题，非官方真题。先作答再检查，逐题回到原条款补漏。</p></div><div class="eb-score" aria-live="polite">已检查 '+answered+' / '+examBook.quiz.length+' · 正确 '+right+' <button data-eb-wrong aria-pressed="'+examOnlyWrong+'">'+(examOnlyWrong?'显示全部':'只看错题')+'</button><button data-eb-reset>清空本轮答题</button></div>'+ (subset.length?subset.map(({q,i})=>{
 const done=Array.isArray(examAnswers[i]);const right=done&&examCorrect(q,i);const draft=Object.hasOwn(examDrafts,i)?examDrafts[i]:examAnswers[i]||[];const pending=Object.hasOwn(examDrafts,i);const card=examById[q.card];
-return '<section class="eb-question" id="eb-q'+i+'"><h2>'+(i+1)+'. '+examEnc(q.question)+' <small>'+(q.correct.length>1?'多选':'单选')+'</small></h2><fieldset><legend class="eb-sr">选择答案</legend>'+q.options.map((o,j)=>'<label><input type="'+(q.correct.length>1?'checkbox':'radio')+'" name="eb-q'+i+'" value="'+j+'" '+(draft.includes(j)?'checked':'')+'>'+String.fromCharCode(65+j)+'. '+examEnc(o)+'</label>').join('')+'</fieldset><button type="button" data-eb-check="'+i+'">检查答案</button><span class="eb-pending" data-draft-status="'+i+'">'+(pending?'已修改，待检查':'')+'</span>'+(done?'<p class="'+(right?'eb-right':'eb-trap')+'"><b>'+(right?'正确':'需要回读')+'</b> · 答案 '+q.correct.map(j=>String.fromCharCode(65+j)).join('、')+'。'+examEnc(q.explain)+' <a href="#exam/'+examChapterOf(q.card).id+'/'+q.card+'">回读 '+examEnc(card.title)+'</a><br><small>'+examEnc(examRef(card))+'</small></p>':'')+'</section>';
+return '<section class="eb-question" id="eb-q'+i+'"><h2>'+(i+1)+'. '+examEnc(q.question)+' <small>'+(q.correct.length>1?'多选':'单选')+'</small></h2><fieldset><legend class="eb-sr">选择答案</legend>'+q.options.map((o,j)=>'<label><input type="'+(q.correct.length>1?'checkbox':'radio')+'" name="eb-q'+i+'" value="'+j+'" '+(draft.includes(j)?'checked':'')+'>'+String.fromCharCode(65+j)+'. '+examEnc(o)+'</label>').join('')+'</fieldset><button type="button" data-eb-check="'+i+'">检查答案</button><span class="eb-pending" data-draft-status="'+i+'">'+(pending?'已修改，待检查':'')+'</span>'+(done?'<p class="'+(right?'eb-right':'eb-trap')+'"><b>'+(right?'正确':'需要回读')+'</b> · 答案 '+q.correct.map(j=>String.fromCharCode(65+j)).join('、')+'。'+examEnc(q.explain)+' <a href="#exam/'+examChapterOf(q.card).id+'/'+q.card+'">回读 '+examEnc(card.title)+'</a><br><small>'+examEnc(examRef(card))+'</small></p>'+examReviewRaw(q.card,'q'+i):'')+'</section>';
 }).join(''):'<p>当前没有已答错题。继续完成未检查的题目。</p>');
 } else if(current==='rush')content=renderExamRush();
 else if(current==='index'){
@@ -12835,7 +12862,11 @@ storeSet('exam48.query',q);location.hash='#exam/search';return;
 }
 const results=examAll.filter(c=>examMatch(c,q.toLowerCase()));const topics=examBook.index.filter(x=>examNorm(x.title+' '+x.code).includes(examNorm(q)));
 $('#eb-result-note').textContent='关键词“'+q+'” · '+results.length+'个知识点 · '+topics.length+'个目录主题';
-$('#eb-results').innerHTML=results.map(c=>'<div class="eb-searchresult"><a href="#exam/'+examChapterOf(c.id).id+'/'+c.id+'">'+examEnc(c.title)+' →</a><p>'+examEnc(c.key)+'</p><small>'+examEnc(examRef(c))+'</small></div>').join('')+(topics.length?'<h2>相关原目录主题</h2><div class="eb-index">'+topics.map(examIndexEntry).join('')+'</div>':'')||'<p>未搜到已精读知识点，可查看<a href="#exam/index">原规则目录</a>。</p>';
+$('#eb-results').innerHTML=results.map(c=>{
+const snip=examRawSnippet(c,q);
+return '<div class="eb-searchresult"><a href="#exam/'+examChapterOf(c.id).id+'/'+c.id+'">'+examEnc(c.title)+' →</a><p>'+examEnc(c.key)+'</p><small>'+examEnc(examRef(c))+'</small>'+
+(snip?'<div class="eb-search-raw"><b>命中原文 · '+examEnc(snip.id)+'（PDF '+snip.page+'页）</b>：'+examSnippetHtml(snip)+'</div>':'')+'</div>';
+}).join('')+(topics.length?'<h2>相关原目录主题</h2><div class="eb-index">'+topics.map(examIndexEntry).join('')+'</div>':'')||'<p>未搜到已精读知识点，可查看<a href="#exam/index">原规则目录</a>。</p>';
 storeSet('exam48.query',q);
 }
 if(num==='search'){const query=storeGet('exam48.query','');$('#eb-search').value=query;search(query);}
@@ -12859,8 +12890,8 @@ const open=b.dataset.ebExpandAll==='1';
 page.querySelectorAll('[data-eb-card-toggle]').forEach(btn=>setCardOpen(btn.dataset.ebCardToggle,open));
 return;
 }
-if(b.dataset.ebRaw){
-const id=b.dataset.ebRaw,panel=document.getElementById('eb-raw-'+id);
+if(b.dataset.ebRaw||b.dataset.ebQraw){
+const id=b.dataset.ebRaw||b.dataset.ebQraw,panel=document.getElementById(b.getAttribute('aria-controls'));
 if(!panel)return;
 const open=panel.hidden;
 panel.hidden=!open;

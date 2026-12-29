@@ -11,7 +11,9 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = [
     ("build", [sys.executable, str(ROOT / "scripts/build.py")]),
-    ("verify", [sys.executable, str(ROOT / "qa/verify.py")]),
+    ("verify_1", [sys.executable, str(ROOT / "qa/verify.py"), "--shard", "1/3"]),
+    ("verify_2", [sys.executable, str(ROOT / "qa/verify.py"), "--shard", "2/3"]),
+    ("verify_3", [sys.executable, str(ROOT / "qa/verify.py"), "--shard", "3/3"]),
     ("layout39", [sys.executable, str(ROOT / "qa/layout39.py")]),
     ("wheel40", [sys.executable, str(ROOT / "qa/wheel40.py")]),
     ("handoff41", [sys.executable, str(ROOT / "qa/handoff41.py")]),
@@ -60,6 +62,7 @@ SUITES = [
     ("collapse_conn98", [sys.executable, str(ROOT / "qa/collapse_conn98.py")]),
     ("vehicle_atlas99", [sys.executable, str(ROOT / "qa/vehicle_atlas99.py")]),
     ("firewall100", [sys.executable, str(ROOT / "qa/firewall100.py")]),
+    ("ux_pack101", [sys.executable, str(ROOT / "qa/ux_pack101.py")]),
     ("chassis_diagrams76", [sys.executable, str(ROOT / "qa/chassis_diagrams76.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("exam_rush77", [sys.executable, str(ROOT / "qa/exam_rush77.py")]),
@@ -120,8 +123,8 @@ def main(argv: list[str] | None = None) -> int:
 
     build_suites = [s for s in selected if s[0] == "build"]
     other_suites = [s for s in selected if s[0] != "build"]
-    # Submit verify first so the longest suite overlaps with independent sub-lab checks.
-    other_suites.sort(key=lambda item: (0 if item[0] == "verify" else 1))
+    # Submit verification shards first to overlap them with independent sub-lab checks.
+    other_suites.sort(key=lambda item: (0 if item[0].startswith("verify") else 1))
 
     for name, cmd in build_suites:
         print(f"=== [{name}] START ===", flush=True)

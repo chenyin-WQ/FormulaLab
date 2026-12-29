@@ -8,7 +8,31 @@ let examOnlyWrong = false;
 const examEnc = s => escapeText(String(s));
 const examChapterOf = id => examBook.chapters.find(g=>g.cards.some(c=>c.id===id));
 const examRef = c => c.refs.map(x=>x.id+' · PDF '+x.page+'页').join(' / ');
-const examNorm=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/．/g,'.').replace(/×/g,'x');const examMatch=(c,q)=>examNorm([c.title,c.key,c.why,c.trap,c.detail,examRef(c)].join(' ')).includes(examNorm(q));
+const examNorm=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/．/g,'.').replace(/×/g,'x');
+const examMatch=(c,q)=>examNorm([c.title,c.key,c.why,c.trap,c.detail,examRef(c)].join(' ')).includes(examNorm(q))||Boolean(examRawSnippet(c,q));
+const examHlRe=/(必须|不得|禁止|不可|严禁)|(?:[≥≤<>±]|\d+(?:\.\d+)?(?:\s*[–~-]\s*\d+(?:\.\d+)?)?)\s*(?:mm²|mm⁴|mm|cm²|m\/s²|m\/s|km\/h|kN|kW|kΩ|Ω\/V|VDC|VAC|MJ|kg|cc|dB\(C\)|Hz|%|°|s|min|bar|GPa|MPa|N|A|V|J|G|g)(?![A-Za-z])/g;
+function examHighlightRaw(text){
+ return examEnc(text).replace(examHlRe,(match,must)=>'<mark class="eb-hl-'+(must?'must':'num')+'">'+match+'</mark>');
+}
+function examRawSnippet(c,q){
+ const nq=examNorm(q);if(!nq||typeof examRawClauses==='undefined')return null;
+ for(const {text,id,page} of examRawClauses[c.id]||[]){
+  const txt=text.replace(/\s+/g,' '),idx=examNorm(txt).indexOf(nq);
+  if(idx<0)continue;
+  const pos=Array.from(txt.matchAll(/\S/g),hit=>hit.index);
+  const start=pos[idx],end=pos[idx+nq.length-1]+1,lo=Math.max(0,start-22),hi=end+44;
+  return {id,page,snippet:(lo?'…':'')+txt.slice(lo,hi)+(hi<txt.length?'…':''),offset:start-lo+(lo?1:0),length:end-start};
+ }
+ return null;
+}
+function examSnippetHtml({snippet,offset,length}){
+ let end=offset+length;
+ for(const match of snippet.matchAll(examHlRe)){
+  const stop=match.index+match[0].length;
+  if(match.index<end&&stop>offset){offset=Math.min(offset,match.index);end=Math.max(end,stop);}
+ }
+ return examHighlightRaw(snippet.slice(0,offset))+'<strong><u>'+examHighlightRaw(snippet.slice(offset,end))+'</u></strong>'+examHighlightRaw(snippet.slice(end));
+}
 const examCorrect = (q,i) => Array.isArray(examAnswers[i]) && [...examAnswers[i]].sort((a,b)=>a-b).join(',')===q.correct.join(',');
 // Compact values from the reviewed 2026 answer-edition cards; card text retains every condition.
 // 条款|项目|数值|条件，同一条款的多行用 ~ 分隔。
@@ -137,7 +161,7 @@ function examRenderRaw(c){
  const items=(typeof examRawClauses!=='undefined'&&examRawClauses[c.id])||[];
  const head='<div class="eb-raw-head"><span>2026 赛事规则（答题版）原文摘录</span><span>'+examLinksToPdf(c)+'</span></div>';
  if(!items.length)return head+'暂无原文摘录，请点击上方 PDF 链接查看。';
- return head+items.map(it=>'<div class="eb-raw-clause"><div class="eb-raw-meta"><span class="eb-raw-id">'+examEnc(it.id)+'</span><a href="'+examPdfPage({page:it.page})+'" target="_blank" rel="noopener">PDF 第 '+it.page+' 页 ↗</a></div><div class="eb-raw-text">'+examEnc(it.text)+'</div></div>').join('');
+ return head+items.map(it=>'<div class="eb-raw-clause"><div class="eb-raw-meta"><span class="eb-raw-id">'+examEnc(it.id)+'</span><a href="'+examPdfPage({page:it.page})+'" target="_blank" rel="noopener">PDF 第 '+it.page+' 页 ↗</a></div><div class="eb-raw-text">'+examHighlightRaw(it.text)+'</div></div>').join('');
 }
 
 for(const id of ['T2.1.1','T2.3.1','T2.6.1','T2.7.1','T3.1.1','T3.4.1','T3.6.1']){
@@ -201,7 +225,7 @@ function renderExam(num, anchor) {
   const answered=examBook.quiz.filter((q,i)=>Array.isArray(examAnswers[i])).length, right=examBook.quiz.filter(examCorrect).length;
   content='<div class="eb-chapterhead"><small>ACTIVE RECALL</small><h1>闭卷模拟</h1><p>自编题，非官方真题。先作答再检查，逐题回到原条款补漏。</p></div><div class="eb-score" aria-live="polite">已检查 '+answered+' / '+examBook.quiz.length+' · 正确 '+right+' <button data-eb-wrong aria-pressed="'+examOnlyWrong+'">'+(examOnlyWrong?'显示全部':'只看错题')+'</button><button data-eb-reset>清空本轮答题</button></div>'+ (subset.length?subset.map(({q,i})=>{
    const done=Array.isArray(examAnswers[i]);const right=done&&examCorrect(q,i);const draft=Object.hasOwn(examDrafts,i)?examDrafts[i]:examAnswers[i]||[];const pending=Object.hasOwn(examDrafts,i);const card=examById[q.card];
-   return '<section class="eb-question" id="eb-q'+i+'"><h2>'+(i+1)+'. '+examEnc(q.question)+' <small>'+(q.correct.length>1?'多选':'单选')+'</small></h2><fieldset><legend class="eb-sr">选择答案</legend>'+q.options.map((o,j)=>'<label><input type="'+(q.correct.length>1?'checkbox':'radio')+'" name="eb-q'+i+'" value="'+j+'" '+(draft.includes(j)?'checked':'')+'>'+String.fromCharCode(65+j)+'. '+examEnc(o)+'</label>').join('')+'</fieldset><button type="button" data-eb-check="'+i+'">检查答案</button><span class="eb-pending" data-draft-status="'+i+'">'+(pending?'已修改，待检查':'')+'</span>'+(done?'<p class="'+(right?'eb-right':'eb-trap')+'"><b>'+(right?'正确':'需要回读')+'</b> · 答案 '+q.correct.map(j=>String.fromCharCode(65+j)).join('、')+'。'+examEnc(q.explain)+' <a href="#exam/'+examChapterOf(q.card).id+'/'+q.card+'">回读 '+examEnc(card.title)+'</a><br><small>'+examEnc(examRef(card))+'</small></p>':'')+'</section>';
+   return '<section class="eb-question" id="eb-q'+i+'"><h2>'+(i+1)+'. '+examEnc(q.question)+' <small>'+(q.correct.length>1?'多选':'单选')+'</small></h2><fieldset><legend class="eb-sr">选择答案</legend>'+q.options.map((o,j)=>'<label><input type="'+(q.correct.length>1?'checkbox':'radio')+'" name="eb-q'+i+'" value="'+j+'" '+(draft.includes(j)?'checked':'')+'>'+String.fromCharCode(65+j)+'. '+examEnc(o)+'</label>').join('')+'</fieldset><button type="button" data-eb-check="'+i+'">检查答案</button><span class="eb-pending" data-draft-status="'+i+'">'+(pending?'已修改，待检查':'')+'</span>'+(done?'<p class="'+(right?'eb-right':'eb-trap')+'"><b>'+(right?'正确':'需要回读')+'</b> · 答案 '+q.correct.map(j=>String.fromCharCode(65+j)).join('、')+'。'+examEnc(q.explain)+' <a href="#exam/'+examChapterOf(q.card).id+'/'+q.card+'">回读 '+examEnc(card.title)+'</a><br><small>'+examEnc(examRef(card))+'</small></p>'+examReviewRaw(q.card,'q'+i):'')+'</section>';
   }).join(''):'<p>当前没有已答错题。继续完成未检查的题目。</p>');
  } else if(current==='rush')content=renderExamRush();
  else if(current==='index'){
@@ -254,7 +278,11 @@ let examReadObserver;function mountExam(num,anchor,jumpOnMount=true){
   }
   const results=examAll.filter(c=>examMatch(c,q.toLowerCase())); const topics=examBook.index.filter(x=>examNorm(x.title+' '+x.code).includes(examNorm(q)));
   $('#eb-result-note').textContent='关键词“'+q+'” · '+results.length+'个知识点 · '+topics.length+'个目录主题';
-  $('#eb-results').innerHTML=results.map(c=>'<div class="eb-searchresult"><a href="#exam/'+examChapterOf(c.id).id+'/'+c.id+'">'+examEnc(c.title)+' →</a><p>'+examEnc(c.key)+'</p><small>'+examEnc(examRef(c))+'</small></div>').join('')+(topics.length?'<h2>相关原目录主题</h2><div class="eb-index">'+topics.map(examIndexEntry).join('')+'</div>':'')||'<p>未搜到已精读知识点，可查看<a href="#exam/index">原规则目录</a>。</p>';
+  $('#eb-results').innerHTML=results.map(c=>{
+   const snip=examRawSnippet(c,q);
+   return '<div class="eb-searchresult"><a href="#exam/'+examChapterOf(c.id).id+'/'+c.id+'">'+examEnc(c.title)+' →</a><p>'+examEnc(c.key)+'</p><small>'+examEnc(examRef(c))+'</small>'+
+    (snip?'<div class="eb-search-raw"><b>命中原文 · '+examEnc(snip.id)+'（PDF '+snip.page+'页）</b>：'+examSnippetHtml(snip)+'</div>':'')+'</div>';
+  }).join('')+(topics.length?'<h2>相关原目录主题</h2><div class="eb-index">'+topics.map(examIndexEntry).join('')+'</div>':'')||'<p>未搜到已精读知识点，可查看<a href="#exam/index">原规则目录</a>。</p>';
   storeSet('exam48.query',q);
  }
  if(num==='search'){const query=storeGet('exam48.query','');$('#eb-search').value=query;search(query);}
@@ -278,8 +306,8 @@ let examReadObserver;function mountExam(num,anchor,jumpOnMount=true){
    page.querySelectorAll('[data-eb-card-toggle]').forEach(btn=>setCardOpen(btn.dataset.ebCardToggle,open));
    return;
   }
-  if(b.dataset.ebRaw){
-   const id=b.dataset.ebRaw,panel=document.getElementById('eb-raw-'+id);
+  if(b.dataset.ebRaw||b.dataset.ebQraw){
+   const id=b.dataset.ebRaw||b.dataset.ebQraw,panel=document.getElementById(b.getAttribute('aria-controls'));
    if(!panel)return;
    const open=panel.hidden;
    panel.hidden=!open;

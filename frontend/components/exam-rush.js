@@ -32,6 +32,9 @@ function rushNumber(t){
  const {prefix,seed,max}=rushClasses[rushState.cls];
  return prefix+pad(seed+1+Math.min(max-seed-1,Math.floor(t/18)));
 }
+function examReviewRaw(card,key){
+ return `<div class="eb-qraw-wrap"><button type="button" class="eb-qraw-btn" data-eb-qraw="${card}" data-eb-qkey="${key}" aria-expanded="false" aria-controls="eb-qraw-${key}">查看规则原文</button><div class="eb-raw-panel eb-qraw-panel" id="eb-qraw-${key}" hidden></div></div>`;
+}
 function renderExamRush(){
  const s=rushState, enc=examEnc,k=s.cls,v=rushClasses[k];
  if(s.phase==='lobby'){
@@ -57,7 +60,7 @@ function renderExamRush(){
    const ch=examChapterOf(q.card).title, a=stats[ch]??=[0,0],wrong=s.firstWrong.includes(i);
    a[1]++;if(!wrong)a[0]++;
    const answer=ids=>ids.map(j=>enc(q.options[j])).join('、');
-   body=`<p class="${wrong?'eb-trap':'eb-right'}">首答${wrong?'有误':'正确'} · ${answer(s.first[i])}<br>答案 · ${answer(q.correct)}</p>${enc(q.explain)} <a href="${examPathLink(q.card)}">回读 ${q.card}</a>`;
+   body=`<p class="${wrong?'eb-trap':'eb-right'}">首答${wrong?'有误':'正确'} · ${answer(s.first[i])}<br>答案 · ${answer(q.correct)}</p>${enc(q.explain)} <a href="${examPathLink(q.card)}">回读 ${q.card}</a>${examReviewRaw(q.card,'r'+i)}`;
   }else body=`<fieldset><legend>${multi?'多选':'单选'}</legend>${q.options.map((o,j)=>`<label><input name="rush${i}" type="${multi?'checkbox':'radio'}" value="${j}" ${s.answers[i].includes(j)?'checked':''}>${enc(o)}</label>`).join('')}</fieldset>
    <button data-rush-flag="${i}" aria-pressed="${!!s.flags[i]}">⚑ 标疑</button>`;
   return `<section class="eb-question" id="rush-q${i}"><h2>${i+1}. ${enc(q.question)}</h2>${body}</section>`;

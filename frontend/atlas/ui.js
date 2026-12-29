@@ -11,6 +11,19 @@ function pdfHref(page){
  return (isRoot?'原始依据/2026赛事规则_答题版.pdf':'2026赛事规则_答题版.pdf')+'#page='+page;
 }
 
+const hlRe=/(必须|不得|禁止|不可|严禁)|(?:[≥≤<>±]|\d+(?:\.\d+)?(?:\s*[–~-]\s*\d+(?:\.\d+)?)?)\s*(?:mm²|mm⁴|mm|cm²|m\/s²|m\/s|km\/h|kN|kW|kΩ|Ω\/V|VDC|VAC|MJ|kg|cc|dB\(C\)|Hz|%|°|s|min|bar|GPa|MPa|N|A|V|J|G|g)(?![A-Za-z])/g;
+function appendHighlighted(parent,str){
+ let start=0;
+ for(const match of str.matchAll(hlRe)){
+  const mark=document.createElement('mark');
+  mark.className=match[1]?'hl-must':'hl-num';
+  mark.textContent=match[0];
+  parent.append(document.createTextNode(str.slice(start,match.index)),mark);
+  start=match.index+match[0].length;
+ }
+ parent.append(document.createTextNode(str.slice(start)));
+}
+
 function renderRaw(p){
  const items=(typeof atlasRawClauses!=='undefined'&&atlasRawClauses[p.rule])||[];
  const box=byId('raw-box');
@@ -34,7 +47,7 @@ function renderRaw(p){
   link.href=pdfHref(item.page);
   link.target='_blank';
   link.rel='noopener';
-  add(clause,'div','raw-text',item.text);
+  appendHighlighted(add(clause,'div','raw-text'),item.text);
  }
 }
 
@@ -68,6 +81,8 @@ function showMode(){
 }
 
 function selectPlate(p){
+ const cl=byId('card-link'),base=document.querySelector('header a')?.getAttribute('href')||'index.html';
+ if(cl)cl.href=base+'#exam/TS/'+p.rule;
  const anim=byId('anim-link');
  if(anim){
   anim.hidden=p.rule!=='T5.1.1';
