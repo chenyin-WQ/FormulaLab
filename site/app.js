@@ -13509,9 +13509,9 @@ d.showModal();
 if(!searchIndex.some(x=>x[0]==='exam/rush'))
 searchIndex.push(['exam/rush','模拟抢车号 · 规则竞速考场','规则备考','还原 FSC 满分提交抢号、防刷冷却与车号牌生成','抢车号 模拟抢车号 规则测试 限时 车号 选号 FSCC FSEC FSAC']);
 const rushClasses={
-FSCC:{label:'FSCC 燃油组',prefix:'',seed:6,max:80,exclude:['EV','AV']},
-FSEC:{label:'FSEC 电动组',prefix:'E',seed:6,max:90,exclude:['CV','AV']},
-FSAC:{label:'FSAC 无人组',prefix:'A',seed:3,max:40,exclude:['CV']}
+FSCC:{label:'FSCC 燃油组',band:'07–80',scope:'通用+燃油（排除 EV/AV）',prefix:'',seed:6,max:80,exclude:['EV','AV']},
+FSEC:{label:'FSEC 电动组',band:'E07–E90',scope:'通用+电动（排除 CV/AV）',prefix:'E',seed:6,max:90,exclude:['CV','AV']},
+FSAC:{label:'FSAC 无人组',band:'A04–A40',scope:'通用+电控+无人（排除 CV）',prefix:'A',seed:3,max:40,exclude:['CV']}
 };
 const rushModes={
 std:{label:'拟真抢号 (15题 · 15s冷却)',count:15,cooldown:15},
@@ -13524,6 +13524,11 @@ return Object.hasOwn(rushClasses,k)?k:'FSEC';
 }
 const rushTeam='工坊先锋车队';
 const rushState={phase:'lobby',cls:rushClass(),mode:'std',cooldown:15,team:String(storeGet('exam52.team',rushTeam)).slice(0,20)};
+rushState.boardCls=rushState.cls;
+const rushPool=k=>examBook.quiz.flatMap((q,i)=>rushClasses[k].exclude.includes(examChapterOf(q.card).id)?[]:[i]);
+function rushRecCls(r){
+return Object.hasOwn(rushClasses,r.cls)?r.cls:({A:'FSAC',E:'FSEC'})[String(r.carNo)[0]]||'FSCC';
+}
 function rushRecords(){
 const rows=storeGet('exam52.records',[]);
 return Array.isArray(rows)?rows.filter(Boolean).slice(0,10):[];
@@ -13536,18 +13541,21 @@ const {prefix,seed,max}=rushClasses[rushState.cls];
 return prefix+pad(seed+1+Math.min(max-seed-1,Math.floor(t/18)));
 }
 function renderExamRush(){
-const s=rushState,enc=examEnc;
+const s=rushState,enc=examEnc,k=s.cls,v=rushClasses[k];
 if(s.phase==='lobby'){
-const buttons=(name,obj)=>Object.entries(obj).map(([k,v])=>`<button data-rush-${name}="${k}" aria-pressed="${s[name]===k}">${v.label}</button>`).join('');
-const rows=rushRecords().sort((a,b)=>a.seconds-b.seconds);
+const buttons=(name,obj)=>Object.entries(obj).map(([k,v])=>`<button data-rush-${name}="${k}" aria-pressed="${(name==="board"?s.boardCls:s[name])===k}">${v.label}</button>`).join('');
+const rows=rushRecords().sort((a,b)=>a.seconds-b.seconds),group=k=>rows.filter(r=>k==='ALL'||rushRecCls(r)===k),classes=f=>Object.entries(rushClasses).map(([k,v])=>f(k,v)).join('');
 return `<small>FSC / 规则竞速考场</small><h1>模拟抢车号</h1>
  <p class="eb-note">FSC 抢号须达到 100% 满分，按最早满分提交时间戳排序，提交后有防刷冷却。虚拟对手、车号和冷却时长仅供教学模拟，以当季公告为准。</p>
- <div class="rush-options">${buttons('cls',rushClasses)}</div>
+ <div class="rush-classes">${classes((k,v)=>`<button class="rush-cls-card" data-rush-cls="${k}" aria-pressed="${s.cls===k}"><span><strong>${v.label}</strong> <span class="rush-cls-band">号段 ${v.band}</span></span><small>${rushPool(k).length} 题 · ${v.scope}</small></button>`)}</div>
  <div class="rush-options rush-modes">${buttons('mode',rushModes)}</div>
  <div class="rush-options"><label>车队 <input id="rush-team" maxlength="20" value="${enc(s.team).replaceAll('"','&quot;')}"></label>
  <label>冷却 <select id="rush-cooldown">${[0,5,15,30].map(n=>`<option value="${n}" ${s.cooldown===n?'selected':''}>${n} s</option>`).join('')}</select></label></div>
  <button id="rush-start" class="btn-pill solid">开始抢车号计时 →</button>
-  ${rows.length?`<h2>本机最快成绩 · 最近十局</h2><div class="fl-table-wrap"><table class="fl-data-table"><thead><tr><th>车队</th><th>车号</th><th>题数</th><th>用时</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${enc(r.team)}</td><td>${enc(r.carNo)}</td><td>${enc(r.count)}</td><td>${enc(r.time)}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  ${rows.length?`<h2>本机最快成绩 · 最近十局</h2>
+ <div class="rush-bests">${classes(k=>{const r=group(k)[0];return `<div><b>${k}</b><br>${r?enc(r.carNo+' · '+r.time):'尚无成绩'}</div>`})}</div>
+ <div class="rush-board-tabs rush-options">${buttons('board',{ALL:{label:'全部'},...rushClasses})}</div>
+ <div class="fl-table-wrap"><table class="fl-data-table"><thead><tr><th>组别</th><th>车队</th><th>车号</th><th>题数</th><th>用时</th></tr></thead><tbody>${group(s.boardCls).map(r=>`<tr><td><span class="rush-cls-badge rush-cls-${rushRecCls(r)}">${rushRecCls(r)}</span></td><td>${enc(r.team)}</td><td>${enc(r.carNo)}</td><td>${enc(r.count)}</td><td>${enc(r.time)}</td></tr>`).join('')||'<tr><td colspan=5>本组别尚无成绩，切换「全部」或立即开局</td></tr>'}</tbody></table></div>`:''}`;
 }
 const done=s.phase==='done',stats={};
 const cards=s.indices.map((id,i)=>{
@@ -13562,18 +13570,18 @@ body=`<p class="${wrong?'eb-trap':'eb-right'}">首答${wrong?'有误':'正确'} 
  <button data-rush-flag="${i}" aria-pressed="${!!s.flags[i]}">⚑ 标疑</button>`;
 return `<section class="eb-question" id="rush-q${i}"><h2>${i+1}. ${enc(q.question)}</h2>${body}</section>`;
 }).join('');
-if(!done)return `<div class="rush-bar"><b id="rush-timer"></b><span id="rush-count"></span><b id="rush-proj"></b><button id="rush-submit" class="btn-pill solid" disabled>提交</button></div>
+if(!done)return `<div class="rush-bar"><span class="rush-cls-pill rush-cls-${k}">${v.label} · ${v.band}</span><b id="rush-timer"></b><span id="rush-count"></span><b id="rush-proj"></b><button id="rush-submit" class="btn-pill solid" disabled>提交</button></div>
  <p class="rush-alert" role="alert" ${s.message?'':'hidden'}>${s.message}</p>
  <div class="rush-matrix" aria-label="题号导航">${s.indices.map((_,i)=>`<button data-rush-jump="${i}"></button>`).join('')}</div>
  <details class="rush-lookup"><summary>规则速查</summary><input aria-label="规则速查" id="rush-find" placeholder="速查条款 / 数值 (不透漏题库答案)"><div></div></details>${cards}<button id="rush-restart">退出本局</button>`;
-const r=s.record;
+const r=s.record,peers=rushRecords().filter(a=>rushRecCls(a)===k);
 return `<svg class="rush-plate" viewBox="0 0 420 200" role="img" aria-label="锁定车号 ${r.carNo}" text-anchor="middle" fill="var(--ink)" font-size="15">
  <rect x="3" y="3" width="414" height="194" rx="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="5"/>
  <path fill="var(--accent)" d="M14 44h42l-20 112H14ZM406 44h-22l-20 112h42Z"/>
  <text x="210" y="32" font-weight="700">${enc(s.team)}</text>
  <text x="210" y="110" font-size="68" font-weight="1000" font-family="Arial">${r.carNo}</text>
- <text x="210" y="148">${rushClasses[s.cls].label} · T14.1.2</text>
- <text x="210" y="178">净时 ${r.time} · 提交 ${s.tries} 次 · 首答 ${r.accuracy}%</text></svg>
+ <text x="210" y="148">${v.label} · T14.1.2</text>
+ <text x="210" y="178">净时 ${r.time} · 提交 ${s.tries} 次 · 首答 ${r.accuracy}%</text></svg><div class="rush-rank-note">${v.label} 第 ${1+peers.filter(a=>a.seconds<r.seconds).length} / ${peers.length||1} 局 · 号段 ${v.band}</div>
  <div class="rush-options"><button id="rush-export" class="btn-pill">导出 JSON 战报</button><button id="rush-restart" class="btn-pill solid">再来一局</button></div>
  <h2>首轮正确率</h2><div class="rush-bars">${Object.entries(stats).map(([k,[a,n]])=>`${enc(k)} · ${a}/${n}<div><div style="width:${100*a/n}%"></div></div>`).join('')}</div>${cards}`;
 }
@@ -13593,14 +13601,15 @@ if(s.phase==='lobby'){
 $('#rush-team').oninput=e=>s.team=e.target.value;
 $('#rush-cooldown').onchange=e=>s.cooldown=+e.target.value;
 root.onclick=e=>{
-const {rushCls,rushMode}=e.target.dataset;
-if(rushCls)s.cls=rushCls;
+const {rushCls,rushMode,rushBoard}=e.target.closest('button')?.dataset||{};
+if(rushCls){examClassFilter=s.boardCls=s.cls=rushCls;storeSet('exam52.cls',rushCls)}
+else if(rushBoard)s.boardCls=rushBoard;
 else if(rushMode){s.mode=rushMode;s.cooldown=rushModes[s.mode].cooldown}
 else return;
 rerender();
 };
 $('#rush-start').onclick=()=>{
-const pool=examBook.quiz.flatMap((q,i)=>rushClasses[s.cls].exclude.includes(examChapterOf(q.card).id)?[]:[i]);
+const pool=rushPool(s.cls);
 const indices=Array.from({length:rushModes[s.mode].count},()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
 s.team=s.team.trim()||rushTeam;storeSet('exam52.team',s.team);
 Object.assign(s,{phase:'arena',indices,answers:indices.map(()=>[]),flags:[],tries:0,until:0,message:'',start:performance.now()});
@@ -13663,7 +13672,7 @@ update();box.scrollIntoView({block:'center'});return;
 clearInterval(timer);
 s.record={team:s.team,cls:s.cls,mode:s.mode,cooldown:s.cooldown,count:n,seconds,time:rushTime(seconds),carNo:rushNumber(seconds),tries:s.tries,accuracy:Math.round(s.firstRight.length*100/n)};
 storeSet('exam52.records',[s.record,...rushRecords()].slice(0,10));
-s.phase='done';refresh();
+s.boardCls=s.cls;s.phase='done';refresh();
 };
 }
 const examAll = examBook.chapters.flatMap(g=>g.cards);
@@ -13678,62 +13687,60 @@ const examChapterOf = id => examBook.chapters.find(g=>g.cards.some(c=>c.id===id)
 const examRef = c => c.refs.map(x=>x.id+' · PDF '+x.page+'页').join(' / ');
 const examNorm=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/．/g,'.').replace(/×/g,'x');const examMatch=(c,q)=>examNorm([c.title,c.key,c.why,c.trap,c.detail,examRef(c)].join(' ')).includes(examNorm(q));
 const examCorrect = (q,i) => Array.isArray(examAnswers[i]) && [...examAnswers[i]].sort((a,b)=>a-b).join(',')===q.correct.join(',');
-const examNumbers={
-'D9.1.1':[["无人高速循迹","满325 / 完成70","D9.4；Tmax=1.5Tmin，时间比一次方"],["最低速度标准","≥1.5 m/s","低于标准被停用已完成得分×v实/v标准"],["赛道限制","直道≤80 m","发夹弯最小外径9m、轨道宽≥3m"]],
-'D8.18.1':[["耐久评分","满300 / 完成50","Tmax=1.5Tmin，赛方可调高；未完赛另按圈数"],["效率零分时限",">1.333倍","相对完赛车队最短未修正时间；DNF/无法测量也0"],["油车油耗零分",">26 L/100km","仍需满足耐久完赛资格"],["电车回收系数","0.9","积分驱动用能减0.9×回收能量"],["电车效率因子下限","0.1","公式详本页"],["油/电效率满分","100","原式若分母为0需赛方确认"]],
-'T12.6.1':[["BSPD信号持续","≥500 ms","油车急刹+节气门条件，电/无人用力制动未抱死且≥5kW"],["恢复条件","冲突消失超过10s","或按规则重启供电；非所有故障均可自动复位"],["APPS不可信",">100 ms","两传感器差>10%或规定故障；三传感器允许两可靠信号例外"]],
-'EV6.2.1':[["IMD阈值参数","≥500 Ω/V","400V×600Ω/V=240kΩ；低于阈值触发"],["充电急停","≥24 mm","明确标识、推入式；AMS/IMD断开后须手动复位"]],
-'EV6.1.1':[["AMS或IMD断开","保持开路","由车手以外人员手动重置，禁止程序自动重置"],["安全回路","直接串联、高侧","TSMS、急停、BOTS及互锁不能用次级驱动替代"]],
-'T6.1.2':[["固定环截面 / 厚度","≥60 mm² / ≥1.6 mm","一根带15kN、两根30kN"],["支架连接螺栓","2个≥M6 8.8级","与单独固定肩带的M10要求不同"],["吊环螺纹","≥M10","一体式、制造商提供或额定15 kN"],["直立腰带角度","45°–65°","交点在靠背与座垫接缝向前0–76mm；斜躺腰带60°–80°，可在接缝后"]],
-'T4.22.1':[["防侵板","1.5 mm钢 / 4.0 mm铝","原文规定厚度，批准复材路径另查"],["防侵板螺接","≥8×M8 8.8级","有效防松；任两中心距≥50 mm；每点15kN"],["前隔板对角支撑触发",">400×350 mm 或标准蜂窝","PDF42重号T4.23.3；完整对角线，25×1.2钢管或等效，两端任向≥30kN；物理测试替代另查"],["防撞块安装高度","≤175 mm","底部前缘相对下侧防撞杆最低外表面；自制件相交平面长宽≥200mm"],["缓冲块外形","长≥200；高≥100；宽≥200 mm","前隔板之前200mm范围内，详T4.23.8"]],
-'T4.13.3':[["主环斜撑","两侧各一根直管","主环前倾斜撑在前，后倾斜撑在后"],["主环斜撑底端支承","每侧≥2构件","上/下支撑回接主环与上/下侧防撞杆的连接节点"]],
-'T4.11.1':[["主环上段倾角","≤10°","上侧防撞杆连接点以上，相对竖直"],["主环下段倾角","后倾<10°","前倾不限"],["前环倾角","≤20°","仅高于侧防撞结构部分；相对垂直"]],
-'A2.1.1':[['普通队注册队员','≤29 人','指导教师、1名新闻官不计入'],['电无人联合','≤58 人','联合参赛'],['指导教师','≤5 人','不计入队员上限']],
-'A4.1.1':[['毕业间隔','≤7 个月','应届毕业生；其余身份条件见原条款'],['车队成员年龄','≥18 岁','车手还须持有效驾照'],['研究生 / 大三及以下','≤3 / ≥3 人','一般组别；纯电博士≤3，另查原款']],
-'A7.2.1':[['注册费','5000 元 / 800 美元','逾期及不退款按条款']],
-'A8.3.1':[['技术文件迟交','10 分/天；上限70分','超过7天未交视为退赛；评分文件另规']],
-'A9.4.1':[['抗议抵押 / 时限','25 分 / 30 分钟','行为或分数公布后书面提交']],
-'A11.1.2':[['跑动视频直行','≥10 km/h；≥30 m','有人驾驶；其他展示项目仍须完成']],
-'T2.1.1':[["前后排除区","各75 mm","车轮直行、干胎；胎内外侧面之间，赛车任何部分不得进入"]],
-'T2.3.1':[['轴距','≥1525 mm','前后轴线在地面的投影距离'],['小轮距 / 大轮距','≥75%','前后轮距比较']],
-'T2.6.1':[['轮辋直径','≥203.2 mm','干、雨轮辋各自一致']],
-'T2.7.1':[["雨胎沟槽深度","≥2.4 mm","制造商或指定机构；刀具刻制须证明，车队禁止自刻或修改"]],
-'T3.1.1':[["车轮跳动","≥50 mm","车手在内；功能完善悬架"],["整车静态离地","≥30 mm","有车手，主动悬架最低位；违规前一次动态赛DNF"],["方向盘自由行程","≤7°","另须机械限位与静止满舵"]],
-'T3.6.1':[['防侧翻角度','60°','最高车手正常坐姿，不发生侧翻']],
-'T4.10.5':[["头盔净空","≥50 mm","所有车手与模板；后置主撑另查后线，前置主撑查后平面"],["95%模板","Φ200 / Φ200 / Φ300 mm","髋、肩、头盔；圆心距490 / 280 mm"],["髋圆心到踏板后端","≥915 mm","按图2.7直线半径R，座椅最后、踏板最前；无人驱动器特例865 mm，拆除恢复915 mm"],["模板头部圆至头枕","≤25.4 mm","模板位置，不同于实际车手25 mm要求"],["主环底部内宽","≥380 mm","两侧连接处内侧总宽"]],
-'T4.12.4':[["前环至方向盘","≤250 mm","沿中心线，前环后端至方向盘前端水平距离；各位置"],["主环斜撑连接点","≤160 mm；夹角≥30°","低于主环顶的高度差（Z向），主环与斜撑夹角"],["前环斜撑连接点","≤50 mm","低于前环顶的高度差（Z向）；两侧向前延伸"],["前环后倾",">10°","增加后侧附加斜撑"]],
-'T4.4.1':[['第一类：前/主环、肩带安装杆','D≥25；t≥2.0 mm','I≥11320 mm⁴；A≥173 mm²'],['第二类：前环支撑、前隔板、侧防撞、主环斜撑、安全带固定','D≥25；t≥1.2 mm','I≥8509 mm⁴；A≥114 mm²；电/无人动力电池保护及安装也属此类'],['第三类：前隔板支撑、主环斜撑支撑、肩带安装杆支撑及其他结构管件','D≥25；t≥1.2 mm','I≥6695 mm⁴；A≥91 mm²；电/无人传动系统部件同类'],['特殊上杆：弯曲/多段','D≥35；t≥1.2 mm','I≥18015 mm⁴；A≥126 mm²'],['基准连接测试样件规格','Φ25.4×2.4 / 1.6 / 1.2 mm','表2.4测试样件，不是表2.1最低壁厚，也不是唯一合法选型'],['SES材料参数','E=200 GPa','钢材Sy305/Su365 MPa；焊点Sy180/Su300 MPa；取材料文件和规则较低值']],
-'T4.5.1':[['弯管中心线半径','≥3D','D为管外径；替代证明另核']],
-'T4.20.1':[["前隔板上支撑","距隔板顶≤50 mm","连接前环高度按T4.21.2检查，必要时三角支撑向主环传力"],["踏板净距","≥25 mm","最大调整与行程；防侵板后面、前隔板、不可挤压件"]],
-'T4.24.1':[["功能基准质量 / 速度","300 kg / 7.0 m/s","较低测试质量可用等效或更高速度且吸能达标；标准件按T4.24.11免测试数据条件"],["减速度","平均≤20g；峰值≤40g","缓冲测试"],["吸能","≥7350 J","防侵板向后塑变≤25 mm；距后刚性平面≥50mm"]],
-'T4.27.2':[["侧防撞上杆高度差","290–345 mm","77kg车手；上杆顶部全段到下杆下表面最低点"],["侧防撞最低点离地","≤90 mm（建议≤75）","和整车最小静态离地30mm不同"]],
-'T5.1.1':[["开口检测板","上防撞杆最低点以下25 mm","水平下放；单体壳座舱最低点向上320mm条件另查"],["内部检测板","踏板后端面后100 mm","竖直向前推；踏板最前未踩；中心50mm可过转向柱"],["无人驱动器模板特例","高度减50 mm / 200 mm空间","超出200mm按标准模板"],["逃生","≤5 s","全装备、正常握盘、双脚完全落地，含模拟拍停"]],
-'T6.4.1':[["肩带中心距","175–235 mm","两安装点中心距；支撑与强度证明见T6.4"],["肩带角度","−20°～+10°","从肩部向后与水平夹角；非直杆三角加强"],["头枕厚度 / 方形区宽","≥40 / ≥150 mm","面积≥235 cm²且175 mm可调范围，或高≥280 mm"],["实际头盔后距","≤25 mm","接触点距边≥50 mm；所有车手正常坐姿"],["头枕安装受力","900 N / 300 N","向后 / 轴向或垂向；保护管尺寸同主环斜撑"]],
-'T7.1.1':[['制动踏板承载','≥2000 N','结构载荷；非正常脚力'],['制动试验胎压差','≤1 bar','相对任何动态赛前冷胎压；不超厂家限值']],
-'T9.3.1':[["空套前/后外伸","≤700 / ≤250 mm","从前胎最前、后胎最后端；车轮直行、无车手"],["空套高度","≤1200 / ≤500 mm","头枕平面后/前；前轴前、轮心高度前胎内侧以外≤250 mm"],["空套宽度","前外/中连线/后内","都按轮心高度处胎侧平面取界；同时满足75mm排除区"]],
-'T14.1.2':[['车号字号 / 笔画','≥150 / ≥18 mm','前与两侧；边距≥25 mm'],['车检标签区域','25×20 cm','车鼻预留']],
-'M6.1.1':[['侵入检测圆盘','Φ254 mm','不得侵入前隔板与主环间基本结构；厚约2 mm非硬限']],
-'CV1.1.1':[['发动机排量','710 cc 以下','四冲程活塞式'],['汽油限流阀直径','≤20.0 mm','所有进气通过']],
-'CV2.1.1':[['噪声测点','0.5 m；45°','尾口后、水平；多个口取最高'],['噪声限值','103 / 110 dB(C)','怠速 / 指定转速；快计权']],
-'CV1.8.1':[['加油颈内径 / 高度','≥35 / ≥125 mm','与竖直夹角≤30°']],
-'EV2.2.1':[['驱动输出','≤80 kW；≤500 A','电池箱'],['驱动系统电压','≤600 VDC','规定控制器/AMS内部低压控制信号630 VDC例外'],['绝缘检测','≥500 Ω/V × 最高TS电压','TS与LVS隔离']],
-'EV5.3.1':[["单模组 3 项上限","120 VDC / 6 MJ / 12 kg","不是整箱限制；6 MJ≈1.67 kWh"],["每箱熔断器、AIR","≥1 / ≥2","AIR断开电池两极"],["预充","≥95%电池箱电压","闭合第2个AIR之前，必须测中间回路电容电压"]],
-'EV5.1.1':[["箱与固定载荷","40g / 40g / 20g","纵向、侧向、垂直"],["锂电池测温比例","≥30%","均匀布点；监测每一单体电压、TS电流和典型点温度"],["温度限制","<60°C或厂家更低值","取较小值"],["AMS超限关断延时","500 ms / 1 s","电压或电流 / 温度"]],
-'EV4.6.1':[['TSAL红灯闪烁','2–5 Hz；50%占空比','满足LVS及电压触发条件'],['安全回路放电时限','5 s','降至60 VDC或50 VAC RMS以下']],
-'AV1.1.1':[["ASSI数量","3 个","手动模式熄灭，状态按图6.2"],["闪烁频率/占空比","2–5 Hz / 50%","黄闪驾驶、蓝闪紧急；禁止额外功能"],["两侧灯位置","离地600mm以上","驾驶舱后、主环顶160mm以下；第三灯中心线且制动灯100mm以上"]],
-'AV2.3.1':[["EBS响应","≤200 ms","触发状态至产生减速"],["EBS平均减速度",">10m/s²","干燥赛道"],["制动占用状态","15%坡度","车辆不滚动；AS READY前自检"]],
-'S1.1':[['油/电静态积分','325 分','商业75+成本100+设计150'],['无人静态积分','300 分','表7.1无人商业成本列与总分不一致，查官方解释']],
-'S2.7.1':[['斜台','45° / 60°','液体泄漏 / 侧翻']],
-'D1.1.1':[['油/电动态积分','675 分','加速75、绕环50、避障150、效率100、耐久300'],['无人动态积分','700 分','加速100、绕环150、避障125、循迹325']],
-'D5.2.1':[["油/电加速","满75 / 完赛至少3.5","75m；Tmax=1.50Tmin；DNF 0"],["无人加速","满100 / 完赛至少5","Tmax=1.50Tmin；DNF 0"],["DOO罚时","+2s/桶","最快修正后总用时纳入罚时"]],
-'D6.4.1':[["圆心距 / 内外直径","18.25 / 15.25 / 21.25 m","车道3m"],["计分假设轨迹直径","17.10 m","G=2.012×D/t²，不取内外圆尺寸代替"],["油电绕环","满50 / 完成2.5","Tmax=1.25Tmin，时间比平方"],["无人绕环","满150 / 完成7.5","Tmax=1.50Tmin，时间比平方"],["锥桶数","17/13 或16","答题版两处不一致，查官方解释"]],
-'D7.2.1':[["油/电避障","满150 / 完成7.5","Tmax=1.45Tmin"],["无人有人操控避障","满125 / 完成5","D7.9标题歧义，D9循迹另为325分；Tmax=1.45Tmin"],["DOO罚时","+2s/桶","高速避障"]],
-'D8.4.1':[['耐久赛距离 / 换手','约22 km / 3 min','效率同场；不得重新加油'],['最低连续两圈平均速度','8 / 6 / 4 m/s','干 / 潮 / 湿；低于阈值须退出']],
-'D2.1.1':[['耐久干换雨','10 min','合并换手13min；超出计时，雨换干计时']]
-};
-examNumbers['T5.1.1']=[['开口板（图2.13）','长600；前宽400；后宽350；最大550 mm','最宽处距后端100 mm；水平下放至上侧防撞杆最低点以下25 mm'],['内部板（图2.14）','350×350 mm；四角50×50；上下R50','中心带50 mm、厚≤7 mm；竖直前推至踏板后端之后100 mm（最前未踩）'],['单体壳开口','320 mm','座舱最低点向上基准，按T5.1.1'],['无人驱动器模板特例','高度减50 mm / 200 mm空间','仅无人系统驱动器，超出200 mm按标准模板'],['逃生','≤5 s','所有车手双脚完全落地；计入模拟拍停']];
-examNumbers['T4.31.1']=[['单体壳侧防撞板覆盖高度','≥290 mm','从底板下表面最低点起；T4.38.1'],['侧防撞强度/刚度评估高度','345 mm','侧壁EI等效两根基准管、底板EI等效一根；无开口；T4.38.3–4'],['吸能/周向剪切','>65 J；≥7.5 kN','吸能还须等效两根基准管；直径25 mm材料测试，T4.38.4–5']];
-examNumbers['T4.5.1']=[['表2.2替代钢管','2.0 / 1.2 mm','前环/主环/肩带安装杆；表列其他结构'],['表2.3有物理测试的替代钢管','1.6 / 0.9 mm','仅经物理试验与SES等效路径；不属于表2.1基准'],['H形试样','203 / 38 / 50 mm','平行管长度、中心距、垂直短管距端；基准与替代各至少2件']];
+const examNumbers=Object.fromEntries(`D9.1.1|无人高速循迹|满325 / 完成70|D9.4；Tmax=1.5Tmin，时间比一次方~最低速度标准|≥1.5 m/s|低于标准被停用已完成得分×v实/v标准~赛道限制|直道≤80 m|发夹弯最小外径9m、轨道宽≥3m
+D8.18.1|耐久评分|满300 / 完成50|Tmax=1.5Tmin，赛方可调高；未完赛另按圈数~效率零分时限|>1.333倍|相对完赛车队最短未修正时间；DNF/无法测量也0~油车油耗零分|>26 L/100km|仍需满足耐久完赛资格~电车回收系数|0.9|积分驱动用能减0.9×回收能量~电车效率因子下限|0.1|公式详本页~油/电效率满分|100|原式若分母为0需赛方确认
+T12.6.1|BSPD信号持续|≥500 ms|油车急刹+节气门条件，电/无人用力制动未抱死且≥5kW~恢复条件|冲突消失超过10s|或按规则重启供电；非所有故障均可自动复位~APPS不可信|>100 ms|两传感器差>10%或规定故障；三传感器允许两可靠信号例外
+EV6.2.1|IMD阈值参数|≥500 Ω/V|400V×600Ω/V=240kΩ；低于阈值触发~充电急停|≥24 mm|明确标识、推入式；AMS/IMD断开后须手动复位
+EV6.1.1|AMS或IMD断开|保持开路|由车手以外人员手动重置，禁止程序自动重置~安全回路|直接串联、高侧|TSMS、急停、BOTS及互锁不能用次级驱动替代
+T6.1.2|固定环截面 / 厚度|≥60 mm² / ≥1.6 mm|一根带15kN、两根30kN~支架连接螺栓|2个≥M6 8.8级|与单独固定肩带的M10要求不同~吊环螺纹|≥M10|一体式、制造商提供或额定15 kN~直立腰带角度|45°–65°|交点在靠背与座垫接缝向前0–76mm；斜躺腰带60°–80°，可在接缝后
+T4.22.1|防侵板|1.5 mm钢 / 4.0 mm铝|原文规定厚度，批准复材路径另查~防侵板螺接|≥8×M8 8.8级|有效防松；任两中心距≥50 mm；每点15kN~前隔板对角支撑触发|>400×350 mm 或标准蜂窝|PDF42重号T4.23.3；完整对角线，25×1.2钢管或等效，两端任向≥30kN；物理测试替代另查~防撞块安装高度|≤175 mm|底部前缘相对下侧防撞杆最低外表面；自制件相交平面长宽≥200mm~缓冲块外形|长≥200；高≥100；宽≥200 mm|前隔板之前200mm范围内，详T4.23.8
+T4.13.3|主环斜撑|两侧各一根直管|主环前倾斜撑在前，后倾斜撑在后~主环斜撑底端支承|每侧≥2构件|上/下支撑回接主环与上/下侧防撞杆的连接节点
+T4.11.1|主环上段倾角|≤10°|上侧防撞杆连接点以上，相对竖直~主环下段倾角|后倾<10°|前倾不限~前环倾角|≤20°|仅高于侧防撞结构部分；相对垂直
+A2.1.1|普通队注册队员|≤29 人|指导教师、1名新闻官不计入~电无人联合|≤58 人|联合参赛~指导教师|≤5 人|不计入队员上限
+A4.1.1|毕业间隔|≤7 个月|应届毕业生；其余身份条件见原条款~车队成员年龄|≥18 岁|车手还须持有效驾照~研究生 / 大三及以下|≤3 / ≥3 人|一般组别；纯电博士≤3，另查原款
+A7.2.1|注册费|5000 元 / 800 美元|逾期及不退款按条款
+A8.3.1|技术文件迟交|10 分/天；上限70分|超过7天未交视为退赛；评分文件另规
+A9.4.1|抗议抵押 / 时限|25 分 / 30 分钟|行为或分数公布后书面提交
+A11.1.2|跑动视频直行|≥10 km/h；≥30 m|有人驾驶；其他展示项目仍须完成
+T2.1.1|前后排除区|各75 mm|车轮直行、干胎；胎内外侧面之间，赛车任何部分不得进入
+T2.3.1|轴距|≥1525 mm|前后轴线在地面的投影距离~小轮距 / 大轮距|≥75%|前后轮距比较
+T2.6.1|轮辋直径|≥203.2 mm|干、雨轮辋各自一致
+T2.7.1|雨胎沟槽深度|≥2.4 mm|制造商或指定机构；刀具刻制须证明，车队禁止自刻或修改
+T3.1.1|车轮跳动|≥50 mm|车手在内；功能完善悬架~整车静态离地|≥30 mm|有车手，主动悬架最低位；违规前一次动态赛DNF~方向盘自由行程|≤7°|另须机械限位与静止满舵
+T3.6.1|防侧翻角度|60°|最高车手正常坐姿，不发生侧翻
+T4.10.5|头盔净空|≥50 mm|所有车手与模板；后置主撑另查后线，前置主撑查后平面~95%模板|Φ200 / Φ200 / Φ300 mm|髋、肩、头盔；圆心距490 / 280 mm~髋圆心到踏板后端|≥915 mm|按图2.7直线半径R，座椅最后、踏板最前；无人驱动器特例865 mm，拆除恢复915 mm~模板头部圆至头枕|≤25.4 mm|模板位置，不同于实际车手25 mm要求~主环底部内宽|≥380 mm|两侧连接处内侧总宽
+T4.12.4|前环至方向盘|≤250 mm|沿中心线，前环后端至方向盘前端水平距离；各位置~主环斜撑连接点|≤160 mm；夹角≥30°|低于主环顶的高度差（Z向），主环与斜撑夹角~前环斜撑连接点|≤50 mm|低于前环顶的高度差（Z向）；两侧向前延伸~前环后倾|>10°|增加后侧附加斜撑
+T4.4.1|第一类：前/主环、肩带安装杆|D≥25；t≥2.0 mm|I≥11320 mm⁴；A≥173 mm²~第二类：前环支撑、前隔板、侧防撞、主环斜撑、安全带固定|D≥25；t≥1.2 mm|I≥8509 mm⁴；A≥114 mm²；电/无人动力电池保护及安装也属此类~第三类：前隔板支撑、主环斜撑支撑、肩带安装杆支撑及其他结构管件|D≥25；t≥1.2 mm|I≥6695 mm⁴；A≥91 mm²；电/无人传动系统部件同类~特殊上杆：弯曲/多段|D≥35；t≥1.2 mm|I≥18015 mm⁴；A≥126 mm²~基准连接测试样件规格|Φ25.4×2.4 / 1.6 / 1.2 mm|表2.4测试样件，不是表2.1最低壁厚，也不是唯一合法选型~SES材料参数|E=200 GPa|钢材Sy305/Su365 MPa；焊点Sy180/Su300 MPa；取材料文件和规则较低值
+T4.5.1|表2.2替代钢管|2.0 / 1.2 mm|前环/主环/肩带安装杆；表列其他结构~表2.3有物理测试的替代钢管|1.6 / 0.9 mm|仅经物理试验与SES等效路径；不属于表2.1基准~H形试样|203 / 38 / 50 mm|平行管长度、中心距、垂直短管距端；基准与替代各至少2件
+T4.20.1|前隔板上支撑|距隔板顶≤50 mm|连接前环高度按T4.21.2检查，必要时三角支撑向主环传力~踏板净距|≥25 mm|最大调整与行程；防侵板后面、前隔板、不可挤压件
+T4.24.1|功能基准质量 / 速度|300 kg / 7.0 m/s|较低测试质量可用等效或更高速度且吸能达标；标准件按T4.24.11免测试数据条件~减速度|平均≤20g；峰值≤40g|缓冲测试~吸能|≥7350 J|防侵板向后塑变≤25 mm；距后刚性平面≥50mm
+T4.27.2|侧防撞上杆高度差|290–345 mm|77kg车手；上杆顶部全段到下杆下表面最低点~侧防撞最低点离地|≤90 mm（建议≤75）|和整车最小静态离地30mm不同
+T5.1.1|开口板（图2.13）|长600；前宽400；后宽350；最大550 mm|最宽处距后端100 mm；水平下放至上侧防撞杆最低点以下25 mm~内部板（图2.14）|350×350 mm；四角50×50；上下R50|中心带50 mm、厚≤7 mm；竖直前推至踏板后端之后100 mm（最前未踩）~单体壳开口|320 mm|座舱最低点向上基准，按T5.1.1~无人驱动器模板特例|高度减50 mm / 200 mm空间|仅无人系统驱动器，超出200 mm按标准模板~逃生|≤5 s|所有车手双脚完全落地；计入模拟拍停
+T6.4.1|肩带中心距|175–235 mm|两安装点中心距；支撑与强度证明见T6.4~肩带角度|−20°～+10°|从肩部向后与水平夹角；非直杆三角加强~头枕厚度 / 方形区宽|≥40 / ≥150 mm|面积≥235 cm²且175 mm可调范围，或高≥280 mm~实际头盔后距|≤25 mm|接触点距边≥50 mm；所有车手正常坐姿~头枕安装受力|900 N / 300 N|向后 / 轴向或垂向；保护管尺寸同主环斜撑
+T7.1.1|制动踏板承载|≥2000 N|结构载荷；非正常脚力~制动试验胎压差|≤1 bar|相对任何动态赛前冷胎压；不超厂家限值
+T9.3.1|空套前/后外伸|≤700 / ≤250 mm|从前胎最前、后胎最后端；车轮直行、无车手~空套高度|≤1200 / ≤500 mm|头枕平面后/前；前轴前、轮心高度前胎内侧以外≤250 mm~空套宽度|前外/中连线/后内|都按轮心高度处胎侧平面取界；同时满足75mm排除区
+T14.1.2|车号字号 / 笔画|≥150 / ≥18 mm|前与两侧；边距≥25 mm~车检标签区域|25×20 cm|车鼻预留
+M6.1.1|侵入检测圆盘|Φ254 mm|不得侵入前隔板与主环间基本结构；厚约2 mm非硬限
+CV1.1.1|发动机排量|710 cc 以下|四冲程活塞式~汽油限流阀直径|≤20.0 mm|所有进气通过
+CV2.1.1|噪声测点|0.5 m；45°|尾口后、水平；多个口取最高~噪声限值|103 / 110 dB(C)|怠速 / 指定转速；快计权
+CV1.8.1|加油颈内径 / 高度|≥35 / ≥125 mm|与竖直夹角≤30°
+EV2.2.1|驱动输出|≤80 kW；≤500 A|电池箱~驱动系统电压|≤600 VDC|规定控制器/AMS内部低压控制信号630 VDC例外~绝缘检测|≥500 Ω/V × 最高TS电压|TS与LVS隔离
+EV5.3.1|单模组 3 项上限|120 VDC / 6 MJ / 12 kg|不是整箱限制；6 MJ≈1.67 kWh~每箱熔断器、AIR|≥1 / ≥2|AIR断开电池两极~预充|≥95%电池箱电压|闭合第2个AIR之前，必须测中间回路电容电压
+EV5.1.1|箱与固定载荷|40g / 40g / 20g|纵向、侧向、垂直~锂电池测温比例|≥30%|均匀布点；监测每一单体电压、TS电流和典型点温度~温度限制|<60°C或厂家更低值|取较小值~AMS超限关断延时|500 ms / 1 s|电压或电流 / 温度
+EV4.6.1|TSAL红灯闪烁|2–5 Hz；50%占空比|满足LVS及电压触发条件~安全回路放电时限|5 s|降至60 VDC或50 VAC RMS以下
+AV1.1.1|ASSI数量|3 个|手动模式熄灭，状态按图6.2~闪烁频率/占空比|2–5 Hz / 50%|黄闪驾驶、蓝闪紧急；禁止额外功能~两侧灯位置|离地600mm以上|驾驶舱后、主环顶160mm以下；第三灯中心线且制动灯100mm以上
+AV2.3.1|EBS响应|≤200 ms|触发状态至产生减速~EBS平均减速度|>10m/s²|干燥赛道~制动占用状态|15%坡度|车辆不滚动；AS READY前自检
+S1.1|油/电静态积分|325 分|商业75+成本100+设计150~无人静态积分|300 分|表7.1无人商业成本列与总分不一致，查官方解释
+S2.7.1|斜台|45° / 60°|液体泄漏 / 侧翻
+D1.1.1|油/电动态积分|675 分|加速75、绕环50、避障150、效率100、耐久300~无人动态积分|700 分|加速100、绕环150、避障125、循迹325
+D5.2.1|油/电加速|满75 / 完赛至少3.5|75m；Tmax=1.50Tmin；DNF 0~无人加速|满100 / 完赛至少5|Tmax=1.50Tmin；DNF 0~DOO罚时|+2s/桶|最快修正后总用时纳入罚时
+D6.4.1|圆心距 / 内外直径|18.25 / 15.25 / 21.25 m|车道3m~计分假设轨迹直径|17.10 m|G=2.012×D/t²，不取内外圆尺寸代替~油电绕环|满50 / 完成2.5|Tmax=1.25Tmin，时间比平方~无人绕环|满150 / 完成7.5|Tmax=1.50Tmin，时间比平方~锥桶数|17/13 或16|答题版两处不一致，查官方解释
+D7.2.1|油/电避障|满150 / 完成7.5|Tmax=1.45Tmin~无人有人操控避障|满125 / 完成5|D7.9标题歧义，D9循迹另为325分；Tmax=1.45Tmin~DOO罚时|+2s/桶|高速避障
+D8.4.1|耐久赛距离 / 换手|约22 km / 3 min|效率同场；不得重新加油~最低连续两圈平均速度|8 / 6 / 4 m/s|干 / 潮 / 湿；低于阈值须退出
+D2.1.1|耐久干换雨|10 min|合并换手13min；超出计时，雨换干计时
+T4.31.1|单体壳侧防撞板覆盖高度|≥290 mm|从底板下表面最低点起；T4.38.1~侧防撞强度/刚度评估高度|345 mm|侧壁EI等效两根基准管、底板EI等效一根；无开口；T4.38.3–4~吸能/周向剪切|>65 J；≥7.5 kN|吸能还须等效两根基准管；直径25 mm材料测试，T4.38.4–5`.split('\n').map(line=>{
+const i=line.indexOf('|');return [line.slice(0,i),line.slice(i+1).split('~').map(row=>row.split('|'))];
+}));
 function examDataTable(g){
 const cards=g.cards.filter(c=>/\d/.test(c.key));
 if(!cards.length)return '';
@@ -13801,7 +13808,7 @@ return (local?'原始依据/2026赛事规则_答题版.pdf':'2026赛事规则_�
 }
 function examLinksToPdf(c){return c.refs.map(x=>'<a href="'+examPdfPage(x)+'" target="_blank" rel="noopener">'+examEnc(x.id)+' · PDF '+x.page+'页 ↗</a>').join('　')}
 function examCard(c) {
-return '<section class="eb-lesson" id="eb-'+c.id+'"><div class="eb-lesson-top"><h2>'+examEnc(c.title)+'</h2><button type="button" data-eb-mark="'+c.id+'" aria-pressed="'+examDone.has(c.id)+'">'+(examDone.has(c.id)?'✓ 已掌握':'标记掌握')+'</button></div><p class="eb-key">必须记住<br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+examDiagram(c.id)+examTubeTable(c)+examScoringTable(c)+'<p><b>为什么这样要求</b><br>'+examEnc(c.why)+'</p><p class="eb-trap"><b>易错点</b><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><b>判断实例 / 衔接</b><br>'+examEnc(c.detail)+'</p>':'')+'<details><summary>原文位置</summary><p>'+examLinksToPdf(c)+'。页码为PDF阅读器页码；完整文件夹或便携ZIP含答题版PDF。</p></details>'+examDecision(c)+examQuizBack(c)+'</section>';
+return '<section class="eb-lesson" id="eb-'+c.id+'"><div class="eb-lesson-top"><h2><span class="eb-clause-id">'+examEnc(c.id)+'</span>'+examEnc(c.title)+'</h2><button type="button" data-eb-mark="'+c.id+'" aria-pressed="'+examDone.has(c.id)+'">'+(examDone.has(c.id)?'✓ 已掌握':'标记掌握')+'</button></div><p class="eb-key"><span class="eb-label">必背红线</span><br><b>'+examEnc(c.id==='T4.4.1'?'表2.1的几何下限与表2.4的测试样件规格是两件事。基准圆管材料要求含碳量≥0.1%的低碳钢或合金钢；外径<25.0 mm或壁厚<1.2 mm的钢管不计作结构件。下表分别说明规则下限、实际选管参考及SES参数。':c.key)+'</b></p>'+examDiagram(c.id)+examTubeTable(c)+examScoringTable(c)+'<p class="eb-why"><span class="eb-label eb-label-why">工程逻辑</span><br>'+examEnc(c.why)+'</p><p class="eb-trap"><span class="eb-label eb-label-trap">高频易错</span><br>'+examEnc(c.trap)+'</p>'+(c.detail?'<p class="eb-apply"><span class="eb-label eb-label-apply">判断衔接</span><br>'+examEnc(c.detail)+'</p>':'')+'<details><summary>原文位置</summary><p>'+examLinksToPdf(c)+'。页码为PDF阅读器页码；完整文件夹或便携ZIP含答题版PDF。</p></details>'+examDecision(c)+examQuizBack(c)+'</section>';
 }
 function examMindmap(g){
 return '<section class="eb-map" aria-label="本章思维导图"><div class="eb-maphead"><small>本章路线 · 先读后答</small><h2>'+examEnc(g.title)+'</h2><p>顺着箭头回忆规则对象与判断次序，点节点直接读该知识点。</p></div><div class="eb-mapbranches">'+g.mindmap.map(([label,ids])=>'<div class="eb-branch"><h3>'+examEnc(label)+'</h3><div class="eb-nodes">'+ids.map((id,i)=>(i?'<span class="eb-arrow" aria-hidden="true">→</span>':'')+'<a href="#exam/'+g.id+'/'+id+'">'+examEnc(examById[id].title)+'</a>').join('')+'</div></div>').join('')+'</div></section>';
@@ -13822,7 +13829,7 @@ const downloads='<div class="eb-download"><a class="btn-pill solid" href="FSC202
 let content='';
 if(g){
 const i=examBook.chapters.indexOf(g);
-content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+examMindmap(g)+examChassisAtlas(g)+examDataTable(g)+g.cards.map(examCard).join('')+'<div class="eb-next">'+(i?'<a href="#exam/'+examBook.chapters[i-1].id+'">← 上一章</a>':'<a href="#exam">← 复习路线</a>')+'<a href="#exam/'+(examBook.chapters[i+1]?.id||'quiz')+'">下一章 '+(examBook.chapters[i+1]?.title||'闭卷模拟')+' →</a></div>';
+content='<div class="eb-chapterhead"><small>CHAPTER '+g.no+' / '+g.scope+'</small><h1>'+examEnc(g.title)+'</h1><p>'+examEnc(g.desc)+'</p></div>'+'<div class="eb-logic"><b>'+examEnc(examChapterLogic[g.id][0])+'</b><p>'+examEnc(examChapterLogic[g.id][1])+'</p></div>'+examMindmap(g)+examChassisAtlas(g).replace(/^.*?<\/h2>/,'<details class="eb-atlas"><summary>车架尺寸图解索引 · 19 条 / 26 幅图（展开按条款直达）</summary>').replace('</section>','</details>')+examDataTable(g)+g.cards.map(examCard).join('')+'<div class="eb-next">'+(i?'<a href="#exam/'+examBook.chapters[i-1].id+'">← 上一章</a>':'<a href="#exam">← 复习路线</a>')+'<a href="#exam/'+(examBook.chapters[i+1]?.id||'quiz')+'">下一章 '+(examBook.chapters[i+1]?.title||'闭卷模拟')+' →</a></div>';
 } else if(current==='quiz'){
 const subset=examBook.quiz.map((q,i)=>({q,i})).filter(({q,i})=>!examOnlyWrong || (Array.isArray(examAnswers[i])&&!examCorrect(q,i)));
 const answered=examBook.quiz.filter((q,i)=>Array.isArray(examAnswers[i])).length,right=examBook.quiz.filter(examCorrect).length;
@@ -13889,7 +13896,7 @@ const b=e.target.closest('button');if(!b)return;
 if(b.hasAttribute('data-dim-zoom'))return examDimensionZoom(b);
 if(b.dataset.ebCls){
 examClassFilter=b.dataset.ebCls;storeSet('exam52.cls',examClassFilter);
-if(rushState.phase==='lobby')rushState.cls=rushClass();
+if(rushState.phase==='lobby')rushState.boardCls=rushState.cls=rushClass();
 return rerender(true);
 }
 if(b.hasAttribute('data-eb-mask')){examMaskOn=!examMaskOn;return rerender(true)}

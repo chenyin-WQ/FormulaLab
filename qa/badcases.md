@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v77 · `#exam` 规则可读性重构与 `#exam/rush` 分组别抢车号（2026-12-29）
+
+- 重构 `frontend/pages/exam.js` 与 `frontend/styles/exam.css`（圆角规则卡片、条款编号徽章、四色语义标签、TS 折叠图谱索引）；重构 `frontend/components/exam-rush.js`（三组别动态题池与专属号段、持久化 `exam52.cls`、三组最快成绩栏、四档榜单筛选、`组别` 色彩徽章、考场组别徽章与组内排名）。
+- `py qa/run_all.py` **36/36 套件全绿（`526.6s`）**；全部 7 张 `v77_*.png` 人工目检清晰无重叠、夜墨主题自适应优异、`390px` 零溢出。离线单文件 **`4,498,464` B**（净增 `+2,160` B，稳守 `4.50 MB` 黄线以下）。
+
 ## v76 · 车架变形修复与 `#exam` TS 规则尺寸图谱（2026-12-29）
 
 - 重构 `frontend/components/explainer.js` 中 `#series/chassis` 第 `1 / 3 / 6 / 7 / 8` 阶段（移除 `skewY(-4)` 与非均匀缩放，替换为等比例三维轴测桁架骨架、水平平行侧防撞箱体，并微调 Stage 6 `θ` 角弧线至底管下方净空处）。
