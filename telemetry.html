@@ -1,0 +1,416 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛道遥测与数采分析实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;fill:inherit}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside input[type=range]{min-width:0;margin-inline:0}
+#work svg{fill:var(--ink)}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="testing.html">赛道测试</a><a href="electronics.html">低压电控</a><a href="tire.html">轮胎特性</a><a href="steering.html">转向几何</a><a href="telemetry.html" aria-current="page">遥测数采</a></div>
+<h1>遥测数采 <small>/ 圈速差、油门刹车重叠、不足转向与减震直方图</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>基于教学合成赛段数据演示 MoTeC / AiM 常见分析指标，实车调校须以合法赛道闭环数采与车手反馈为准。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const telemetrySteps=['01 分段圈速与 Δt','02 油门/刹车/滑行审计','03 不足转向梯度 K_us','04 减震速度直方图','05 遥测复盘签核'];
+const telemetryPresets={
+ autoXFast:{
+  name:'高速避障飞驰圈（AutoX）',sub:'62 s 参考圈 · 紧凑节奏 · 低滑行',
+  defaults:{
+   refLapS:62.0,s1DeltaS:-0.35,s2DeltaS:-0.15,s3DeltaS:0.10,
+   throttlePct:52,brakePct:24,overlapPct:3.0,coastPct:6.0,
+   steerDeg:6.8,wheelbaseM:1.55,cornerRadiusM:18,latG:1.25,
+   lowSpeedPct:64,highSpeedPct:36,symDiffPct:4.0
+  }
+ },
+ endurStint:{
+  name:'22 km 耐久节律圈（Endurance）',sub:'68 s 耐久圈 · 保护轮胎 · 均衡油刹',
+  defaults:{
+   refLapS:68.0,s1DeltaS:-0.20,s2DeltaS:-0.05,s3DeltaS:-0.10,
+   throttlePct:48,brakePct:22,overlapPct:2.0,coastPct:9.0,
+   steerDeg:6.2,wheelbaseM:1.58,cornerRadiusM:20,latG:1.15,
+   lowSpeedPct:68,highSpeedPct:32,symDiffPct:3.5
+  }
+ }
+};
+
+function validTelemetryCode(v){
+ return typeof v==='string'&&/^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+
+function evaluateTelemetry(s){
+ const totalDeltaS=s.s1DeltaS+s.s2DeltaS+s.s3DeltaS;
+ const lapS=s.refLapS+totalDeltaS;
+ const s0OK=totalDeltaS<=0.25;
+ const fullLoadPct=s.throttlePct+s.brakePct;
+ const s1OK=s.overlapPct<=6&&s.coastPct<=14;
+ const ackermannDeg=(s.wheelbaseM/Math.max(4,s.cornerRadiusM))*(180/Math.PI);
+ const kUsDegPerG=(s.steerDeg-ackermannDeg)/Math.max(0.2,s.latG);
+ const balance=kUsDegPerG>2.2?'明显推头':kUsDegPerG< -0.5?'过度转向':'中性偏推（理想）';
+ const s2OK=kUsDegPerG>=-0.5&&kUsDegPerG<=2.2;
+ const s3OK=s.lowSpeedPct>=55&&s.lowSpeedPct<=82&&s.symDiffPct<=8;
+ const allPass=s0OK&&s1OK&&s2OK&&s3OK;
+ return {...s,totalDeltaS,lapS,fullLoadPct,ackermannDeg,kUsDegPerG,balance,
+  s0OK,s1OK,s2OK,s3OK,allPass,stages:[s0OK,s1OK,s2OK,s3OK,allPass]};
+}
+
+function drawTelemetryView(s,r,step){
+ const ink='var(--ink)',sub='var(--sub)',line='var(--line)',good='var(--good)',bad='var(--bad)',act='var(--act)';
+ const color=ok=>ok?good:bad;
+ const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+ const signed=v=>(v>0?'+':'')+v.toFixed(2);
+ let svg=`<svg viewBox="0 0 860 360" role="img" aria-label="${telemetrySteps[step]}">`;
+ function label(x,y,value,fill=ink,anchor='middle'){
+  svg+=`<g fill="${fill}"><text x="${x}" y="${y}" text-anchor="${anchor}">${value}</text></g>`;
+ }
+ function rect(x,y,w,h,fill,rx=0,opacity=1){
+  svg+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" opacity="${opacity}"/>`;
+ }
+ function badge(x,value,fill){
+  rect(x-122,25,244,46,fill,12,.1);
+  label(x,54,value,fill);
+ }
+ if(step===0){
+  const data=[0,s.s1DeltaS,s.s1DeltaS+s.s2DeltaS,r.totalDeltaS];
+  const scale=86/Math.max(.5,...data.map(Math.abs));
+  badge(150,'快于参考  −Δt',good);
+  badge(430,'慢于参考  +Δt',bad);
+  badge(710,`本圈 ${r.lapS.toFixed(2)} s`,color(r.s0OK));
+  rect(86,90,730,94,bad,0,.07);
+  rect(86,184,730,94,good,0,.07);
+  rect(86,183,730,2,sub);
+  label(46,190,'0 s',sub);
+  const points=data.map((v,i)=>[100+i*220,184-v*scale]);
+  svg+=`<polyline points="${points.join(' ')}" fill="none" stroke="${act}" stroke-width="4"/>`;
+  points.forEach(([x,y],i)=>{
+   svg+=`<circle cx="${x}" cy="${y}" r="7" fill="${data[i]===0?sub:color(data[i]<0)}"/>`;
+   label(x,317,i?`S${i}  ${signed(data[i])} s`:'起点');
+  });
+ }else if(step===1){
+  const parts=[s.throttlePct-s.overlapPct,s.brakePct,s.coastPct,100-r.fullLoadPct+s.overlapPct-s.coastPct];
+  let x=40;
+  parts.forEach((v,i)=>{
+   const fill=[good,bad,act,sub][i];
+   label(137+i*195,55,['油门','刹车','滑行','其他'][i]+'  '+v+'%',fill);
+   rect(x,78,v*7.8,54,fill);
+   x+=v*7.8;
+  });
+  function gauge(y,name,v,limit,max){
+   label(40,y,`${name}  ${v}%`,ink,'start');
+   rect(230,y-19,430,20,line,6);
+   rect(230,y-19,430*v/max,20,color(v<=limit),6);
+   rect(228+430*limit/max,y-27,4,36,ink);
+   label(754,y,`≤ ${limit}%`,sub);
+  }
+  gauge(213,'油刹重叠',s.overlapPct,6,15);
+  gauge(301,'滑行',s.coastPct,14,20);
+ }else if(step===2){
+  badge(150,`几何转角 ${r.ackermannDeg.toFixed(2)}°`,sub);
+  badge(430,`前轮转角 ${s.steerDeg.toFixed(1)}°`,act);
+  badge(710,`K_us ${signed(r.kUsDegPerG)} °/g`,color(r.s2OK));
+  const x=v=>70+120*(clamp(v,-2,4)+2);
+  rect(70,156,720,36,bad,8,.22);
+  rect(x(-.5),156,x(2.2)-x(-.5),36,good);
+  rect(x(r.kUsDegPerG)-3,132,6,80,ink);
+  for(const v of [-2,-.5,0,2.2,4]) label(x(v),246,(v>0?'+':'')+v.toFixed(1));
+  label(90,307,'← 甩尾',sub);
+  label(x(0),307,'中性');
+  label(750,307,'推头 →',sub);
+ }else if(step===3){
+  badge(150,`低速 ${s.lowSpeedPct}%`,color(s.lowSpeedPct>=55&&s.lowSpeedPct<=82));
+  badge(430,'目标 55–82%',sub);
+  badge(710,`对称差 ${s.symDiffPct}% ${s.symDiffPct>8?'>':'≤'} 8%`,color(s.symDiffPct<=8));
+  // 中间三档为低速，零速档以外按两侧占比差分配。
+  const low=s.lowSpeedPct,high=s.highSpeedPct,skew=s.symDiffPct/(100-low*.4);
+  rect(280,90,300,178,good,8,.08);
+  [high*.15,high*.35,low*.3,low*.4,low*.3,high*.35,high*.15].forEach((base,i)=>{
+   const v=base*(1+Math.sign(i-3)*skew),h=v*4;
+   const x=130+100*i;
+   rect(x-36,268-h,72,h,Math.abs(i-3)<=1?good:act,4);
+   label(x,257-h,v.toFixed(1)+'%');
+   label(x,300,['−3','−2','−1','0','+1','+2','+3'][i],sub);
+  });
+  label(180,332,'← 回弹');
+  label(430,332,'速度档位',sub);
+  label(680,332,'压缩 →');
+ }else{
+  label(430,60,'遥测复盘 · 签核条件');
+  ['圈速','油刹','平衡','减震','签核'].forEach((name,i)=>{
+   const x=110+160*i,ok=r.stages[i];
+   if(ok) rect(x-68,123,136,60,good,30);
+   else svg+=`<rect x="${x-68}" y="123" width="136" height="60" rx="30" fill="none" stroke="${sub}" stroke-width="2" stroke-dasharray="6 5"/>`;
+   label(x,159,name,ok?'var(--card)':sub);
+   label(x,223,ok?'通过':'待处理',ok?good:sub);
+  });
+  label(430,309,`圈时 ${r.lapS.toFixed(2)} s   /   Δt ${signed(r.totalDeltaS)} s   /   K_us ${signed(r.kUsDegPerG)} °/g`);
+ }
+ return svg+'</svg>';
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...telemetryPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='autoXFast',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const active=[];
+ const rules=[
+  '负值表示快于参考圈。沿曲线找出损失时间的赛段，全圈累计 Δt 不超过 +0.25 s 即通过。',
+  '重叠应不超过 6%，滑行不超过 14%。堆叠条将重叠计入刹车，油门段仅计未制动时间。',
+  '用前轮转角减去几何转角，再除以横向加速度。稳态弯教学目标为 −0.5 至 +2.2 °/g。',
+  '低速指减震器活塞低速运动。低速三区合计目标为 55–82%，压缩与回弹占比差不超过 8 个百分点。',
+  '四项检查通过后，填写项目编号和两名成员的代号，签核并导出复盘记录。'
+ ];
+ const sliders=[
+  [['refLapS','参考圈 / s',45,100,.1],['s1DeltaS','S1 圈速差 / s',-1,1,.05],
+   ['s2DeltaS','S2 圈速差 / s',-1,1,.05],['s3DeltaS','S3 圈速差 / s',-.7,.7,.05]],
+  [['throttlePct','油门 / %',30,55,1],['brakePct','刹车 / %',15,25,1],
+   ['overlapPct','油刹重叠 / %',0,15,.5],['coastPct','滑行 / %',0,20,.5]],
+  [['steerDeg','前轮转角 / °',2,14,.1],['wheelbaseM','轴距 / m',1.4,1.9,.01],
+   ['cornerRadiusM','弯道半径 / m',8,40,1],['latG','横向加速度 / g',.4,2,.05]],
+  [['lowSpeedPct','低速 / %',30,90,1],['highSpeedPct','高速 / %',10,70,1],['symDiffPct','压缩回弹差 / %',0,20,.5]],[]
+ ];
+ const demos=[
+  ['demoDeltaFault','前两段掉速',{s1DeltaS:.65,s2DeltaS:.45}],
+  ['demoOverlapFault','油刹重叠与长滑行',{overlapPct:11.5,coastPct:19}],
+  ['demoBalanceFault','弯中推头',{steerDeg:10.5,latG:.95}],
+  ['demoDamperFault','减震失衡',{lowSpeedPct:42,highSpeedPct:58,symDiffPct:14.5}]
+ ];
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validTelemetryCode(s[k]))&&s.owner!==s.reviewer;
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validTelemetryCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluateTelemetry(s);
+  if(!valid(r)) return;
+  const report={presetId,...r};
+  saveRelay('telemetry', report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`TEL-CHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function render(){
+  const {name}=telemetryPresets[presetId];
+  function controls(){
+   let html=sliders[step].map(([id,label,min,max,inc])=>
+    `<label>${label}<output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+   return `<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function update(){
+   const r=evaluateTelemetry(s);
+   el('diagram').innerHTML=drawTelemetryView(s,r,step);
+   for(const [k] of sliders[step]) el(k+'Val').textContent=s[k];
+   const failures=[
+    [!r.s0OK&&'累计圈速差超过 +0.25 s'],
+    [s.overlapPct>6&&'油刹重叠过多',s.coastPct>14&&'滑行过长'],
+    [!r.s2OK&&r.balance],
+    [(s.lowSpeedPct<55||s.lowSpeedPct>82)&&'低速占比超窗',s.symDiffPct>8&&'减震不对称'],
+    telemetrySteps.slice(0,4).filter((_,i)=>!r.stages[i])
+   ][step].filter(Boolean);
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   status.textContent=failures.length?'红线 · '+failures.join('，'):'通过 · '+telemetrySteps[step];
+   el('detail').textContent=[
+    '本圈 '+r.lapS.toFixed(2)+' s · 累计 Δt '+r.totalDeltaS.toFixed(2)+' s',
+    '油刹占比之和 '+r.fullLoadPct+'% · 去重后 '+(r.fullLoadPct-s.overlapPct)+'%',
+    'K_us '+r.kUsDegPerG.toFixed(2)+' °/g · '+r.balance,
+    '低速 '+s.lowSpeedPct+'% · 高速 '+s.highSpeedPct+'% · 压缩回弹差 '+s.symDiffPct+'%',
+    name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+   ][step];
+   if(step<4) el(demos[step][0]).textContent=active[step]?'恢复演示前参数':'演示'+demos[step][1];
+   else{
+    el('summary').innerHTML=telemetrySteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  function change(k,value){
+   s[k]=value;
+   if(k==='lowSpeedPct'||k==='highSpeedPct'){
+    const other=k==='lowSpeedPct'?'highSpeedPct':'lowSpeedPct';
+    el(other).value=s[other]=100-value;
+   }
+   update();
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${telemetrySteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="testing.html">赛道测试</a><a href="tire.html">轮胎特性</a><a href="steering.html">转向几何</a><a href="electronics.html">低压电控</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  for(const [k] of sliders[step]) el(k).oninput=()=>change(k,+el(k).value);
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   const fault=demos[step][2];
+   if(active[step]){
+    Object.assign(s,active[step]);
+    active[step]=null;
+   }else{
+    active[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  update();
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluateTelemetry(s))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().telemetry;
+   if(validTelemetryCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }
+ }
+ el('presets').innerHTML=Object.entries(telemetryPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=telemetrySteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  active.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

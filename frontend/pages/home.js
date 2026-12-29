@@ -94,6 +94,7 @@ function renderHome() {
           <a href="#chapter/1"><span>原书卷壹 · 整车总布置与人机</span>${icon('arrow-right', 14)}</a>
           <a href="ergo.html" target="_blank" rel="noopener"><span>专项 · 人机座舱、安全带与头枕 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="tire.html" target="_blank" rel="noopener"><span>专项 · 轮胎特性与胎压窗口 ↗</span>${icon('arrow-right', 14)}</a>
+          <a href="telemetry.html" target="_blank" rel="noopener"><span>专项 · 赛道遥测与数采分析 ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
       <div class="route-card">

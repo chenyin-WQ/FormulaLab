@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v70 · 赛道遥测与数采分析工作台（2026-12-29）
+
+- 新增独立专项工作台 `telemetry.html`（`frontend/telemetry/{telemetry.html,presets.js,model.js,view.js,ui.js}`），内置 AutoX/Endurance 两套预设 × 5 关交互与 SVG 图解（分段累计 Δt 折线、油刹滑行堆叠与重叠条、K_us 不足转向平衡尺、7 档对称减震速度直方图、签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.telemetry`。
+- 首轮 `telemetry70` 检出 `S3 +1.20 s` 右界超限 `1.5 px`；本地收紧 X 轴步距并顺手修复 `view.js` 中 `badge()` 与签核胶囊的 `rect(fill, rx)` 参数顺序颠倒后，重建复跑 `telemetry70 / exam52 / hub56 / study59 / spechub67` 全部通过（29/29 套件全绿）；逐张目检 7 张 `v70_*.png` 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,468,696` 字节（距 `4.50 MB` 黄线余量 `31.3 KB`）。
+
 ## v69 · 轮胎载荷敏感性、侧偏角、摩擦圆与胎压窗口工作台（2026-12-29）
 
 - 新增独立专项工作台 `tire.html`（`frontend/tire/{tire.html,presets.js,model.js,view.js,ui.js}`），内置干地光头胎/湿地雨胎两套预设 × 5 关交互与 SVG 图解（μ(Fz) 载荷敏感曲线、简化 Pacejka Fy(α)、Fx–Fy 联合摩擦圆、冷热胎压窗与外倾示意、签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.tire`。

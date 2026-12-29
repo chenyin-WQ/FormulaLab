@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v69
+# 方程式工坊 · Formula Lab v70
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v70 · 赛道遥测与数采分析工作台 `telemetry.html`
+
+- 新增专项工程工作台 [遥测数采实战 `telemetry.html`](./site/telemetry.html)（保持原有 12/7 契约零改动），内置 **高速避障飞驰圈（AutoX · 62 s）** 与 **22 km 耐久节律圈（Endurance · 68 s）** 两套预设，串起 5 关：`分段圈速与累计 Δt 折线 → 油门/刹车/滑行堆叠与重叠审计 → 不足转向梯度 K_us 平衡尺 → 7 档对称减震速度直方图 → 双人签核（JSON/CSV + fl_lab_relay_v1.telemetry）`。
+- `#home` 路线 03 与 `Ctrl+K` 直达；新增 [qa/telemetry70.py](./qa/telemetry70.py) 并入 `qa/run_all.py`（29/29 套件全绿）。主离线单文件现 **`4,468,696` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v69 · 轮胎载荷敏感性、侧偏角、摩擦圆与胎压窗口工作台 `tire.html`
 
