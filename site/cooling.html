@@ -1,0 +1,375 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>散热风道与风扇匹配实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;fill:inherit}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside input[type=range]{min-width:0;margin-inline:0}
+#work svg{fill:var(--ink)}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="index.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="aero.html">空动套件</a><a href="powertrain.html">动力冷却</a><a href="thermal.html">电池热管理</a><a href="mastery.html">全景矩阵</a><a href="cooling.html" aria-current="page">散热风道</a></div>
+<h1>散热风道 <small>/ 散热器芯体、侧箱扩压、压降与风扇工作点匹配</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FS Rules 2026 CV/EV 散热冷却系统教学一维传热与风道压降估算，实车沸腾裕度、风道泄露与风扇功耗须以风洞或台架实测为准。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const coolingSteps=['01 热负荷与进出风温差','02 侧箱进气扩压比','03 芯体迎风流速与压降','04 风扇低速怠速裕量','05 冷却风道签核'];
+const coolingPresets={
+ singleSidepod:{
+  name:'单侧箱 240×220 mm 铝芯（油车）',sub:'热负荷 32 kW · 35 °C 环温 · 目标出水 ≤98 °C',mode:'CV',
+  defaults:{heatKW:32,ambientC:35,inletCoolantC:94,coreWmm:240,coreHmm:220,coreThickMm:42,
+   coreCount:1,ductInletCm2:260,ductOutletCm2:390,airSpeedMs:25,dpCorePa:185,fanFlowM3s:0.34,fanPowerW:110,fanStallPa:260,coolantLimitC:98}
+ },
+ dualEvRad:{
+  name:'双侧小型水冷芯（电车电机/电控）',sub:'热负荷 14 kW · 35 °C 环温 · 目标出水 ≤65 °C',mode:'EV',
+  defaults:{heatKW:14,ambientC:35,inletCoolantC:58,coreWmm:200,coreHmm:180,coreThickMm:34,
+   coreCount:2,ductInletCm2:190,ductOutletCm2:280,airSpeedMs:20,dpCorePa:135,fanFlowM3s:0.24,fanPowerW:65,fanStallPa:210,coolantLimitC:65}
+ }
+};
+
+function validCoolingCode(v){
+ return typeof v==='string' && /^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+function evaluateCooling(s){
+ const rho=1.15, cp=1005;
+ const coreAreaM2=(s.coreWmm/1000)*(s.coreHmm/1000);
+ // 风道尺寸、入口平均风速和风扇参数均按单侧给出，热负荷按整车计。
+ const coreCount=s.coreCount ?? 1;
+ const inletAreaM2=s.ductInletCm2/10000;
+ const mdotAirKgS=Math.max(0.05,rho*coreCount*Math.max(s.fanFlowM3s,inletAreaM2*s.airSpeedMs));
+ const airDeltaTC=s.heatKW*1000/(mdotAirKgS*cp);
+ const airOutletC=s.ambientC+airDeltaTC;
+ const s0OK=s.inletCoolantC<=s.coolantLimitC && airDeltaTC<=45 && airOutletC<s.inletCoolantC;
+
+ const inletRatio=inletAreaM2/Math.max(0.005,coreAreaM2);
+ const outletRatio=s.ductOutletCm2/Math.max(10,s.ductInletCm2);
+ const s1OK=inletRatio>=0.35 && inletRatio<=0.75 && outletRatio>=1.15 && outletRatio<=1.90;
+
+ const faceVelMs=s.fanFlowM3s/Math.max(0.005,coreAreaM2);
+ const dpRatio=s.dpCorePa/Math.max(50,s.fanStallPa);
+ const s2OK=faceVelMs>=3 && faceVelMs<=9.5 && dpRatio<=0.85;
+
+ const fanHeatKW=rho*coreCount*s.fanFlowM3s*cp*Math.max(0,s.coolantLimitC-s.ambientC)*0.62/1000;
+ const idleReqKW=s.heatKW*0.38;
+ const fanMarginPct=(fanHeatKW/Math.max(0.1,idleReqKW)-1)*100;
+ const s3OK=fanHeatKW>=idleReqKW && coreCount*s.fanPowerW<=250;
+ const allPass=s0OK && s1OK && s2OK && s3OK;
+ return {rho,cp,coreAreaM2,mdotAirKgS,airDeltaTC,airOutletC,inletRatio,outletRatio,faceVelMs,dpRatio,
+  fanHeatKW,idleReqKW,fanMarginPct,s0OK,s1OK,s2OK,s3OK,allPass,stages:[s0OK,s1OK,s2OK,s3OK,allPass]};
+}
+
+function drawCoolingView(s,r,step){
+ const act='var(--act)',ink='var(--ink)',muted='var(--sub)';
+ const color=ok=>ok?'var(--good)':'var(--bad)';
+ const label=(x,y,t,c=ink,a='start')=>`<g fill="${c}"><text x="${x}" y="${y}" text-anchor="${a}">${t}</text></g>`;
+ const rect=(x,y,w,h,c,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${c}" ${extra}/>`;
+ const line=(d,c=muted)=>`<path d="${d}" stroke="${c}" stroke-width="3" fill="none"/>`;
+ function bar(y,title,value,fraction,c){
+  return label(44,y,title)+label(816,y,value,c,'end')+rect(44,y+18,772,26,muted,'opacity=".15"')+
+   rect(44,y+18,772*fraction,26,c);
+ }
+ let body='';
+ if(step===0){
+  const limit=r.mdotAirKgS*1.005*45, scale=Math.max(limit,s.heatKW)*1.05;
+  const x=44+772*limit/scale, c=color(r.airDeltaTC<=45);
+  body=bar(60,'热负荷 · 刻线为温升上限对应热量',s.heatKW+' kW',s.heatKW/scale,c)+
+   line(`M${x} 71v40`,ink)+
+   bar(168,'空气温度 · 环境 → 出口',s.ambientC+' → '+r.airOutletC.toFixed(1)+' °C',r.airDeltaTC/Math.max(60,r.airDeltaTC),c)+
+   label(44,260,'空气温升  '+r.airDeltaTC.toFixed(1)+' °C   /   上限 45 °C',c)+
+   label(44,314,'入口水温  '+s.inletCoolantC+' °C   /   上限 '+s.coolantLimitC+' °C',color(s.inletCoolantC<=s.coolantLimitC));
+ }else if(step===1){
+  const half=area=>Math.min(104,Math.max(12,90*area/(10000*r.coreAreaM2)));
+  const a=half(s.ductInletCm2),b=half(s.ductOutletCm2);
+  ['进风口','扩压腔','散热芯体','热风出口'].forEach((t,i)=>body+=label([94,300,476,750][i],54,t,ink,'middle'));
+  for(const k of [-1,1]){
+   body+=line(`M44 ${180+k*a}h105L432 ${180+k*90}h88L708 ${180+k*b}h108`);
+  }
+  body+=rect(432,90,88,180,act,'opacity=".15"');
+  for(let y=98;y<270;y+=12) body+=line(`M438 ${y}h76`,act);
+  for(const x of [66,252,596,720]) body+=line(`M${x} 180h72m-10 -8l10 8 -10 8`,x<432?act:'var(--bad)');
+  body+=label(44,325,'入口 / 芯体   '+r.inletRatio.toFixed(3),color(r.inletRatio>=.35&&r.inletRatio<=.75))+
+   label(816,325,'出口 / 入口   '+r.outletRatio.toFixed(3),color(r.outletRatio>=1.15&&r.outletRatio<=1.9),'end');
+ }else if(step===2){
+  const scale=165/Math.max(s.dpCorePa,s.fanStallPa),top=248-scale*s.fanStallPa,y=248-scale*s.dpCorePa;
+  const x=68+420*Math.sqrt(Math.max(0,1-r.dpRatio)),c=color(r.dpRatio<=.85);
+  body=label(44,54,'静压 P · 堵转 '+s.fanStallPa+' Pa')+line('M68 74V248H498')+
+   line(`M68 ${top}Q278 ${top} 488 248`,act)+
+   `<path d="M68 ${y}H488M${x} ${y}V248" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="6 5"/>
+   <circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`+
+   label(68,286,'芯体压降 '+s.dpCorePa+' Pa',c)+label(498,286,'风量 Q →',ink,'end')+
+   label(560,110,'迎风速度')+label(560,158,r.faceVelMs.toFixed(2)+' m/s',color(r.faceVelMs>=3&&r.faceVelMs<=9.5))+
+   rect(560,184,240,16,muted,'opacity=".15"')+rect(620,184,130,16,'var(--good)')+
+   line(`M${560+20*Math.min(12,r.faceVelMs)} 177v30`,ink)+label(560,244,'目标 3.0–9.5 m/s')+
+   label(44,326,r.dpRatio>1?'压降超过堵转静压，示意曲线无交点':'P–Q 示意曲线 · 交点仅表示对应压降下的相对风量');
+ }else if(step===3){
+  const scale=Math.max(r.idleReqKW,r.fanHeatKW);
+  body=bar(60,'怠速需求',r.idleReqKW.toFixed(2)+' kW',r.idleReqKW/scale,act)+
+   bar(166,'风扇散热能力',r.fanHeatKW.toFixed(2)+' kW',r.fanHeatKW/scale,color(r.fanHeatKW>=r.idleReqKW))+
+   rect(44,256,340,62,color(s.fanPowerW<=250),'opacity=".12"')+
+   label(64,294,'电功率  '+s.fanPowerW+' W   /   上限 250 W',color(s.fanPowerW<=250))+
+   label(816,294,'散热裕量  '+r.fanMarginPct.toFixed(1)+'%',ink,'end');
+ }else{
+  body=label(44,70,'冷却风道签核单')+label(816,70,r.allPass?'校核通过':'待修正',color(r.allPass),'end')+line('M44 98H816');
+  ['热荷','扩压','压降','风扇','签核'].forEach((t,i)=>{
+   const x=110+i*160,ok=r.stages[i];
+   body+=`<rect x="${x-66}" y="144" width="132" height="62" rx="31" ${ok?'fill="var(--good)"':'fill="none" stroke="var(--sub)" stroke-dasharray="6 4"'}/>`+
+    label(x,182,t,ok?'var(--bg)':muted,'middle')+label(x,248,ok?'通过':'待处理',ink,'middle');
+  });
+  body+=label(44,316,'热负荷 '+s.heatKW+' kW · 芯体 '+s.coreWmm+' × '+s.coreHmm+' × '+s.coreThickMm+' mm · 风扇 '+s.fanPowerW+' W');
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${coolingSteps[step]}">${body}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...coolingPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='singleSidepod',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const active=[];
+ const rules=[
+  '空气温升须 ≤45 °C，入口水温须在限值内。风扇流量与来流有效流量取较大值。试将来流调至 30 m/s，观察温升变化。',
+  '进风口面积取芯体迎风面积的 35%–75%，出口面积取入口的 1.15–1.90 倍。按单个风道计算。',
+  '迎风速度须在 3–9.5 m/s，压降不超过堵转静压的 85%。曲线仅示意，芯厚变化后须重新实测压降。',
+  '怠速按热负荷的 38% 校核。风扇散热量须覆盖需求，电功率不得超过 250 W。',
+  '四项校核均通过后，由负责人和复核人共同签核。'
+ ];
+ const controlsByStep=[
+  [['heatKW','热负荷 / kW',1,80,1],['ambientC','环温 / °C',0,50,1],
+   ['inletCoolantC','入口水温 / °C',20,130,1],['coolantLimitC','水温限值 / °C',45,120,1],
+   ['airSpeedMs','来流速度 / m/s',0,60,1]],
+  [['ductInletCm2','进风口 / cm²',50,800,1],['ductOutletCm2','出风口 / cm²',50,1000,1],
+   ['coreWmm','芯宽 / mm',100,450,1],['coreHmm','芯高 / mm',100,400,1],['coreThickMm','芯厚 / mm',15,80,1]],
+  [['dpCorePa','芯体压降 / Pa',0,550,1],['fanStallPa','堵转静压 / Pa',50,500,1],['fanFlowM3s','风量 / m³/s',0,1,0.01]],
+  [['fanFlowM3s','风量 / m³/s',0,1,0.01],['fanPowerW','电功率 / W',0,400,1]],[]
+ ];
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validCoolingCode(s[k]))&&s.owner!==s.reviewer;
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validCoolingCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluateCooling(s);
+  if(!valid(r)) return;
+  const report={presetId,mode:coolingPresets[presetId].mode,...s,...r};
+  saveRelay('cooling', report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`CLG-CHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function render(){
+  const sliders=controlsByStep[step];
+  const demos=[
+   ['demoHeatFault','热负荷过高',()=>({heatKW:s.heatKW+28,inletCoolantC:s.coolantLimitC+4})],
+   ['demoDuctFault','风道收窄',()=>({ductInletCm2:95,ductOutletCm2:90})],
+   ['demoDpFault','压降过大',()=>({dpCorePa:s.fanStallPa+45})],
+   ['demoFanFault','风量不足',()=>({fanFlowM3s:0.08})]
+  ];
+  const {name}=coolingPresets[presetId];
+  function controls(){
+   const html=sliders.map(([id,label,min,max,inc])=>
+    `<label>${label}<output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${Math.max(max,s[id])}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+   return `<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function update(){
+   const r=evaluateCooling(s);
+   el('diagram').innerHTML=drawCoolingView(s,r,step);
+   for(const [k] of sliders) el(k+'Val').textContent=s[k];
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   const failed=coolingSteps.slice(0,4).filter((_,i)=>!r.stages[i]);
+   status.textContent=r.stages[step]?'通过 · '+coolingSteps[step]:'红线 · '+(step===4?failed.join('，'):active[step]?demos[step][1]:coolingSteps[step]);
+   el('detail').textContent=[
+    '空气质量流量 '+r.mdotAirKgS.toFixed(3)+' kg/s · 温升 '+r.airDeltaTC.toFixed(1)+' °C',
+    '迎风面积 '+Math.round(r.coreAreaM2*10000)+' cm² · 进风 '+s.ductInletCm2+' cm² · 出风 '+s.ductOutletCm2+' cm²',
+    '压降占比 '+(100*r.dpRatio).toFixed(1)+'% · 风量 '+s.fanFlowM3s+' m³/s',
+    '怠速散热裕量 '+r.fanMarginPct.toFixed(1)+'%',
+    name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+   ][step];
+   if(step<4) el(demos[step][0]).textContent=active[step]?'恢复演示前参数':'演示'+demos[step][1];
+   else{
+    el('summary').innerHTML=coolingSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${coolingSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="index.html#exam/CV/CV1.1.1">CV1.1.1</a><a href="aero.html">空动套件</a><a href="thermal.html">电池热管理</a><a href="powertrain.html">动力冷却</a><a href="mastery.html">全景矩阵</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  for(const [k] of sliders) el(k).oninput=()=>{s[k]=+el(k).value;update()};
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   const fault=demos[step][2]();
+   if(active[step]){
+    Object.assign(s,active[step]);
+    active[step]=null;
+   }else{
+    active[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  update();
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluateCooling(s))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().cooling;
+   if(validCoolingCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }
+ }
+ el('presets').innerHTML=Object.entries(coolingPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=coolingSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  active.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

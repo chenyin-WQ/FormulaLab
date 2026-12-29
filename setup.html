@@ -1,0 +1,385 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四轮定位与赛道调校实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;fill:var(--ink)}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside input[type=range]{min-width:0;margin-inline:0}
+#work svg{fill:var(--ink)}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="suspension.html">悬架几何</a><a href="steering.html">转向几何</a><a href="tire.html">轮胎特性</a><a href="telemetry.html">遥测数采</a><a href="setup.html" aria-current="page">四轮定位</a></div>
+<h1>四轮定位 <small>/ 离地高 Rake、外倾角、前束与赛前调校卡</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FS Rules 2026 T3.1.1（有车手静态离地 ≥30 mm）教学四轮定位与几何姿态估算，实车定位须在水平地磅台上带配重测量并记录锁紧状态。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const setupSteps = ['01 离地高与 Rake 姿态','02 前后外倾角窗口','03 前后束角稳定性','04 左右对称偏差','05 定位调校签核'];
+const setupPresets = {
+ autoxGrip:{
+  name:'高速避障高响应设定（AutoX）',
+  sub:'前 −2.2° 外倾 · 前微发散 −0.2° · 前倾 1.1°',
+  defaults:{wheelbaseMm:1550,rhFrontMm:42,rhRearMm:52,camFL:-2.2,camFR:-2.1,camRL:-1.6,camRR:-1.5,
+   toeFL:-0.15,toeFR:-0.15,toeRL:0.15,toeRR:0.15,tireTempDeltaC:8}
+ },
+ enduranceStable:{
+  name:'22 km 耐久稳态设定（Endurance）',
+  sub:'前 −1.8° 外倾 · 后内收 +0.2° · 低磨耗',
+  defaults:{wheelbaseMm:1560,rhFrontMm:46,rhRearMm:54,camFL:-1.8,camFR:-1.8,camRL:-1.4,camRR:-1.4,
+   toeFL:-0.05,toeFR:-0.05,toeRL:0.2,toeRR:0.2,tireTempDeltaC:5}
+ }
+};
+
+function validSetupCode(v){
+ return typeof v==='string' && /^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+function evaluateSetup(s){
+ const minRhMm=Math.min(s.rhFrontMm,s.rhRearMm);
+ const rakeDeg=Math.atan((s.rhRearMm-s.rhFrontMm)/Math.max(500,s.wheelbaseMm))*180/Math.PI;
+ const s0OK=minRhMm>=30 && rakeDeg>=-0.5 && rakeDeg<=2;
+ // Remove binary rounding noise at inclusive slider limits.
+ const angle=v=>Number(v.toFixed(10));
+ const camFrontAvg=angle((s.camFL+s.camFR)/2), camRearAvg=angle((s.camRL+s.camRR)/2);
+ const s1OK=camFrontAvg>=-3.5 && camFrontAvg<=-0.8 && camRearAvg>=-3 && camRearAvg<=-0.5;
+ const toeFrontSum=angle(s.toeFL+s.toeFR), toeRearSum=angle(s.toeRL+s.toeRR);
+ const s2OK=toeFrontSum>=-0.6 && toeFrontSum<=0.4 && toeRearSum>=0 && toeRearSum<=0.8;
+ const diff=(a,b)=>angle(Math.abs(a-b));
+ const camFrontDiff=diff(s.camFL,s.camFR), camRearDiff=diff(s.camRL,s.camRR);
+ const toeFrontDiff=diff(s.toeFL,s.toeFR), toeRearDiff=diff(s.toeRL,s.toeRR);
+ const maxSymDiff=Math.max(camFrontDiff,camRearDiff,toeFrontDiff,toeRearDiff);
+ const s3OK=maxSymDiff<=0.3 && s.tireTempDeltaC<=15;
+ const allPass=s0OK && s1OK && s2OK && s3OK;
+ return {minRhMm,rakeDeg,camFrontAvg,camRearAvg,toeFrontSum,toeRearSum,
+  camFrontDiff,camRearDiff,toeFrontDiff,toeRearDiff,maxSymDiff,s0OK,s1OK,s2OK,s3OK,allPass,
+  stages:[s0OK,s1OK,s2OK,s3OK,allPass]};
+}
+
+function drawSetupView(s,r,step){
+ const act='var(--act)',line='var(--line)',ink='var(--ink)',bad='var(--bad)';
+ const tone=ok=>ok?'var(--good)':bad;
+ const label=(x,y,t,c=ink)=>`<text x="${x}" y="${y}" style="fill:${c}" text-anchor="middle">${t}</text>`;
+ const box=(x,y,w,h,c,rx=7)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${c}"/>`;
+ const path=(d,c,width=3,dash='none')=>`<path d="${d}" stroke="${c}" stroke-width="${width}" stroke-dasharray="${dash}" fill="none"/>`;
+ const deg=v=>(v>0?'+':'')+v.toFixed(2)+'°';
+ let g='';
+ if(step===0){
+  const f=280-2*s.rhFrontMm,b=280-2*s.rhRearMm;
+  g=label(430,54,'Rake  '+r.rakeDeg.toFixed(3)+'°   /   轴距 '+s.wheelbaseMm+' mm',act)
+   +path('M36 280H824',ink)+path('M36 220H824',bad,2,'9 6')
+   +path(`M174 ${f} L686 ${b}`,act,8)
+   +label(430,324,'静态离地红线  30 mm',bad);
+  for(const [x,y,a,title,h] of [[174,f,78,'前',s.rhFrontMm],[686,b,782,'后',s.rhRearMm]]){
+   g+=`<circle cx="${x}" cy="224" r="49" fill="none" stroke="${ink}" stroke-width="14"/>
+    <circle cx="${x}" cy="224" r="13" fill="${act}"/>`
+    +path(`M${a} ${y}H${x} M${a} ${y}V280m-10 0h20`,tone(h>=30),2)
+    +label(a,70,title+' '+h+' mm',tone(h>=30));
+  }
+ }else if(step===1 || step===2){
+  const toe=step===2;
+  function wheel(x,y,id,side){
+   const value=s[(toe?'toe':'cam')+id],rotation=side*value*(toe?35:-5);
+   return `<g transform="translate(${x} ${y}) rotate(${rotation})">`
+    +box(-22,-46,44,92,ink,10)+path('M-10 -38V38 M10 -38V38',line,3)+'</g>'
+    +path(`M${x} ${y-56}v112`,act,2,'6 4');
+  }
+  for(let i=0;i<2;i++){
+   const axle=i?'后轴':'前轴',id=i?'R':'F';
+   if(toe){
+    const y=98+i*160,sum=i?r.toeRearSum:r.toeFrontSum;
+    g+=path(`M210 ${y}H650`,line,6)+wheel(210,y,id+'L',1)+wheel(650,y,id+'R',-1)
+     +label(430,y-18,axle+'  '+deg(sum),act)+label(430,y+39,sum<0?'发散':sum>0?'内收':'平行')
+     +label(96,y+6,deg(s['toe'+id+'L']))+label(764,y+6,deg(s['toe'+id+'R']));
+   }else{
+    const x=220+i*420;
+    g+=label(x,60,axle+'平均  '+deg(i?r.camRearAvg:r.camFrontAvg),act)
+     +path(`M${x-106} 172h212 M${x-174} 224h348`,line,5);
+    for(const side of [1,-1]){
+     const key=id+(side===1?'L':'R'),cx=x-side*106;
+     g+=wheel(cx,172,key,side)+label(cx,271,key+'  '+deg(s['cam'+key]));
+    }
+   }
+  }
+  g+=label(430,327,toe?'↑ 车头方向 · 俯视放大示意':'虚线为垂直基准 · 倾角放大示意');
+ }else if(step===3){
+  const values=[r.camFrontDiff,r.camRearDiff,r.toeFrontDiff,r.toeRearDiff];
+  const scale=510/Math.max(0.5,...values);
+  g=label(245,56,'左右绝对偏差  ≤ 0.30°',act)+box(567,27,228,44,line,22)
+   +label(681,56,'胎温差  '+s.tireTempDeltaC+' °C',tone(s.tireTempDeltaC<=15));
+  values.forEach((v,i)=>{
+   const y=113+i*63;
+   g+=label(94,y+6,['前外倾差','后外倾差','前束差','后束差'][i])
+    +box(180,y-9,510,18,line)+box(180,y-9,v*scale,18,tone(v<=0.3))+label(767,y+6,v.toFixed(2)+'°');
+  });
+  g+=path(`M${180+0.3*scale} 87V330`,bad,2,'6 4');
+ }else{
+  g=label(430,59,'四轮定位调校卡  /  SETUP CHECK',act)
+   +label(430,108,'最低离地 '+r.minRhMm+' mm   ·   Rake '+deg(r.rakeDeg)+'   ·   胎温差 '+s.tireTempDeltaC+' °C');
+  ['离地','外倾','束角','对称','签核'].forEach((title,i)=>{
+   const x=110+i*160,ok=r.stages[i];
+   g+=label(x,166,title)+box(x-64,185,128,46,line,23)
+    +label(x,215,ok?(i===4?'可签核':'通过'):'未通过',tone(ok));
+  });
+  g+=label(430,282,'平均外倾    前 '+deg(r.camFrontAvg)+'    后 '+deg(r.camRearAvg))
+    +label(430,322,'总束角    前 '+deg(r.toeFrontSum)+'    后 '+deg(r.toeRearSum));
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${setupSteps[step]}">${g}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...setupPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='autoxGrip',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const active=[];
+ const rules=[
+  '带车手测量前后离地高，最低点须 ≥30 mm。后高前低为正 Rake，教学窗口 −0.5° 至 2.0°。',
+  '轮顶向车内倾为负。按同轴平均值检查，前轴 −3.5° 至 −0.8°，后轴 −3.0° 至 −0.5°。',
+  '轮前缘内收为正，发散为负。左右相加，前轴总束 −0.6° 至 +0.4°，后轴总束 0° 至 +0.8°。',
+  '同轴左右外倾差与束角差均须 ≤0.30°，胎温差 ≤15 °C。超限时复查胎压、载荷与定位读数。',
+  '确认四轮数据和锁紧状态后，由负责人和复核人共同签核。'
+ ];
+ const wheels=['FL','FR','RL','RR'];
+ const angles=(key,title,min,max,inc)=>wheels.map((w,i)=>
+  [key+w,['左前','右前','左后','右后'][i]+title+' / °',min,max,inc]);
+ const camber=angles('cam','外倾',-5,1,0.1);
+ const groups=[
+  [['rhFrontMm','前离地高 / mm',15,90,1],['rhRearMm','后离地高 / mm',15,90,1],['wheelbaseMm','轴距 / mm',1200,2000,10]],
+  camber,angles('toe','束角',-0.6,0.6,0.05),
+  [...camber,['tireTempDeltaC','胎温差 / °C',0,30,1]],[]
+ ];
+ const demos=[
+  ['demoRhFault','前离地不足',{rhFrontMm:24}],
+  ['demoCamFault','前负外倾过大',{camFL:-4.4,camFR:-4.2}],
+  ['demoToeFault','后束发散',{toeRL:-0.35,toeRR:-0.35}],
+  ['demoSymFault','左右外倾失衡',{camFL:-3,camFR:-1.6}]
+ ];
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validSetupCode(s[k]))&&s.owner!==s.reviewer;
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validSetupCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluateSetup(s);
+  if(!valid(r)) return;
+  const report={presetId,...s,...r};
+  saveRelay('setup', report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`STP-CHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function render(){
+  const sliders=groups[step];
+  const {name}=setupPresets[presetId];
+  function controls(){
+   const html=sliders.map(([id,label,min,max,inc])=>
+    `<label>${label}<output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+   return `<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function update(){
+   const r=evaluateSetup(s);
+   el('diagram').innerHTML=drawSetupView(s,r,step);
+   for(const [k] of sliders) el(k+'Val').textContent=s[k];
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   const failed=setupSteps.slice(0,4).filter((_,i)=>!r.stages[i]);
+   status.textContent=r.stages[step]?'通过 · '+setupSteps[step]:'红线 · '+(step===4?failed.join('，'):['离地高或 Rake 超限','外倾角超限','总束角超限','左右偏差或胎温差超限'][step]);
+   el('detail').textContent=[
+    '最低离地 '+r.minRhMm+' mm · Rake '+r.rakeDeg.toFixed(3)+'°',
+    '平均外倾 · 前 '+r.camFrontAvg.toFixed(2)+'° · 后 '+r.camRearAvg.toFixed(2)+'°',
+    '总束角 · 前 '+r.toeFrontSum.toFixed(2)+'° · 后 '+r.toeRearSum.toFixed(2)+'°',
+    '最大左右差 '+r.maxSymDiff.toFixed(2)+'° · 胎温差 '+s.tireTempDeltaC+' °C',
+    name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+   ][step];
+   if(step<4) el(demos[step][0]).textContent=active[step]?'恢复演示前参数':'演示'+demos[step][1];
+   else{
+    el('summary').innerHTML=setupSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${setupSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="方程式工坊.html#exam/TL/T3.1.1">T3.1.1</a><a href="suspension.html">悬架几何</a><a href="steering.html">转向几何</a><a href="tire.html">轮胎特性</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  for(const [k] of sliders) el(k).oninput=()=>{s[k]=+el(k).value;update()};
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   const fault=demos[step][2];
+   if(active[step]){
+    Object.assign(s,active[step]);
+    active[step]=null;
+   }else{
+    // Both camber demos share a single restore point.
+    const other=step===1?3:step===3?1:null;
+    if(other!==null && active[other]){
+     Object.assign(s,active[other]);
+     active[other]=null;
+    }
+    active[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  update();
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluateSetup(s))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().setup;
+   if(validSetupCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }
+ }
+ el('presets').innerHTML=Object.entries(setupPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=setupSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  active.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

@@ -1,0 +1,356 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>减震阻尼与阀系匹配实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;fill:inherit}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside input[type=range]{min-width:0;margin-inline:0}
+#work svg{fill:var(--ink)}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="index.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="suspension.html">悬架几何</a><a href="tire.html">轮胎特性</a><a href="telemetry.html">遥测数采</a><a href="mastery.html">全景矩阵</a><a href="damper.html" aria-current="page">减震阻尼</a></div>
+<h1>减震阻尼 <small>/ 临界阻尼比 ζ、压伸比例与高低速阀系拐点</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FS Rules 2026 教学单自由度悬架阻尼估算，实车阀系力-速特性须以测功机（Damper Dyno）曲线与赛道减震直方图为准。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const damperSteps = ['01 偏频与临界阻尼', '02 低速阻尼比 ζ', '03 压伸阻尼比 B/R', '04 高速阀系拐点', '05 减震阻尼签核'];
+const damperPresets = {
+ autoxAero: {
+  name: '有空套避障设定 (AutoX)',
+  sub: '角簧上 58 kg · 轮心 42 N/mm · 拐点 55 mm/s',
+  defaults: { cornerMassKg: 58, wheelRateNmm: 42, motionRatio: 0.85, cLowBump: 2100, cLowReb: 3100, vKneeMms: 55, hsSlopeRatio: 0.35 }
+ },
+ enduranceMech: {
+  name: '机械抓地耐久设定 (Endurance)',
+  sub: '角簧上 55 kg · 轮心 32 N/mm · 拐点 60 mm/s',
+  defaults: { cornerMassKg: 55, wheelRateNmm: 32, motionRatio: 0.82, cLowBump: 1650, cLowReb: 2400, vKneeMms: 60, hsSlopeRatio: 0.32 }
+ }
+};
+
+function validDamperCode(v){
+ return typeof v==='string'&&/^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+function evaluateDamper(s){
+ const kNm=s.wheelRateNmm*1000, mass=Math.max(10,s.cornerMassKg);
+ const rideHz=(1/(2*Math.PI))*Math.sqrt(kNm/mass);
+ const cCrit=2*Math.sqrt(kNm*mass);
+ const s0OK=rideHz>=2 && rideHz<=4.8;
+ const zetaBump=s.cLowBump/Math.max(100,cCrit);
+ const zetaReb=s.cLowReb/Math.max(100,cCrit);
+ const s1OK=zetaBump>=.45 && zetaBump<=.85 && zetaReb>=.65 && zetaReb<=1.15;
+ const brRatio=s.cLowBump/Math.max(100,s.cLowReb);
+ const s2OK=brRatio>=.55 && brRatio<=.78;
+ const fKneeBump=s.cLowBump*(s.vKneeMms/1000);
+ const cHighBump=s.cLowBump*s.hsSlopeRatio;
+ const s3OK=s.vKneeMms>=40 && s.vKneeMms<=80 && s.hsSlopeRatio>=.20 && s.hsSlopeRatio<=.45;
+ const allPass=s0OK && s1OK && s2OK && s3OK;
+ return {kNm,rideHz,cCrit,zetaBump,zetaReb,brRatio,fKneeBump,cHighBump,
+  s0OK,s1OK,s2OK,s3OK,allPass,stages:[s0OK,s1OK,s2OK,s3OK,allPass]};
+}
+
+function drawDamperView(s,r,step){
+ const good='var(--good)',bad='var(--bad)',act='var(--act)',line='var(--line)';
+ const tone=r.stages[step]?good:bad;
+ const label=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+ const path=(d,c=act,dash='none')=>`<path d="${d}" stroke="${c}" stroke-width="3" stroke-dasharray="${dash}" fill="none"/>`;
+ const bar=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}"/>`;
+ function meter(x,y,w,title,v,lo,hi,max){
+  const scale=w/Math.max(max,v),p=x+v*scale;
+  return label(x,y-28,title,'start')+label(x+w,y-28,v.toFixed(3),'end')
+   +bar(x,y,w,18,line)+bar(x+lo*scale,y,(hi-lo)*scale,18,good)
+   +path(`M${p} ${y-12}v42`,v>=lo&&v<=hi?'var(--ink)':bad)
+   +label(x+w/2,y+65,'目标区间  '+lo.toFixed(2)+' – '+hi.toFixed(2));
+ }
+ let g='';
+ if(step===0){
+  g=bar(68,52,230,40, line)+label(183,79,s.cornerMassKg+' kg')
+   +path('M125 92v28l-24 12 48 20-48 20 48 20-48 20 24 12v34 M238 92v85 M216 177h44 M208 137v85h60v-85 M238 222v36')
+   +bar(68,258,230,10,line)+label(183,308,'轮心刚度  '+s.wheelRateNmm+' N/mm')
+   +meter(360,125,450,'偏频 / Hz',r.rideHz,2,4.8,6)
+   +label(585,270,'临界阻尼 c_crit = '+r.cCrit.toFixed(1)+' N·s/m');
+ }else if(step===1){
+  g=meter(54,88,752,'压缩 ζ_bump',r.zetaBump,.45,.85,1.5)
+   +meter(54,238,752,'回弹 ζ_reb',r.zetaReb,.65,1.15,1.5);
+ }else if(step===2){
+  const tilt=Math.max(-45,Math.min(45,(r.brRatio-.665)*210));
+  g=label(430,58,'B/R = '+r.brRatio.toFixed(3)+'   ·   目标 0.55 – 0.78')
+   +path('M380 264L430 158L480 264Z',line)
+   +path(`M154 ${158+tilt}L706 ${158-tilt}`,tone)
+   +path(`M154 ${158+tilt}v50m-80 0h160 M706 ${158-tilt}v50m-80 0h160`)
+   +label(154,305,'压缩 '+s.cLowBump+' N·s/m')+label(706,305,'回弹 '+s.cLowReb+' N·s/m');
+ }else if(step===3){
+  const peak=r.fKneeBump+r.cHighBump*(150-s.vKneeMms)/1000;
+  const x=90+4.8*s.vKneeMms,y=270-175*r.fKneeBump/peak;
+  g=label(90,53,'压缩力 / N','start')+label(410,53,'低速 '+s.cLowBump+' N·s/m')
+   +label(810,53,'高速 '+r.cHighBump.toFixed(1)+' N·s/m','end')
+   +path('M90 80V270H810 M90 95H810',line)
+   +label(78,101,peak.toFixed(0),'end')
+   +path(`M${x} 270V${y}H90`,tone,'6 5')
+   +path(`M90 270L${x} ${y}`)+path(`M${x} ${y}L810 95`,good)
+   +`<circle cx="${x}" cy="${y}" r="6" fill="${tone}"/>`
+   +label(90,301,'0')+label(x,301,s.vKneeMms)+label(810,301,'150')
+   +label(450,332,'速度 / mm/s     ·     拐点 v_knee = '+s.vKneeMms+' mm/s');
+ }else{
+  g=label(430,61,'减震阻尼签核  /  DAMPER SIGN-OFF');
+  const values=[r.rideHz.toFixed(2)+' Hz',r.zetaBump.toFixed(2)+' / '+r.zetaReb.toFixed(2),r.brRatio.toFixed(3),s.vKneeMms+' mm/s',r.stages.slice(0,4).filter(Boolean).length+' / 4'];
+  ['偏频','ζ比','B/R','阀系','签核'].forEach((name,i)=>{
+   const x=110+160*i,ok=r.stages[i];
+   g+=bar(x-69,110,138,8,ok?good:bad)+label(x,160,name)
+    +label(x,211,values[i])+label(x,265,ok?'通过':'未通过');
+  });
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${damperSteps[step]}">${g}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...damperPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='autoxAero',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const active=[];
+ const rules=[
+  '偏频目标 2.0–4.8 Hz。提高轮心刚度会升高偏频，增加角簧上质量会降低偏频。运动比仅记录，输入刚度与阻尼均按轮心等效值计算。',
+  '低速阻尼比 ζ = 低速阻尼系数 ÷ 临界阻尼系数。压缩目标 0.45–0.85，回弹目标 0.65–1.15。',
+  '压缩与回弹阻尼系数之比应在 0.55–0.78。调整后请复查两项低速阻尼比。',
+  '速度指悬架运动速度。拐点目标 40–80 mm/s，越过拐点后压缩力继续上升，斜率降至低速段的 20%–45%。',
+  '四项校核均通过后，由负责人和复核人共同签核。'
+ ];
+ const damping=[['cLowBump','低速压缩 / N·s/m',500,4500,50],['cLowReb','低速回弹 / N·s/m',1000,5500,50]];
+ function renderSliders(){
+  return [
+   [['cornerMassKg','角簧上质量 / kg',30,100,1],['wheelRateNmm','轮心刚度 / N/mm',10,80,1],['motionRatio','运动比（记录）',.5,1.2,.01]],
+   damping,damping,
+   [['vKneeMms','拐点 / mm/s',20,120,1],['hsSlopeRatio','高速斜率比',.1,.8,.01]],[]
+  ][step];
+ }
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validDamperCode(s[k]))&&s.owner!==s.reviewer;
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validDamperCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluateDamper(s);
+  if(!valid(r)) return;
+  const report={presetId,...s,...r};
+  saveRelay('damper', report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`DMP-CHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function render(){
+  const sliders=renderSliders();
+  const demos=[
+   ['demoFreqFault','偏频过高',{wheelRateNmm:75}],
+   ['demoZetaFault','低速阻尼不足',{cLowBump:900,cLowReb:1400}],
+   ['demoRatioFault','压伸比过高',{cLowBump:2050,cLowReb:2500}],
+   ['demoKneeFault','拐点过晚',{vKneeMms:105}]
+  ];
+  const {name}=damperPresets[presetId];
+  function controls(){
+   const html=sliders.map(([id,label,min,max,inc])=>
+    `<label>${label}<output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+   return `<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function update(){
+   const r=evaluateDamper(s);
+   el('diagram').innerHTML=drawDamperView(s,r,step);
+   for(const [k] of sliders) el(k+'Val').textContent=s[k];
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   const failed=damperSteps.slice(0,4).filter((_,i)=>!r.stages[i]);
+   status.textContent=r.stages[step]?'通过 · '+damperSteps[step]:'红线 · '+(step===4?failed.join('，'):damperSteps[step]+' 超出目标范围');
+   el('detail').textContent=[
+    '偏频 '+r.rideHz.toFixed(3)+' Hz · 临界阻尼 '+r.cCrit.toFixed(1)+' N·s/m',
+    '压缩 ζ '+r.zetaBump.toFixed(3)+' · 回弹 ζ '+r.zetaReb.toFixed(3),
+    '压伸比 B/R '+r.brRatio.toFixed(3)+' · 目标 0.55–0.78',
+    '拐点压缩力 '+r.fKneeBump.toFixed(1)+' N · 高速斜率 '+r.cHighBump.toFixed(1)+' N·s/m',
+    name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+   ][step];
+   if(step<4) el(demos[step][0]).textContent=active[step]?'恢复演示前参数':'演示'+demos[step][1];
+   else{
+    el('summary').innerHTML=damperSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${damperSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="suspension.html">悬架几何</a><a href="tire.html">轮胎特性</a><a href="telemetry.html">遥测数采</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  for(const [k] of sliders) el(k).oninput=()=>{s[k]=+el(k).value;update()};
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   const fault=demos[step][2];
+   if(active[step]){
+    Object.assign(s,active[step]);
+    active[step]=null;
+   }else{
+    active[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  update();
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluateDamper(s))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().damper;
+   if(validDamperCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }
+ }
+ el('presets').innerHTML=Object.entries(damperPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=damperSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  active.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

@@ -1,8 +1,15 @@
-# 方程式工坊 · Formula Lab v79
+# 方程式工坊 · Formula Lab v86
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v80–v86 · 59 根杆件三维空间桁架 `T4.1.1`、可复用底座与 7 大专项工坊
+
+- **59 根杆件三维空间桁架（`T4.1.1`）**：新增 [chassis-iso.js](./frontend/components/chassis-iso.js)（`4,544` B），零重复坐标复用全局 `framePoints` / `frameLines`，以车头朝右三维轴测完整还原主环、前环、前隔板、斜撑回接与后舱结构（①–⑧ 编号引线、2×4 图例、四主题 AA+ 自适应），同步提供 `renderChassisIsoSeries()` 供后续 `#series/chassis` 三维扭转升级；修复放大弹窗无 `<marker>` 保护。
+- **可复用底座**：新增 [lab-shell.js](./frontend/lab-shell.js)（`5,528` B）与 [lab_qa_base.py](./qa/lab_qa_base.py)（`5,644` B），收口 5 关工坊壳、签核导出与标准 7 图 Playwright 校验；[run_all.py](./qa/run_all.py) 升级多线程并发回归（实测 **`3.7×` 加速**）。
+- **7 大新增独立专项工坊（零主站字节膨胀）**：[cooling.html](./site/cooling.html)（冷却风道与风扇）、[harness.html](./site/harness.html)（线束熔断与压降）、[setup.html](./site/setup.html)（四轮定位与 Rake）、[gearbox.html](./site/gearbox.html)（齿比换挡与牵引）、[damper.html](./site/damper.html)（减震阻尼与阀系拐点）、[costbom.html](./site/costbom.html)（成本 BOM 与迟交扣分）、[safety.html](./site/safety.html)（安全回路 SDC/IMD/BSPD/TSAL）。
+- 全量 **45/45 套件并发全绿（wall `211.1s`，sum `784.7s`，`3.7×`）**；主离线单文件 **`4,499,559` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v79 · 整车称重、质心高度、60° 侧翻与角重配平工作台 `weight.html`
 

@@ -42,6 +42,13 @@ SUITES = [
     ("thermal75", [sys.executable, str(ROOT / "qa/thermal75.py")]),
     ("intake78", [sys.executable, str(ROOT / "qa/intake78.py")]),
     ("weight79", [sys.executable, str(ROOT / "qa/weight79.py")]),
+    ("cooling80", [sys.executable, str(ROOT / "qa/cooling80.py")]),
+    ("harness81", [sys.executable, str(ROOT / "qa/harness81.py")]),
+    ("setup82", [sys.executable, str(ROOT / "qa/setup82.py")]),
+    ("gearbox83", [sys.executable, str(ROOT / "qa/gearbox83.py")]),
+    ("damper84", [sys.executable, str(ROOT / "qa/damper84.py")]),
+    ("costbom85", [sys.executable, str(ROOT / "qa/costbom85.py")]),
+    ("safety86", [sys.executable, str(ROOT / "qa/safety86.py")]),
     ("chassis_diagrams76", [sys.executable, str(ROOT / "qa/chassis_diagrams76.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("exam_rush77", [sys.executable, str(ROOT / "qa/exam_rush77.py")]),
@@ -131,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
                 for name, cmd in other_suites
             }
             for future in as_completed(futures):
+                if future.cancelled():
+                    continue
                 name, rc, dt, out = future.result()
                 sum_time += dt
                 with print_lock:

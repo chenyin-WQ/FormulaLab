@@ -32,7 +32,7 @@ function examLegacyDiagram(cardId){
 // tubes, guides, dimensions, optional circles (x,y,r) and highlighted region.
 const examChassisDiagrams={
 'T4.1.1':[
-["识别前后环、前隔板与斜撑",[27,35],"先区分杆件名称，再判断每根管属于哪类规则。示意只表明位置和连接逻辑，不是可制造的整车设计。",340,"车架侧视 · 结构示意（非真实车架尺寸）|前隔板|主环|前环|主环斜撑|前环斜撑|侧边防撞|车头方向",[707,165,245,58,505,111,114,107,623,128,365,170,608,312],"M50 267V192H245V71L116 192V267H50L116 192 245 267H684V191L505 126V267M245 192H684L505 267M245 267L505 192","M93 117L156 156M615 137L589 157M707 174L684 196M651 307H721l-10-7m10 7-10 7","",[],"M245 192H505V267H245Z"]],
+["认识车架实际杆件 · 空间桁架全貌",[27,28,37,38,39,44],"主环、前环、前隔板均为跨车宽的空间结构。前环斜撑与前隔板的上/下/斜支撑分别显示；主环斜撑底部再经两条支承构件接至主环节点。保留真实杆件连接关系；仅作结构识别，尺寸合规仍须按具体赛车测量。",580,"","","ISO59"]],
 'T4.10.5':[
 ["95百分位模板 · 915不是腿部折线",[35,36],"髋、肩和头盔圆心距离固定；从髋圆心到踏板最后端面按图2.7的直线半径距离R测，不沿腿部折线，也不要测到踏板前面。文字条款规定头部圆距头枕≤25.4 mm，图2.7标25 mm，勿混淆实际车手头枕≤25 mm。仅规定无人驱动器特例为865 mm。",360,"侧视 · 前方朝右 · 距离按规则图2.7|Φ300|Φ200|Φ200|280 mm|490 mm|R ≥915 mm|≤25.4|头枕|踏板后端面|座椅最后；踏板最前",[180,126,162,182,265,255,312,92,391,159,520,266,101,53,70,154,666,124,380,338],"M105 76V134M650 143V232M119 197L294 310H412","M105 104V70M132 104V70M180 104L230 65M235 175L285 136M360 270L406 210M235 175L281 115M191 177H203M294 250L329 262","M105 90H132M360 270L650 178M230 65L285 136M281 115L406 210",[180,104,48,235,175,32,360,270,32,180,104,2,235,175,2,360,270,2]],
 ["翻车保护线 · 两条净距分别检查",[35],"以实际头盔外缘为始点，到两条包络直线分别测最短垂距（不是竖直距离）。前置主环斜撑的后部限制不同，按图2.6b检查后平面。",345,"侧视 · 后置主环斜撑示意|≥50 mm|≥50 mm|主环顶|前环顶|斜撑底|头盔|前置斜撑：头盔后部不超过主环后平面（另核）",[266,165,464,146,315,54,668,155,75,296,370,201,380,327],"M75 268L315 70V268H665V172","M315 70L665 172","M340 159L286 94M383 150L400 95",[370,196,48]]],
@@ -87,6 +87,11 @@ function examDiagram(cardId){
  if(!Array.isArray(figs))return examLegacyDiagram(cardId);
  return figs.map(([title,refs,caption,h,labels,xy,tubes,guide,dims='',rings=[],area],i)=>{
   const id='ea'+cardId.replaceAll('.','-')+'-'+i;
+  if(tubes==='ISO59'){
+   return `<figure class="${i===0?'eb-dim-figure eb-diagram':'eb-dim-figure eb-dim-sub'}"><div class="eb-dim-head"><b>${title}</b><button type="button" data-dim-zoom aria-label="放大查看${title}" aria-haspopup="dialog">放大</button></div>
+<div class="eb-dim-scroll" tabindex="0" role="region" aria-label="${title}">${renderChassisIsoT411()}</div>
+<figcaption>${examEnc(caption)}<br>${refs.map(page=>`<a href="${examPdfPage({page})}" target="_blank" rel="noopener">PDF ${page} 页 ↗</a>`).join('　')}</figcaption></figure>`;
+  }
   const path=(d,c,w,a='')=>d?`<path d="${d}" stroke="var(--${c})" stroke-width="${w}" ${a}/>`:'';
   let body=path(tubes,'blue',5)+path(guide,'muted',1.6);
   for(let j=0;j<rings.length;j+=3)body+=`<circle cx="${rings[j]}" cy="${rings[j+1]}" r="${rings[j+2]}" stroke="var(--blue)" stroke-width="3"/>`;
@@ -105,8 +110,10 @@ function examDimensionZoom(btn){
  d.setAttribute('aria-label',svg.getAttribute('aria-label'));
  d.innerHTML='<form method="dialog"><button autofocus>关闭</button></form><div class="eb-dim-dialog-body"></div>';
  const marker=svg.querySelector('marker');
- marker.id+='-zoom';
- for(const p of svg.querySelectorAll('[marker-end]'))for(const end of ['start','end'])p.setAttribute('marker-'+end,'url(#'+marker.id+')');
+ if(marker){
+  marker.id+='-zoom';
+  for(const p of svg.querySelectorAll('[marker-end]'))for(const end of ['start','end'])p.setAttribute('marker-'+end,'url(#'+marker.id+')');
+ }
  d.lastChild.append(svg);
  document.body.append(d);
  d.onclose=()=>{d.remove();btn.focus()};

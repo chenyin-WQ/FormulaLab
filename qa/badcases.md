@@ -1,5 +1,11 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v80–v86 · 59 根杆件三维空间桁架 `T4.1.1`、可复用底座与 7 大专项工坊（2026-12-29）
+
+- 新增 `frontend/components/chassis-iso.js`（`4,544` B）并接入 `#exam/TS` `T4.1.1`（复用全局 `framePoints`/`frameLines`，零硬编码浅色 `#fbfaf6`/`#223e42`、零 `skewY`，钢蓝 `--blue` 四主题 AA+，修复 `examDimensionZoom` 无 `<marker>` 空指针保护）；另沉淀 `frontend/lab-shell.js`（`5,528` B）与 `qa/lab_qa_base.py`（`5,644` B）。
+- 并发批量构建并接入 7 大独立专项工坊（`cooling.html` / `harness.html` / `setup.html` / `gearbox.html` / `damper.html` / `costbom.html` / `safety.html`），并入 `qa/run_all.py`（同时修复取消任务时的 `CancelledError` 处理）；`scripts/build.py` 无损压缩块级/SVG 标签间换行，使主离线单文件稳守 **`4,499,559` B**（`< 4.50 MB` 黄线）。
+- `py qa/run_all.py` **45/45 套件并发全绿（wall `211.1s`，sum `784.7s`，`3.7×`，`jobs=6`）**；9 张核心截图（`T4.1.1` 暖纸/夜墨 + `v80`–`v86` 全部 7 个新工坊首屏）人工目检清晰零重叠、四主题 AA+、`390px` 零溢出。
+
 ## v79 · 整车称重、质心高度、60° 侧翻与四轮角重配平工作台（2026-12-29）
 
 - 新增独立专项工作台 `weight.html`（`frontend/weight/{weight.html,presets.js,model.js,view.js,ui.js}`），内置 FSCC `220 kg` / FSEC `265 kg` 双预设 × 5 关交互与 SVG 图解（分系统质量预算堆叠条、前后轴荷与静态质心侧视坐标、60° 侧翻几何初筛、四轮地磅角重与对角比、双人签核板），支持 JSON/CSV 与 `fl_lab_relay_v1.weight`。

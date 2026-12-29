@@ -1,0 +1,365 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>线束配线与熔断保护实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;fill:inherit}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside input[type=range]{min-width:0;margin-inline:0}
+#work svg{fill:var(--ink)}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="index.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="electronics.html">低压电控</a><a href="evpack.html">电车三电</a><a href="thermal.html">电池热管理</a><a href="mastery.html">全景矩阵</a><a href="harness.html" aria-current="page">线束熔断</a></div>
+<h1>线束熔断 <small>/ 线径载流、压降、保险丝协调与弯曲半径校核</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FS Rules 2026 EV/T11 教学直流稳态载流与保护协调估算，实车高压线束屏蔽、橙色护套、耐温等级与拉拔试验须以电检与导线厂商手册为准。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const harnessSteps=['01 线径载流与温升','02 回路往返压降','03 保险丝协调窗口','04 弯曲半径与束扎','05 线束熔断签核'];
+const harnessPresets={
+ lvMain12v:{
+  name:'12 V 低压主供电干线（FAN + ECU）',sub:'工作 18 A · 4.0 mm² · 25 A 保险丝',maxDropPct:5.0,
+  defaults:{voltageV:12,currentA:18,wireAreaMm2:4.0,wireLengthM:2.2,wireAmpacityA:34,
+   ambientC:45,fuseRatingA:25,wireOdMm:4.2,bendRadiusMm:35,zipSpacingMm:160}
+ },
+ hvTractive400v:{
+  name:'400 V 高压主回路（EV 橙色屏蔽线）',sub:'工作 120 A · 35 mm² · 150 A 熔断器',maxDropPct:1.5,
+  // 50 °C 下 175 A 降额至 147 A。覆盖 150 A 熔断器至少需要 179 A。
+  defaults:{voltageV:400,currentA:120,wireAreaMm2:35,wireLengthM:2.8,wireAmpacityA:179,
+   ambientC:50,fuseRatingA:150,wireOdMm:12.8,bendRadiusMm:95,zipSpacingMm:140}
+ }
+};
+
+function validHarnessCode(v){
+ return typeof v==='string' && /^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+function evaluateHarness(s,preset){
+ const derate=s.ambientC<=30?1:Math.max(.55,1-(s.ambientC-30)*.008);
+ const allowAmpA=s.wireAmpacityA*derate;
+ const loadRatioPct=s.currentA/Math.max(1,allowAmpA)*100;
+ const s0OK=s.currentA<=allowAmpA;
+ const rhoCu=.0175*(1+.00393*(s.ambientC-20));
+ const loopResOhm=rhoCu*2*s.wireLengthM/Math.max(.2,s.wireAreaMm2);
+ const dropV=s.currentA*loopResOhm;
+ const dropPct=dropV/Math.max(1,s.voltageV)*100;
+ const lossW=dropV*s.currentA;
+ const s1OK=dropPct<=preset.maxDropPct;
+ const minFuseA=s.currentA/.85;
+ const s2OK=s.fuseRatingA>=minFuseA && s.fuseRatingA<=allowAmpA;
+ const minBendMm=6*s.wireOdMm;
+ const s3OK=s.bendRadiusMm>=minBendMm && s.zipSpacingMm<=200;
+ const allPass=s0OK && s1OK && s2OK && s3OK;
+ return {derate,allowAmpA,loadRatioPct,rhoCu,loopResOhm,dropV,dropPct,lossW,minFuseA,minBendMm,
+  maxDropPct:preset.maxDropPct,s0OK,s1OK,s2OK,s3OK,allPass,stages:[s0OK,s1OK,s2OK,s3OK,allPass]};
+}
+
+function drawHarnessView(s,r,step,preset){
+ const good='var(--good)',bad='var(--bad)',ink='var(--ink)',accent='var(--act)';
+ const color=r.stages[step]?good:bad;
+ const label=(x,y,t,c=ink)=>`<g fill="${c}"><text x="${x}" y="${y}" text-anchor="middle">${t}</text></g>`;
+ const rect=(x,y,w,h,c,opacity=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(12,w/2,h/2)}" fill="${c}" opacity="${opacity}"/>`;
+ const path=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ function meter(value,limit,y){
+  const scale=700/Math.max(value,limit);
+  return rect(80,y,700,24,ink,.12)+rect(80,y,value*scale,24,color)
+   +path(`M${80+limit*scale} ${y-10}v44`,ink);
+ }
+ let body='';
+ if(step===0){
+  body=label(430,58,`环境 ${s.ambientC} °C   ·   额定 ${s.wireAmpacityA} A   ·   保留 ${(100*r.derate).toFixed(1)}%`)
+   +label(210,129,`工作电流  ${s.currentA} A`,color)+label(650,129,`降额上限  ${r.allowAmpA.toFixed(2)} A`)
+   +meter(s.currentA,r.allowAmpA,164)+label(430,254,`负载率  ${r.loadRatioPct.toFixed(1)}%`,color)
+   +label(430,312,`导体截面  ${s.wireAreaMm2} mm²   ·   电流余量  ${(r.allowAmpA-s.currentA).toFixed(2)} A`);
+ }else if(step===1){
+  body=rect(46,58,168,118,accent,.12)+rect(646,58,168,118,accent,.12)
+   +label(130,124,`电源 ${s.voltageV} V`)+label(730,124,`负载 ${s.currentA} A`)
+   +path('M214 80H646 M626 70l18 10-18 10',accent)
+   +path('M646 154H214 M234 144l-18 10 18 10',ink)
+   +label(430,59,`正极  ${s.wireLengthM} m`)+label(430,135,`负极  ${s.wireLengthM} m`)
+   +label(220,220,`压降  ${r.dropPct.toFixed(3)}%`,color)+label(640,220,`上限  ${preset.maxDropPct}%`)
+   +meter(r.dropPct,preset.maxDropPct,246)+label(430,321,`回路损耗  ${r.lossW.toFixed(2)} W`);
+ }else if(step===2){
+  const scale=700/Math.max(r.minFuseA,r.allowAmpA,s.fuseRatingA);
+  const width=(r.allowAmpA-r.minFuseA)*scale;
+  body=label(430,60,'工作电流 ÷ 0.85  ≤  熔断额定值  ≤  降额载流量')
+   +label(190,126,`下限  ${r.minFuseA.toFixed(2)} A`)+label(670,126,`上限  ${r.allowAmpA.toFixed(2)} A`)
+   +rect(80,162,700,32,ink,.12)
+   +(width>=0?rect(80+r.minFuseA*scale,162,Math.max(2,width),32,good):'')
+   +path(`M${80+s.fuseRatingA*scale} 148v60`,ink,6)
+   +label(430,256,`已选  ${s.fuseRatingA} A`,color)
+   +label(430,310,width<0?'无可用协调窗口':`协调窗口宽度  ${(r.allowAmpA-r.minFuseA).toFixed(2)} A`,width<0?bad:good);
+ }else if(step===3){
+  const radius=Math.min(134,s.bendRadiusMm);
+  const bend=s.bendRadiusMm>=r.minBendMm?good:bad;
+  const tie=s.zipSpacingMm<=200?good:bad;
+  const dx=s.zipSpacingMm*.4;
+  body=label(221,56,`弯曲半径  ${s.bendRadiusMm} mm`,bend)+label(639,56,`扎带间距  ${s.zipSpacingMm} mm`,tie)
+   +path(`M78 105H${350-radius}a${radius} ${radius} 0 0 1 ${radius} ${radius}V266`,bend,16)
+   +path(`M${350-radius} 105v${radius}h${radius}`,ink,2)
+   +path('M465 180H814',accent,16)
+   +[-1,0,1].map(i=>rect(634+i*dx,148,10,64,tie)).join('')
+   +label(221,315,`6 × 外径  =  ${r.minBendMm.toFixed(1)} mm`)+label(639,315,'间距上限  200 mm');
+ }else{
+  body=label(430,63,preset.name)+['载流','压降','熔断','弯径','签核'].map((title,i)=>{
+   const x=110+i*160,c=r.stages[i]?good:bad;
+   return rect(x-66,119,132,114,c,.12)+label(x,160,title)+label(x,204,r.stages[i]?'通过':'未通过',c);
+  }).join('')+label(430,307,r.allPass?'校核通过 · 可签核':'请先处理未通过项',color);
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${harnessSteps[step]}">${body}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...harnessPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='lvMain12v',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const active=[];
+ const rules=[
+  '30 °C 以上每升高 1 °C，载流量降低额定值的 0.8%，最低保留 55%。更换截面时，请按手册同步更新额定载流量和外径。',
+  '单程线长乘二得到回路长度。铜阻按环境温度修正，压降百分比按电源电压计算。',
+  '工作电流不得超过保险丝额定值的 85%，保险丝额定值不得超过降额载流量。实车还需核对直流分断能力和时间电流曲线。',
+  '弯曲半径至少为线缆外径的 6 倍，相邻扎带间距最多 200 mm。',
+  '四项校核均通过后，由负责人和复核人共同签核。'
+ ];
+ function renderSliders(){
+  return [
+   [['currentA','工作电流 / A',1,330,1],['wireAmpacityA','额定载流量 / A',1,300,1],
+    ['ambientC','环境温度 / °C',-20,100,1],['wireAreaMm2','导体截面 / mm²',.2,100,.1]],
+   [['voltageV','电源电压 / V',1,600,1],['wireLengthM','单程线长 / m',.1,50,.1],
+    ['wireAreaMm2','导体截面 / mm²',.2,100,.1],['currentA','工作电流 / A',1,330,1]],
+   [['fuseRatingA','熔断额定值 / A',1,420,1]],
+   [['wireOdMm','线缆外径 / mm',1,30,.1],['bendRadiusMm','弯曲半径 / mm',1,250,1],
+    ['zipSpacingMm','扎带间距 / mm',10,400,1]],[]
+  ][step];
+ }
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validHarnessCode(s[k]))&&s.owner!==s.reviewer;
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validHarnessCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluateHarness(s,harnessPresets[presetId]);
+  if(!valid(r)) return;
+  const report={presetId,...s,...r};
+  saveRelay('harness', report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`HRN-CHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function render(){
+  const sliders=renderSliders();
+  const hv=presetId==='hvTractive400v';
+  const demos=()=>[
+   ['demoAmpFault','过流',{currentA:Math.round(s.wireAmpacityA*1.1)}],
+   ['demoDropFault',hv?'压降超限（四倍线长、8 mm² 错线）':'压降超限（四倍线长）',
+    {wireLengthM:Math.round(s.wireLengthM*40)/10,...(hv?{wireAreaMm2:8}:{})}],
+   ['demoFuseFault','熔断器选型不当',{fuseRatingA:Math.round(s.wireAmpacityA*1.4)}],
+   ['demoBendFault','弯径或束扎不合格',{bendRadiusMm:Math.round(s.wireOdMm*3),zipSpacingMm:280}]
+  ];
+  const {name}=harnessPresets[presetId];
+  function controls(){
+   const html=sliders.map(([id,label,min,max,inc])=>
+    `<label>${label}<output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${Math.max(max,s[id])}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(step<4) return html+`<button id="${demos()[step][0]}"></button>`;
+   return `<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function update(){
+   const r=evaluateHarness(s,harnessPresets[presetId]);
+   el('diagram').innerHTML=drawHarnessView(s,r,step,harnessPresets[presetId]);
+   for(const [k] of sliders) el(k+'Val').textContent=s[k];
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   const failed=harnessSteps.slice(0,4).filter((_,i)=>!r.stages[i]);
+   status.textContent=r.stages[step]?'通过 · '+harnessSteps[step]:'红线 · '+(step===4?failed.join('，'):harnessSteps[step]);
+   el('detail').textContent=[
+    '降额载流量 '+r.allowAmpA.toFixed(2)+' A · 负载率 '+r.loadRatioPct.toFixed(1)+'%',
+    '回路电阻 '+(r.loopResOhm*1000).toFixed(2)+' mΩ · 压降 '+r.dropV.toFixed(3)+' V（'+r.dropPct.toFixed(3)+'%）· 损耗 '+r.lossW.toFixed(2)+' W',
+    r.minFuseA>r.allowAmpA?'无可用窗口，请降低负载或提高导线载流量。':'保险丝范围 '+r.minFuseA.toFixed(2)+' 至 '+r.allowAmpA.toFixed(2)+' A',
+    '最小弯曲半径 '+r.minBendMm.toFixed(1)+' mm · 实际间距 '+s.zipSpacingMm+' mm',
+    name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+   ][step];
+   if(step<4) el(demos()[step][0]).textContent=active[step]?'恢复演示前参数':'演示'+demos()[step][1];
+   else{
+    el('summary').innerHTML=harnessSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${harnessSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="index.html#exam/EV/EV6.1.1">EV6.1.1</a><a href="evpack.html">电车三电</a><a href="electronics.html">低压电控</a><a href="mastery.html">全景矩阵</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  for(const [k] of sliders) el(k).oninput=()=>{s[k]=+el(k).value;update()};
+  if(step<4) el(demos()[step][0]).onclick=()=>{
+   const fault=demos()[step][2];
+   if(active[step]){
+    Object.assign(s,active[step]);
+    active[step]=null;
+   }else{
+    active[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  update();
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluateHarness(s,harnessPresets[presetId]))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().harness;
+   if(validHarnessCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }
+ }
+ el('presets').innerHTML=Object.entries(harnessPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=harnessSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  active.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

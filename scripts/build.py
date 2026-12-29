@@ -81,6 +81,7 @@ JS_FILES = [
     "frontend/pages/study.js",
     "content/knowledge/practice.js",
     "frontend/patches/motion.js",
+    "frontend/components/chassis-iso.js",
     "frontend/components/exam-diagrams.js",
     "frontend/components/exam-rush.js",
     "frontend/pages/exam.js",
@@ -208,6 +209,11 @@ def build_static_site():
         bundle_js = bundle_js.replace(f"url({name})", f"var(--img-{Path(name).stem})")
     # Keep a separator but remove redundant indentation before HTML/SVG tags.
     bundle_js = re.sub(r"(?m)^ {2,}(?=</?[A-Za-z])", " ", compact_js(bundle_js))
+    bundle_js = re.sub(
+        r">\n[ \t]*(?=</?(?:div|section|article|aside|header|footer|nav|ul|ol|li|table|thead|tbody|tr|td|th|figure|figcaption|svg|g|path|circle|rect|line|polygon|polyline|text|defs|marker|p|h[1-6]|form|hr|br|summary|details|dialog)\b)",
+        ">",
+        bundle_js,
+    )
     bundle_css = "\n".join(line.lstrip() for line in bundle_css.split("\n") if line.strip()) + "\n"
     bundle_css = compact_css(bundle_css)
     (SITE / "app.css").write_text(image_css({n: n for n in IMAGE_ASSETS}) + bundle_css, "utf-8")
@@ -437,6 +443,14 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "weight.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    for lab_name in ("cooling", "harness", "setup", "gearbox", "damper", "costbom", "safety"):
+        folder_src = ROOT / "frontend" / lab_name
+        template = (folder_src / f"{lab_name}.html").read_text("utf-8-sig")
+        logic = read_js(folder_src, [shared_js, "presets.js", "model.js", "view.js", "ui.js"])
+        ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
+        for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+            (folder / f"{lab_name}.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
@@ -463,8 +477,8 @@ def build_offline_single_file(bundle_css: str, bundle_js: str, tpl: str):
     # Collapse indentation before markup, retaining at least one space between inline nodes.
     inlined_js = bundle_js
     # Keep quoted CSS strings and significant selector spaces intact.
-    bundle_css = re.sub(r"""("[^"\n]*"|'[^'\n]*')| *([{};,>~]) *|(:) +|:0px\b""",
-                        lambda m: m[1] or m[2] or m[3] or ":0", bundle_css.replace("\n", ""))
+    bundle_css = re.sub(r"""("[^"\n]*"|'[^'\n]*')| *([{};,>~]) *|(:) +|:0px\b| 0px\b""",
+                        lambda m: m[1] or m[2] or m[3] or (":0" if m[0].startswith(":") else " 0"), bundle_css.replace("\n", "")).replace(";}", "}")
 
     pdf = Path.home() / "Desktop" / "大学生方程式赛车设计.pdf"
     if pdf.exists():

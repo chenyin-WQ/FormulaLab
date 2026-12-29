@@ -150,6 +150,8 @@
 .eb-dim-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;font-size:16px;line-height:1.45}
 .eb-dim-head button{flex:none;font-size:14px}
 .eb-dim-scroll,.eb-dim-dialog-body{--blue:var(--ink);overflow:auto;background:var(--surface)}
+.eb-dim-scroll svg[aria-label*="空间桁架"],.eb-dim-dialog-body svg[aria-label*="空间桁架"]{--blue:#146a9b}
+[data-theme=dark] .eb-dim-scroll svg[aria-label*="空间桁架"],[data-theme=dark] .eb-dim-dialog-body svg[aria-label*="空间桁架"]{--blue:#78b8ff}
 .eb-dim-scroll svg,.eb-dim-dialog svg{width:100%;height:auto;min-width:680px;font-weight:600}
 .eb-dim-scroll svg text,.eb-dim-dialog svg text{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
 .eb-dim-figure figcaption{background:var(--subtle);padding:10px 13px;font-size:14px;line-height:1.65;color:var(--ink)}
