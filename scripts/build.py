@@ -409,6 +409,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "pitops.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    mastery = ROOT / "frontend/mastery"
+    template = (mastery / "mastery.html").read_text("utf-8-sig")
+    logic = read_js(mastery, [shared_js, "catalog.js", "ui.js"])
+    ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "mastery.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v74 · 整车工程 24 项全景矩阵仪表盘（2026-12-29）
+
+- 新增独立总控页 `mastery.html`（`frontend/mastery/{mastery.html,catalog.js,ui.js}`），按四大维度（`4×6 = 24`）只读聚合 `fl_lab_relay_v1` 并绘制 SVG 总进度环 + 四维柱状条，纯 DOM `textContent` 防 XSS，支持导出 `FORMULA-LAB-MASTER-BUNDLE.json`。
+- 首轮 `mastery74` 因 Playwright 对 SVG `<text class="percent">` 调用 `inner_text()` 报非 HTMLElement；改为 `text_content()` 后重跑 `mastery74 / exam52 / hub56 / study59 / spechub67` 全部通过（33/33 套件全绿）；目检 3 张 `v74_*.png` 清晰无重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,470,434` 字节（距 `4.50 MB` 黄线余量 `29.6 KB`）。
+
 ## v73 · P 房运维、180 s 耐久换手与干换雨胎指挥台（2026-12-29）
 
 - 新增独立专项工作台 `pitops.html`（`frontend/pitops/{pitops.html,presets.js,model.js,view.js,ui.js}`），内置耐久标准换手/突发降雨换胎两套预设 × 5 关交互与 SVG 图解（6 段 180 s 甘特图、带花纹雨胎俯视整车示意、Tier A/B/C 备件条、2×3 发车区安全签核胶囊、P 房放行板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.pitops`。

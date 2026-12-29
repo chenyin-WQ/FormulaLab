@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v73
+# 方程式工坊 · Formula Lab v74
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v74 · 整车工程 24 项全景矩阵仪表盘 `mastery.html`
+
+- 新增独立总控页 [整车工程全景矩阵 `mastery.html`](./site/mastery.html)，按 **车架结构 / 底盘操稳 / 动力电控 / 车检赛场** 四大维度（`4 × 6 = 24` 项可追踪本机记录槽位）统一聚合全站核心与专项工程工作台进度，配备 **SVG 环形总记录率 + 四维进度条**、分类筛选、`storage` 跨页实时刷新、纯 DOM `textContent` 防注入展示与 **`FORMULA-LAB-MASTER-BUNDLE.json`** 整车总包导出。
+- 严格保留原有 `.labhub59`（12）、`#extHub56`（7）、`#specHub67`（7）、`.learn42 a == 15` 与主 12 项 `.lab-bar` 零改动；新增 [qa/mastery74.py](./qa/mastery74.py) 并入 `qa/run_all.py`（**33/33 套件全绿**）。主离线单文件现 **`4,470,434` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v73 · P 房运维、180 s 耐久换手与干换雨胎指挥台 `pitops.html`
 
