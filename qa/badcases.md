@@ -443,3 +443,10 @@
 - `#exam` 全部 111 张卡片新增展开/收起按钮与 26 个图注快捷跳转；`atlas.html` 全部 35 幅图版 / 21 条 TS 规则新增安全 DOM 原文面板与切图实时同步。`exam-diagrams.js` 为 **25,002 B**（≤ 26,000 B）。
 - 验收首轮捕获两处 1 行细节并已修复：① `frontend/atlas/ui.js` 的 `pdfHref()` 改为判 `!== 'index.html'`，保持 `root_bytes.replace('方程式工坊.html','index.html') == site_bytes`；② `qa/raw_toggle96.py` 切主题后等待 `CSSTransition` 结束再测 AA 对比度（对齐 `exam52.py`）。
 - 全量 `py qa/run_all.py`：**52/52 PASS（wall `227.0s`，sum `866.0s`，`3.8×`，`jobs=6`）**。6 张实拍截图已逐张人工目检通过。
+
+## v97（方向 A）· 座舱检测板动态车检动画工作台 `template.html`（2026-12-29）
+- 新增独立离线工作台 `frontend/template/`（`template.html` / `scenarios.js` / `render.js` / `ui.js`），覆盖 `T5.1.1`（图 2.13 开口板）、`T5.2.1–3`（图 2.14 内部板及无人车 `200 mm / −50 mm` 特例）与 `T5.8.1`（5 秒逃生与拆件对比）共 **3 模式 / 10 场景**。
+- Node 预检 4,106 关键帧零重叠，四主题最低对比度 `5.61:1`；主离线包 `方程式工坊.html` 仅增 `42 B` 至 **4,475,949 B**，`exam-diagrams.js` 保持 **25,002 B**。
+- 全站打通：`#exam/TS/T5.1.1`、`atlas.html`（动态 `#anim-link`）、`labs.html`（43 入口 / 39 可追踪）。
+- 验收修复两处 QA 选择器定位：`qa/template97.py` 改为同时校验 `#phase-badge` 与 `#sheet` 文本，以及桌面端 `atlas.html` 通过 `#index button[data-id=...]` 切换图版（而非隐藏的移动端 `#jump`）。
+- 全量 `py qa/run_all.py`：**53/53 PASS（wall `228.7s`，sum `882.0s`，`3.9×`，`jobs=6`）**。6 张实拍截图已逐张人工目检通过。

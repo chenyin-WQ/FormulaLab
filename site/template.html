@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>座舱检测板动画工作台 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+body{--steel:#31577c;--wash:#e0f4eb;--mist:#e6eef6;--warn:#794300;--warn-bg:#fff0ce}
+body.blue{--steel:#304e78}
+body.dark{--steel:#a5d6f7;--wash:#163932;--mist:#263847;--warn:#ffcf7c;--warn-bg:#443219}
+body.dark.blue{--steel:#b5d9ff}
+main{max-width:1240px;overflow-wrap:anywhere}
+main *{min-width:0;max-width:100%}
+main [hidden]{display:none}
+header,.tabs,#scenarios,.controls,.transport,.seek,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header .lab-bar{margin:0 auto 0 6px}
+h1{margin:16px 0 0}
+.intro{margin:0 0 16px;color:var(--sub)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+.tabs button{font-weight:700;height:100%;padding:10px}
+#scenarios{margin:10px 0 15px}
+#scenarios button,.controls button,.controls select{font-size:14px;padding:7px 10px}
+button[aria-selected=true],button[aria-pressed=true]{color:var(--card);background:var(--act);border-color:var(--act)}
+#play[aria-pressed=true],#raw-toggle[aria-expanded=true]{color:var(--card);background:var(--good);border-color:var(--good)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.controls,#sheet{border:1px solid var(--line);background:var(--card);padding:14px;border-radius:12px}
+.controls{border-radius:12px 12px 0 0;gap:10px 16px}
+.seek{flex:1 1 235px;flex-wrap:nowrap}
+#progress{flex:1;margin:0}
+#progress-label{width:55px;text-align:right;font-size:14px}
+.actions{margin-left:auto}
+#phase-badge{display:block;flex:1 1 100%;order:4;font-weight:700;font-size:14px;padding:5px 12px;border-radius:6px;color:var(--steel);background:var(--mist)}
+#phase-badge.ok{background:var(--wash);color:var(--good)}
+#phase-badge.warn,#trap-note{background:var(--warn-bg);color:var(--warn)}
+#phase-badge.fail{background:var(--bg);color:var(--bad);border-left:4px solid}
+#sheet{border-top:0;border-radius:0 0 12px 12px;padding-top:0}
+#stage svg{width:100%;height:auto;display:block;max-height:none;border:0;box-shadow:none;background:none}
+#stage text{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round;font:650 15px system-ui,"Microsoft Yahei"}
+#stage .clock{font:bold 40px ui-monospace,monospace}
+#stage .small{font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ #stage .halo{animation:pulse 1s ease-in-out infinite alternate}
+ @keyframes pulse{to{stroke-opacity:.35;stroke-width:5}}
+}
+.metrics,.compare-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metrics div,.compare-grid article,.raw-box{background:var(--bg);padding:10px 14px;border-radius:8px}
+.metrics div{font-size:14px;color:var(--sub);border-top:2px solid var(--steel)}
+.metrics strong{display:block;font-size:clamp(17px,2vw,23px);color:var(--ink)}
+.metrics .ok strong{color:var(--good)}
+.metrics .fail strong{color:var(--bad)}
+.notes p{margin:12px 0 0;padding:6px 12px;border-left:3px solid var(--steel)}
+#trap-note{border-color:currentColor}
+.compare-grid,.raw-box{margin-top:14px}
+.compare-grid p,.raw-box p{font-size:15px;margin:5px 0}
+.compare-grid b{display:inline-block;margin-right:10px;color:var(--steel)}
+.compare-grid .fail{font-weight:bold}
+.raw-box article+article{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.raw-box a{margin-left:12px}
+.raw-box p{white-space:pre-line}
+@media(max-width:810px){
+ main{padding:10px}.controls,#sheet{padding:10px}#sheet{padding-top:0}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .actions{margin:0}.seek{flex-basis:100%}
+ .tabs button{font-size:14px;padding:7px 4px}
+}
+@media(max-width:600px){
+ header .lab-bar{order:3;width:100%;margin:0}
+ .tabs,.compare-grid{grid-template-columns:1fr}
+ .tabs button{text-align:left;padding-left:10px}
+ #scenarios,.transport,.actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #scenarios button,.controls button{padding:6px 4px;height:100%}
+ #speed{grid-column:1/-1}
+ .metrics div,.compare-grid article{padding:8px}
+ h1{font-size:22px}.intro{font-size:14px}
+}
+</style>
+<body><main>
+<header>
+ <a href="index.html">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="快捷入口"><a href="labs.html">工坊目录</a><a href="index.html#exam/TS/T5.1.1">T5.1 规则</a><a href="atlas.html">尺寸图谱</a><a href="layout.html#5">总布置滑块</a></div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>座舱检测板动态车检动画</h1>
+<p class="intro">拖动进度，对照两个视角找出干涉位置，再逐步检查避让动作和测量基准。</p>
+<div class="tabs" role="tablist" aria-label="检查项目">
+ <button id="tab-opening" role="tab" aria-selected="true" aria-controls="sheet" data-mode="opening">① 开口检测板 · 图 2.13</button>
+ <button id="tab-internal" role="tab" aria-selected="false" aria-controls="sheet" data-mode="internal" tabindex="-1">② 前舱内部板 · 图 2.14</button>
+ <button id="tab-egress" role="tab" aria-selected="false" aria-controls="sheet" data-mode="egress" tabindex="-1">③ 5 秒逃生与拆件对比</button>
+</div>
+<div id="scenarios" role="group" aria-label="动画场景"></div>
+<div class="controls">
+ <div class="transport">
+  <button id="play" aria-pressed="false">▶ 播放</button>
+  <button id="replay">↺ 重播</button>
+  <button id="step-prev">← 上一阶段</button>
+  <button id="step-next">下一阶段 →</button>
+  <select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+ </div>
+ <div class="seek">
+  <input id="progress" type="range" min="0" max="100" step="0.5" value="0" aria-label="动画进度">
+  <span id="progress-label">0%</span>
+ </div>
+ <span id="phase-badge" role="status"></span>
+ <div class="actions">
+  <button id="raw-toggle" type="button" aria-expanded="false" aria-controls="raw-box">查看规则原文</button>
+  <button id="export" type="button">导出检具预筛 JSON</button>
+ </div>
+</div>
+<section id="sheet" role="tabpanel" aria-labelledby="tab-opening">
+ <div id="stage"></div>
+ <div id="metrics" class="metrics" aria-live="polite"></div>
+ <div class="notes"><p id="explain"></p><p id="trap-note" hidden></p></div>
+ <section id="egress-compare" class="compare-grid" hidden></section>
+ <section id="raw-box" class="raw-box" hidden aria-label="规则原文摘录"></section>
+</section>
+<footer>依据 2026 中国大学生方程式系列赛事规则答题版，支持离线使用。动画与间隙数据仅供工程教学和预筛，实际车检须用实物检具扫掠并由裁判核验。</footer>
+</main>
+<script>
+const templateRawClauses=[{"id":"T5.1.1","page":53,"text":"为了保证驾驶舱的开口有足够的尺寸，图2.13 所示的模板将被放入驾驶舱内来测试其开口的尺寸。模板须保持以水平姿态竖直地向下放入驾驶舱，直至通过上部侧边防撞杆的最低点以下的25 mm 处，且低于单体壳座舱最低点向上320 mm 的高度。模板的前后移动在测试中是允许的。"},{"id":"T5.2.1","page":53,"text":"要求：\n• 驾驶舱内必须有足够的横截面尺寸；\n•\n图2.14 所示的模板必须能够通过驾驶舱内。\n•\n[仅无人车] 为了能够通过无人驾驶系统的驱动器，可以使用高度减少50 mm 的模板在一段200 mm 空间内代替原电动方程式赛车标准模板。模板将以竖直的姿态沿水平方向放入驾驶舱，直至到达距离踏板后端面（可调节的踏板必须位于车头最前端的位置，且踏板未被踩踏）之后100 mm 处的位置。\n[备注] 转向柱和有关部件可以穿过检测板的50 mm 宽的中心带。为了便于检测，检测板可以在图中的阴影区域中包含完整或部分的凹槽。对于无人驾驶赛车，仅在一段200 mm 空间内可以使用减少高度的模板，以保证车手的操作空间与驾驶舱内部安全。200 mm 以外的空间需要符合原电动方程式标准模板与规定。"},{"id":"T5.8.1","page":56,"text":"所有车手必须能够在5 s 内从车辆一侧逃离。车手以正常驾驶姿势坐入赛车，准备好全部安全装备，方向盘安装到位，双手以正常驾驶方式握住方向盘，方开始计算逃生时间。当车手双脚完全着地时，逃生时间的计时停止。逃生时间包括驾驶员模拟拍停驾驶舱中的主开关的时间。\nT 6\n车手安全设备（安全带和驾驶舱防护包裹物）"},{"id":"T5.2.2","page":53,"text":"检测板可被从转向柱最后部分后方，竖直地插入座舱。在检测过程中模板的上下沿垂直方向移动是允许的。"},{"id":"T5.2.3","page":53,"text":"该测试中，允许拆除的部件仅包括方向盘和T 6.8 “车手腿部保护”中规定的包裹物，并且该包裹物应能在车手在驾驶舱内的情况下不借助工具轻松被拆除。不得拆除座椅。\n图2.14\n前舱检测板"}];
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const REMOVABLE_COMPARE = [
+ {item:'方向盘',opening:'T5.1.1 未列拆件许可，演示保留。',internal:'允许徒手拆除。'},
+ {item:'T6.8 腿部包裹物',opening:'本条未单列，演示保留。',internal:'允许拆除，车手在舱内时须可轻松徒手拆下。'},
+ {item:'座椅',opening:'T5.1.1 未说明可拆，演示保留。',internal:'不得拆除座椅。'},
+ {item:'工具要求',opening:'本条未规定拆件工具。',internal:'仅限上述两项，包裹物不得借助工具拆除。'},
+ {item:'平移许可',opening:'水平下放，可前后平移。',internal:'竖直前推，可上下平移。'}
+];
+
+function templatePreset(id,label,frames){
+ return {id,label,frames,checkpoints:frames.map(f=>f.t)};
+}
+function escapePreset(id,label,times){
+ const actions=['全装备握盘','模拟拍停主开关','解开安全带','拆快拆方向盘','翻越侧防撞杆','双脚完全着地'];
+ const frames=times.map((tSec,i)=>({t:tSec/times[5],tSec,label:actions[i]}));
+ return templatePreset(id,label,frames);
+}
+const TEMPLATE_MODES = {
+ opening:{
+  rule:'T5.1.1',title:'开口检测板 · 图 2.13',defaultScenario:'jam_fix',
+  scenarios:[
+   templatePreset('pass','✅ 合规下放',[
+    {t:0,label:'水平对准',depth:0,slide:70},
+    {t:.7,label:'通过上杆底面',depth:120,slide:70},
+    {t:1,label:'到达下方 25 mm',depth:145,slide:70}
+   ]),
+   templatePreset('jam_fix','⚠ 卡死→后移→通过',[
+    {t:0,label:'对准偏前位置',depth:0,slide:0},
+    {t:.30,label:'前端卡死',depth:75,slide:0},
+    {t:.50,label:'抬回座舱上方',depth:20,slide:0},
+    {t:.72,label:'后移 80 mm',depth:20,slide:80},
+    {t:1,label:'水平下放到位',depth:145,slide:80}
+   ]),
+   templatePreset('monocoque','🏛 单体壳 320 mm 基准',[
+    {t:0,label:'核对双基准',depth:0,slide:70},
+    {t:.72,label:'通过上杆下方 25 mm',depth:145,slide:70},
+    {t:1,label:'低于 320 mm 高度线',depth:155,slide:70}
+   ]),
+   templatePreset('wrong','❌ 常见误测',[
+    {t:0,label:'误用外包矩形',depth:0,slide:70},
+    {t:.5,label:'错误倾斜 14°',depth:65,slide:70},
+    {t:1,label:'误从管顶量 25 mm',depth:120,slide:70}
+   ])
+  ]
+ },
+ internal:{
+  rule:'T5.2.1',title:'前舱内部板 · 图 2.14',defaultScenario:'lift_fix',
+  scenarios:[
+   templatePreset('pass','✅ 合规前推',[
+    {t:0,label:'转向柱后方插入',push:0,raise:0},
+    {t:.5,label:'保持竖直前推',push:300,raise:0},
+    {t:1,label:'到达踏板后方 100 mm',push:600,raise:0}
+   ]),
+   templatePreset('lift_fix','⚠ 顶管碰擦→竖直避让',[
+    {t:0,label:'转向柱后方竖直插入',push:0,raise:0},
+    {t:.32,label:'上沿碰擦顶框',push:260,raise:0},
+    {t:.54,label:'竖直下移 26 mm',push:260,raise:-26},
+    {t:.78,label:'通过瓶颈区',push:460,raise:-26},
+    {t:1,label:'到达踏板后方 100 mm',push:600,raise:-26}
+   ]),
+   templatePreset('av_200','🤖 无人车 200 mm 特例',[
+    {t:0,label:'标准模板前推',push:0,raise:0},
+    {t:.4,label:'进入驱动器区',push:240,raise:0},
+    {t:.6,label:'减高板通过驱动器',push:360,raise:0},
+    {t:440/600,label:'减高区终点',push:440,raise:0},
+    {t:.8,label:'恢复标准模板',push:480,raise:0},
+    {t:1,label:'标准模板到位',push:600,raise:0}
+   ]),
+   templatePreset('wrong','❌ 常见误测',[
+    {t:0,label:'斜插 13°',push:0,raise:0},
+    {t:.7,label:'越过正确终点',push:600,raise:0},
+    {t:1,label:'误用踩下的踏板',push:838,raise:0}
+   ])
+  ]
+ },
+ egress:{
+  rule:'T5.8.1',title:'5 秒逃生与拆件对比',defaultScenario:'pass',
+  scenarios:[
+   escapePreset('pass','✅ 4.6 s 合规逃生',[0,.6,1.4,2.3,3.6,4.6]),
+   escapePreset('fail','❌ 5.4 s 超时复盘',[0,.6,1.9,3.1,4.4,5.4])
+  ]
+ }
+};
+
+function sampleScenario(mode,scenarioId,t01){
+ const config=TEMPLATE_MODES[mode];
+ const meta=config.scenarios.find(p=>p.id===scenarioId);
+ const t=Math.min(1,Math.max(0,Number(t01)||0));
+ const frames=meta.frames;
+ let i=0;
+ while(i+1<frames.length && t>=frames[i+1].t)i++;
+ const a=frames[i],b=frames[i+1]||a;
+ const u=a===b?0:(t-a.t)/(b.t-a.t);
+ const ease=u*u*(3-2*u);
+ const mix=key=>a[key]+(b[key]-a[key])*ease;
+ const wrong=scenarioId==='wrong';
+ const state={mode,scenario:scenarioId,scenarioMeta:meta,t,phaseIndex:i,phaseLabel:a.label,
+  status:wrong?'fail':t===1?'pass':'active',trap:'',wrong,tilt:0};
+ const metric=(label,value,status='')=>({label,value,status});
+ const mm=n=>Math.round(n)+' mm';
+ const margin=(label,n)=>metric(label,(n>0?'+':'')+mm(n),n<0?'fail':'ok');
+ if(mode==='opening'){
+  const depth=mix('depth'),slide=mix('slide'),monocoque=scenarioId==='monocoque';
+  const jam=scenarioId==='jam_fix';
+  // The front corners meet the waist at the collision checkpoint, then lift clear.
+  const sideClear=jam && i===1 ? -14+32*Math.min(1,(75-depth)/20) : 18;
+  const tilt=wrong?14:0;
+  Object.assign(state,{depth,slide,tilt,sideClear,monocoque,barBottom:120,target:145,
+   floorDepth:470,heightAboveFloor:470-depth});
+  if(sideClear<0)state.status='fail';
+  else if(jam && t>=.3 && t<.72)state.status='warn';
+  state.metrics=[metric('下放深度',mm(depth)),metric('向后平移',mm(slide)),margin('侧向净隙',sideClear),
+   monocoque?metric('距舱底高度',mm(470-depth)):metric('板面倾角',tilt+'°',wrong?'fail':'ok')];
+  state.explain='T5.1.1 · 保持板面水平，竖直下放至上部侧边防撞杆最低点以下 25 mm。最宽处距板后端 100 mm。';
+  if(jam)state.explain=[
+   '前端偏窄。保持板面水平下放，观察前角与侧围的间隙。',
+   '前角卡死，先停止下放，再将模板水平抬回座舱上方。',
+   'T5.1.1 允许前后平移。保持当前高度，向后移 80 mm。',
+   '前角已经避开收窄处。保持水平，重新竖直下放。',
+   '后移 80 mm 后，侧向净隙为 +18 mm，模板已到达上杆最低点以下 25 mm。'
+  ][i];
+  if(sideClear<0)state.trap='前角干涉！停止下压，抬回后再平移，不能倾斜模板挤过。';
+  if(monocoque)state.explain+=' 单体壳还须低于座舱最低点向上 320 mm 的高度线。';
+  if(wrong)state.trap='误测：600×550 mm 外包矩形不能替代六边形。倾斜 14° 且从管顶起量，终点少下放约 25 mm。';
+ }else if(mode==='internal'){
+  const push=mix('push'),raise=mix('raise'),av=scenarioId==='av_200';
+  const reduced=av && push>=240 && push<=440;
+  const height=reduced?300:350,tilt=wrong?13:0;
+  const lift=scenarioId==='lift_fix';
+  const roofClear=lift && i>=1 ? -12-raise : 16;
+  Object.assign(state,{push,raise,tilt,av,reduced,height,roofClear,sideClear:12,
+   pedal:700,pedalDistance:700-push,target:600,thickness:7});
+  if(roofClear<0)state.status='fail';
+  else if(reduced || (lift && i===1))state.status='warn';
+  state.metrics=[metric('水平前推',mm(push)),metric('竖直位移',mm(raise)),margin('顶部净隙',roofClear),
+   av?metric('模板高度',mm(height)):margin('侧向净隙',12)];
+  state.explain='T5.2.1 · 从转向柱最后部分后方竖直插入，水平推至最前、未踩下的踏板后端面之后 100 mm。';
+  if(lift && i>0 && i<4)state.explain=[
+   '', '顶框处空间不足。按 T5.2.2 保持板面竖直，向下平移 26 mm。',
+   '顶部净隙恢复到 +14 mm，沿新的高度继续前推。','已通过瓶颈区。保持当前高度，推至绿色终点线。'
+  ][i];
+  if(roofClear<0)state.trap='上沿碰擦顶框！先停止前推，沿竖直方向避让，禁止斜插。';
+  if(av)state.explain='FSAC · 仅为通过无人驱动器，允许在一段 200 mm 空间内使用减高板（−50 mm）。'+
+   (reduced?'当前使用 350×300 mm 模板。':push>440?'已离开驱动器区，恢复 350×350 mm 标准模板。':'进入驱动器区前仍用 350×350 mm 标准模板。');
+  if(wrong)state.trap='误测：倾斜 13° 且推过踩下的踏板。T5.2.3 仅允许徒手拆除方向盘和 T6.8 腿部包裹物，不得拆除座椅。';
+ }else{
+  // Keep the stopwatch linear even as the driver's pose eases between milestones.
+  const duration=frames[5].tSec,tSec=t*duration,remaining=5-tSec;
+  Object.assign(state,{duration,tSec,remaining,pose:i+ease,milestones:frames});
+  if(tSec>5)state.status='fail';
+  const time=n=>n.toFixed(1)+' s';
+  state.metrics=[metric('逃生计时',time(tSec)),metric('规定时限','≤5.0 s'),
+   metric('时间余量',(remaining>0?'+':'')+time(remaining),remaining<0?'fail':'ok'),metric('动作进度',(i+1)+' / 6')];
+  state.explain='T5.8.1 · 全装备、正常坐姿、双手握盘开始计时。模拟拍停主开关计入总时长，双脚完全着地才停表。';
+  if(scenarioId==='fail')state.trap=tSec>5?'超过 5.0 s 时限。复盘解带和快拆方向盘的耗时。':'注意解带和拆盘动作的耗时，不能提前松开安全带起步。';
+ }
+ return state;
+}
+
+function renderStage(state){
+ const s=state,egress=s.mode==='egress',internal=s.mode==='internal';
+ const compact=window.matchMedia('(max-width: 700px)').matches;
+ const color=name=>'var(--'+name+')';
+ function make(tag,attrs,parent){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+  if(parent)parent.append(el);
+  return el;
+ }
+ const viewBox=egress ? (compact?'0 0 660 496':'0 0 960 360') : (compact?'0 0 490 864':'0 0 960 440');
+ const svg=make('svg',{viewBox,
+  role:'img','aria-label':TEMPLATE_MODES[s.mode].title+' · '+s.phaseLabel});
+ let layer=svg;
+ const draw=(tag,attrs)=>make(tag,attrs,layer);
+ const stroke=(c,w,dash)=>({stroke:color(c),'stroke-width':w,'stroke-dasharray':dash||'none'});
+ const line=(x1,y1,x2,y2,c='steel',w=2,dash)=>draw('line',{x1,y1,x2,y2,...stroke(c,w,dash)});
+ const rect=(x,y,width,height,fill='card',c='line',r=6,w=1)=>draw('rect',{x,y,width,height,rx:r,fill:color(fill),...stroke(c,w)});
+ const circle=(cx,cy,r,c)=>draw('circle',{cx,cy,r,fill:color(c)});
+ const path=(d,c,w=2,fill,dash)=>draw('path',{d,fill:fill?color(fill):'none','stroke-linejoin':'round','stroke-linecap':'round',...stroke(c,w,dash)});
+ function label(x,y,value,c='ink',anchor='start',cls=''){
+  const larger=compact && egress && cls!=='clock'?';font-size:19px':'';
+  const el=draw('text',{x,y,'text-anchor':anchor,style:'fill:'+color(c)+larger,class:cls});
+  el.textContent=value;
+ }
+ function dimension(x1,y1,x2,y2,c='steel'){
+  const vertical=x1===x2;
+  line(x1,y1,x2,y2,c,1.6);
+  for(const [x,y] of [[x1,y1],[x2,y2]])line(x-(vertical?5:0),y-(vertical?0:5),x+(vertical?5:0),y+(vertical?0:5),c,1.6);
+ }
+ function arrow(x1,y1,x2,y2,c){
+  line(x1,y1,x2,y2,c,2.5);
+  const angle=Math.atan2(y2-y1,x2-x1);
+  for(const d of [-.5,.5])line(x2,y2,x2-8*Math.cos(angle+d),y2-8*Math.sin(angle+d),c,2.5);
+ }
+ function collision(cx,cy){
+  draw('circle',{cx,cy,r:19,fill:'none',...stroke('bad',2,'4 4'),class:'halo',
+   style:'animation-delay:-'+(s.t*6.5)+'s'});
+  draw('circle',{cx,cy,r:11,fill:'none',...stroke('bad',3)});
+  circle(cx,cy,4,'bad');
+ }
+ function panel(x,width,title,tag){
+  layer=make('g',{transform:compact?'translate('+(x===14?0:14-x)+' '+(x===14?0:426)+')':'translate(0 0)'},svg);
+  rect(x,14,width,412,'card','line',11);
+  label(x+18,43,title);
+  label(x+width-18,43,tag,'steel','end','small');
+  line(x+16,58,x+width-16,58,'line',1);
+ }
+ const tone=s.status==='fail'?'bad':s.status==='pass'?'good':'steel';
+ function opening(){
+  panel(14,460,'俯视 · 六边开口板','车头 →');
+  const rear=108-s.slide*.5,front=rear+300,wide=rear+50;
+  // The waist narrows at the forward corners. All plan dimensions share 0.5 px/mm.
+  for(const sign of [-1,1]){
+   const y=h=>230+sign*h;
+   const rail='M44 '+y(99)+' L101 '+y(149)+' H166 L368 '+y(113)+' L408 '+y(97)+' H445';
+   path(rail,'steel',8);
+   path(rail,'mist',3);
+  }
+  line(41,230,448,230,'line',1.5,'8 5');
+  if(s.wrong)path('M'+rear+' 92.5h300v275h-300Z','bad',2,null,'6 5');
+  const outline='M'+rear+' 142.5 L'+wide+' 92.5 L'+front+' 130 V330 L'+wide+' 367.5 L'+rear+' 317.5Z';
+  path(outline,tone,2.5,s.wrong?'mist':'wash').setAttribute('fill-opacity','.78');
+  dimension(rear,230,front,230);
+  label(rear+150,223,'600 mm','steel','middle');
+  dimension(wide,92.5,wide,367.5);
+  label(wide,254,'550','ink','middle');
+  label(rear-6,235,'350','ink','end');
+  label(front+7,235,'400','ink');
+  dimension(rear,111,wide,111);
+  label(rear+25,103,'100','ink','middle','small');
+  if(s.sideClear<0){
+   collision(front,130);collision(front,330);
+  }else if(s.slide>=68 && !s.wrong){
+   for(const [a,b] of [[121,130],[330,339]])dimension(front,a,front,b,'good');
+   label(front-14,166,'+18 mm','good','end','small');
+  }
+  label(34,405,s.wrong?'虚线矩形无效 · 必须保留六边轮廓':'后宽 350  ·  最大宽 550  ·  前宽 400 mm',s.wrong?'bad':'sub');
+  panel(486,460,'侧视 · 水平竖直下放','车头朝右 →');
+  const y=d=>112+d*1.06;
+  const bottom=y(120),top=y(95),target=y(145),plate=y(s.depth);
+  path('M540 140 L581 350 H864 L901 173 M581 350 L735 '+bottom+' L864 350','line',8);
+  rect(542,top,351,bottom-top,'mist','steel',12,2);
+  line(542,bottom,893,bottom,'steel',2);
+  line(520,target,916,target,'good',2,'7 5');
+  if(s.monocoque){
+   // Broken scale below the upper tube keeps the two nearby datums distinguishable.
+   line(525,y(150),903,y(150),'steel',1.8,'3 4');
+   path('M535 287v89h365v-89','steel',4);
+   dimension(562,y(150),562,376);
+   path('M554 316l16 -6m-16 14l16 -6','steel');
+   label(580,338,'舱底向上 320 mm','steel');
+   label(889,366,'座舱最低点','steel','end','small');
+  }
+  const x=586-s.slide*.5;
+  const board=rect(x,plate-4,300,8,s.wrong?'bad':'good',s.wrong?'bad':'good',2);
+  board.setAttribute('transform','rotate('+s.tilt+' '+(x+150)+' '+plate+')');
+  arrow(520,86,520,plate,tone);
+  label(540,87,'下放 '+Math.round(s.depth)+' mm',tone);
+  label(919,87,s.wrong?'倾斜 14°':'板面水平 · 0°',tone,'end');
+  circle(866,bottom,5,'bad');
+  path('M866 '+bottom+'L900 184H914','bad',1.5);
+  label(916,174,'上杆最低点','bad','end');
+  dimension(888,bottom,888,target,'good');
+  label(914,306,'最低点以下 25 mm','good','end');
+  if(s.wrong){
+   circle(630,top,6,'bad');
+   line(630,top,611,167,'bad');
+   label(552,158,'误取管顶','bad');
+   line(562,bottom,845,bottom,'bad',2,'6 5');
+  }
+  label(506,405,s.wrong?'管顶起量 · 少下放 25 mm':s.monocoque?'双基准均须满足 · 舱底段折断示意':'红点取下表面 · 绿虚线为下放目标',s.wrong?'bad':'sub');
+ }
+ function interior(){
+  panel(14,446,'正视 · '+(s.reduced?'350×300':'350×350')+' 异形检测板',s.reduced?'−50 mm':'图 2.14');
+  const k=.72,h=s.height,x=111,top=229-k*(h/2+s.raise);
+  const roof=top-k*s.roofClear;
+  for(const side of [x-12*k,x+362*k])line(side,105,side,369,'steel',5);
+  rect(88,roof-9,298,9,'steel','steel',3);
+  if(s.reduced){
+   path('M111 103H363V355H111Z','steel',1.6,null,'4 6');
+   label(237,88,'驱动器区 · 高度 −50 mm','warn','middle');
+  }
+  // Local coordinates are millimetres. Both semicircles cut inward.
+  const shape='M50 0 H125 A50 50 0 0 0 225 0 H300 L350 50 V'+(h-50)+
+   ' L300 '+h+' H225 a50 50 0 0 0 -100 0 H50 L0 '+(h-50)+' V50Z';
+  const transform='translate('+x+' '+top+') scale('+k+')';
+  path(shape,tone,3,'mist').setAttribute('transform',transform);
+  const mid=top+k*h/2;
+  rect(219,top+36,36,k*h-72,'wash','good',0,1.5);
+  circle(237,mid,14,'steel');
+  circle(237,mid,6,'card');
+  label(267,mid+5,'转向柱','steel');
+  label(237,mid+48,'中心带 50 mm','good','middle');
+  label(237,top+57,'R50','steel','middle','small');
+  dimension(78,top,78,top+k*h);
+  label(65,mid+5,h+'','steel','end');
+  dimension(x,384,x+350*k,384);
+  label(237,405,'350 mm','steel','middle');
+  label(440,405,'切角 50×50','sub','end','small');
+  if(s.roofClear<0)collision(179,top);
+  panel(472,474,'侧视 · 竖直水平前推','车头朝右 →');
+  const pos=mm=>517+.46*mm;
+  const plate=pos(s.push),pedal=pos(700),target=pos(600);
+  const cy=230-.46*s.raise,half=h*.23;
+  path('M497 311L563 331H896L928 152 M500 125H907','line',6);
+  if(s.av){
+   rect(pos(240),120,92,207,'wash','good',3);
+   rect(pos(240),124,92,30,'mist','steel',2);
+   label(pos(340),144,'驱动器','steel','middle','small');
+   dimension(pos(240),105,pos(440),105,'good');
+   label(pos(340),93,'200 mm','good','middle');
+  }else if(s.scenario==='lift_fix'){
+   path('M559 125H618L636.6 155H747','steel',6);
+  }
+  line(517,112,517,330,'steel',1.6,'5 5');
+  path('M550 201L713 238','steel',7);
+  path('M542 226L555 176','steel',7);
+  label(492,87,'柱后起点','steel');
+  label(925,87,'最前 · 未踩下','bad','end');
+  line(target,116,target,332,'good',2,'6 4');
+  path('M'+pedal+' 195v78l27 39','steel',8);
+  circle(pedal,195,5,'bad');
+  path('M839 195L873 151H917','bad',1.5);
+  label(927,139,'踏板后端面','bad','end','small');
+  if(s.wrong){
+   path('M875 195l14 75 3 42','bad',4,null,'6 5');
+   label(713,92,'误用踩下位置','bad','middle');
+  }
+  const board=rect(plate-1.61,cy-half,3.22,2*half,tone,tone,1,1.5);
+  board.setAttribute('transform','rotate('+s.tilt+' '+plate+' '+cy+')');
+  if(s.roofClear<0)collision(plate,cy-half);
+  if(Math.abs(pedal-plate)>16){
+   arrow(plate,350,pedal,350,tone);
+   line(plate,cy+half,plate,355,tone,1,'3 4');
+  }
+  dimension(target,315,pedal,315,'good');
+  label((target+pedal)/2,303,'100 mm','good','middle','small');
+  label(492,380,'板厚 ≤7 mm','steel');
+  label(925,380,'距踏板后端面 '+Math.round(s.pedalDistance)+' mm',tone,'end');
+  label(492,406,s.wrong?'错误 · 斜插 13°，不得拆除座椅':s.reduced?'仅此区段允许减高 50 mm':'竖直插入 → 水平前推 · 允许上下移动',s.wrong?'bad':'sub');
+ }
+ function escape(){
+  rect(14,14,compact?632:932,compact?468:332,'card','line',11);
+  if(compact){
+   label(34,59,'T5.8.1 · 侧向逃生','steel');
+   label(324,59,s.phaseLabel,tone,'middle');
+   label(620,64,s.tSec.toFixed(1)+' s',tone,'end','clock');
+   line(30,83,630,83,'line',1);
+   layer=make('g',{transform:'translate(0 85)'},svg);
+  }else label(34,43,'侧视 · 从车辆一侧逃生');
+  line(37,211,631,211,'steel',2);
+  path('M72 189L47 97L106 91L149 157L349 163L404 114L522 141L571 191Z','steel',3,'mist');
+  path('M98 108L149 178H358L410 120 M149 178L221 116L306 178','steel',5);
+  for(const x of [96,466]){
+   circle(x,180,30,'steel');circle(x,180,15,'card');circle(x,180,6,'steel');
+  }
+  path('M152 80Q342 -5 544 63','line',2,null,'6 5');
+  const pose=s.pose;
+  // Head, hip, knee, boot, hand and far boot positions at each milestone.
+  const poses=[
+   [183,78,209,165,294,131,367,165,275,102,355,170],
+   [194,78,209,165,294,131,367,165,315,112,355,170],
+   [203,79,209,165,294,131,367,165,222,149,355,170],
+   [203,77,209,165,294,131,367,165,241,89,355,170],
+   [380,42,351,105,402,83,449,138,420,116,319,136],
+   [565,61,564,139,581,169,595,206,603,129,537,206]
+  ];
+  const idx=Math.floor(pose);
+  const [hx,hy,bx,by,kx,ky,fx,fy,handX,handY,backX,backY]=poses[idx].map((v,j)=>v+(poses[Math.min(idx+1,5)][j]-v)*(pose-idx));
+  const shoulderX=hx+(bx-hx)*.32,shoulderY=hy+26;
+  path('M'+bx+' '+by+' L'+(kx-24)+' '+(ky+5)+' L'+backX+' '+backY+'h14','sub',10);
+  path('M'+bx+' '+by+' L'+kx+' '+ky+' L'+fx+' '+fy+'h15','steel',10);
+  line(bx,by,shoulderX,shoulderY,'steel',24);
+  circle(hx,hy,19,'steel');
+  path('M'+(hx+1)+' '+(hy-5)+'h16v10h-13Z','card',2,'card');
+  if(pose<2)line(shoulderX-8,shoulderY,bx+10,by,'warn',5);
+  const wheel=Math.min(1,Math.max(0,pose-2));
+  if(pose<3.5)path('M'+(270-wheel*34)+' '+(122-wheel*13)+'l10 -40','ink',6);
+  circle(315,112,7,pose>=1?'good':'bad');
+  line(shoulderX,shoulderY+5,pose<2?271:handX-14,pose<2?119:handY+8,'sub',8);
+  path('M'+shoulderX+' '+shoulderY+' L'+((shoulderX+handX)/2)+' '+(handY+14)+' L'+handX+' '+handY,'steel',9);
+  circle(handX,handY,6,'act');
+  if(compact)layer=make('g',{transform:'translate(0 119)'},svg);
+  else{
+   line(652,35,652,207,'line',1);
+   label(797,63,'T5.8.1  /  逃生计时','steel','middle');
+   label(797,124,s.tSec.toFixed(1)+' s',tone,'middle','clock');
+   label(797,164,s.phaseLabel,tone,'middle');
+   label(797,194,'双脚着地停表','sub','middle','small');
+  }
+  const at=sec=>80+sec*(compact?86:135);
+  line(80,276,at(6),276,'line',9);
+  line(80,276,at(s.tSec),276,tone,9);
+  line(at(5),compact?224:226,at(5),compact?304:326,'bad',2.5,'5 4');
+  label(at(5),compact?206:243,'5.0 s','bad',compact?'start':'middle');
+  label(at(6),compact?255:301,'6.0 s','sub','middle','small');
+  for(const [i,f] of s.milestones.entries()){
+   const x=at(f.tSec),above=i%2===0,c=i<=s.phaseIndex?tone:'sub';
+   line(x,276,x,above?257:294,c,1.5);
+   circle(x,276,6,c);
+   label(x,above?(compact?222:233):(compact?320:310),f.tSec.toFixed(1)+' s',c,'middle','small');
+   label(x,above?251:(compact?350:329),f.label,c,'middle','small');
+  }
+ }
+ if(egress)escape();
+ else if(internal)interior();
+ else opening();
+ return svg;
+}
+
+initLabTheme();
+
+function pdfHref(page){
+ const rootLink=document.querySelector('header a');
+ const isRoot=rootLink && rootLink.getAttribute('href') !== 'index.html';
+ return (isRoot?'原始依据/2026赛事规则_答题版.pdf':'2026赛事规则_答题版.pdf')+'#page='+page;
+}
+
+(function(){
+ const byId=id=>document.getElementById(id);
+ const tabs=Array.from(document.querySelectorAll('[role="tab"]'));
+ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const narrow=window.matchMedia('(max-width: 700px)');
+ let mode='opening',scenario='jam_fix',progress=0,playing=false,speed=1,rawOpen=false;
+ let frameId=0,lastTime=null,sampled;
+ function add(parent,tag,value,cls){
+  const el=document.createElement(tag);
+  if(value!==undefined)el.textContent=value;
+  if(cls)el.className=cls;
+  parent.append(el);
+  return el;
+ }
+ function write(el,value){
+  if(el.textContent!==value)el.textContent=value;
+ }
+ function renderRaw(){
+  const box=byId('raw-box');
+  box.replaceChildren();
+  const clauses=typeof templateRawClauses==='undefined'?[]:templateRawClauses;
+  if(!clauses.length)add(box,'p','暂无摘录，请查阅 2026 赛事规则答题版。');
+  for(const {id,page,text} of clauses){
+   const article=add(box,'article');
+   add(article,'b',id);
+   const link=add(article,'a','PDF 第 '+page+' 页 ↗');
+   link.href=pdfHref(page);
+   link.target='_blank';
+   link.rel='noopener';
+   add(article,'p',text);
+  }
+ }
+ for(const [key,title] of [['opening','T5.1 开口检测板'],['internal','T5.2 前舱内部检测板']]){
+  const card=add(byId('egress-compare'),'article');
+  add(card,'h2',title);
+  for(const row of REMOVABLE_COMPARE){
+   const p=add(card,'p');
+   add(p,'b',row.item);
+   add(p,'span',row[key],key==='internal' && row.item==='座椅'?'fail':'');
+  }
+ }
+ const metrics=Array.from({length:4},()=>{
+  const card=add(byId('metrics'),'div');
+  return {card,label:add(card,'span'),value:add(card,'strong')};
+ });
+ function showMode(){
+  for(const tab of tabs){
+   const selected=tab.dataset.mode===mode;
+   tab.setAttribute('aria-selected',String(selected));
+   tab.tabIndex=selected?0:-1;
+  }
+  byId('sheet').setAttribute('aria-labelledby','tab-'+mode);
+  byId('egress-compare').hidden=mode!=='egress';
+  const group=byId('scenarios');
+  group.replaceChildren();
+  for(const preset of TEMPLATE_MODES[mode].scenarios){
+   const button=add(group,'button',preset.label);
+   button.type='button';
+   button.dataset.scenario=preset.id;
+   button.onclick=()=>setState({scenario:preset.id});
+  }
+ }
+ function paint(){
+  const s=sampled=sampleScenario(mode,scenario,progress);
+  byId('stage').replaceChildren(renderStage(s));
+  const badge=byId('phase-badge');
+  badge.className=s.status==='pass'?'ok':s.status;
+  const status={active:'演示中',warn:'注意',pass:'通过',fail:'不合格'}[s.status];
+  write(badge,TEMPLATE_MODES[mode].rule+' · '+(s.phaseIndex+1)+' / '+s.scenarioMeta.frames.length+'　'+s.phaseLabel+' · '+status);
+  s.metrics.forEach((m,i)=>{
+   const view=metrics[i];
+   view.card.className=m.status;
+   write(view.label,m.label);
+   write(view.value,m.value);
+  });
+  write(byId('explain'),s.explain);
+  write(byId('trap-note'),s.trap);
+  byId('trap-note').hidden=!s.trap;
+  byId('progress').value=progress*100;
+  write(byId('progress-label'),Math.round(progress*1000)/10+'%');
+  byId('step-prev').disabled=progress<=0;
+  byId('step-next').disabled=progress>=1;
+ }
+ function setPlaying(value){
+  playing=value;
+  cancelAnimationFrame(frameId);
+  lastTime=null;
+  if(playing)frameId=requestAnimationFrame(tick);
+  byId('play').setAttribute('aria-pressed',String(playing));
+  write(byId('play'),playing?'⏸ 暂停':'▶ 播放');
+  byId('metrics').setAttribute('aria-busy',String(playing));
+ }
+ function tick(now){
+  if(!playing)return;
+  const dt=lastTime===null?0:Math.min(.05,Math.max(0,(now-lastTime)/1000));
+  lastTime=now;
+  progress=Math.min(1,progress+dt*speed/6.5);
+  paint();
+  if(progress===1)setPlaying(false);
+  else frameId=requestAnimationFrame(tick);
+ }
+ function startProgress(){
+  if(!reducedMotion.matches)return 0;
+  if(scenario==='jam_fix')return .30;
+  if(scenario==='lift_fix')return .32;
+  return scenario==='av_200' ? .6 : 1;
+ }
+ function getState(){
+  return {...sampled,progress,playing,speed,rawOpen};
+ }
+ function setState(options={},id,t){
+  if(typeof options==='string')options={mode:options,scenario:id,progress:t};
+  const previous=mode;
+  if(tabs.some(tab=>tab.dataset.mode===options.mode))mode=options.mode;
+  const config=TEMPLATE_MODES[mode];
+  if(config.scenarios.some(p=>p.id===options.scenario))scenario=options.scenario;
+  else if(mode!==previous)scenario=config.defaultScenario;
+  if(!sampled || mode!==previous)showMode();
+  for(const button of byId('scenarios').children){
+   button.setAttribute('aria-pressed',String(button.dataset.scenario===scenario));
+  }
+  const next=options.progress ?? options.t;
+  if(Number.isFinite(next))progress=Math.max(0,Math.min(1,next));
+  else if(!sampled || mode!==previous || options.scenario)progress=startProgress();
+  if([.5,1,2].includes(options.speed))speed=options.speed;
+  byId('speed').value=String(speed);
+  if(typeof options.rawOpen==='boolean')rawOpen=options.rawOpen;
+  byId('raw-box').hidden=!rawOpen;
+  byId('raw-toggle').setAttribute('aria-expanded',String(rawOpen));
+  write(byId('raw-toggle'),rawOpen?'收起规则原文':'查看规则原文');
+  if(rawOpen && !byId('raw-box').children.length)renderRaw();
+  setPlaying(options.playing===true && progress<1);
+  paint();
+  return getState();
+ }
+ function step(direction){
+  const points=sampled.scenarioMeta.checkpoints;
+  const next=direction>0?points.find(p=>p>progress):points.slice().reverse().find(p=>p<progress);
+  setState({progress:next ?? progress});
+ }
+ function selectTab(tab){
+  const next=tab.dataset.mode;
+  setState({mode:next});
+  if(window.location.hash!=='#'+next)window.location.hash=next;
+ }
+ tabs.forEach((tab,i)=>{
+  tab.onclick=()=>selectTab(tab);
+  tab.onkeydown=e=>{
+   if(e.key!=='ArrowLeft' && e.key!=='ArrowRight')return;
+   e.preventDefault();
+   const next=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
+   selectTab(next);
+   next.focus();
+  };
+ });
+ byId('play').onclick=()=>{
+  if(progress===1){progress=0;paint()}
+  setPlaying(!playing);
+ };
+ byId('replay').onclick=()=>setState({progress:0,playing:true});
+ byId('step-prev').onclick=()=>step(-1);
+ byId('step-next').onclick=()=>step(1);
+ byId('speed').onchange=e=>{speed=Number(e.target.value)};
+ byId('progress').oninput=e=>setState({progress:Number(e.target.value)/100});
+ byId('raw-toggle').onclick=()=>setState({rawOpen:!rawOpen,playing});
+ byId('export').onclick=()=>{
+  const report={mode,scenario,progress,rule:TEMPLATE_MODES[mode].rule,
+   phase:sampled.phaseLabel,status:sampled.status,metrics:sampled.metrics,
+   removableCompare:REMOVABLE_COMPARE,basis:document.querySelector('footer').textContent};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+  const link=add(document.body,'a');
+  link.href=url;
+  link.download='COCKPIT-TEMPLATE-CHECK.json';
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+ function followHash(){
+  const next=window.location.hash.slice(1);
+  if(!sampled || next!==mode)setState({mode:next||'opening'});
+ }
+ window.addEventListener('hashchange',followHash);
+ narrow.addEventListener('change',paint);
+ reducedMotion.addEventListener('change',e=>{if(e.matches)setPlaying(false)});
+ followHash();
+ window.__templateApi={setState,getState,modes:TEMPLATE_MODES,sampleScenario};
+})();
+
+</script></body></html>

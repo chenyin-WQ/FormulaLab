@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>座舱检测板动画工作台 · 方程式工坊</title>
+<style>
+/*THEME*/
+body{--steel:#31577c;--wash:#e0f4eb;--mist:#e6eef6;--warn:#794300;--warn-bg:#fff0ce}
+body.blue{--steel:#304e78}
+body.dark{--steel:#a5d6f7;--wash:#163932;--mist:#263847;--warn:#ffcf7c;--warn-bg:#443219}
+body.dark.blue{--steel:#b5d9ff}
+main{max-width:1240px;overflow-wrap:anywhere}
+main *{min-width:0;max-width:100%}
+main [hidden]{display:none}
+header,.tabs,#scenarios,.controls,.transport,.seek,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header .lab-bar{margin:0 auto 0 6px}
+h1{margin:16px 0 0}
+.intro{margin:0 0 16px;color:var(--sub)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+.tabs button{font-weight:700;height:100%;padding:10px}
+#scenarios{margin:10px 0 15px}
+#scenarios button,.controls button,.controls select{font-size:14px;padding:7px 10px}
+button[aria-selected=true],button[aria-pressed=true]{color:var(--card);background:var(--act);border-color:var(--act)}
+#play[aria-pressed=true],#raw-toggle[aria-expanded=true]{color:var(--card);background:var(--good);border-color:var(--good)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.controls,#sheet{border:1px solid var(--line);background:var(--card);padding:14px;border-radius:12px}
+.controls{border-radius:12px 12px 0 0;gap:10px 16px}
+.seek{flex:1 1 235px;flex-wrap:nowrap}
+#progress{flex:1;margin:0}
+#progress-label{width:55px;text-align:right;font-size:14px}
+.actions{margin-left:auto}
+#phase-badge{display:block;flex:1 1 100%;order:4;font-weight:700;font-size:14px;padding:5px 12px;border-radius:6px;color:var(--steel);background:var(--mist)}
+#phase-badge.ok{background:var(--wash);color:var(--good)}
+#phase-badge.warn,#trap-note{background:var(--warn-bg);color:var(--warn)}
+#phase-badge.fail{background:var(--bg);color:var(--bad);border-left:4px solid}
+#sheet{border-top:0;border-radius:0 0 12px 12px;padding-top:0}
+#stage svg{width:100%;height:auto;display:block;max-height:none;border:0;box-shadow:none;background:none}
+#stage text{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round;font:650 15px system-ui,"Microsoft Yahei"}
+#stage .clock{font:bold 40px ui-monospace,monospace}
+#stage .small{font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ #stage .halo{animation:pulse 1s ease-in-out infinite alternate}
+ @keyframes pulse{to{stroke-opacity:.35;stroke-width:5}}
+}
+.metrics,.compare-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metrics div,.compare-grid article,.raw-box{background:var(--bg);padding:10px 14px;border-radius:8px}
+.metrics div{font-size:14px;color:var(--sub);border-top:2px solid var(--steel)}
+.metrics strong{display:block;font-size:clamp(17px,2vw,23px);color:var(--ink)}
+.metrics .ok strong{color:var(--good)}
+.metrics .fail strong{color:var(--bad)}
+.notes p{margin:12px 0 0;padding:6px 12px;border-left:3px solid var(--steel)}
+#trap-note{border-color:currentColor}
+.compare-grid,.raw-box{margin-top:14px}
+.compare-grid p,.raw-box p{font-size:15px;margin:5px 0}
+.compare-grid b{display:inline-block;margin-right:10px;color:var(--steel)}
+.compare-grid .fail{font-weight:bold}
+.raw-box article+article{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.raw-box a{margin-left:12px}
+.raw-box p{white-space:pre-line}
+@media(max-width:810px){
+ main{padding:10px}.controls,#sheet{padding:10px}#sheet{padding-top:0}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .actions{margin:0}.seek{flex-basis:100%}
+ .tabs button{font-size:14px;padding:7px 4px}
+}
+@media(max-width:600px){
+ header .lab-bar{order:3;width:100%;margin:0}
+ .tabs,.compare-grid{grid-template-columns:1fr}
+ .tabs button{text-align:left;padding-left:10px}
+ #scenarios,.transport,.actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #scenarios button,.controls button{padding:6px 4px;height:100%}
+ #speed{grid-column:1/-1}
+ .metrics div,.compare-grid article{padding:8px}
+ h1{font-size:22px}.intro{font-size:14px}
+}
+</style>
+<body><main>
+<header>
+ <a href="/*MAIN*/">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="快捷入口"><a href="labs.html">工坊目录</a><a href="/*MAIN*/#exam/TS/T5.1.1">T5.1 规则</a><a href="atlas.html">尺寸图谱</a><a href="layout.html#5">总布置滑块</a></div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>座舱检测板动态车检动画</h1>
+<p class="intro">拖动进度，对照两个视角找出干涉位置，再逐步检查避让动作和测量基准。</p>
+<div class="tabs" role="tablist" aria-label="检查项目">
+ <button id="tab-opening" role="tab" aria-selected="true" aria-controls="sheet" data-mode="opening">① 开口检测板 · 图 2.13</button>
+ <button id="tab-internal" role="tab" aria-selected="false" aria-controls="sheet" data-mode="internal" tabindex="-1">② 前舱内部板 · 图 2.14</button>
+ <button id="tab-egress" role="tab" aria-selected="false" aria-controls="sheet" data-mode="egress" tabindex="-1">③ 5 秒逃生与拆件对比</button>
+</div>
+<div id="scenarios" role="group" aria-label="动画场景"></div>
+<div class="controls">
+ <div class="transport">
+  <button id="play" aria-pressed="false">▶ 播放</button>
+  <button id="replay">↺ 重播</button>
+  <button id="step-prev">← 上一阶段</button>
+  <button id="step-next">下一阶段 →</button>
+  <select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+ </div>
+ <div class="seek">
+  <input id="progress" type="range" min="0" max="100" step="0.5" value="0" aria-label="动画进度">
+  <span id="progress-label">0%</span>
+ </div>
+ <span id="phase-badge" role="status"></span>
+ <div class="actions">
+  <button id="raw-toggle" type="button" aria-expanded="false" aria-controls="raw-box">查看规则原文</button>
+  <button id="export" type="button">导出检具预筛 JSON</button>
+ </div>
+</div>
+<section id="sheet" role="tabpanel" aria-labelledby="tab-opening">
+ <div id="stage"></div>
+ <div id="metrics" class="metrics" aria-live="polite"></div>
+ <div class="notes"><p id="explain"></p><p id="trap-note" hidden></p></div>
+ <section id="egress-compare" class="compare-grid" hidden></section>
+ <section id="raw-box" class="raw-box" hidden aria-label="规则原文摘录"></section>
+</section>
+<footer>依据 2026 中国大学生方程式系列赛事规则答题版，支持离线使用。动画与间隙数据仅供工程教学和预筛，实际车检须用实物检具扫掠并由裁判核验。</footer>
+</main>
+<script>
+/*LOGIC*/
+</script></body></html>

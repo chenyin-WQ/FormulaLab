@@ -471,6 +471,14 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "atlas.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    template_dir = ROOT / "frontend/template"
+    tmpl_html = (template_dir / "template.html").read_text("utf-8-sig")
+    tmpl_raw_js = "const templateRawClauses=" + json.dumps(exam_raw["T5.1.1"], ensure_ascii=False, separators=(",", ":")) + ";\n"
+    tmpl_logic = tmpl_raw_js + read_js(template_dir, [shared_js, "scenarios.js", "render.js", "ui.js"])
+    tmpl_ready = tmpl_html.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", tmpl_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "template.html").write_text(tmpl_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

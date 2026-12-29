@@ -70,6 +70,8 @@ button[aria-pressed=true],#export{background:var(--act);color:var(--card);border
 h2{margin:0;font-size:clamp(18px,2vw,23px)}
 .strip-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #mode,#raw-toggle{font-size:14px;padding:7px 10px}
+.anim-link{font-size:14px;padding:6px 10px;border:1px solid var(--act);border-radius:8px;color:var(--act);background:var(--card);text-decoration:none;white-space:nowrap;font-weight:650}
+.anim-link:hover{background:var(--act);color:var(--card)}
 #raw-toggle[aria-expanded=true]{background:var(--good);color:var(--card);border-color:var(--good)}
 .raw-box{margin:12px 0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--act);border-radius:8px;font-size:15px;line-height:1.72;overflow-wrap:anywhere}
 .raw-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
@@ -111,7 +113,7 @@ footer,#empty{font-size:14px;color:var(--sub)}
 <header>
  <a href="方程式工坊.html">← 方程式工坊</a>
  <div class="lab-bar" role="navigation" aria-label="总控快捷入口">
-  <a href="labs.html">工坊目录</a><a href="方程式工坊.html#exam/TS">TS 规则</a><a href="layout.html">总布置</a><a href="iad.html">缓冲结构</a>
+  <a href="labs.html">工坊目录</a><a href="方程式工坊.html#exam/TS">TS 规则</a><a href="layout.html">总布置</a><a href="iad.html">缓冲结构</a><a href="template.html">检测板动画</a>
  </div>
  <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
 </header>
@@ -129,7 +131,7 @@ footer,#empty{font-size:14px;color:var(--sub)}
  <section id="sheet" aria-labelledby="title">
   <div class="strip">
    <div><b id="code"></b><h2 id="title"></h2></div>
-   <div class="strip-actions"><button id="raw-toggle" type="button" aria-expanded="false" aria-controls="raw-box">查看规则原文</button><button id="mode" aria-pressed="false" aria-label="切换正确双基准点与常见错误量法"></button></div>
+   <div class="strip-actions"><button id="raw-toggle" type="button" aria-expanded="false" aria-controls="raw-box">查看规则原文</button><button id="mode" aria-pressed="false" aria-label="切换正确双基准点与常见错误量法"></button><a id="anim-link" class="anim-link" href="template.html" hidden>▶ 动画演练</a></div>
   </div>
   <div id="drawing"></div>
   <p id="method"></p><p id="warning" hidden></p><p id="note"></p>
@@ -866,6 +868,11 @@ function showMode(){
 }
 
 function selectPlate(p){
+ const anim=byId('anim-link');
+ if(anim){
+  anim.hidden=p.rule!=='T5.1.1';
+  anim.href='template.html#'+(p.id==='T5.1.1'?'opening':'internal');
+ }
  selected=p;
  jump.value=p.id;
  for(const button of indexList.children){

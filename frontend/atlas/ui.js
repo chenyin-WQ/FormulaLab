@@ -68,6 +68,11 @@ function showMode(){
 }
 
 function selectPlate(p){
+ const anim=byId('anim-link');
+ if(anim){
+  anim.hidden=p.rule!=='T5.1.1';
+  anim.href='template.html#'+(p.id==='T5.1.1'?'opening':'internal');
+ }
  selected=p;
  jump.value=p.id;
  for(const button of indexList.children){
