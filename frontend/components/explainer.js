@@ -147,15 +147,38 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
   const s = seriesWorkflows.chassis.stages[stageIndex];
   const label = (x,y,t,c='ink') => `<text x="${x}" y="${y}" style="fill:var(--${c})">${t}</text>`;
   const line = (d,c='blue',w=3,cls='') =>
-    `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}" ${cls === 'draw' ? 'pathLength="1200"' : ''} class="${cls}"/>`;
+    `<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}" ${cls === 'draw' ? `pathLength="1200" style="stroke:var(--${c});stroke-width:${w}"` : ''} class="${cls}"/>`;
   const flow = d => line(d,'red',4,'flow');
   const node = (x,y,r=6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--surface)" stroke="var(--green)" stroke-width="4"/>`;
   const pulse = (x,y) => `<circle class="pulse" cx="${x}" cy="${y}" r="11"/>${node(x,y)}`;
-  const tri = 'M110 305V226L310 168L324 305L510 216L540 89L715 207L810 225V305ZM110 226L324 305L310 168M110 305L310 168M510 216L495 305L715 207L810 305M495 305L540 89M310 168L510 216H715V305';
-  const space = `<g transform="translate(0 30) skewY(-4)">
-    ${line('M104 292L221 214L392 158L551 182L792 219L692 311ZM104 292L285 226L392 158M285 226L441 264L551 182M441 264L692 311M221 214L285 226M441 264L392 158M551 182L692 311','muted',3)}
-    ${line('M104 292V235L221 157V214M104 235L285 169L392 101V158M285 169V226L104 235M221 157L392 101L551 182M285 169L441 264L466 90L574 28L551 182M466 90L692 311V248L792 156V219M574 28L792 156L551 182M441 264L692 248','blue',4,'draw')}
-    ${[[104,292],[221,214],[441,264],[692,248],[792,156]].map(p=>pulse(...p)).join('')}</g>`;
+  const tri = 'M110 305V226L310 168V305H110L310 216H520V89L715 216H810V305H310L520 216H715V305L810 216M520 216V305L715 216M110 226L310 216';
+  function space(ox,oy,k,mode) {
+    const iso = (x,y,z) => [ox+k*(x*.92+z*.36),oy-k*(y*.88+x*.14-z*.24)].map(v=>Math.round(v*10)/10);
+    // Each pair runs from the far side to the near side.
+    const pair = (x,y,w) => [iso(x,y,-w),iso(x,y,w)];
+    const nose=pair(0,0,62), tower=pair(0,86,62), front=pair(180,0,88), rail=pair(180,88,88),
+      shoulder=pair(180,121,88), brow=pair(180,145,60), main=pair(410,0,88),
+      hip=pair(410,88,88), crown=pair(410,190,88), top=pair(410,210,62),
+      rear=pair(560,0,74), deck=pair(560,88,74);
+    const link = (...points) => 'M'+points.join('L');
+    const side = i => link(nose[i],tower[i],shoulder[i])+link(tower[i],front[i],nose[i])+
+      link(front[i],main[i],rear[i],deck[i],hip[i],rail[i],front[i],hip[i])+
+      link(main[i],deck[i],crown[i]);
+    const hoop = (base,bend,roof) => link(base[0],bend[0],roof[0],roof[1],bend[1],base[1]);
+    let svg=line(side(0)+[nose,tower,front,main,rear,deck].map(p=>link(...p)).join(''),'muted',2.8)+
+      line(side(1)+hoop(front,shoulder,brow)+hoop(main,crown,top),'blue',4,'draw');
+    if(mode==='turn'){
+      svg+=line(link(nose[1],front[1],hip[1],rail[1],front[1],main[1],deck[1],rear[1]),'red',5);
+      for(const [x,y] of [brow[1],top[1]]) svg+=flow(`M${x} ${y}l105 70`);
+      for(const [x,y] of [nose[1],rear[1]]) svg+=flow(`M${x} 412V${y}`);
+    }
+    if(mode==='torsion'){
+      svg+=tower.map(([x,y],i)=>flow(`M${x} ${y}v${i?86:-102}`)+label(x+13,y+(i?89:-108),i?'−F':'+F','red')).join('');
+      for(const [x,y] of rear) svg+=line(`M${x} ${y}l-15 27h30Z`,'blue');
+      svg+=line(`M${deck[0]}l-12 -22h24ZM${deck[1]}l22 -12v24Z`,'blue');
+    }
+    return svg+[...tower,front[1],hip[1],...rear].map(p=>pulse(...p)).join('');
+  }
   const driver = `<g class="driver">
     <path d="M515 180L555 194L512 297Q499 319 462 310L320 266L185 302L176 273L320 232L460 267Z"/>
     <path d="M528 199L452 235L380 184" fill="none" stroke-width="16"/>
@@ -164,14 +187,15 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
   let art;
   switch (s.id) {
     case 1:
-      art = `<path fill="var(--blue)" opacity=".1" d="M48 321V255L150 232L310 152L330 321ZM568 321L606 56L741 218H850V321Z"/>
-        <path fill="var(--green)" opacity=".13" d="M310 152L606 56L568 321H330Z"/>
-        ${line('M48 321V255L150 232V321H850V218H741L606 56M150 232L310 152M150 321L310 152M150 232L330 321L582 221L741 218L568 321L850 218M330 321L310 152M320 226H582L741 321','muted',4)}
-        ${driver}${line('M330 321L310 152M568 321L606 56','red',6,'draw')}
-        ${line('M310 152L606 56','blue',2,'dash')}${line('M525 83V107M516 83H534M516 107H534','green')}
+      art = `<path fill="var(--blue)" opacity=".1" d="M48 321V255L150 232L310 152V321ZM580 321V56L741 218H850V321Z"/>
+        <path fill="var(--green)" opacity=".13" d="M310 152L580 56V321H310Z"/>
+        ${line('M48 321H150V232L48 255ZM150 321H850V218H580L310 321M150 232L310 152M150 321L310 218L150 232M580 56L741 218L580 321M741 218V321L850 218','muted',4)}
+        ${driver}${line('M310 321V152M580 321V56','red',6,'draw')}
+        ${line('M310 218H580','blue',5)}${line('M310 152L580 56','blue',2,'dash')}
+        ${line('M517 79L526 107M509 82L525 76M518 110L534 104','green')}
         ${flow('M441 207Q420 12 239 72')}
-        ${label(46,55,'5s · 独立离车','red')}${label(244,138,'前环','red')}${label(614,52,'连续钢管主环','red')}
-        ${label(394,52,'头盔净空 ≥50 mm','green')}${label(55,374,'前隔板 · IA / AIP')}${label(377,374,'座舱保护区','green')}${label(692,374,'后部动力舱')}`;
+        ${label(46,55,'5s · 独立离车','red')}${label(244,138,'前环','red')}${label(605,54,'连续钢管主环','red')}
+        ${label(365,40,'头盔净空 ≥50 mm','green')}${label(55,374,'前隔板 · IA / AIP')}${label(377,374,'座舱保护区','green')}${label(692,374,'后部动力舱')}`;
       break;
     case 2:
       art = `<path fill="var(--green)" opacity=".15" d="M507 139L52 56V174Z"/>
@@ -187,12 +211,12 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
       break;
     case 3:
       art = `${label(42,50,'01   冻结悬架 / 动力硬点','green')}${label(42,85,'02   连接空间中心线','red')}
-        <g transform="translate(0 60) scale(.86)">${space}</g>
+        ${space(60,346,1)}
         <circle cx="752" cy="123" r="106" fill="var(--surface)" stroke="var(--blue)" stroke-width="3"/>
         ${line('M678 87L711 130L744 87M711 130V164M682 130H744','green',4)}${node(711,130)}
         ${line('M765 87L789 130H824M813 87V166','red',4)}${pulse(789,130)}
-        ${label(687,193,'共点','green')}${label(766,193,'偏心 e','red')}${label(643,263,'M = F × e','red')}
-        ${line('M663 196L594 260','blue',2,'dash')}${label(46,409,'硬点坐标 → 杆件交汇 → 偏心检查')}`;
+        ${label(690,180,'共点','green')}${label(765,180,'偏心 e','red')}${label(693,275,'M = F × e','red')}
+        ${line('M670 190L602 285','blue',2,'dash')}${label(46,409,'硬点坐标 → 杆件交汇 → 偏心检查')}`;
       break;
     case 4:
       art = `${label(55,52,'A   相贯管端 · 鱼嘴口')}${label(514,52,'B   1:1 展开样板示意')}
@@ -218,11 +242,9 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
         ${label(45,397,'≈0 Hz · 6 阶刚体模态')}${label(289,397,'路面 / 悬架激振带','red')}${label(570,397,'目标 1 阶弹性模态安全区','green')}`;
       break;
     case 6:
-      art = `<g transform="translate(5 42) scale(.69 .8)">${space}</g>
-        ${line('M469 222L446 269H492ZM541 146L520 191H562Z','blue',4)}
-        <g class="twist">${line('M77 296L158 200','red',7)}${flow('M77 296V170')}${flow('M158 200V330')}</g>
-        ${line('M77 296H223M136 296A59 59 0 0 0 115 251','green',3)}
-        ${label(45,153,'+F','red')}${label(173,328,'−F','red')}${label(139,278,'θ','green')}${label(45,48,'前减振塔 · 反向力偶')}${label(384,311,'后隔板固定','blue')}
+      art = `${space(58,272,.86,'torsion')}
+        ${line('M160 330H290M160 330L256 296M222 330A62 62 0 0 0 218 309','green',3)}
+        ${label(238,323,'θ','green')}${label(45,48,'前减振塔 · 反向力偶')}${label(396,314,'后隔板固定','blue')}
         <rect x="584" y="75" width="308" height="198" rx="8" fill="var(--surface)" stroke="var(--blue)"/>
         ${label(610,116,'扭转刚度','blue')}${label(610,163,'K_t = (F·L) / θ','red')}${label(610,201,'单位  N·m/°')}${label(610,245,'L 为力线间距')}
         ${line('M44 388H400','blue',10)}${line('M481 388H867','green',10)}
@@ -231,25 +253,23 @@ function renderChassisWorkflowSvg(stageIndex, subMode = 0) {
     case 7: {
       const load = s.subModes[subMode];
       art = `${label(40,43,load.label,'red')}${label(410,43,load.highlight)}
-        ${subMode === 1 ? `<g transform="translate(0 43) scale(1 .96)">${space}</g>
-          ${flow('M381 147L257 244')}${flow('M572 170L448 267')}
-          ${line('M104 345L285 270L441 296L466 127L574 61M104 292L285 270L285 216L441 296L104 345','red',6)}
-          ${flow('M106 403V327')}${flow('M693 403V335')}${label(235,397,'弯外侧 · 轮心反力增大','green')}` :
+        ${subMode === 1 ? `${space(145,343,1.1,'turn')}
+          ${label(704,125,'横向惯性力','red')}${label(292,407,'弯外侧 · 轮心反力增大','green')}` :
           `${line(tri,'blue',4)}${[142,779].map(x=>`<circle cx="${x}" cy="282" r="49" fill="none" stroke="var(--muted)" stroke-width="5"/>`).join('')}
-          ${subMode === 0 ? `${[220,380,540,700].map(x=>flow(`M${x} 70V159`)).join('')}
-            ${flow('M142 405V282')}${flow('M779 405V282')}${flow('M314 171L428 199')}${flow('M608 211L490 214')}
+          ${subMode === 0 ? `${[[220,194],[380,216],[480,216],[700,206]].map(([x,y])=>flow(`M${x} 70V${y}`)).join('')}
+            ${flow('M142 405V282')}${flow('M779 405V282')}${flow('M314 216H400')}${flow('M516 216H430')}
             ${flow('M433 305H229')}${flow('M471 305H675')}${label(334,371,'下弦拉伸 · 上弦压缩','red')}` :
           `${flow('M453 114H158')}${flow('M428 254H202')}${flow('M142 413V282')}${flow('M779 356V282')}
-            ${line('M110 305V226L310 168L324 305L110 226','red',6,'draw')}${pulse(110,226)}${pulse(324,305)}
+            ${line('M110 305V226L310 168V305H110L310 216','red',6,'draw')}${pulse(110,226)}${pulse(310,305)}
             ${label(227,385,'← 车头 · 前轴载荷转移峰值','red')}`}`}`;
       break;
     }
     case 8:
       art = `${line(tri,'blue',3)}
-        ${line('M110 305L310 168L324 305L510 216L540 89L715 207L810 305M110 305H810','red',8,'draw')}
-        ${line('M110 226L495 305L810 225M324 305L715 207','muted',5,'dim')}
+        ${line('M110 305V226L310 168V305L520 216V89L715 216M110 305H520V216H310','red',8,'draw')}
+        ${line('M110 226L310 305M715 216L810 305','muted',5,'dim')}
         ${label(47,48,'主结构 · 锁定规则下限','red')}${label(564,48,'辅助杆件 · 分级降壁厚复算','blue')}
-        ${label(612,155,'虚线 · 待验证冗余杆')}
+        ${line('M759 108V168L719 211','muted',2)}${label(615,95,'虚线 · 待验证冗余杆')}
         ${flow('M810 319C888 418 365 428 206 357')}${label(44,396,'01 · 规则 / SES 复核','green')}`;
   }
   return workflowSheet(s,subMode,art);

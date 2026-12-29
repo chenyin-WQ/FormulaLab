@@ -1,8 +1,14 @@
-# 方程式工坊 · Formula Lab v75
+# 方程式工坊 · Formula Lab v76
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v76 · 车架变形修复与 `#exam` TS 规则尺寸图谱（`22.7 KB` 紧凑矢量版）
+
+- **车架变形修复**：重构 [explainer.js](./frontend/components/explainer.js) 中 `#series/chassis` 第 `1 / 3 / 6 / 7 / 8` 阶段，移除 `skewY(-4)` 扭曲与非均匀缩放，替换为等比例三维轴测桁架、水平平行侧防撞箱体，并修正 Stage 6 扭转角 `θ` 弧线与 Stage 8 冗余杆标注位置。
+- **TS 车架尺寸图谱**：以紧凑参数化矢量引擎重写 [exam-diagrams.js](./frontend/components/exam-diagrams.js)（由 `86,941` B 压缩至 **`22,787` B**），完整保留 **19 条规则 / 26 幅尺寸图 / 219 处标注**，全量适配四套明暗主题 AA+ 对比度，修复 `T4.1.1` 与 `T4.12.4` 变形及压线。
+- 同步更新 `exam-data.js` 精确条款注释与电子书；新增 [qa/chassis_diagrams76.py](./qa/chassis_diagrams76.py) 并入 `qa/run_all.py`（**35/35 套件全绿**）。主离线单文件现 **`4,496,304` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v75 · FSEC 电池包热平衡与 60 °C 耐久红线工作台 `thermal.html`
 

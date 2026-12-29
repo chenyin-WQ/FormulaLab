@@ -1,5 +1,11 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v76 · 车架变形修复与 `#exam` TS 规则尺寸图谱（2026-12-29）
+
+- 重构 `frontend/components/explainer.js` 中 `#series/chassis` 第 `1 / 3 / 6 / 7 / 8` 阶段（移除 `skewY(-4)` 与非均匀缩放，替换为等比例三维轴测桁架骨架、水平平行侧防撞箱体，并微调 Stage 6 `θ` 角弧线至底管下方净空处）。
+- 用紧凑参数化 SVG 引擎重写 `frontend/components/exam-diagrams.js`（**`22,787` B**，覆盖全部 19 条规则 / 26 幅图 / 219 处标注），彻底清除硬编码浅色 `#fbfaf6` / `#223e42` 并修复 `T4.1.1` 与 `T4.12.4` 变形压线；外部 `322 KB` PDF 原图版已完整留档于 `work/external_exam_pdfcrops_backup/`。
+- `py qa/run_all.py` **35/35 套件全绿（`490.0s`）**；全部 8 张 `v76_*.png` 与 7 张补充抽检图（`T4.10.5` / `T4.20.1` / `T4.22.1` / `T4.27.2` / `T5.1.1` / `T6.1.2` / `series_s6_polished`）人工目检清晰无重叠、夜墨主题自适应优异。离线单文件 **`4,496,304` B**（距 `4.50 MB` 黄线余量 `3.7 KB`）。
+
 ## v75 · FSEC 电池包热平衡与 60 °C 耐久红线工作台（2026-12-29）
 
 - 新增独立专项工作台 `thermal.html`（`frontend/thermal/{thermal.html,presets.js,model.js,view.js,ui.js}`），内置风冷 18650（`96S8P`）/ 液冷铝冷板（`120S4P`）两套预设 × 5 关交互与 SVG 图解（焦耳热负荷条、冷却循环拓扑与 ΔT、22 km 耐久温升与 60 °C 红线曲线、1.25× 散热裕量柱图、热管理签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.thermal`。
