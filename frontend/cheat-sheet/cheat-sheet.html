@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>30 秒规则红线速查与按车型通关清单 · 方程式工坊</title>
+<style>
+/*THEME*/
+main{max-width:1160px;overflow-wrap:anywhere}
+h1 span{color:var(--act)}
+.tools,.tools div,.meta,.end{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.tools{margin:14px 0;background:var(--card);padding:14px;border:1px solid var(--line);border-radius:12px}
+.tools div{width:100%}
+.tools button,.tools label,.meta,.end,.trap{font-size:14px}
+.tools input[type=search]{flex:1 1 210px;min-width:0;background:var(--bg);border:1px solid var(--sub);padding:8px;height:40px;border-radius:6px}
+input::placeholder{color:var(--sub);opacity:1}
+label{display:flex;align-items:center;gap:5px;margin:0;cursor:pointer;min-height:40px}
+input[type=checkbox]{width:18px;height:18px}
+button[aria-pressed=true]{background:var(--act);color:var(--card);border-color:var(--act)}
+#topics button{border-radius:20px}
+#progress,.meta label,.end a{margin-left:auto}
+#progress{color:var(--good)}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+#cards article{display:block;padding:16px}
+.meta{color:var(--sub)}
+.meta b,.end a{color:var(--act)}
+.meta label:has(:checked){color:var(--good);font-weight:bold}
+h2{font-size:17px;margin:4px 0 10px}
+.answer{display:inline-block;max-width:100%;font-weight:750;background:var(--bg);color:var(--bad);padding:5px 9px;border-radius:6px;text-align:left}
+.trap{margin:12px 0}
+.trap b,.hl-must{color:var(--bad)}
+.end{border-top:1px solid var(--line);padding-top:10px}
+details{display:contents}
+summary{color:var(--act)}
+.raw{order:2;width:100%;white-space:pre-wrap}
+mark{background:var(--bg);font-weight:bold}
+.hl-num{color:var(--act)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+@media(max-width:600px){
+ h1{font-size:21px}h1 span{display:block}
+ .tools{padding:9px}.tools div{gap:4px}
+ #cars,#topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #topics{grid-template-columns:.65fr repeat(4,minmax(0,1fr))}
+ .tools button{padding:7px 2px;font-size:13px}
+ #cars button{white-space:pre-line}
+ .tools input[type=search]{flex-basis:100%}
+ .tools label{font-size:13px}
+ #progress{font-size:14px}
+}
+@page{size:A4;margin:12mm}
+@media print{
+ body[class],body{--card:white;--bg:white;--ink:black;--bad:black;--act:black;--sub:#333;--good:black;--line:#999;color-scheme:light}
+ main{padding:0}header,.tools,.end,.answer button{display:none}
+ h1{font-size:16pt}#cards{display:block}
+ #cards article{break-inside:avoid;padding:2mm 0;border:0;border-bottom:1px solid;border-radius:0}
+ .meta,label,h2,.answer,.trap,#scope{font-size:10pt;line-height:1.4;margin:0;padding:0;min-height:0}
+ h2,.answer{display:inline}.answer{margin-left:3mm;text-decoration:underline}
+}
+</style>
+<main>
+<header><a href="/*MAIN*/">← 方程式工坊</a>
+<select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<h1><span>30 秒规则红线速查</span>与按车型通关清单</h1>
+<section class="tools" aria-label="速查工具">
+<div id="cars" role="group" aria-label="车型"><button value="ALL" aria-pressed="true">ALL 全部</button><button value="FSCC">FSCC 油车</button><button value="FSEC">FSEC 电车</button><button value="FSAC">FSAC 无人车</button></div>
+<div id="topics" role="group" aria-label="维度"><button aria-pressed="true">全部</button><button>尺寸约束</button><button>材料要求</button><button>车检动作</button><button>计分红线</button></div>
+<div><input id="search" type="search" aria-label="搜索规则" placeholder="搜条号、关键词或数值">
+<label><input type="checkbox" id="mask">遮罩背诵</label>
+<label><input type="checkbox" id="pending">仅看未掌握</label>
+<strong id="progress"></strong></div>
+<div><button id="print">打印 / 存 PDF</button><button id="save">导出清单 JSON</button></div>
+</section>
+<p id="scope" role="status"></p>
+<p id="warning" hidden>浏览器无法保存进度，本次勾选仅在当前页面有效。</p>
+<section id="cards" aria-label="规则清单"></section>
+</main>
+<script>
+/*LOGIC*/
+</script>
+</html>

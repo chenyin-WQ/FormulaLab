@@ -542,6 +542,19 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "ev-anim.html").write_text(ev_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    cheat = ROOT / "frontend/cheat-sheet"
+    cheat_tpl = (cheat / "cheat-sheet.html").read_text("utf-8-sig")
+    cheat_data = read_js(cheat, ["data.js"])
+    cheat_keys = set(re.findall(r"\b[A-Z]+\d+(?:\.\d+)+\b", cheat_data))
+    cheat_raw = {k: items for k, items in exam_raw.items() if k in cheat_keys}
+    if not cheat_raw:
+        raise ValueError("No exam-raw clauses found in cheat-sheet/data.js")
+    cheat_raw_js = "const cheatRawClauses=" + json.dumps(cheat_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    cheat_logic = cheat_raw_js + read_js(cheat, [shared_js, "data.js", "ui.js"])
+    cheat_ready = cheat_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", cheat_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "cheat-sheet.html").write_text(cheat_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
