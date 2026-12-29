@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v114 · 《静态三赛与赛季策略 · 5 幕暗场 CAD 影院》（`static-anim.html`）（2026-12-30）
+
+- 新增独立离线 `static-anim.html`（`frontend/static-anim/{static-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕静态三赛/车检放行/赛季 1,000 分资源分配交互演示（含移动端防回流锁与 6 组原文高亮）；`labs.html` 增至 **57 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`T01`–`T05` 1440px 与 `390px` 移动端）目检极佳、零重叠零溢出；主离线包保持 **`4,491,427` B**。
+
 ## v113 · 《机加工与 GD&T · 车间 12 图谱》（`machining-atlas.html`）（2026-12-30）
 
 - 新增独立离线 `machining-atlas.html`（`frontend/machining-atlas/{machining-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），12 幅双基准 SVG 图版覆盖配合/焊接/DFM/紧固/三坐标/粗糙度，含 14 项实测判定与 `MACHINING-GDT-AUDIT.json` 导出；`labs.html` 增至 **56 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

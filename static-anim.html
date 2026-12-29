@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>静态三赛与车检策略五幕 · 方程式工坊</title>
+<style>
+:root{color-scheme:dark;--night:#060b14;--panel:#0a1424;--line:#283b54;--steel:#cbd5e1;--muted:#a7bad1;--gold:#facc15;--cyan:#67e8f9;--red:#ff929e}
+*{box-sizing:border-box}
+#steps span{font-family:Consolas,monospace;margin-right:.35em}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#f1f5f9;background:var(--night);font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;border:none;padding:0;background:none}
+button:disabled{cursor:default;color:#97a9c1}
+button:enabled:hover,a:hover{color:white;text-shadow:0 0 12px #38bdf8}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+header,header nav,#steps,#quick,#transport,#segments,.drawerTitle{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+header{justify-content:space-between;gap:6px 20px;padding:11px 3.6%;color:var(--steel);font-size:13px;border-bottom:1px solid var(--line)}
+header>a{font-weight:bold;color:white}
+header nav{gap:6px clamp(12px,2.4vw,40px)}
+#steps{background:var(--panel);border-bottom:1px solid var(--line);gap:0 clamp(16px,3.4vw,62px);padding:0 8px;color:var(--muted)}
+#steps button{position:relative;min-height:52px;font-size:clamp(12px,1.12vw,16px);font-weight:600}
+#steps [aria-current]::after{content:"";position:absolute;bottom:0;left:30%;right:30%;height:3px;background:var(--gold);box-shadow:0 0 12px #facc1580}
+#steps .done,#segments .done{color:var(--cyan)}
+#steps [aria-current],#segments [aria-current]{color:var(--gold)}
+main{flex:auto;display:flex;flex-direction:column;min-width:0}
+#stage{flex:auto;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(214px,24vw,378px);min-height:clamp(400px,53vh,680px);padding:0 4%;overflow:hidden;background:radial-gradient(ellipse at 47% 46%,#0e1d33 12%,#060b14 86%)}
+#lights,#floor{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#lights{display:flex;justify-content:space-around}
+#lights i{width:40%;margin:0 -4%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(#cfeaff14,transparent 93%)}
+#floor{top:48%;perspective:300px;overflow:hidden;mask-image:linear-gradient(transparent,#000 60%,#0005)}
+#floor::before{content:"";position:absolute;inset:0 -75% -350%;transform-origin:50% 0;transform:rotateX(69deg);background-image:linear-gradient(#6aaee13b 1px,transparent 1px),linear-gradient(90deg,#6aaee13b 1px,transparent 1px);background-size:52px 52px}
+#model{display:flex;flex-direction:column;min-width:0;min-height:0;padding-top:18px}
+#headline{pointer-events:none;text-shadow:0 2px 6px #060b14}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,min(2.65vw,4.2vh),52px);line-height:1.24;letter-spacing:.01em}
+#subtitle{font-size:clamp(16px,min(1.8vw,3vh),34px);font-weight:700;color:var(--accent)}
+#view{display:block;width:100%;height:0;min-height:238px;flex:1}
+#detail{align-self:center;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;text-align:center;padding:18px 0}
+#inset{display:block;width:85%;max-width:265px;aspect-ratio:1;height:auto}
+#data{min-width:0;overflow-wrap:anywhere}
+#code,#brand,#counter,output,#metric{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+#code{font-size:13px;letter-spacing:.1em;color:var(--steel)}
+#metric{font-size:clamp(24px,2.35vw,40px);font-weight:bold;color:var(--gold);overflow-wrap:anywhere;line-height:1.25;margin:.16em 0}
+#result{color:var(--cyan);font-weight:bold;font-size:clamp(14px,1.18vw,20px)}
+#stage.fault :is(#subtitle,#result,#metric){color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) #stage.fault #result{animation:warning .65s ease-out 2}
+ @keyframes warning{50%{color:#fff1f2;text-shadow:0 0 12px #ef4444}}
+}
+#note{color:var(--steel);margin:.45em auto 0;max-width:24em;font-size:13px}
+#panel{padding:13px 4%;background:var(--panel);border-top:1px solid var(--line)}
+#quick{gap:6px 10px;margin-bottom:10px}
+#quick button{border:1px solid #48627e;border-radius:6px;padding:5px 13px;color:var(--steel);font-size:13px}
+#quick [aria-pressed=true]{background:#facc1512;border-color:var(--gold);color:var(--gold)}
+#adjust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 4vw}
+#adjust label{display:grid;grid-template-columns:8.2em minmax(58px,1fr) 5.4em;align-items:center;gap:10px;flex:1 1 40%;max-width:560px;min-width:0;width:100%}
+input{width:100%;min-width:0;margin:0;height:34px;accent-color:var(--gold);cursor:ew-resize}
+output{color:var(--gold);font-weight:bold;text-align:right}
+#console{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr minmax(455px,48%) 1fr;align-items:center;padding:9px 3.6% 14px;color:var(--steel)}
+#brand{color:var(--muted);font-size:12px;letter-spacing:.18em}
+#brand i{color:var(--cyan);font-style:normal}
+#counter{text-align:right;color:var(--muted);letter-spacing:.08em}
+#counter b{color:white;font-size:20px}
+#segments{gap:6px;color:#91a8c1}
+#segments button{flex:1;position:relative;height:26px}
+#segments button::after{content:"";position:absolute;inset:11px 0;background:currentColor;border-radius:8px}
+#segments [aria-current]::after{box-shadow:0 0 10px #facc1570}
+#transport{gap:clamp(12px,2.1vw,35px);font-size:13px}
+#transport button{min-height:36px}
+#play{background:var(--gold);color:#111827;min-width:80px;border-radius:22px;font-weight:bold}
+#play:hover{color:#060b14;background:#fde047;text-shadow:none}
+#rules{margin:0 0 0 auto;padding:0;width:min(490px,100%);max-width:100%;height:100%;max-height:100%;color:#e2e8f0;background:var(--panel);border:1px solid var(--line);overscroll-behavior:contain}
+#rules::backdrop{background:#020617ab}
+.drawerTitle{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:16px 20px;justify-content:space-between;gap:8px}
+h2{font-size:16px}
+#closeRules{padding:5px;color:var(--cyan)}
+#clauses,#rules footer{padding:0 22px 22px}
+#clauses h3{color:var(--cyan);font:600 15px Consolas,monospace;margin:22px 0 8px}
+#clauses p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+#rules footer{font-size:13px;color:var(--muted)}
+.hl-must{color:#ffadb6;background:#492338}
+.hl-num{color:#fde047;background:#39321b}
+#clauses summary{margin-top:20px;cursor:pointer;color:var(--steel)}
+svg text{font-family:"Microsoft YaHei",system-ui,sans-serif;font-weight:600;paint-order:stroke;stroke:#081425;stroke-width:4px;stroke-linejoin:round}
+svg .num{font-family:Consolas,monospace;font-weight:bold;font-variant-numeric:tabular-nums}
+#adjust .gate{border-radius:7px;min-height:44px;color:var(--red);border:1px solid currentColor;padding:5px 12px;background:#301b2a}
+#adjust .gate[aria-pressed=true]{color:#78f5bd;background:#0b302c}
+#adjust .gate:hover{border-color:white}
+#adjust:has(.gate){gap:8px}
+#steps button,#quick button,#transport button{touch-action:manipulation}
+#inset{min-width:0}
+@media(max-width:900px){
+ header{justify-content:center;font-size:12px;padding:8px 12px}
+ #steps{gap:0 1.6vw}
+ #steps button{min-height:40px}
+ #stage{padding:0 2.5%}
+ #adjust{gap:4px 2vw;font-size:13px}
+ #adjust label{flex-basis:305px;gap:6px}
+ #brand{max-width:105px}
+}
+@media(max-width:700px){
+ #console{display:flex;flex-wrap:wrap;justify-content:space-between;padding:5px 4% 10px}
+ #brand{max-width:none;font-size:10px}
+ #counter,#counter b{font-size:13px}
+ #player{order:-1;width:100%;margin-bottom:8px}
+ #transport{gap:4px;justify-content:space-between;font-size:12px}
+ #play{min-width:54px}
+}
+@media(max-width:640px){
+ header{gap:4px 12px}
+ header nav{gap:5px 12px}
+ #steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px}#steps span{margin:0;display:block;font:600 11px Consolas,monospace}
+ #steps button{min-height:37px}
+ #stage{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding:0 4%}
+ #model{flex:0 0 clamp(275px,76vw,380px);height:clamp(275px,76vw,380px);padding-top:10px}#view{min-height:0}
+ h1{font-size:clamp(20px,5.6vw,26px)}
+ #detail{width:100%;padding:8px 0 12px;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) 38%;text-align:left;gap:12px;justify-items:start}
+ #inset{width:100%;max-width:170px;justify-self:center;grid-area:1/2}
+ #data{grid-area:1/1}#code,#note{font-size:12px}
+ #metric{font-size:22px;margin:2px 0}
+ #note{margin:4px 0 0}
+ #panel{padding:7px 4%}
+ #adjust{row-gap:2px}
+ #adjust .gate{width:100%;padding:4px;min-height:38px}
+ #quick{gap:6px;margin-bottom:5px}
+ #quick button{font-size:12px;padding:6px 5px}
+ #adjust label{flex-basis:100%;grid-template-columns:8.2em minmax(48px,1fr) 5.4em}
+ #rules{margin:auto 0 0;height:78svh;border-radius:15px 15px 0 0}
+}
+</style>
+<body>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <nav aria-label="相关工坊"><a href="static.html">静态三赛</a><a href="scoring-sim.html">积分模拟</a><a href="scrut-anim.html">动态车检</a><a href="labs.html">工坊目录</a></nav>
+</header>
+<nav id="steps" aria-label="静态三赛与车检策略五幕"></nav>
+<main>
+ <section id="stage" aria-labelledby="title">
+  <div id="lights" aria-hidden="true"><i></i><i></i><i></i></div><div id="floor" aria-hidden="true"></div>
+  <div id="model">
+   <div id="headline"><h1 id="title"></h1><p id="subtitle"></p></div>
+   <svg id="view" viewBox="0 0 720 400" role="img" aria-describedby="result note"></svg>
+  </div>
+  <aside id="detail" aria-label="实时仪表与判定">
+   <svg id="inset" viewBox="0 0 300 300" role="img"></svg>
+   <div id="data"><div id="code"></div><div id="metric"></div><p id="result" role="status"></p><p id="note"></p></div>
+  </aside>
+ </section>
+ <section id="panel" aria-label="本幕参数">
+  <div id="quick" role="group" aria-label="本幕操作"></div>
+  <div id="adjust"></div>
+ </section>
+</main>
+<footer id="console">
+ <div id="brand">STATIC <i>/</i> FSAE</div>
+ <div id="player">
+  <nav id="segments" aria-label="选择幕次"></nav>
+  <div id="transport">
+   <button id="prev">◀ 上一幕</button><button id="play">播放</button><button id="next">下一幕 ▶</button>
+   <button id="reset">重置参数</button><button id="openRules" aria-label="查看规则原文与模型说明" aria-haspopup="dialog" aria-controls="rules">规则原文</button>
+  </div>
+ </div>
+ <div id="counter">T <b id="number">01</b> / 05</div>
+</footer>
+<dialog id="rules" aria-labelledby="drawerLabel">
+ <div class="drawerTitle"><h2 id="drawerLabel">2026 · 规则原文与模型说明</h2><button id="closeRules" autofocus>关闭 ×</button></div>
+ <div id="clauses"></div>
+ <footer>教学示意模型用于直观理解静态三赛评审逻辑与整赛季得分权重，具体评分细则与时间节点以当季官方规则为准。</footer>
+</dialog>
+<script>
+const staticAnimRawClauses={"S1.1":[{"id":"S1.1","page":135,"text":"在静态项目中可能获得的最高分数为：\n表7.1\n静态项目最高分数表\n油车& 电车\n无人车\n技术检查\n不计分\n不计分\n成本与制造分析\n100 分\n100 分\n商业报告\n75 分\n75 分\n赛车设计\n150 分\n300 分\n总计\n325 分\n300 分\nS 2\n技术检查"},{"id":"S2.1.3","page":135,"text":"技术检查为非计分项目。"}],"S2.2.1":[{"id":"S2.2.1","page":135,"text":"每辆车在被允许参加任何动态项目比赛或在练习赛道上行驶之前，都必须通过所有的技术检查与测试，并贴上检查合格标贴。"},{"id":"S2.2.2","page":135,"text":"检查表上的所有项目都必须是技术检查人员清晰可见的，不需要使用内窥镜或镜子等仪器。"},{"id":"S2.2.3","page":135,"text":"可以通过拆卸车身外板或使用活动盖板以使部件可视。"},{"id":"S2.2.4","page":135,"text":"对于较难以拆解才能完整展示的结构，车队应向裁判提供相关证据、视频。"},{"id":"S2.3.2","page":135,"text":"车队开始进行技术检查意味着车队已发布如下声明：车队已对赛车完成自检，且赛车完全符合大赛规则。"},{"id":"S2.4.1","page":136,"text":"以下项目必须携带至技术检查现场：\n• 车检表；\n• 干胎和湿胎；\n• 车手装备，包括所有车手的手臂束缚带、头盔、车手服、手套、头套、袜子和鞋子；\n• 灭火器；\n• 推杆；\n• 结构等同性表格的复印件或者结构要求认证表的复印件，视车队具体情况而定；\n• 缓冲结构报告复印件；\n• 经过物理测试的缓冲结构部件，包括（有代表性的）测试夹具（如适用）；\n•\n[仅电车和无人车] 电气系统表格；\n•\n[仅电车和无人车] FMEA；\n• 车队之前提交的任何问题收到回复答案的复印件；\n• 检查时所有车手须到场。"},{"id":"S2.5.1","page":136,"text":"技术检查会对中国大学生方程式系列赛事网站上的检查表中包含的所有项目以及检查员为了确保符合规定而可能想要进行检查的项目进行检查。具体检查程序和检查与测试中使用的工具由车检组裁判长全权决定。"},{"id":"S2.6.1","page":136,"text":"赛车须在完成的状态下提交进行技术检查，即完成全车装配并整装待发。车检裁判不会对任何尚未完成的赛车进行检查。\n[备注] 即使赛车尚未完成调校和设置，赛车仍可提交技术检查申请。"},{"id":"S2.8.1","page":137,"text":"如果赛车有任何部分不符合规则，或被认为可能存在隐患，车队必须改正相关问题并进行重新检查。"}],"S3.1.1":[{"id":"S3.1.1","page":137,"text":"商业逻辑方案的目的是：\n• 让参赛者们了解一个公司在开发和推广新产品时应考虑的因素，它们包括：成本,市场分析和可能的销量；盈利空间, 所选车型概念的主要特征以及目标市场大小。\n• 保证车队从一开始设计其车型概念时就能合理地考虑以上所有方面。\n• 保证所有三项静态项目都由同一设计概念指导并以相同的方式呈现给各静态项目裁判。\n• 保证参赛者能从制订商业计划和平衡各种可能的冲突中获得宝贵的经验。"},{"id":"S1.1","page":135,"text":"在静态项目中可能获得的最高分数为：\n表7.1\n静态项目最高分数表\n油车& 电车\n无人车\n技术检查\n不计分\n不计分\n成本与制造分析\n100 分\n100 分\n商业报告\n75 分\n75 分\n赛车设计\n150 分\n300 分\n总计\n325 分\n300 分\nS 2\n技术检查"},{"id":"S4.1.1","page":138,"text":"成本与制造分析项目的目的为：\n• 让参赛者们了解成本和预算是任何工程实践中都必须考虑的两个重要因素。\n• 对车队而言要培养在发挥赛车每个零件及部件的性能优势的基础上在满意度和成本间进行平衡的能力。\n• 使参赛者获得制作和更新物料清单(BOM) 的经验。\n• 使参赛者学习和了解制造和装配设计、精益生产和最小约束设计的原理。"},{"id":"S5.1.1","page":148,"text":"进行商业报告项目评比的目的是评估车队建立和展示综合商业项目的能力。该商业模式必须与团队开发的赛车或赛车组件存在相关性，团队可以将赛车或组件作为产品，也可以提供与赛车有关的服务，从而创造商业利润。在此过程中，团队需要充分考虑社会责任与可持续发展。"},{"id":"S6.1.1","page":149,"text":"设置赛车设计项目的目的在于评估各队在设计赛车时在工程层面作出的努力以及从车辆性能和综合价值考虑其工程设计是否符合市场需求。"},{"id":"A1.4.2","page":11,"text":"动态项目通过计分来评定赛车的表现。每个动态项目都指定了性能等级下限，并在得分的计算公式中得以反映。以下为各项分数：\n表1.1\n比赛项目分值表\n油车& 电车\n无人车\n静态项目\n商业报告\n–\n赛车设计\n成本与制造分析\n–\n动态项目\n直线加速\n8 字绕环\n高速避障\n耐久项目\n–\n高速循迹\n–\n效率测试\n–\n总分\nA 2\n中国大学生方程式系列赛事概述"}],"S3.1.2":[{"id":"S3.1.2","page":138,"text":"设计、成本以及商业报告的裁判将用该商业逻辑方案来确认每个静态项目中展示的信息是否与静态项目规则中综述的总体目标一致。\n• 在设计报告项目中，商业逻辑方案将被用于确认车队如何在设计中平衡、取舍赛车的性能与制造工艺、成本，这些要求是如何被考虑的，以及它们是否在最终的车辆中得到实现。\n• 在成本报告项目中，商业逻辑方案将被用于确认在相同设计方案的情况下是否达到了成本目标以及成本控制是如何结合到整车的设计理念和设计的整个过程。\n• 在商业报告项目中，商业逻辑方案将用于确认该商业展示是否适合车队之前确定的市场定位和商业战略。\n• 对于一些FSAE 赛事，如果报名队伍过多，参赛初选过程中可能包括对车队提交的商业逻辑方案的评估。"},{"id":"S3.1.1","page":137,"text":"商业逻辑方案的目的是：\n• 让参赛者们了解一个公司在开发和推广新产品时应考虑的因素，它们包括：成本,市场分析和可能的销量；盈利空间, 所选车型概念的主要特征以及目标市场大小。\n• 保证车队从一开始设计其车型概念时就能合理地考虑以上所有方面。\n• 保证所有三项静态项目都由同一设计概念指导并以相同的方式呈现给各静态项目裁判。\n• 保证参赛者能从制订商业计划和平衡各种可能的冲突中获得宝贵的经验。"}],"S4.3.1":[{"id":"S4.3.1","page":138,"text":"第一部分“成本报告”书面报告的准备和提交（成本报告）。该报告需在比赛前交给成本分析裁判（详见S 4.7 ）。"},{"id":"S4.5.1","page":140,"text":"成本分析报告必须：\n• 使用标准表。该表旨在反映一辆计划年产量为1000 台的原型车的成本。\n• 列写并计算样车每一部分的成本。这其中包括了比赛中任何时候安装到赛车上的任何设备。唯一的例外如下：按照条目S 4.21 中的细则，任何装饰性涂装、车载灭火系统、雨胎、独立数据采集系统、视频或无线电系统无需被列入成本分析报告当中。\n• 建立在对赛车原材料、制造、购买件及装配等各种成本的估计上。成本将按照“成本计算”中所制定的规则进行估算。\n• 建立在样车上所使用的实际制造工艺上，例如：铸造件部分必须按照铸模工艺的成本来计算，而制造部分则需按照制造的成本来计算。\n• 成本分析中将包括成型工具（例如，除对角焊接等结构复杂不可重复使用的焊接夹具、因零件设计变动需要更换的模具等）的成本。\n• 不包括研发经费和基础设施建设经费（如厂房、机器、手动工具和电动工具）。\n• 2018 年开始，FSCC 和FSEC 取消成本约束，不再限制总成本金额。"},{"id":"S4.7.1","page":141,"text":"成本报告必须包含一份完整车辆的物料清单(BOM)，此清单中的成本数据来源于标准表和零部件细节表（FCA）。成本报告必须以以下形式提交：\n• 电子版——电子版的成本报告必须提交到赛事管理系统，文件提交要求以当年赛事系统或官网发布为准；\n• 打印版——FSCC 和FSEC 无须提交纸质版成本报告，但建议车队在赛场自行携带纸质版成本报告。"},{"id":"S4.8.1","page":142,"text":"在物料清单中时使用以下术语：\n• 整车被分解成附录S-3 定义的8 大系统；\n• 系统由部件组成；\n• 部件由零件组成；\n• 零件项包括材料、加工工序和紧固件；\n• 成型工具是指各种加工工序所需要的制造工具。"},{"id":"S4.9.1","page":142,"text":"成本报告中的所有成本来自标准表。汇编这些表目的是说明一家制造公司年产1000 辆车所需的部件及加工成本。一般说来，表中成品件的成本为制造商建议零售价的一半。\n原材料、商品和紧固件的成本同样倾向于以公司批量化生产的成本而非大学车队的购买价格为准。"},{"id":"S4.11.1","page":143,"text":"一辆车中的每部分都可归类为“自制件”或“采购件”。以上这个定义并不一定指车队是否实际购买或制造了零件，它仅表示此部件的成本将如何在标准表中计算。\n• 自制件必须以制造此赛车的企业计划内部生产此部件的方式进行定价，其包含了从原材料的采购、加工直至其成为成品件的全部过程。\n• 采购件必须以制造此赛车的企业计划外包生产此部件的方式进行定价，这类部件将在接近成品件的状态下交至该企业。（参见标准表中相应条目备注中的具体信息）"},{"id":"S4.12.1","page":144,"text":"标准表意在涵盖所有车队所需的材料，加工过程及紧固件以准确反映他们车辆的设计、制造及装配过程。然而，增加表中条目来适应个别车队的要求是有必要的。车队要这样做必须向规则委员会提交一份增加条目申请。经过审查的项目将加入更新后的标准表中，并给出与总标准表框架及大赛宗旨相符合的成本。标准表在整个竞赛年期间会根据需要更新。"}],"S6.2.1":[{"id":"S6.2.1","page":150,"text":"设计报告- 现场比赛开始前，裁判首先要进行设计预审。设计预审评判的最主要依据为所提交的设计报告。"},{"id":"S6.3.1","page":150,"text":"[仅燃油车和电车] 设计参数表——车队还需提交一份完整的中国大学生方程式系列赛事设计参数表。"},{"id":"S6.4.1","page":150,"text":"设计报告应包含一份三视图，分别给出赛车的正视图、俯视图及侧视图。"},{"id":"S6.5.1","page":151,"text":"设计报告/无人驾驶系统设计报告需以Adobe Acrobat®（*.pdf 文件）的格式进行提交。\n报告必须为单一文件（陈述及图纸应全部包含）。"},{"id":"S6.6.1","page":151,"text":"如果某车队提交的设计报告中有超过5 页的陈述或超过3 页的图纸，报告将只有其陈述的前5 页、图纸的前3 页得到裁判的审阅及评估。\n[备注] 若有封面及目录，则封面及目录也将被视为陈述页面。"},{"id":"S6.8.1","page":151,"text":"设计报告和设计参数表组成“设计文件”，无人驾驶系统设计报告和跑动视频组成“无人驾驶系统设计文件”。设计文件需在官网上给出的截止日期前通过指定流程提交。该文件的提交需遵从各次比赛中官网上给出的指示。"},{"id":"S6.9.1","page":152,"text":"设计报告和设计参数表组成“设计文件”，无人驾驶系统设计报告和跑动视频组成“无人驾驶系统设计文件”。迟交或者漏交全部或任一文件，按每迟交一天扣10 分处理，最多扣100 分。若全部或任一设计文件在截至日期超过10 天后才收到，则按“未提交”处理，该车队将会被自动取消参赛资格。"},{"id":"S6.10.1","page":152,"text":"依照裁判判断，提交设计报告及设计参数表被视为与规则S 6.2 、S 6.3 和S 6.4 不符的车队也将无法完成赛车设计项目，不过可能会获得5 分至20 分的努力分值。"},{"id":"S6.11.1","page":152,"text":"赛车必须以整车成品的状态进行设计呈示，例如：完全装配，已完成状态的和随时可行驶的状态。"},{"id":"S6.12.1","page":152,"text":"设计裁判将在车队的设计报告、设计参数表、问答环节以及赛车检查的基础上对其工程成果进行评估。"}]};
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const staticAnim=(()=>{
+ const gates=['安全/车手装备','电气/HV/噪声','倾斜/雨淋/制动'];
+ const acts=[
+  {id:'T01',step:'设计答辩',title:'设计答辩 · 150 分的证据链',subtitle:'从目标到实测，每一步都要能追溯',
+   view:'目标、仿真、实测、迭代的证据完整度',dial:'评委信心示意',rules:['S3.1.1','S3.1.2','S6.2.1'],
+   sliders:[['目标与需求定义',0,100,90,'%'],['CAE/仿真验证',0,100,85,'%'],['台架/赛道实测',0,100,70,'%'],['闭环迭代',0,100,60,'%']],
+   presets:[['只讲目标',90,0,0,0],['仿真待验证',90,85,0,0],['实测后迭代',90,85,95,90]],
+   theory:'S3.1.1 / S3.1.2 要求三赛围绕同一车型概念展开。S6.2.1 涉及设计预审。以减重为例，先定质量与刚度目标，再预测挠度、台架加载、按偏差修正模型。滑块表示证据完整度。评委信心按四项平均值的 60% 加最弱项的 40% 折算到 150 分，仅供练习。'},
+  {id:'T02',step:'成本报告',title:'成本报告 · 100 分',subtitle:'工装摊到几件，自制才划算？',
+   view:'单件材料加工、采购和工装摊销与现场四件情景对比',dial:'成本偏差',rules:['S4.3.1','S2.2.1'],
+   sliders:[['自制比例',10,90,60,'%'],['工装摊销件数',1,20,4,' 件'],['材料/外协单价',200,2000,1200,' 元',10]],
+   presets:[['外购为主',10,4,1200],['单件试制',80,1,1200],['批量摊销',80,20,1200]],
+   theory:'S4.3.1 对应成本报告。正式 BOM 按规则标准表核算。S2.2.1 涉及车检放行，不能用来推算扣分。\n练习中以外协单价为基准，自制材料和加工费取其 58%，工装费取 1,800 元。单件均价 = 自制比例 ×（自制单价 + 工装费 ÷ 件数）+ 外购比例 × 外协单价。Real-Case 假定实际只做 4 件，偏差超过 10% 提示答辩风险，未设官方扣分值。'},
+  {id:'T03',step:'商业报告',title:'商业报告 · 75 分',subtitle:'每台变动成本 18 万元，卖几台回本？',
+   view:'横轴为年销量，纵轴为万元，收入与总成本交点为盈亏平衡点',dial:'保本销量',rules:['S1.1','S3.1.1'],
+   sliders:[['单车售价',15,60,30,' 万元'],['年销量',5,50,20,' 台'],['固定成本',80,300,180,' 万元',5]],
+   presets:[['卖一台亏一台',16,20,180],['刚好保本',30,15,180],['扩大销量',30,35,180]],
+   theory:'S1.1 列出静态分值。商业报告要说明市场能否消化保本销量。假定单车变动成本 18 万元，年利润 =（售价 − 18）× 年销量 − 年固定成本。保本台数向上取整。若售价不高于变动成本，增加销量也无法覆盖固定成本。图示范围为 0 至 50 台。'},
+  {id:'T04',step:'车检放行',title:'三关集齐，才能上赛道',subtitle:'车检不计分，复检却会占用赛道时间',
+   view:'三关盖章板与复检排队时间',dial:'额外排队',rules:['S2.2.1','S1.1'],
+   sliders:[],presets:[['全部待检',0,0,0],['电气待复检',1,0,1],['全部通过',1,1,1]],
+   theory:'S2.2.1 要求通过全部检查与测试并贴上合格标贴。这里将检查按主题分成三关，可分别标记，不规定实际顺序。高压与雨淋、噪声等按车型适用。每个未通过项假设需要一次复检，依次多排 15、40、25 分钟，最长的一项为瓶颈。未计维修和检查用时。'},
+  {id:'T05',step:'赛季积分',title:'1,000 分，怎么分配精力？',subtitle:'快 0.2 秒，值得冒退赛风险吗？',
+   view:'当前方案、稳健完赛和追求单圈三种方案的静态、短项和耐久相关期望分',dial:'赛季期望',rules:['S1.1','S2.2.1'],
+   sliders:[['静态投入占比',0,100,35,'%'],['车检一次性通过率',0,100,90,'%'],['动态耐久完赛概率',0,100,85,'%']],
+   presets:[['追快 0.2 s',15,60,45],['均衡投入',35,90,85],['零 DNF',40,100,100]],
+   theory:'油车和电车按静态 325 分、动态 675 分演示。无人车静态上限 300 分，赛项构成不同。\n教学假设：静态投入达到 40% 时拿满静态分，超出后每多投入 1 个百分点，动态潜力减少 1/60。复检后仍有 60% 机会赶上动态赛，未通过不得出车。短项按 240 分估计，投入低于 35% 时将节省的资源用于提速，至 15% 时假设快 0.2 秒、多得 8 分。耐久及效率合计按 360 分乘完赛概率。两项再乘动态潜力和参赛概率。对照方案固定，期望分不代表官方计时换分。'}
+ ];
+ function initial(index){
+  return {index,values:index===3?[1,0,0]:acts[index].sliders.map(row=>row[3])};
+ }
+ function project([share,pass,finish]){
+  const access=(.6+.004*pass)*Math.min(1,(100-share)/60);
+  const pace=8*Math.max(0,Math.min(1,(35-share)/20));
+  const parts=[325*Math.min(1,share/40),(240+pace)*access,360*finish/100*access];
+  return {parts,total:Math.round(parts[0]+parts[1]+parts[2])};
+ }
+ function sample({index,values}){
+  const [a,b,c]=values;
+  if(index===0){
+   const weak=Math.min(...values);
+   const score=Math.round(1.5*(.15*values.reduce((x,y)=>x+y)+.4*weak));
+   const i=values.indexOf(weak);
+   return {fault:!weak,metric:score+' / 150 pts',dial:score,unit:'满分 150',level:score/150,
+    result:!b&&!c?'✕ 纯PPT无证据':!b?'缺少仿真验证':!c?'缺少实测验证':!a?'缺少设计目标':!values[3]?'迭代尚未闭环':'四段证据已接通',
+    note:weak===100?'四项证据齐全。准备解释模型误差。':['先列出可测的验收指标。','用相同载荷和边界条件做仿真。','补上实测曲线，与预测值对照。','说明偏差如何改变下一版设计。'][i]};
+  }
+  if(index===1){
+   const share=a/100,parts=[.58*c*share,c*(1-share),1800*share/b];
+   const real=[parts[0],parts[1],1800*share/4];
+   const cost=parts[0]+parts[1]+parts[2],actual=real[0]+real[1]+real[2];
+   const delta=(cost/actual-1)*100,fault=Math.abs(delta)>10+1e-8;
+   return {parts,real,cost,actual,fault,metric:cost.toFixed(1)+' 元/件',dial:delta.toFixed(1),unit:'偏差 %',level:Math.abs(delta)/100,
+    result:fault?'Real-Case 扣分风险':'BOM 偏差在示例范围内',
+    note:'现场按 4 件核算。'+(fault?'报告'+(delta<0?'低估':'高估')+'了单件成本，请核对摊销依据。':'试算警戒线为 ±10%，正式报告按标准表核算。')};
+  }
+  if(index===2){
+   const variable=18,margin=a-variable,profit=margin*b-c,be=margin>0?c/margin:null;
+   return {variable,profit,be,fault:profit<0,metric:(profit>0?'+':'')+profit+' 万元/年',
+    dial:be===null?'无解':Math.ceil(be),unit:'台 / 年',level:be===null?0:b/be,
+    result:profit===0?'收支平衡':profit>0?'盈利区间':'亏损预警',
+    note:be===null?'单车贡献不为正，增加销量无法回本。':'每台贡献 '+margin+' 万元，'+(profit<0?'还需卖出 '+(Math.ceil(be)-b)+' 台。':'已覆盖全年固定成本。')};
+  }
+  if(index===3){
+   const waits=[15,40,25].map((minutes,i)=>values[i]?0:minutes);
+   const wait=waits[0]+waits[1]+waits[2],slow=waits.indexOf(Math.max(...waits));
+   return {waits,fault:wait>0,metric:(a+b+c)+' / 3 关',dial:wait,unit:'分钟',level:wait/80,
+    result:wait?'暂缓放行 · 排队 '+wait+' 分钟':'全部通过 · 可放行',
+    note:wait?'瓶颈为'+gates[slow]+'，预计多等 '+waits[slow]+' 分钟。':'确认已贴合格标贴。检查项目按车型适用。'};
+  }
+  const rows=[project(values),project(acts[4].presets[2].slice(1)),project(acts[4].presets[0].slice(1))];
+  const total=rows[0].total,gap=rows[1].total-total;
+  return {rows,fault:total<=rows[2].total,metric:total+' / 1,000',dial:total,unit:'期望分',level:total/1000,
+   result:gap?'比稳健完赛少 '+gap+' 分':'稳健完赛，保住耐久收益',
+   note:'静态上限为油电组 325 分、无人车组 300 分。图按油电组估算，快 0.2 秒假设多得 8 分。'};
+ }
+ return {acts,gates,initial,sample};
+})();
+
+function createStaticStudio(view,inset){
+ const cyan='#67e8f9',gold='#facc15',green='#78f5bd',red='#ff929e',white='#eef6ff',steel='#bed2e9';
+ const dark='#081425',edge='#416283',track='#243e58';
+ let root;
+ function shape(tag,attrs,parent=root){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+  parent.append(node);
+  return node;
+ }
+ function text(x,y,value,fill=white,size=24,anchor='middle',numeric=false){
+  const t=shape('text',{x,y,fill,'font-size':size,'text-anchor':anchor,class:numeric?'num':''});
+  t.textContent=value;
+ }
+ function box(x,y,width,height,fill,stroke='none',rx=6){
+  shape('rect',{x,y,width,height,rx,fill,stroke,'stroke-width':2});
+ }
+ function path(d,stroke,width=2,fill='none',dash='none'){
+  shape('path',{d,stroke,fill,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dash});
+ }
+ function circle(cx,cy,r,fill,stroke='none',width=2){
+  return shape('circle',{cx,cy,r,fill,stroke,'stroke-width':width});
+ }
+ function stack(x,y,width,height,parts,cap){
+  box(x,y,width,height,track,'none',2);
+  parts.forEach((part,i)=>{
+   const w=part*width/cap;
+   if(w>0)box(x,y,w,height,[cyan,gold,green][i],'none',1);
+   x+=w;
+  });
+ }
+ function legend(names){
+  names.forEach((name,i)=>{
+   const x=35+i*226;
+   box(x,27,21,21,[cyan,gold,green][i],'none',3);
+   text(x+34,47,name,white,24,'start');
+  });
+ }
+ function design({values},m){
+  const names=['目标定义','CAE 仿真','台架实测','闭环迭代'];
+  const icons=[
+   'M-47 0H47M0-47V47M-33 0a33 33 0 1 0 66 0a33 33 0 1 0-66 0M-15 0a15 15 0 1 0 30 0a15 15 0 1 0-30 0',
+   'M-41 25L-30-19L5-38L41-18L32 22L-6 39ZM-41 25L0 5L-30-19L41-18L0 5L32 22L-41 25M-6 39L0 5L5-38',
+   'M-43-36V36H44M-36 10H-24L-15-9L-5 26L7-34L17 10H38M-36-16H-25M29-16H38',
+   'M-35-6A36 36 0 0 1 32-16L37-6M37-28V-6H15M35 6A36 36 0 0 1-32 16L-37 6M-37 28V6H-15M-12 0L-3 10L15-10'
+  ];
+  path('M94 78V40H625V78M82 65L94 78L106 65',values.every(Boolean)?green:edge,3,'none','8 7');
+  box(269,19,182,42,dark,edge);
+  text(360,49,'反馈修正',steel,24);
+  values.forEach((v,i)=>{
+   const x=94+177*i,tint=!v?red:v>=80?green:cyan;
+   if(i<3){
+    const line=v&&values[i+1]?cyan:red;
+    path('M'+(x+72)+' 179h30m-10-10l10 10-10 10',line,4);
+   }
+   box(x-71,82,142,200,'url(#plate)',v?edge:red,10);
+   box(x-50,81,100,4,tint);
+   text(x,118,names[i],white,25);
+   const g=root;
+   root=shape('g',{transform:'translate('+x+' 179)'});
+   path(v?icons[i]:'M-28-28L28 28M-28 28L28-28',tint,v?4:9);
+   root=g;
+   text(x,263,v+'%',tint,32,'middle',true);
+   box(x-60,301,120,9,track);
+   box(x-60,301,v*1.2,9,tint);
+  });
+  text(360,370,m.fault?m.result:'评委信心示意  ·  '+m.metric,m.fault?red:gold,28);
+ }
+ function cost({values},m){
+  legend(['自制材料加工','外购成品','工装摊销']);
+  const largest=Math.max(m.cost,m.actual);
+  [m.parts,m.real].forEach((parts,i)=>{
+   const y=102+142*i;
+   text(34,y,i?'Real-Case  ·  4 件':'BOM  ·  '+values[1]+' 件',white,27,'start');
+   text(682,y,(i?m.actual:m.cost).toFixed(1)+' 元/件',i?steel:gold,27,'end');
+   stack(35,y+19,646,40,parts,largest);
+   parts.forEach((v,j)=>text(45+225*j,y+96,v.toFixed(1)+' 元',[cyan,gold,green][j],24,'start'));
+  });
+  path('M35 364H681',edge);
+ }
+ function business({values:[price,count,fixed]},m){
+  const max=Math.ceil(Math.max(price*50,fixed+m.variable*50)/400)*400;
+  const x=q=>84+q*11.9,y=v=>329-252*v/max;
+  const sales=q=>y(price*q),cost=q=>y(fixed+m.variable*q);
+  const cross=Math.min(50,m.be??50);
+  text(18,41,'万元',steel,23,'start');
+  path('M129 33h41',cyan,6);text(185,41,'收入',cyan,24,'start');
+  path('M296 33h41',gold,6);text(352,41,'总成本',gold,24,'start');
+  text(695,41,m.be===null?'无法保本':'保本 '+Math.ceil(m.be)+' 台',m.fault?red:green,24,'end');
+  for(let i=0;i<=4;i++){
+   const v=max*i/4;
+   path('M84 '+y(v)+'H679',i?track:steel);
+   text(71,y(v)+8,v,steel,22,'end',true);
+  }
+  for(let q=0;q<=50;q+=10){
+   path('M'+x(q)+' 77V329',q?track:steel);
+   text(x(q),363,q,steel,23,'middle',true);
+  }
+  text(380,395,'年销量（台）',steel,22);
+  function area(from,to,color){
+   const points=[[x(from),sales(from)],[x(to),sales(to)],[x(to),cost(to)],[x(from),cost(from)]];
+   shape('polygon',{points:points.join(' '),fill:color,'fill-opacity':.24});
+  }
+  area(0,cross,red);
+  if(cross<50)area(cross,50,green);
+  path('M84 '+sales(0)+'L679 '+sales(50),cyan,5);
+  path('M84 '+cost(0)+'L679 '+cost(50),gold,5);
+  if(m.be!==null&&m.be<=50)circle(x(m.be),sales(m.be),10,dark,white,3);
+  path('M'+x(count)+' 77V329',white,2,'none','6 7');
+  path('M'+x(count)+' '+sales(count)+'V'+cost(count),m.fault?red:green,6);
+  circle(x(count),sales(count),7,cyan,dark);
+  circle(x(count),cost(count),7,gold,dark);
+ }
+ function inspection({values},m){
+  values.forEach((ok,i)=>{
+   const x=127+i*233,tint=ok?green:red;
+   box(x-103,34,206,271,'url(#plate)',edge,10);
+   text(x,72,'GATE 0'+(i+1),steel,23,'middle',true);
+   circle(x,158,66,dark,tint,3);
+   const ring=circle(x,158,56,'none',tint,3);
+   ring.setAttribute('stroke-dasharray','4 6');
+   path(ok?'M'+(x-30)+' 157l21 22 40-46':'M'+(x-21)+' 137l42 42m0-42-42 42',tint,9);
+   text(x,259,ok?'已通过':'待检查',tint,26);
+   text(x,292,['安全装备','电气 / 噪声','倾斜等测试'][i],steel,22);
+   box(x-95,326,190,11,track);
+   box(x-95,326,190*m.waits[i]/40,11,ok?green:gold);
+   text(x,379,'+'+m.waits[i]+' min',ok?green:gold,26,'middle',true);
+  });
+ }
+ function balance(s,m){
+  legend(['静态三赛','动态短项','耐久与效率']);
+  m.rows.forEach(({parts,total},i)=>{
+   const y=102+i*101;
+   text(34,y,['当前方案','稳健完赛 · 零 DNF','追快 0.2 s · 易退赛'][i],i?steel:white,25,'start');
+   // Round cumulative boundaries so the three displayed segments add up to the total.
+   let sum=0;
+   parts.forEach((v,j)=>{
+    const points=Math.round(sum+v)-Math.round(sum);
+    text(326+j*84,y,points,[cyan,gold,green][j],25,'middle',true);
+    sum+=v;
+   });
+   text(681,y,total+' 分',i===2?red:i===1?green:gold,28,'end');
+   stack(35,y+14,646,32,parts,1000);
+  });
+  text(35,390,0,steel,22,'start');
+  text(358,390,500,steel,22);
+  text(681,390,'1,000',steel,22,'end');
+  path('M358 110V358',white,2,'none','4 8');
+ }
+ function gauge(m){
+  const tint=m.fault?red:cyan;
+  const arc=portion=>{
+   const angle=(.76+1.48*portion)*Math.PI;
+   return [150+106*Math.cos(angle),150+106*Math.sin(angle)];
+  };
+  const level=Math.max(0,Math.min(1,m.level));
+  circle(150,150,146,'url(#plate)',edge,3);
+  circle(150,150,127,dark,edge);
+  for(let i=0;i<=40;i++){
+   const [x,y]=arc(i/40);
+   const tick=k=>[150+k*(x-150),150+k*(y-150)];
+   path('M'+tick(1.24)+'L'+tick(i%5?1.3:1.34),i%5?steel:tint,i%5?2:4);
+  }
+  function band(p,color){
+   path('M'+arc(0)+'A106 106 0 '+(p>1/1.48?1:0)+' 1 '+arc(p),color,10);
+  }
+  band(1,track);
+  if(level)band(level,tint);
+  circle(...arc(level),7,white);
+  text(150,110,staticAnim.acts[m.index].dial,steel,23);
+  text(150,174,m.dial,tint,String(m.dial).length>4?43:54,'middle',true);
+  text(150,221,m.unit,white,24);
+ }
+ root=view;
+ const defs=shape('defs',{}),gradient=shape('linearGradient',{id:'plate',x2:'12%',y2:'100%'},defs);
+ for(const [offset,color] of [['0%','#294560'],['45%','#142942'],['100%','#0a1729']]){
+  shape('stop',{offset,'stop-color':color},gradient);
+ }
+ const plot=shape('g',{});
+ return (s,m)=>{
+  root=plot;plot.replaceChildren();
+  [design,cost,business,inspection,balance][s.index](s,m);
+  root=inset;inset.replaceChildren();
+  gauge({...m,index:s.index});
+ };
+}
+
+;(()=>{
+ const $=id=>document.getElementById(id);
+ const {acts,gates,initial,sample}=staticAnim;
+ const view=$('view'),inset=$('inset'),stage=$('stage'),rules=$('rules');
+ const render=createStaticStudio(view,inset);
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=()=>media.matches||document.documentElement.dataset.motion==='reduced';
+ const states=acts.map((_,i)=>initial(i));
+ let s,controls,quick,switches,frame=0,start=0,elapsed=0;
+ function button(parent,name,action){
+  const b=document.createElement('button');
+  b.textContent=name;b.onclick=action;parent.append(b);
+  return b;
+ }
+ const steps=acts.map((act,i)=>{
+  const b=button($('steps'),act.step,()=>go(i)),tag=document.createElement('span');
+  tag.textContent=act.id;b.prepend(tag);return b;
+ });
+ const segments=acts.map((act,i)=>{
+  const b=button($('segments'),'',()=>go(i));
+  b.title=act.id+' · '+act.title;
+  b.setAttribute('aria-label',b.title);return b;
+ });
+ function matches(i){
+  const row=acts[s.index].presets[i];
+  return s.values.every((v,j)=>v===row[j+1]);
+ }
+ function update(){
+  const m=sample(s);
+  controls.forEach(({input,out,unit},i)=>{
+   input.value=s.values[i];
+   out.textContent=s.values[i]+unit;
+   input.setAttribute('aria-valuetext',out.textContent);
+  });
+  quick.forEach((b,i)=>b.setAttribute('aria-pressed',String(matches(i))));
+  switches.forEach((b,i)=>{
+   b.setAttribute('aria-pressed',String(!!s.values[i]));
+   b.textContent=gates[i]+(s.values[i]?' · 已通过':' · 待检');
+  });
+  stage.classList.toggle('fault',!!m.fault);
+  for(const id of ['metric','result','note']){
+   if($(id).textContent!==m[id])$(id).textContent=m[id];
+  }
+  const act=acts[s.index];
+  inset.setAttribute('aria-label',act.dial+' · '+m.dial+' '+m.unit);
+  view.setAttribute('aria-label',act.view+' · '+m.metric);
+  render(s,m);
+ }
+ function pause(reset=false){
+  cancelAnimationFrame(frame);frame=0;
+  if(reset)elapsed=0;
+  $('play').textContent=reduced()?'单步':elapsed?'继续':'播放';
+  $('play').title=reduced()?'下一个示例':'从本幕起演示，每幕 6 秒';
+ }
+ function preset(i){
+  pause(true);
+  s.values=acts[s.index].presets[i].slice(1);
+  update();
+ }
+ function slider([name,min,max,value,unit,step=1],i){
+  const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+  input.type='range';input.id='range'+i;
+  input.min=min;input.max=max;input.step=step;input.value=value;
+  input.setAttribute('aria-label',name);
+  label.htmlFor=input.id;out.setAttribute('for',input.id);out.setAttribute('aria-live','off');
+  label.append(document.createTextNode(name),input,out);$('adjust').append(label);
+  input.oninput=()=>{
+   pause(true);s.values[i]=Number(input.value);update();
+  };
+  return {input,out,unit};
+ }
+ function select(index){
+  const act=acts[index];s=states[index];
+  for(const nodes of [steps,segments])nodes.forEach((b,i)=>{
+   b.classList.toggle('done',i<index);
+   if(i===index)b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  });
+  $('number').textContent=act.id.slice(1);
+  $('title').textContent=act.title;$('subtitle').textContent=act.subtitle;
+  $('code').textContent=act.id+' · '+act.step;
+  stage.style.setProperty('--accent',index%2?'var(--cyan)':'var(--gold)');
+  $('prev').disabled=index===0;$('next').disabled=index===acts.length-1;
+  $('adjust').replaceChildren();controls=act.sliders.map(slider);
+  $('quick').replaceChildren();
+  switches=index!==3?[]:gates.map((name,i)=>{
+   const b=button($('adjust'),name,()=>{
+    pause(true);s.values[i]=1-s.values[i];update();
+   });
+   b.className='gate';b.setAttribute('aria-label',name);
+   return b;
+  });
+  quick=act.presets.map(([name],i)=>button($('quick'),name,()=>preset(i)));
+ }
+ function go(index){
+  if(!acts[index])return;
+  pause(true);select(index);update();
+ }
+ // Three reference conditions per act, with a hold at each one.
+ function tick(now){
+  elapsed=now-start;
+  if(elapsed>=6000&&s.index<acts.length-1){
+   select(s.index+1);start=now;elapsed=0;
+  }
+  const act=acts[s.index],i=elapsed<3000?0:1;
+  const p=Math.min(1,Math.max(0,(elapsed-i*3000-750)/1500)),u=p*p*(3-2*p);
+  const a=act.presets[i],b=act.presets[i+1];
+  const values=a.slice(1).map((v,j)=>{
+   const step=act.sliders[j]?.[5]||1;
+   return Math.round((v+u*(b[j+1]-v))/step)*step;
+  });
+  if(elapsed===0||values.some((v,j)=>v!==s.values[j])){
+   s.values=values;update();
+  }
+  if(elapsed>=6000)pause(true);
+  else frame=requestAnimationFrame(tick);
+ }
+ function play(){
+  if(frame){pause();return}
+  if(reduced()){
+   const i=quick.findIndex((_,j)=>matches(j));
+   if(i===quick.length-1){go((s.index+1)%acts.length);preset(0)}
+   else preset(i+1);
+   return;
+  }
+  if(!elapsed&&s.index===4&&matches(2))go(0);
+  start=performance.now()-elapsed;
+  $('play').textContent='暂停';frame=requestAnimationFrame(tick);
+ }
+ function clause(parent,{id,page,text}){
+  const heading=document.createElement('h3'),p=document.createElement('p');
+  heading.textContent=id+' · P.'+page;
+  const tokens=/必须|不得|不允许|不可|不能|不超过|不低于|不小于|至少|须|严禁|禁止|应当|应包含|需提交|[≤≥<>]?\d+(?:\.\d+)?(?:[–—-]\d+)?(?:[ \t]*(?:分|页|台|天|%))?/gu;
+  let start=0;
+  for(const match of text.matchAll(tokens)){
+   p.append(document.createTextNode(text.slice(start,match.index)));
+   const mark=document.createElement('mark');
+   mark.className=/\d/.test(match[0])?'hl-num':'hl-must';
+   mark.append(document.createTextNode(match[0]));p.append(mark);
+   start=match.index+match[0].length;
+  }
+  p.append(document.createTextNode(text.slice(start)));
+  parent.append(heading,p);
+ }
+
+ $('openRules').onclick=()=>{
+  pause();
+  const act=acts[s.index],heading=document.createElement('h3'),p=document.createElement('p');
+  heading.textContent=act.id+' · '+act.step;p.textContent=act.theory;
+  const parent=$('clauses');
+  parent.replaceChildren(heading,p);
+  const raw=typeof staticAnimRawClauses==='undefined'?{}:staticAnimRawClauses;
+  const seen=new Set();
+  const rows=Object.values(raw).flat().filter(row=>row&&typeof row.text==='string');
+  function add(container,row){
+   if(!row||seen.has(row.id))return;
+   seen.add(row.id);clause(container,row);
+  }
+  act.rules.forEach(key=>add(parent,rows.find(row=>row.id===key)));
+  if(seen.size<act.rules.length)parent.append('部分规则原文未载入，请查阅当季官方规则。');
+  const other=document.createElement('details'),summary=document.createElement('summary');
+  summary.textContent='展开其余静态项目与车检条款';
+  other.append(summary);
+  rows.forEach(row=>add(other,row));
+  if(other.childElementCount>1)parent.append(other);
+  rules.showModal();rules.scrollTop=0;
+ };
+ $('closeRules').onclick=()=>rules.close();
+ $('prev').onclick=()=>go(s.index-1);
+ $('next').onclick=()=>go(s.index+1);
+ $('reset').onclick=()=>{states[s.index]=initial(s.index);go(s.index)};
+ $('play').onclick=play;
+ document.addEventListener('keydown',e=>{
+  if(rules.open){
+   if(e.key==='Escape'){e.preventDefault();rules.close()}
+   return;
+  }
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'||e.key===' '){
+   if(e.target.closest('button,a')&&e.target!==$('play'))return;
+   e.preventDefault();if(!e.repeat)play();
+  }else if(!e.target.closest('input')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();go(s.index+(e.key==='ArrowLeft'?-1:1));
+  }else if(e.key==='Escape')pause();
+ });
+ function motionChanged(){pause(true);update()}
+ media.addEventListener('change',motionChanged);
+ new MutationObserver(motionChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ go(0);
+})();
+
+// The source page also works before the offline bundle is assembled.
+if(typeof staticAnim==='undefined'){
+ document.querySelector('header > a').href='../../site/index.html';
+ for(const link of document.querySelectorAll('header nav a'))link.href='../../site/'+link.getAttribute('href');
+ for(const file of ['scenes.js','studio.js','ui.js']){
+  const script=document.createElement('script');
+  script.async=false;script.src=file;document.body.append(script);
+ }
+}
+</script>
+</body></html>

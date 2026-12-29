@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v113
+# 方程式工坊 · Formula Lab v114
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v114 · 《静态三赛与赛季策略 · 5 幕暗场 CAD 影院》（`static-anim.html`，72 套件里程碑）
+
+- **5 幕静态三赛与策略影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [static-anim.html](./site/static-anim.html)（`frontend/static-anim/{static-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `T01` 150 分设计答辩证据链、`T02` 成本 BOM 与 Real-Case 摊销、`T03` 商业报告盈亏平衡、`T04` 车检三关放行排队、`T05` 1,000 分赛季策略（零 DNF vs 追快 0.2 s 易退赛）；挂接 [labs.html](./site/labs.html)（**57 入口**）。
+- **回归验收**：新增 [static_anim114.py](./qa/static_anim114.py) 并入 `qa/run_all.py`，全量 **72/72 套件并发全绿**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v113 · 《机加工与 GD&T · 车间 12 图谱》（`machining-atlas.html`，71 套件里程碑）
 

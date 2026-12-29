@@ -608,6 +608,15 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "machining-atlas.html").write_text(machining_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    static_anim = ROOT / "frontend/static-anim"
+    static_tpl = (static_anim / "static-anim.html").read_text("utf-8-sig")
+    static_raw = {k: exam_raw[k] for k in ("S1.1", "S2.2.1", "S3.1.1", "S3.1.2", "S4.3.1", "S6.2.1")}
+    static_raw_js = "const staticAnimRawClauses=" + json.dumps(static_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    static_logic = static_raw_js + read_js(static_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    static_ready = static_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", static_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "static-anim.html").write_text(static_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
