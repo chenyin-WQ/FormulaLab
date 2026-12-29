@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v79 · 整车称重、质心高度、60° 侧翻与四轮角重配平工作台（2026-12-29）
+
+- 新增独立专项工作台 `weight.html`（`frontend/weight/{weight.html,presets.js,model.js,view.js,ui.js}`），内置 FSCC `220 kg` / FSEC `265 kg` 双预设 × 5 关交互与 SVG 图解（分系统质量预算堆叠条、前后轴荷与静态质心侧视坐标、60° 侧翻几何初筛、四轮地磅角重与对角比、双人签核板），支持 JSON/CSV 与 `fl_lab_relay_v1.weight`。
+- `py qa/run_all.py` **38/38 套件全绿（`521.9s`）**；全部 7 张 `v79_*.png` 人工目检清晰无重叠、四主题 AA+ 自适应优异、`390px` 零溢出。离线单文件 **`4,499,393` B**（稳守 `4.50 MB` 黄线以下）。
+
 ## v78 · FSCC `20 mm` 限流阀进气与喷油标定工作台（2026-12-29）
 
 - 新增独立专项工作台 `intake.html`（`frontend/intake/{intake.html,presets.js,model.js,view.js,ui.js}`），内置单缸 450 cc / 直四 600 cc 双预设 × 5 关交互与 SVG 图解（文丘里限流阀剖面、Helmholtz 谐振腔、喷油占空比与 Lambda 带、22 km 耐久油耗红线、双人签核板），修正汽油密度 `0.745 kg/L` 单位换算，支持 JSON/CSV 与 `fl_lab_relay_v1.intake`。

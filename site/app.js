@@ -10977,6 +10977,7 @@ return `
  <a href="static.html" target="_blank" rel="noopener"><span>实训 · 静态三赛与千分策略 ↗</span>${icon('arrow-right', 14)}</a>
  <a href="thermal.html" target="_blank" rel="noopener"><span>专项 · 电池包热管理与 60 °C 红线 ↗</span>${icon('arrow-right', 14)}</a>
  <a href="intake.html" target="_blank" rel="noopener"><span>专项 · 进气限流与喷油标定 ↗</span>${icon('arrow-right', 14)}</a>
+ <a href="weight.html" target="_blank" rel="noopener"><span>专项 · 整车称重与角重配平 ↗</span>${icon('arrow-right', 14)}</a>
  </div>
  </div>
  </div>
@@ -12684,7 +12685,7 @@ const tasks42=[
 ];
 const dest42=k=>k.includes('.html')?`href="${k}" target="_blank" rel="noopener"`:`href="#${k}"`;
 function path42(){
-return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a><a href="evpack.html" target="_blank" rel="noopener">实训 · 电车三电与高压安全回路 ↗</a><a href="aero.html" target="_blank" rel="noopener">实训 · 空气动力学与规则包络 ↗</a><a href="brake.html" target="_blank" rel="noopener">实训 · 制动液压与抱死车检 ↗</a><a href="powertrain.html" target="_blank" rel="noopener">实训 · 动力齿比与冷却热平衡 ↗</a><a href="testing.html" target="_blank" rel="noopener">实训 · 赛道动态计分与胎温诊断 ↗</a><a href="static.html" target="_blank" rel="noopener">实训 · 静态三赛与千分策略 ↗</a><a href="composites.html" target="_blank" rel="noopener">专项 · 复材夹层 SES 与工艺 ↗</a><a href="electronics.html" target="_blank" rel="noopener">专项 · 低压线束、CAN 与数采 ↗</a><a href="scrut.html" target="_blank" rel="noopener">专项 · 赛场车检六关记录表 ↗</a><a href="workshop.html" target="_blank" rel="noopener">专项 · 紧固件、公差与焊缝轴承 ↗</a><a href="autonomous.html" target="_blank" rel="noopener">专项 · 无人驾驶感知、EBS 与 ASSI ↗</a><a href="steering.html" target="_blank" rel="noopener">专项 · 阿克曼转向与跳动转向 ↗</a><a href="iad.html" target="_blank" rel="noopener">专项 · 缓冲吸能与防侵板 ↗</a><a href="ergo.html" target="_blank" rel="noopener">专项 · 人机座舱与安全带 ↗</a><a href="tire.html" target="_blank" rel="noopener">专项 · 轮胎特性与胎压窗口 ↗</a><a href="telemetry.html" target="_blank" rel="noopener">专项 · 赛道遥测与数采分析 ↗</a><a href="drivetrain.html" target="_blank" rel="noopener">专项 · 驱动传动与半轴校核 ↗</a><a href="stiffness.html" target="_blank" rel="noopener">专项 · 车架扭刚与焊缝疲劳 ↗</a><a href="pitops.html" target="_blank" rel="noopener">专项 · P 房运维与耐久换手 ↗</a><a href="thermal.html" target="_blank" rel="noopener">专项 · 电池包热管理与 60 °C 红线 ↗</a><a href="intake.html" target="_blank" rel="noopener">专项 · 进气限流与喷油标定 ↗</a></div>';
+return '<div class="kentry learn42">'+tasks42.map(([title,why,...links],i)=>`<div><b>${pad(i+1)}　${title}</b><span>${why}</span><div>${[0,2,4].map(j=>`<a ${dest42(links[j])}>${links[j+1]}${links[j].includes('.html')?' ↗':''}</a>`).join(' → ')}</div></div>`).join('')+'</div><div class="kentry"><a href="suspension.html" target="_blank" rel="noopener">实训 · 双叉臂硬点与选簧 ↗</a><a href="review.html" target="_blank" rel="noopener">实训 · 跨组设计评审与交接 ↗</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a><a href="evpack.html" target="_blank" rel="noopener">实训 · 电车三电与高压安全回路 ↗</a><a href="aero.html" target="_blank" rel="noopener">实训 · 空气动力学与规则包络 ↗</a><a href="brake.html" target="_blank" rel="noopener">实训 · 制动液压与抱死车检 ↗</a><a href="powertrain.html" target="_blank" rel="noopener">实训 · 动力齿比与冷却热平衡 ↗</a><a href="testing.html" target="_blank" rel="noopener">实训 · 赛道动态计分与胎温诊断 ↗</a><a href="static.html" target="_blank" rel="noopener">实训 · 静态三赛与千分策略 ↗</a><a href="composites.html" target="_blank" rel="noopener">专项 · 复材夹层 SES 与工艺 ↗</a><a href="electronics.html" target="_blank" rel="noopener">专项 · 低压线束、CAN 与数采 ↗</a><a href="scrut.html" target="_blank" rel="noopener">专项 · 赛场车检六关记录表 ↗</a><a href="workshop.html" target="_blank" rel="noopener">专项 · 紧固件、公差与焊缝轴承 ↗</a><a href="autonomous.html" target="_blank" rel="noopener">专项 · 无人驾驶感知、EBS 与 ASSI ↗</a><a href="steering.html" target="_blank" rel="noopener">专项 · 阿克曼转向与跳动转向 ↗</a><a href="iad.html" target="_blank" rel="noopener">专项 · 缓冲吸能与防侵板 ↗</a><a href="ergo.html" target="_blank" rel="noopener">专项 · 人机座舱与安全带 ↗</a><a href="tire.html" target="_blank" rel="noopener">专项 · 轮胎特性与胎压窗口 ↗</a><a href="telemetry.html" target="_blank" rel="noopener">专项 · 赛道遥测与数采分析 ↗</a><a href="drivetrain.html" target="_blank" rel="noopener">专项 · 驱动传动与半轴校核 ↗</a><a href="stiffness.html" target="_blank" rel="noopener">专项 · 车架扭刚与焊缝疲劳 ↗</a><a href="pitops.html" target="_blank" rel="noopener">专项 · P 房运维与耐久换手 ↗</a><a href="thermal.html" target="_blank" rel="noopener">专项 · 电池包热管理与 60 °C 红线 ↗</a><a href="intake.html" target="_blank" rel="noopener">专项 · 进气限流与喷油标定 ↗</a><a href="weight.html" target="_blank" rel="noopener">专项 · 整车称重与角重配平 ↗</a></div>';
 }
 const nodes42=[
 ['layout.html','车架总布置','设计车架 车架设计 车架总布置 空间布置 车架入门','先定位 59 根教学中心线，再定车手和踏板'],
@@ -12762,7 +12763,8 @@ searchIndex.push(
 ['pitops.html','P 房运维与耐久换手指挥台','工程专项','180 s 耐久换手甘特图、干换雨胎、Tier A/B/C 备件与发车预检','P房 运维 换手 180秒 耐久 雨胎 备件 发车区 预检'],
 ['mastery.html','整车工程全景矩阵','总控面板','四大维度 24 项工作台本机签核进度与整车总包导出','全景 矩阵 汇总 进度 总包 仪表盘 签核'],
 ['thermal.html','电池包热管理与 60 °C 红线实战','工程专项','电芯 I²R 产热、冷板/风冷温差、28 分钟升温曲线与 60 °C 红线','电池 热管理 60度 冷板 风冷 I2R 温升 EV5.3.1'],
-['intake.html','进气限流与喷油标定实战','工程专项','20mm 限流阀临界流量、Helmholtz 谐振、喷油占空比与 22km 油耗','进气 限流阀 20mm Helmholtz 喷油 Lambda CV1.1.1']
+['intake.html','进气限流与喷油标定实战','工程专项','20mm 限流阀临界流量、Helmholtz 谐振、喷油占空比与 22km 油耗','进气 限流阀 20mm Helmholtz 喷油 Lambda CV1.1.1'],
+['weight.html','整车称重与角重配平实战','工程专项','质量预算、质心高度、60° 侧翻与四轮角重对角比','称重 角重 质心 侧翻 T3.6.1 S2.7.1']
 );
 let hubTransfer=null;
 const hubFields=[
@@ -13785,7 +13787,7 @@ examDesignPaths["T2.7.1"]=[["干胎/雨胎规格与沟槽深度","雨胎沟槽 �
 examDesignPaths["S1.1"]=[["油电组静态三项分值和文件期限","从千分目标倒推动态赛所需得分","核对实测证据、成本清单和盈亏假设"],[["static.html","静态总分实战"]]];
 examDesignPaths["M6.1.1"]=[["侵入检测圆盘与基本结构边界","检查单体壳侧壁布置与夹层刚度","分别记录几何检查和三点弯试验结果"],[["composites.html","复材夹层实战"]]];
 examDesignPaths["EV6.1.1"][1].push(["electronics.html","低压电控实战"]);
-examDesignPaths["S2.7.1"]=[["轮距、质心高度和泄漏记录","分别检查 45° 泄漏和 60° 稳定性","理论侧翻角仅供预检，放行以现场检测为准"],[["scrut.html","赛场车检实战"]]];
+examDesignPaths["S2.7.1"]=[["轮距、质心高度和泄漏记录","分别检查 45° 泄漏和 60° 稳定性","理论侧翻角仅供预检，放行以现场检测为准"],[["scrut.html","赛场车检实战"],["weight.html","整车称重实战"]]];
 examDesignPaths["T11.1.1"]=[["紧固件等级、摩擦系数与母材","核对 T11.1.1 ≥8.8 与可视锁紧，再核算预紧/旋合与公差叠加","实车按扭力扳手实测并留存锁线/开口销检查照片"],[["workshop.html","车间紧固实战"]]];
 examDesignPaths["AV2.3.1"]=[["触发至减速响应、平均减速度与15%坡度","区分 200 ms 响应与总停车距，核对单失效进入安全状态","实车执行 EBS 触发试验并记录减速度曲线"],[["autonomous.html","无人驾驶实战"]]];
 examDesignPaths["AV4.1.1"]=[["传感器视野、激光安全与作业区权限","仅在动态/维修区激活，确保 ASR 与 ESO 同时在场","保留传感器固定强度证明与作业区人员签到"],[["autonomous.html","无人驾驶实战"]]];

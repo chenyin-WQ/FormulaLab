@@ -1,0 +1,383 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>整车称重与角重配平实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;fill:inherit}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside input[type=range]{min-width:0;margin-inline:0}
+#work svg{fill:var(--ink)}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="wheel.html">轮距包络</a><a href="suspension.html">悬架几何</a><a href="tire.html">轮胎特性</a><a href="scrut.html">赛场车检</a><a href="weight.html" aria-current="page">整车称重</a></div>
+<h1>整车称重 <small>/ 质量预算、质心高度与四轮角重（Cross-Weight）调平</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FS Rules 2026 T2.3.1 / T3.6.1 / S2.7.1（60° 侧翻斜台）教学几何静力学估算，实车质量、质心高度与角重须以四轮地磅与官方倾斜试验为准。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const weightSteps=['01 分系统质量预算','02 前后轴荷与静态质心','03 60° 侧翻几何初筛','04 四轮角重与对角比','05 称重配平签核'];
+const weightPresets={
+ fscc220kg:{
+  name:'FSCC 燃油轻量方案 (220 kg + 70 kg 车手)',sub:'预算 ≤240 kg · 质心 295 mm · 48/52 轴荷',targetDryKg:240,
+  defaults:{wheelbaseMm:1550,trackFrontMm:1200,trackRearMm:1180,chassisKg:34,powerKg:62,suspKg:48,
+   aeroKg:14,elecKg:12,bodyKg:50,driverKg:70,frontPct:48,cgHeightMm:295,flKg:70.5,frKg:68.7,rlKg:75,rrKg:75.8}
+ },
+ fsec265kg:{
+  name:'FSEC 电动电池方案 (265 kg + 70 kg 车手)',sub:'预算 ≤290 kg · 质心 275 mm · 46/54 轴荷',targetDryKg:290,
+  defaults:{wheelbaseMm:1560,trackFrontMm:1220,trackRearMm:1200,chassisKg:36,powerKg:105,suspKg:50,
+   aeroKg:16,elecKg:16,bodyKg:42,driverKg:70,frontPct:46,cgHeightMm:275,flKg:77.5,frKg:76.6,rlKg:90.2,rrKg:90.7}
+ }
+};
+
+function validWeightCode(v){
+ return typeof v==='string' && /^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+
+function evaluateWeight(s,preset){
+ const targetDryKg=preset.targetDryKg;
+ const dryKg=s.chassisKg+s.powerKg+s.suspKg+s.aeroKg+s.elecKg+s.bodyKg;
+ const wetWithDriverKg=dryKg+s.driverKg,marginKg=targetDryKg-dryKg;
+ const s0OK=dryKg<=targetDryKg;
+
+ const cgFromFrontMm=s.wheelbaseMm*(1-s.frontPct/100);
+ const s1OK=s.frontPct>=44 && s.frontPct<=52 && s.cgHeightMm<=320;
+
+ const minTrackMm=Math.min(s.trackFrontMm,s.trackRearMm);
+ const tiltDeg=Math.atan((minTrackMm/2)/Math.max(50,s.cgHeightMm))*180/Math.PI;
+ const tiltMarginDeg=tiltDeg-60;
+ const s2OK=tiltDeg>=60 && minTrackMm>=Math.max(s.trackFrontMm,s.trackRearMm)*.75 && s.wheelbaseMm>=1525;
+
+ const cornerTotalKg=s.flKg+s.frKg+s.rlKg+s.rrKg;
+ const crossPct=(s.frKg+s.rlKg)/Math.max(1,cornerTotalKg)*100;
+ const leftKg=s.flKg+s.rlKg,rightKg=s.frKg+s.rrKg;
+ const lrDiffPct=Math.abs(leftKg-rightKg)/Math.max(1,cornerTotalKg)*100;
+ const s3OK=crossPct>=49 && crossPct<=51 && lrDiffPct<=2;
+ const allPass=s0OK && s1OK && s2OK && s3OK;
+ return {targetDryKg,dryKg,wetWithDriverKg,marginKg,cgFromFrontMm,minTrackMm,tiltDeg,tiltMarginDeg,
+  cornerTotalKg,crossPct,leftKg,rightKg,lrDiffPct,s0OK,s1OK,s2OK,s3OK,allPass,
+  stages:[s0OK,s1OK,s2OK,s3OK,allPass]};
+}
+
+function drawWeightView(s,r,step,preset){
+ const act='var(--act)',good='var(--good)',bad='var(--bad)',sub='var(--sub)',ink='var(--ink)';
+ const tone=r.stages[step]?good:bad;
+ const text=(x,y,t,c=ink)=>`<g fill="${c}"><text x="${x}" y="${y}" text-anchor="middle">${t}</text></g>`;
+ const line=(d,c=ink,dash='none')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="${dash}"/>`;
+ const box=(x,y,w,h,c,rad=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rad}" fill="${c}"/>`;
+ const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+ const badge=(x,y,t)=>box(x-104,y-27,208,42,'var(--bg)')+text(x,y,t,act);
+ let art='';
+ if(step===0){
+  const scale=724/Math.max(r.dryKg,preset.targetDryKg*1.15);
+  const limit=68+preset.targetDryKg*scale;
+  art=text(170,55,'干重 '+r.dryKg+' kg',tone)+text(680,55,'预算 ≤'+preset.targetDryKg+' kg');
+  let x=68;
+  [s.chassisKg,s.powerKg,s.suspKg,s.aeroKg,s.elecKg,s.bodyKg].forEach((kg,i)=>{
+   const c=[act,good,sub,ink,bad,act][i],w=kg*scale;
+   const a=68+i%3*250,b=226+Math.floor(i/3)*65;
+   art+=box(x,102,w,62,c,0)+box(a,b-15,18,18,c,4)+text(a+115,b,['车架','动力','悬架','空动','电控','车身'][i]+'  '+kg+' kg');
+   x+=w;
+  });
+  art+=line('M'+limit+' 79v108',bad)+line('M'+(limit-9)+' 79h18',bad);
+ }else if(step===1){
+  const scale=560/s.wheelbaseMm,x=150+r.cgFromFrontMm*scale,y=244-s.cgHeightMm*scale;
+  art=badge(155,56,'前轴 '+s.frontPct+'%')+badge(705,56,'后轴 '+(100-s.frontPct)+'%')
+   +line('M60 244H800 M90 212V177L295 155L355 112H540L610 155H770V212Z',sub)
+   +[150,710].map(a=>dot(a,205,39,ink)+dot(a,205,21,'var(--bg)')+dot(a,205,7,sub)).join('')
+   +line('M150 265v22m0 -11H710m0 -11v22 M'+x+' '+y+'V244',act,'7 4')
+   +dot(x,y,14,act)+line('M'+(x-21)+' '+y+'h42m-21 -21v42','var(--bg)')
+   +text(430,55,'质心高 '+s.cgHeightMm+' mm',tone)
+   +text(246,324,'L = '+s.wheelbaseMm+' mm')+text(615,324,'质心距前轴 '+r.cgFromFrontMm.toFixed(1)+' mm');
+ }else if(step===2){
+  const h=228*s.cgHeightMm/(r.minTrackMm/2),y=286-h;
+  art=text(240,55,'前视 · 临界角 '+r.tiltDeg.toFixed(2)+'°',tone)
+   +line('M40 286H448V72',sub)+line('M220 286V'+y+'L448 286',act)
+   +line('M448 286L120 96.62',bad,'8 6')
+   +line('M448 226A60 60 0 0 0 396.04 256',bad)
+   +dot(220,y,8,act)+dot(448,286,7,ink)
+   +text(334,326,'半轮距 t/2 = '+r.minTrackMm/2+' mm')
+   +text(650,87,'T3.6.1 · 60.0° 基准线',bad)
+   +text(650,150,'质心高 h_CG = '+s.cgHeightMm+' mm')
+   +text(650,213,'临界角余量 '+r.tiltMarginDeg.toFixed(2)+'°',tone)
+   +text(650,276,'轴距 '+s.wheelbaseMm+' mm');
+ }else if(step===3){
+  art=line('M228 84L632 276',sub,'8 7')+line('M632 84L228 276',act,'8 7')
+   +text(430,55,'车头 ↑')+box(300,126,260,108,'var(--bg)')
+   +text(430,167,'FR + RL  '+r.crossPct.toFixed(2)+'%',tone)
+   +text(430,207,'左右差 '+r.lrDiffPct.toFixed(2)+'%')
+   +text(430,320,'总重 '+r.cornerTotalKg.toFixed(1)+' kg');
+  [s.flKg,s.frKg,s.rlKg,s.rrKg].forEach((kg,i)=>{
+   const x=i%2?710:150,y=i<2?84:276;
+   art+=box(x-95,y-42,190,84,i===1||i===2?act:sub,15)
+    +box(x-91,y-38,182,76,'var(--bg)',12)+text(x,y+6,['FL','FR','RL','RR'][i]+'  '+kg.toFixed(1)+' kg');
+  });
+ }else{
+  art=text(430,60,'整车称重配平工单 · '+preset.name)
+   +text(430,117,'干重 '+r.dryKg+' kg   /   含车手 '+r.wetWithDriverKg+' kg   /   地磅 '+r.cornerTotalKg.toFixed(1)+' kg');
+  r.stages.forEach((pass,i)=>{
+   const x=110+160*i;
+   art+=`<rect x="${x-65}" y="166" width="130" height="60" rx="30" fill="${pass?good:'none'}" stroke="${pass?good:sub}" stroke-width="2" stroke-dasharray="${pass?'none':'6 5'}"/>`
+    +text(x,202,['预算','质心','侧翻','角重','签核'][i],pass?'var(--bg)':sub);
+  });
+  art+=text(430,302,r.allPass?'全部校核通过 · 可签核':'待处理 · 请复查虚线项目',tone);
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${weightSteps[step]}">${art}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...weightPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='fscc220kg',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const active=[];
+ const rules=[
+  '六项相加得到干重。车手只计入上车总重，预算余量为目标干重减去实际干重。',
+  '前轴占比目标 44%–52%，质心高 ≤320 mm。质心距前轴的距离等于轴距乘以后轴占比。',
+  '以较窄轮距估算，忽略悬架侧倾与轮胎变形。临界角 ≥60°，窄轮距至少为宽轮距的 75%，轴距 ≥1525 mm。',
+  '车手就位，地磅调平后独立录入四轮读数。右前与左后合计应占 49%–51%，左右质量差不超过总重的 2%。',
+  '四项通过后可签核。请核对地磅总重与含车手预算的差异。'
+ ];
+ const height=['cgHeightMm','质心高 / mm',180,450,1];
+ const base=['wheelbaseMm','轴距 / mm',1450,1800,5];
+ const inputs=[
+  [['chassisKg','车架 / kg',15,65,1],['powerKg','动力 / kg',30,170,1],['suspKg','悬架 / kg',20,80,1],
+   ['aeroKg','空动 / kg',0,40,1],['elecKg','电控 / kg',0,35,1],['bodyKg','车身 / kg',15,85,1],['driverKg','车手 / kg',45,110,1]],
+  [base,['frontPct','前轴占比 / %',35,60,.5],height],
+  [['trackFrontMm','前轮距 / mm',900,1450,5],['trackRearMm','后轮距 / mm',900,1450,5],height,base],
+  [['flKg','左前 FL / kg',10,150,.1],['frKg','右前 FR / kg',10,150,.1],
+   ['rlKg','左后 RL / kg',10,150,.1],['rrKg','右后 RR / kg',10,150,.1]],[]
+ ];
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validWeightCode(s[k]))&&s.owner!==s.reviewer;
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validWeightCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluateWeight(s,weightPresets[presetId]);
+  if(!valid(r)) return;
+  const report={presetId,...s,...r};
+  saveRelay('weight', report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`WGT-CHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function render(){
+  const sliders=inputs[step];
+  const demos=[
+   ['demoMassFault','干重超预算',()=>({powerKg:s.powerKg+32})],
+   ['demoCgFault','质心与轴荷偏差',()=>({cgHeightMm:355,frontPct:41})],
+   ['demoTiltFault','侧翻风险',()=>({cgHeightMm:365})],
+   ['demoCrossFault','角重失衡',()=>({flKg:100,frKg:55,rlKg:55,rrKg:100})]
+  ];
+  const {name}=weightPresets[presetId];
+  function controls(){
+   const html=sliders.map(([id,label,min,max,inc])=>
+    `<label>${label}<output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${Math.max(max,s[id])}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+   return `<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function update(){
+   const r=evaluateWeight(s,weightPresets[presetId]);
+   el('diagram').innerHTML=drawWeightView(s,r,step,weightPresets[presetId]);
+   for(const [k] of sliders) el(k+'Val').textContent=s[k];
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   const failed=weightSteps.slice(0,4).filter((_,i)=>!r.stages[i]);
+   status.textContent=r.stages[step]?'通过 · '+weightSteps[step]:'红线 · '+(step===4?failed.join('，'):demos[step][1]);
+   el('detail').textContent=[
+    '干重 '+r.dryKg+' kg · 余量 '+r.marginKg+' kg · 含车手 '+r.wetWithDriverKg+' kg',
+    '距前轴 '+r.cgFromFrontMm.toFixed(1)+' mm · 前 / 后轴 '+(r.wetWithDriverKg*s.frontPct/100).toFixed(1)+' / '+(r.wetWithDriverKg*(1-s.frontPct/100)).toFixed(1)+' kg',
+    '临界角 '+r.tiltDeg.toFixed(2)+'° · 余量 '+r.tiltMarginDeg.toFixed(2)+'° · 轮距比 '+(100*r.minTrackMm/Math.max(s.trackFrontMm,s.trackRearMm)).toFixed(1)+'%',
+    '地磅 '+r.cornerTotalKg.toFixed(1)+' kg · 对角比 '+r.crossPct.toFixed(2)+'% · 左右差 '+r.lrDiffPct.toFixed(2)+'%',
+    '地磅与预算差值 '+(r.cornerTotalKg-r.wetWithDriverKg).toFixed(1)+' kg · '+name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+   ][step];
+   if(step<4) el(demos[step][0]).textContent=active[step]?'恢复演示前参数':'演示'+demos[step][1];
+   else{
+    el('summary').innerHTML=weightSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${weightSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="方程式工坊.html#exam/TL/T3.6.1">T3.6.1</a><a href="wheel.html">轮距包络</a><a href="scrut.html">赛场车检</a><a href="mastery.html">全景矩阵</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  for(const [k] of sliders) el(k).oninput=()=>{s[k]=+el(k).value;update()};
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   if(active[step]){
+    Object.assign(s,active[step]);
+    active[step]=null;
+   }else{
+    const other=3-step;
+    if((step===1||step===2)&&active[other]){
+     Object.assign(s,active[other]);
+     active[other]=null;
+    }
+    const fault=demos[step][2]();
+    active[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  update();
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluateWeight(s,weightPresets[presetId]))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().weight;
+   if(validWeightCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }
+ }
+ el('presets').innerHTML=Object.entries(weightPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=weightSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  active.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

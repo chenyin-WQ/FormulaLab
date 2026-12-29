@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v78
+# 方程式工坊 · Formula Lab v79
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v79 · 整车称重、质心高度、60° 侧翻与角重配平工作台 `weight.html`
+
+- 新增独立专项工作台 [整车称重配平实战 `weight.html`](./site/weight.html)（保持原有 12/7/24 契约零改动），内置 **FSCC `220 kg`** 与 **FSEC `265 kg`** 双预设 × 5 关交互：`分系统质量预算 → 前后轴荷与静态质心 → 60° 侧翻几何初筛 → 四轮角重与对角比（49%–51%） → 双人签核（JSON/CSV + fl_lab_relay_v1.weight）`。
+- `S2.7.1`、`#home` 路线 03、`#study` 与 `Ctrl+K` 直达；新增 [qa/weight79.py](./qa/weight79.py) 并入 `qa/run_all.py`（**38/38 套件全绿**）。主离线单文件现 **`4,499,393` B**（稳守 `4.50 MB` 黄线以下）。
 
 ## v78 · FSCC `20 mm` 限流阀进气与喷油标定工作台 `intake.html`
 
