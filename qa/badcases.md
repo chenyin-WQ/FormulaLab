@@ -463,3 +463,7 @@
 - 新增紧凑矢量组件 `frontend/components/exam-vehicle-diagrams.js`（仅 **3,799 B**），复用 `examDimensionSvg` 嵌入 `#exam/TL` 8 幅尺寸图解；全部 11 张 `TL` 卡片标明 `已用图解释` 并默认折叠；`exam-diagrams.js` 保持 **25,029 B**。
 - 全站挂接：`atlas.html` 快捷栏、`labs.html`（**44 入口 / 39 可追踪**）、`scripts/build.py`（自动打包 root/site/ZIP）。
 - 新增 `qa/vehicle_atlas99.py` 并更新 `qa/labs88.py`；首轮即全绿！全量 `py qa/run_all.py`：**55/55 PASS（wall `224.9s`，sum `889.3s`，`4.0×`，`jobs=6`）**。主离线包 `方程式工坊.html` 为 **4,484,997 B**（余量 15,003 B）。6 张实拍截图已逐张人工目检通过。
+
+## v100 · `T5.3.1 / T5.5.1` 防火墙「头盔底部以上 100 mm」观察区比例精确修正（2026-12-29）
+- 对照 `T5.5.1`（PDF p.55）与 `Φ300 mm` 头盔尺寸，`100 mm` 观察区由误画的 100% / 73.5% 修正为真实 **1/3 盔高**：`exam-diagrams.js`（**25,142 B**）`32 / 96 px = 33.33%`（移除误标 `≥`、补画阻断直视线与 `油/水/润滑系` 示意）；`atlas/render.js` `45 / 136 px = 33.09%`（保留 2 枚基准红点）。
+- 新增几何比例断言套件 `qa/firewall100.py`（断言 `100 mm / helmet D ∈ [0.28, 0.40]`），首轮全绿！全量 `py qa/run_all.py`：**56/56 PASS（wall `229.5s`，sum `905.6s`，`3.9×`，`jobs=6`）**。主离线包 `方程式工坊.html` 为 **4,485,106 B**。3 张实拍截图已逐张人工目检通过。

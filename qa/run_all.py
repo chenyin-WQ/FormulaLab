@@ -59,6 +59,7 @@ SUITES = [
     ("template97", [sys.executable, str(ROOT / "qa/template97.py")]),
     ("collapse_conn98", [sys.executable, str(ROOT / "qa/collapse_conn98.py")]),
     ("vehicle_atlas99", [sys.executable, str(ROOT / "qa/vehicle_atlas99.py")]),
+    ("firewall100", [sys.executable, str(ROOT / "qa/firewall100.py")]),
     ("chassis_diagrams76", [sys.executable, str(ROOT / "qa/chassis_diagrams76.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("exam_rush77", [sys.executable, str(ROOT / "qa/exam_rush77.py")]),

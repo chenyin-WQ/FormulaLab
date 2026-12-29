@@ -682,11 +682,14 @@ function drawPlate(p){
   break;
  case 'T5.3.1':
   ring(281,165,68,mist);
+  path('M213 188H349V233H213Z','none',0,wash).setAttribute('opacity','.65');
+  guide('M187 188H394M281 233H394M374 188V233');
+  guide('M281 188L151 210');
+  path('M374 188V233',green,3);
   path('M250 227L318 306H424M187 80V341M64 341H484',steel,10);
   box(77,210,74,98);
-  guide('M187 133H394M281 233H394M374 133V233');
   label(118,126,'防火墙');
-  label(440,191,'100 mm');
+  label(438,217,'100 mm');
   box(549,236,116,43);
   box(710,236,116,43);
   label(687,138,'底板接缝放大');
