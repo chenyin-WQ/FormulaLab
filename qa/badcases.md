@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v66 · 缓冲吸能（IAD）与防侵板（AIP）校核工作台（2026-12-29）
+
+- 新增独立专项工作台 `iad.html`（`frontend/iad/{iad.html,presets.js,model.js,view.js,ui.js}`），内置标准铝蜂窝/自制复材两套预设 × 5 关交互与 SVG 图解（侧/正视包络与动能条、理想化减速度脉冲曲线、AIP 板厚剖面、8×M8 螺栓分布与塑变净距尺、IAD/AIP 签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.iad`；主 12 项 `.lab-bar` 零改动。
+- `py qa/run_all.py` 25/25 套件一次全绿（`397.8s`）；逐张目检 `work/v66_check/v66_*.png` 全部 7 张截图，SVG 清晰零重叠、四主题 AA+、`390px` 零溢出。离线单文件 `4,463,978` 字节（距 `4.50 MB` 黄线余量 `36.0 KB`）。
+
 ## v65 · 阿克曼转向几何、主销偏移距与跳动转向工作台（2026-12-29）
 
 - 新增独立专项工作台 `steering.html`（`frontend/steering/{steering.html,presets.js,model.js,view.js,ui.js}`），内置 AutoX/Endurance 两套预设 × 5 关交互与 SVG 图解（阿克曼俯视转向中心、正视内倾+侧视后倾双剖面、自由行程与手力阈值条、±25 mm 跳动转向容差带、四轮定位签核板）、4 类故障反例、双人签核与 `fl_lab_relay_v1.steering`；主 12 项 `.lab-bar` 零改动。

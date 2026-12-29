@@ -117,6 +117,7 @@ function renderHome() {
           <a href="workshop.html" target="_blank" rel="noopener"><span>专项 · 紧固件、公差与焊缝轴承 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="autonomous.html" target="_blank" rel="noopener"><span>专项 · 无人驾驶感知、EBS 与 ASSI ↗</span>${icon('arrow-right', 14)}</a>
           <a href="steering.html" target="_blank" rel="noopener"><span>专项 · 阿克曼转向与跳动转向 ↗</span>${icon('arrow-right', 14)}</a>
+          <a href="iad.html" target="_blank" rel="noopener"><span>专项 · 缓冲吸能与防侵板（IAD） ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
       <div class="route-card">

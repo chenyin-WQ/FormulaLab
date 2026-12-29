@@ -1,0 +1,440 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>缓冲吸能与防侵板实战 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;fill:var(--ink)}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside input[type=range]{min-width:0;margin-inline:0}
+aside select{width:100%;min-width:0}
+.docs{grid-column:1/-1}
+.docs input{display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:6px}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><a href="index.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="layout.html">总布置</a><a href="composites.html">复材夹层</a><a href="workshop.html">车间紧固</a><a href="scrut.html">车检记录</a><a href="iad.html" aria-current="page">缓冲防侵</a></div>
+<h1>缓冲防侵 <small>/ IAD 吸能、减速度与 AIP 防侵板校核</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FSAE / FS Rules 2026 T4.22.1 / T4.24.1 教学估算工具，复材缓冲块必须动态测试且不得由车队自建动态设备；正式放行以官方 IAD 与试验报告签字为准。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const iadSteps=['01 几何包络与动能','02 压溃行程与 g 值','03 AIP 防侵板规格','04 螺接与塑变余量','05 IAD 提交签核'];
+const iadPresets={
+ stdHoneycomb:{
+  name:'标准铝蜂窝缓冲（免数据）',sub:'300 kg · 7.0 m/s · 1.5 mm 钢防侵板',
+  defaults:{iaType:'standard',lenMm:200,widthMm:200,heightMm:100,massKg:300,speedMs:7.0,
+   crushEff:0.78,peakFactor:1.65,aipMat:'steel',aipThickMm:1.5,boltCount:8,boltGrade:8.8,
+   boltSpacingMm:55,plasticDefMm:14,rearClearMm:60,dynTestConfirmed:true}
+ },
+ customComp:{
+  name:'自制复材缓冲（须动态测试）',sub:'300 kg · 7.2 m/s · 4.0 mm 铝防侵板',
+  defaults:{iaType:'composite',lenMm:240,widthMm:220,heightMm:120,massKg:300,speedMs:7.2,
+   crushEff:0.75,peakFactor:1.70,aipMat:'aluminum',aipThickMm:4.0,boltCount:8,boltGrade:8.8,
+   boltSpacingMm:60,plasticDefMm:16,rearClearMm:65,dynTestConfirmed:true}
+ }
+};
+
+function validIadCode(v){
+ return typeof v==='string'&&/^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+
+function evaluateIad(s){
+ const keJ=0.5*s.massKg*(s.speedMs**2);
+ const dimOk=s.lenMm>=200&&s.widthMm>=200&&s.heightMm>=100;
+ const keOk=keJ>=7350;
+ const s0OK=dimOk&&keOk;
+
+ const strokeM=(s.lenMm/1000)*s.crushEff;
+ const avgG=(s.speedMs**2)/Math.max(0.02,2*9.81*strokeM);
+ const peakG=avgG*s.peakFactor;
+ const avgForceKN=s.massKg*avgG*9.81/1000;
+ const dynOk=s.iaType==='composite'?!!s.dynTestConfirmed:true;
+ const s1OK=avgG<=20&&peakG<=40&&dynOk;
+
+ const minThickMm=s.aipMat==='steel'?1.5:4.0;
+ const thickOk=s.aipThickMm>=minThickMm;
+ const s2OK=thickOk;
+
+ const boltsOk=s.boltCount>=8&&s.boltGrade>=8.8&&s.boltSpacingMm>=50;
+ const defOk=s.plasticDefMm<=25,rearOk=s.rearClearMm>=50;
+ const s3OK=boltsOk&&defOk&&rearOk;
+ const allPass=s0OK&&s1OK&&s2OK&&s3OK;
+ return {keJ,dimOk,keOk,strokeM,avgG,peakG,avgForceKN,dynOk,minThickMm,thickOk,
+  boltsOk,defOk,rearOk,s0OK,s1OK,s2OK,s3OK,allPass,stages:[s0OK,s1OK,s2OK,s3OK,allPass]};
+}
+
+function drawIadView(s,r,step){
+ const ink='var(--ink)',sub='var(--sub)',act='var(--act)',line='var(--line)',card='var(--card)',good='var(--good)',bad='var(--bad)';
+ let body='';
+ function label(x,y,value,color=ink,size=18){
+  body+=`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${color};font-size:${size}px">${value}</text>`;
+ }
+ function path(d,color=sub,width=2,dash='none'){
+  body+=`<path d="${d}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}" fill="none"/>`;
+ }
+ function box(x,y,w,h,fill,stroke='none',radius=4,dash='none'){
+  body+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-dasharray="${dash}"/>`;
+ }
+ function gauge(x,y,w,value,limit,max,pass){
+  box(x,y,w,16,line);
+  box(x,y,w*value/max,16,pass?good:bad);
+  path(`M${x+w*limit/max} ${y-8}v32`,ink,3);
+ }
+ if(step===0){
+  const h=s.heightMm*.8;
+  for(const [x,caption,dim] of [[215,'侧视 · 长',s.lenMm],[645,'正视 · 宽',s.widthMm]]){
+   const w=dim*.8;
+   label(x,51,`${caption} ${dim} mm`,act,20);
+   box(x-w/2,218-h,w,h,'var(--bg)',r.dimOk?act:bad);
+   for(let i=14;i<w-6;i+=16) path(`M${x-w/2+i} ${224-h}v${h-12}`,line,2);
+   box(x-80,138,160,80,'none',sub,0,'6 5');
+  }
+  label(430,252,`高 ${s.heightMm} mm　｜　虚线基准 200 × 200 × 100 mm`);
+  gauge(50,275,760,r.keJ,7350,Math.max(10000,r.keJ),r.keOk);
+  label(185,329,`初始动能 ${r.keJ.toFixed(1)} J`,r.keOk?good:bad,20);
+  label(672,329,'竖线门槛 ≥ 7350 J');
+ }else if(step===1){
+  const y=g=>280-200*g/Math.max(45,r.peakG);
+  label(119,51,'减速度 / g');
+  path('M56 70V280H546');
+  for(const g of [20,40]) path(`M56 ${y(g)}H546`,bad,2,'9 5');
+  path(`M56 ${y(r.avgG)}H546`,good,3,'4 4');
+  // A symmetric pulse whose time average equals peak / peakFactor.
+  const points=[];
+  for(let i=0;i<=100;i++){
+   const g=r.peakG*(1-Math.abs(i-50)/50)**(s.peakFactor-1);
+   points.push(`${56+4.9*i},${y(g)}`);
+  }
+  path('M'+points.join('L'),act,4);
+  body+=`<circle cx="301" cy="${y(r.peakG)}" r="6" fill="${act}"/>`;
+  label(301,324,'时间 t · 理想化脉冲');
+  label(697,87,`峰值 ${r.peakG.toFixed(2)}g`,act,20);
+  label(697,121,'峰值红线 ≤ 40g',bad);
+  label(697,178,`平均 ${r.avgG.toFixed(2)}g`,good,20);
+  label(697,212,'平均红线 ≤ 20g',bad);
+  box(566,261,262,48,card,r.dynOk?good:bad,24);
+  label(697,292,s.iaType==='standard'?'标准件 · 核对免测条件':r.dynOk?'复材 · 已确认动态测试':'复材 · 须动态测试',r.dynOk?good:bad);
+ }else if(step===2){
+  const w=s.aipThickMm*12;
+  label(220,55,'侧剖面 · 板厚放大',act,20);
+  box(48,130,236-w,106,'var(--bg)',sub);
+  label(119,189,'缓冲块');
+  box(284-w,94,w,178,r.thickOk?good:bad);
+  box(284,80,88,206,card,sub);
+  for(let i=0;i<8;i++) path(`M290 ${108+i*23}l76 -20`,line);
+  label(239,322,'AIP');
+  label(348,322,'前隔板');
+  path(`M${284-w/2} 275L239 297`,sub);
+  label(624,86,`${s.aipMat==='steel'?'钢':'铝'}板厚度 ${s.aipThickMm.toFixed(1)} mm`,ink,20);
+  gauge(442,133,364,s.aipThickMm,r.minThickMm,8,r.thickOk);
+  label(624,194,`当前下限 ${r.minThickMm.toFixed(1)} mm`,r.thickOk?good:bad);
+  label(624,265,'钢 ≥ 1.5 mm　 /　 铝 ≥ 4.0 mm');
+ }else if(step===3){
+  label(215,51,`前隔板 · ${s.boltCount} × M8 · ${s.boltGrade} 级`,ink,20);
+  box(42,83,346,194,'var(--bg)',sub,12);
+  box(84,125,262,110,card,line);
+  for(let i=0;i<s.boltCount;i++){
+   const d=i*960/s.boltCount;
+   const x=d<316?57+d:d<480?373:d<796?853-d:57;
+   const y=d<316?98:d<480?98+d-316:d<796?262:1058-d;
+   body+=`<circle cx="${x}" cy="${y}" r="9" stroke="${r.boltsOk?good:bad}" stroke-width="4" fill="${card}"/>`;
+  }
+  label(215,186,`最小中心距 ${s.boltSpacingMm} mm`);
+  label(215,321,'中心距要求 ≥ 50 mm',sub);
+  label(625,90,`向后塑变 ${s.plasticDefMm} mm　要求 ≤ 25 mm`);
+  gauge(442,120,366,s.plasticDefMm,25,50,r.defOk);
+  label(625,221,`后方净距 ${s.rearClearMm} mm　要求 ≥ 50 mm`);
+  gauge(442,251,366,s.rearClearMm,50,100,r.rearOk);
+ }else{
+  label(430,68,'IAD / AIP　提交签核',act,20);
+  path('M50 99H810',line);
+  ['包络·动能','减速度','防侵板','螺接·塑变','签核'].forEach((name,i)=>{
+   const x=110+160*i,ok=r.stages[i];
+   box(x-72,139,144,52,ok?good:card,ok?good:sub,26,ok?'none':'6 5');
+   label(x,172,name,ok?card:sub);
+   label(x,230,ok?'通过':'待处理',ok?good:sub);
+  });
+  label(430,308,r.allPass?'技术条件通过 · 请核对签核记录':'请返回未通过的步骤修正参数',ink,20);
+ }
+ return `<svg viewBox="0 0 860 360" role="img" aria-label="${iadSteps[step]}">${body}</svg>`;
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...iadPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='stdHoneycomb',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const active=[];
+ const rules=[
+  'T4.23.8 / T4.24.1 · 长、宽、高分别至少 200、200、100 mm。动能按 ½mv² 计算，达到 7350 J 仍需核验实际吸能证据。',
+  '有效行程 = 长度 × 压溃效率。平均减速度按 v²/(2s) 估算，峰值按倍率推算。复材须在非车队自建设备上动态测试，标准件须核对免数据条件。',
+  'T4.22.1 · 钢板至少 1.5 mm，铝板至少 4.0 mm。更换材料后请重新核对板厚。',
+  '至少 8 颗 M8、8.8 级螺栓，任两中心距至少 50 mm。向后塑变不得超过 25 mm，后方刚性平面净距至少 50 mm。',
+  '四项技术条件通过后，由负责人和复核人分别填写代号。签核记录仅供教学演练。'
+ ];
+ const sliders=[
+  [['lenMm','长度 / mm',150,320,1],['widthMm','宽度 / mm',150,320,1],['heightMm','高度 / mm',70,180,1],
+   ['massKg','质量 / kg',200,400,1],['speedMs','速度 / m/s',5,10,.1]],
+  [['crushEff','压溃效率',.3,1,.01],['peakFactor','峰值倍率',1,3,.05]],
+  [['aipThickMm','板厚 / mm',1,8,.1]],
+  [['boltCount','M8 数量',4,16,1],['boltSpacingMm','最小中心距 / mm',30,100,1],
+   ['plasticDefMm','向后塑变 / mm',0,50,1],['rearClearMm','后方净距 / mm',0,100,1]],[]
+ ];
+ const selects=[
+  ['iaType','缓冲类型',[['standard','标准铝蜂窝'],['composite','自制复材']]],
+  null,['aipMat','防侵板材料',[['steel','钢'],['aluminum','铝']]],
+  ['boltGrade','螺栓等级',[[6.8,'6.8'],[8.8,'8.8'],[10.9,'10.9']]]
+ ];
+ const demos=[
+  ['demoEnergyFault','长度与动能不足',{lenMm:170,speedMs:6.2}],
+  ['demoDecelFault','压溃行程不足',{crushEff:.45,peakFactor:2.1}],
+  ['demoAipFault','铝板过薄',{aipMat:'aluminum',aipThickMm:2.5}],
+  ['demoBoltDefFault','螺栓不足与塑变超限',{boltCount:6,plasticDefMm:32,rearClearMm:35}]
+ ];
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validIadCode(s[k]))&&s.owner!==s.reviewer;
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validIadCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluateIad(s);
+  if(!valid(r)) return;
+  const report={presetId,...s,...r};
+  saveRelay('iad', report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`IAD-CHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function render(){
+  const {name}=iadPresets[presetId];
+  const checks=step===1&&s.iaType==='composite'?[['dynTestConfirmed','已确认复材动态测试']]:[];
+  function controls(){
+   let html=sliders[step].map(([id,label,min,max,inc])=>
+    `<label>${label}<output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(selects[step]){
+    const [id,label,options]=selects[step];
+    html+=`<label>${label}<select id="${id}">${options.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
+   }
+   for(const [id,name] of checks) html+=`<label class="docs"><input type="checkbox" id="${id}">${name}</label>`;
+   if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+   return `<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function update(){
+   const r=evaluateIad(s);
+   el('diagram').innerHTML=drawIadView(s,r,step);
+   for(const [k] of sliders[step]) el(k+'Val').textContent=s[k];
+   const failures=[
+    [!r.dimOk&&'包络尺寸不足',!r.keOk&&'动能不足'],
+    [r.avgG>20&&'平均减速度超限',r.peakG>40&&'峰值减速度超限',!r.dynOk&&'未确认动态测试'],
+    [!r.thickOk&&'防侵板过薄'],
+    [!r.boltsOk&&'螺接不合格',!r.defOk&&'塑变超限',!r.rearOk&&'后方净距不足'],
+    iadSteps.slice(0,4).filter((_,i)=>!r.stages[i])
+   ][step].filter(Boolean);
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   status.textContent=failures.length?'红线 · '+failures.join('，'):'通过 · '+iadSteps[step];
+   el('detail').textContent=[
+    `动能 ${r.keJ.toFixed(1)} J · 相对门槛 ${(r.keJ-7350).toFixed(1)} J`,
+    `有效行程 ${(r.strokeM*1000).toFixed(1)} mm · 平均力 ${r.avgForceKN.toFixed(2)} kN · 平均 ${r.avgG.toFixed(2)}g · 峰值 ${r.peakG.toFixed(2)}g`,
+    `板厚 ${s.aipThickMm.toFixed(1)} mm · 余量 ${(s.aipThickMm-r.minThickMm).toFixed(1)} mm`,
+    `塑变余量 ${25-s.plasticDefMm} mm · 净距余量 ${s.rearClearMm-50} mm`,
+    name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+   ][step];
+   if(step<4) el(demos[step][0]).textContent=active[step]?'恢复演示前参数':'演示'+demos[step][1];
+   else{
+    el('summary').innerHTML=iadSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  function change(k,value){
+   s[k]=value;
+   update();
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${iadSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="index.html#exam/TS/T4.24.1">T4.24.1 吸能</a><a href="index.html#exam/TS/T4.22.1">T4.22.1 防侵板</a><a href="layout.html">总布置</a><a href="workshop.html">车间紧固</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  for(const [k] of sliders[step]) el(k).oninput=()=>change(k,+el(k).value);
+  if(selects[step]){
+   const [k]=selects[step];
+   el(k).value=s[k];
+   el(k).onchange=()=>change(k,k==='boltGrade'?+el(k).value:el(k).value);
+  }
+  for(const [k] of checks){
+   el(k).checked=s[k];
+   el(k).onchange=()=>change(k,el(k).checked);
+  }
+
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   const fault=demos[step][2];
+   if(active[step]){
+    Object.assign(s,active[step]);
+    active[step]=null;
+   }else{
+    active[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  update();
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluateIad(s))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().iad;
+   if(validIadCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }
+ }
+ el('presets').innerHTML=Object.entries(iadPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=iadSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  active.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

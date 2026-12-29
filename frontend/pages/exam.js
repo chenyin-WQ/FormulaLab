@@ -98,6 +98,7 @@ const examDesignPaths={"T2.1.1":[["干胎外径、宽度、直行位置","先画
 examDesignPaths["CV1.1.1"]=[["燃料类型和进气路径","核对汽油限流阀直径与安装位置","实测最窄处并确认全部进气通过限流阀"],[["powertrain.html","动力冷却实战"]]];
 examDesignPaths["CV2.1.1"]=[["怠速和指定转速噪声","对照两档限值调整消声器","按规定测点实测并记录最高读数"],[["powertrain.html","动力冷却实战"]]];
 for(const id of ["D6.4.1","D8.18.1"]) examDesignPaths[id][1].push(["testing.html","赛道测试实战"]);
+for(const id of ["T4.22.1","T4.24.1"]) examDesignPaths[id][1].push(["iad.html","缓冲防侵实战"]);
 examDesignPaths["S1.1"]=[["油电组静态三项分值和文件期限","从千分目标倒推动态赛所需得分","核对实测证据、成本清单和盈亏假设"],[["static.html","静态总分实战"]]];
 examDesignPaths["M6.1.1"]=[["侵入检测圆盘与基本结构边界","检查单体壳侧壁布置与夹层刚度","分别记录几何检查和三点弯试验结果"],[["composites.html","复材夹层实战"]]];
 examDesignPaths["EV6.1.1"][1].push(["electronics.html","低压电控实战"]);
