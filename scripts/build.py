@@ -617,6 +617,20 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "static-anim.html").write_text(static_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    class_diff = ROOT / "frontend/class-diff"
+    diff_tpl = (class_diff / "class-diff.html").read_text("utf-8-sig")
+    diff_keys = (
+        "CV1.1.1", "CV2.1.1", "CV1.8.1", "EV1.1.1", "EV4.6.1", "EV5.3.1", "EV6.1.1",
+        "AV1.1.1", "AV2.3.1", "D1.1.1", "D5.2.1", "D6.4.1", "D7.2.1", "D8.18.1",
+        "D9.1.1", "T3.6.1", "T7.1.1", "T12.6.1",
+    )
+    diff_raw = {k: exam_raw[k] for k in diff_keys}
+    diff_raw_js = "const classDiffRawClauses=" + json.dumps(diff_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    diff_logic = diff_raw_js + read_js(class_diff, [shared_js, "data.js", "ui.js"])
+    diff_ready = diff_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", diff_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "class-diff.html").write_text(diff_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

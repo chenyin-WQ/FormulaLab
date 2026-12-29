@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v115 · 《FSCC vs FSEC vs FSAC · 2026 规则差异对照》（`class-diff.html`）（2026-12-30）
+
+- 新增独立离线 `class-diff.html`（`frontend/class-diff/{class-diff.html,data.js,ui.js}`，`0 B` 主包增量），三栏矩阵对照 5 维度 × 24 项关键规则（20 差异 + 4 共用），含 `仅看差异`、18 组原文逐字高亮（对比度 `7.89:1 / 9.23:1`）与 `CLASS-DIFF-2026.json` 导出；`labs.html` 增至 **58 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（全量暖纸、安全回路夜墨、`390px` 移动端）目检清晰零重叠零溢出；主离线包保持 **`4,491,427` B**。
+
 ## v114 · 《静态三赛与赛季策略 · 5 幕暗场 CAD 影院》（`static-anim.html`）（2026-12-30）
 
 - 新增独立离线 `static-anim.html`（`frontend/static-anim/{static-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕静态三赛/车检放行/赛季 1,000 分资源分配交互演示（含移动端防回流锁与 6 组原文高亮）；`labs.html` 增至 **57 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

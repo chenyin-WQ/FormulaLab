@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v114
+# 方程式工坊 · Formula Lab v115
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v115 · 《FSCC vs FSEC vs FSAC · 2026 规则差异对照》（`class-diff.html`，73 套件里程碑）
+
+- **三栏对照矩阵**：新增独立离线 [class-diff.html](./site/class-diff.html)（`frontend/class-diff/{class-diff.html,data.js,ui.js}`，**`0 B` 主包增量**），横向对照油车 / 电车 / 无人车 **5 大维度 × 24 项核心规则**（20 项差异 / 4 项共用），支持 `仅看差异`、搜索、18 组 2026 原文逐字高亮对照、影院直达、打印与 `CLASS-DIFF-2026.json` 导出；挂接 [labs.html](./site/labs.html)（**58 入口**）。
+- **回归验收**：新增 [class_diff115.py](./qa/class_diff115.py) 并入 `qa/run_all.py`，全量 **73/73 套件并发全绿**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v114 · 《静态三赛与赛季策略 · 5 幕暗场 CAD 影院》（`static-anim.html`，72 套件里程碑）
 

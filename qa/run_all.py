@@ -76,6 +76,7 @@ SUITES = [
     ("aero_anim112", [sys.executable, str(ROOT / "qa/aero_anim112.py")]),
     ("machining_atlas113", [sys.executable, str(ROOT / "qa/machining_atlas113.py")]),
     ("static_anim114", [sys.executable, str(ROOT / "qa/static_anim114.py")]),
+    ("class_diff115", [sys.executable, str(ROOT / "qa/class_diff115.py")]),
     ("chassis_diagrams76", [sys.executable, str(ROOT / "qa/chassis_diagrams76.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("exam_rush77", [sys.executable, str(ROOT / "qa/exam_rush77.py")]),
