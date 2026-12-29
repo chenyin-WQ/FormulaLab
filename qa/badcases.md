@@ -1,5 +1,11 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v93–v94 · 车架规则双基准点精校与 35 幅全尺寸图谱 `atlas.html`（2026-12-29）
+
+- **v93**：精校 `frontend/components/exam-diagrams.js`（`23,144 → 24,910` B）全部 19 条 / 26 幅图，新增 112 个精确双红点基准与统一朝右侧视；高分辨率目检 `T4.20.1`（图 1 暖纸/夜墨、图 2 三处等比例 `≥25 mm`）、`T4.12.4`、`T4.10.5`、`T4.11.1`、`T4.22.1`、`T4.27.2` 全部准确无混淆、零重叠。
+- **v94**：新增独立 `atlas.html`（`frontend/atlas/{atlas.html,data.js,render.js,ui.js}` + `qa/atlas94.py`），共 **35 幅图版**全覆盖 21 条 TS 规则，含一键正误量法对比与实测即时判定；`scripts/build.py` 扩展块级/SVG 标签间换行无损压缩，主离线单文件压回 **`4,499,698` B**（`< 4.50 MB` 黄线）。
+- `py qa/run_all.py` **51/51 套件并发全绿（wall `225.8s`，sum `861.4s`，`3.8×`，`jobs=6`）**。
+
 ## v90–v92 · 测功标定、电制动回收与设计答辩 150 分演练（2026-12-29）
 
 - 3 路并行 Codex（共 `99.9K` tokens）一次过 QA 新增 3 大专项工坊：`dynoecu.html`（`v90`）、`regen.html`（`v91`）、`judge.html`（`v92`），全部内置双预设 5/5 开箱全绿、4 类故障红线、双人签核回写 `fl_lab_relay_v1` 与 JSON/CSV 导出。

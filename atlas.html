@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>车架规则全尺寸精解图谱 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+body{--accent-text:var(--bad);--steel:#345d81;--wash:#dbf2e8;--mist:#e1eaf1}
+body.dark{--steel:#98cbee;--wash:#133e36;--mist:#2a4252}
+main{max-width:1320px;overflow-wrap:anywhere}
+header,.tools,#filters,.strip,.measure,.paging{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,.strip,.paging{justify-content:space-between}
+header .lab-bar{margin:0 auto 0 8px}
+.tools{margin:12px 0 10px}
+#count{margin-right:auto;color:var(--sub);font-size:14px}
+input{height:42px;min-width:0;padding:7px 10px;color:var(--ink);background:var(--card);border:1px solid var(--sub);border-radius:6px}
+input::placeholder{color:var(--sub);opacity:1}
+#search{width:min(100%,340px)}
+#filters{margin-bottom:14px}
+#filters button,.paging button{padding:6px 11px;font-size:14px}
+button[aria-pressed=true],#export{background:var(--act);color:var(--card);border-color:var(--act)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.desk{display:grid;grid-template-columns:clamp(248px,23vw,304px) minmax(0,1fr);gap:16px;align-items:start}
+#index{max-height:min(76vh,800px);overflow:auto;border-block:1px solid var(--line);scrollbar-width:thin}
+#index button{display:block;width:100%;padding:10px 12px;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:15px}
+#index button:focus-visible{outline-offset:-3px}
+#index button:hover{box-shadow:inset 4px 0 var(--act)}
+#index b{display:block;font:700 13px/1.6 ui-monospace,monospace;letter-spacing:.05em}
+#jump{display:none;width:100%;min-width:0}
+#sheet{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:12px;min-width:0}
+#code{color:var(--act);font:700 15px/1.6 ui-monospace,monospace}
+h2{margin:0;font-size:clamp(18px,2vw,23px)}
+#mode{font-size:14px;padding:7px 10px}
+#mode[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+#drawing{margin:12px 0 8px}
+#drawing svg{height:auto;max-height:none;background-color:var(--card)}
+#drawing text{font:650 24px system-ui,"Microsoft Yahei";stroke-width:6px}
+#drawing .limit{fill:var(--good);stroke:var(--wash);font-size:25px}
+#drawing .datum{fill:var(--accent-text);stroke:var(--card);stroke-width:3}
+#drawing .fault{display:none}
+#drawing.wrong .fault{display:inline}
+#warning{color:var(--bad);font-weight:700}
+#method{color:var(--good);font-weight:700}
+.measure{background:var(--bg);padding:12px;border-radius:8px;margin:12px 0}
+.measure label{margin:0;font-weight:650}
+#value{width:8em;max-width:100%}
+output{float:none;color:var(--ink);margin-left:auto}
+.paging{border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--sub)}
+footer,#empty{font-size:14px;color:var(--sub)}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ .desk{display:block}#index{display:none}#jump{display:block;margin-bottom:9px}
+ header .lab-bar{order:3;width:100%;margin:0}
+ #sheet{padding:10px}.measure{padding:8px}output{margin:0}
+}
+@media(max-width:560px){
+ main{padding:10px}#search{width:100%}#filters{gap:5px}
+ #filters button,.paging button,#export,#mode,select{padding:5px 7px;font-size:14px}
+ #count{font-size:13px}h1{font-size:21px}#drawing text{font-size:28px}
+ #sheet p{font-size:15px}.paging span{width:100%;order:3}
+}
+</style>
+<body><main>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="总控快捷入口">
+  <a href="labs.html">工坊目录</a><a href="方程式工坊.html#exam/TS">TS 规则</a><a href="layout.html">总布置</a><a href="iad.html">缓冲结构</a>
+ </div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>车架规则全尺寸精解图谱</h1>
+<div class="tools">
+ <input id="search" type="search" aria-label="搜索图版" placeholder="搜条款、部件、尺寸或易错量法">
+ <strong id="count" role="status"></strong>
+ <button id="export">导出自查 JSON</button>
+</div>
+<div id="filters" role="group" aria-label="按系统筛选"></div>
+<p id="empty" hidden>没有匹配图版，请更换关键词或分类。</p>
+<div class="desk">
+ <div id="index" role="group" aria-label="图版目录"></div>
+ <select id="jump" aria-label="选择图版"></select>
+ <section id="sheet" aria-labelledby="title">
+  <div class="strip">
+   <div><b id="code"></b><h2 id="title"></h2></div>
+   <button id="mode" aria-pressed="false" aria-label="切换正确双基准点与常见错误量法"></button>
+  </div>
+  <div id="drawing"></div>
+  <p id="method"></p><p id="warning" hidden></p><p id="note"></p>
+  <div class="measure">
+   <label for="value" id="metric"></label>
+   <input id="value" type="number" step="any" placeholder="实测值" aria-describedby="result">
+   <span id="unit"></span><output id="result" for="value" aria-live="polite"></output>
+  </div>
+  <div class="paging"><button id="prev">← 上一图</button><span id="refs"></span><button id="next">下一图 →</button></div>
+ </section>
+</div>
+<footer>依据 2026 中国大学生方程式系列赛事规则答题版。图示为固定比例示例，红点标出量取位置，绿底标出限值。仅判定输入单项，整车验收以当季官方规则与 SES 为准。换图保留本页记录，导出包含全部图版。</footer>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+// 图号用于导航。rule 对应 TS 题卡，refs 单列尺寸实际出处。
+const groups=['全部','防滚主前环','前隔板与缓冲','侧防撞与附加','座舱与检测板','安全带与头枕','管材与SES'];
+const plates=[];
+function plate(group,rule,id,title,view,refs,measure,a,b,note,trap){
+ const [metric,min,max,unit='mm',kind='closed']=measure;
+ const bound=min===max?'＝'+min:min===null?(kind==='strict'?'＜':'≤')+max:
+  max===null?'≥'+min:min+' ～ '+max;
+ plates.push({group:groups[group],rule,id:id||rule,title,view,refs,metric,min,max,unit,kind,
+  limit:bound+' '+unit,a,b,note,trap});
+}
+
+plate(3,'T4.27.2','','侧防撞杆全段高度','侧视','T4.27.2–4 · PDF 44–45',
+ ['外表面高差',290,345],'下杆底面最低点','上杆顶面',
+ '77 kg 车手正常就座。沿两环间上杆全段逐处量竖直高差，最大值、最小值都须在带内。每侧用上、下及对角杆形成三角结构。',
+ '两管中心距漏掉上下两个半径。上杆中线也不能充当顶面。');
+plate(3,'T4.27.2','T4.27.2b','侧防撞最低点离地','侧视','T4.27 · PDF 45',
+ ['离地高度',null,90],'地面','侧防撞最低点',
+ '在正常载荷下检查最低外表面。建议不超过 75 mm，强制上限为 90 mm。整车最低离地 30 mm 另查。',
+ '量到下管中心就多计了一个半径。');
+plate(3,'T4.28.1','','附加结构顶部高度','侧视','T4.28.1 · PDF 45',
+ ['顶部高差',null,345],'底盘外表面最低点','附加管顶部',
+ '在主环和前环之间找底盘最低外表面。规定部件两侧和后方至少用三根钢管构成三角保护，侧向伸出时也要保护前端。',
+ '从地面起量会把底盘离地间隙算进去。');
+plate(3,'T4.15.2','','外部附件、转向与身体防护','节点剖视','T4.15.2–T4.19.1 · PDF 38–39',
+ ['斜撑钢安装板厚',2,null],'安装板背面','钢板正面',
+ '非焊接斜撑连接至少用 M8 8.8 级或同等螺栓，焊在斜撑上的钢安装板厚 ≥2 mm。外附件用主环与斜撑节点的自由转动耳片，或附加支撑并证明安装点先于 SES 容许载荷失效。上部禁挂发动机、电机、悬架和电池箱。越界转向件须防正碰，颈侧邻杆加金属挡护，指定部件用 25.4×1.2 mm 完全三角结构或 SES 等效结构。',
+ '把螺栓头、垫片一起量入会虚增钢板厚度。耳片的许可也不适用于任意刚性挂点。');
+plate(3,'T4.31.1','','单体壳侧防撞覆盖','侧视','T4.31–T4.38 · PDF 46–50',
+ ['覆盖高度',290,null],'底板下表面最低点','覆盖区上沿',
+ '两环间侧防撞板至少高 290 mm。向上 345 mm 为另核刚度和吸能的区域，侧面 EI 等效两根基准管，底板等效一根。还须核铺层、连接、吸能和剪切证据。',
+ '从内地板表面起算会漏掉底板厚度，345 mm 评估区也不能代替覆盖尺寸。');
+
+plate(1,'T4.1.1','','防滚架弯折与三角节点','侧视','T4.2.1、T4.10.4 · PDF 27、35',
+ ['无三角支撑时的距离',null,25,'mm','strict'],'可见弯折点','邻近连接点',
+ '两环各带斜撑，前隔板有支撑和缓冲，两侧设防撞杆。斜撑下方正视或侧视可见的防滚架弯折处，须有侧视三角支撑，或距连接点严格小于 25 mm。翻滚时头和手均不得触地。',
+ '量到邻杆管壁会缩短弯折点至节点的距离。等于 25 mm 仍不符合距离条件。');
+plate(1,'T4.10.5','','翻车包络的最短净距','侧视','T4.10.5 · 图 2.6a',
+ ['头盔至包络线',50,null],'头盔外缘','两环顶连线垂足',
+ '所有系带就座的车手与 95 百分位模板都要核验。主环斜撑后置时，再对主环顶至后斜撑底的连线作一次垂距检查，取较小值。',
+ '沿竖直方向量到倾斜包络线会放大净距。');
+plate(1,'T4.10.5','T4.10.5b','前置斜撑与主环后平面','侧视','T4.10.5 · 图 2.6b',
+ ['向前为正的净距',0,null,'mm','signed'],'主环后平面','头盔最后缘',
+ '主环斜撑前置时，头盔后部不得越过主环后平面。向车头为正，越界填负数。两环顶连线仍需留出至少 50 mm。',
+ '主环轴线比后平面更靠前。也不能套用后置斜撑的第二条斜线。');
+plate(1,'T4.10.5','T4.10.6','95 百分位模板与踏板 R915','侧视','T4.10.6 · 图 2.7',
+ ['髋心至踏板半径',915,null],'髋圆心','踏板最后端面',
+ '座椅最后、踏板最前。髋与肩圆直径 200 mm，头部圆直径 300 mm。髋肩中心距 490 mm，肩头中心距 280 mm，头部圆距头枕 ≤25.4 mm。仅踏板前规定的无人转向或制动驱动器可按 865 mm，拆除后恢复 915 mm。',
+ '沿腿部折线累加会多算，水平投影又会少算。应取髋心到踏板后端面的直线。');
+plate(1,'T4.11.1','','主环两侧连接处净宽','正视','T4.11.1–6 · PDF 36',
+ ['内侧总净宽',380,null],'左管内侧表面','右管内侧表面',
+ '主环用一根连续、未切割的闭口钢管，从一侧最低处跨至另一侧。两侧主体结构连接处取总净宽。对称 Φ25.4 管对应中心距至少 405.4 mm。',
+ '把中心距当内宽会多算一个管径。380 mm 是左右总净宽。');
+plate(1,'T4.11.1','T4.11.2','主环与前环倾角范围','侧视','倾角见 T4.11.4–5、T4.12.6 · PDF 36–37',
+ ['主环上段倾角绝对值',null,10,'°'],'上侧杆连接节点','主环上段轴线',
+ '侧视相对竖直线量取。主环上段 ≤10°，下段前倾不限、后倾严格 <10°。前环高于侧防撞结构部分 ≤20°，后倾 >10° 另加后斜撑。图号沿用专题索引，原条 T4.11.2 禁用铝、钛或复材主环。',
+ '用水平面作零度会量到余角。上下段也不能用一条平均轴线代替。');
+plate(1,'T4.12.4','','方向盘相对前环的位置','侧视','T4.12.4–5 · PDF 37',
+ ['最大水平间距',null,250],'方向盘最前端','前环最后端',
+ '沿车身中心线方向作水平投影，遍历方向盘所有位置。任何转角下方向盘最高点还须严格低于前环顶。',
+ '从轮毂中心到前环管轴量取会改变两端基准。');
+plate(1,'T4.12.4','T4.13.4','两环斜撑连接高度','侧视','T4.13.4、T4.14.4 · 图 2.8',
+ ['主环连接点落差',null,160],'主环顶端','主斜撑连接点',
+ '主环连接点低于环顶 ≤160 mm，主环与直斜撑中心线夹角 ≥30°。前环两侧各一根向前斜撑，落差 ≤50 mm，延至前隔板或三角节点。',
+ '沿斜管量到下端得到的是杆长。两个限值都只量竖直落差。');
+plate(1,'T4.13.3','','主环斜撑与上下回接','侧视','T4.13.3–9 · PDF 37–38',
+ ['主环与斜撑夹角',30,null,'°'],'斜撑上节点','斜撑中心线',
+ '从主环向下轴线量至直斜撑轴线。主环与斜撑不得在过环顶垂线的同侧。每侧底端至少两根构件分别接回主环与上、下侧防撞杆的节点，形成三角传力。',
+ '用回接杆的斜率代替主斜撑角度，或只接主环中段，均不能证明合规。');
+
+plate(2,'T4.20.1','','前隔板的上、下、斜支撑','侧视','T4.20.1、T4.21.2 · PDF 39–40',
+ ['隔板端上支撑落差',null,50],'前隔板顶端','上支撑前端节点',
+ '左右各至少三个单元。下杆接两底部，斜杆完成三角。上支撑前端距隔板顶 ≤50 mm，另一端在前环上不得低于上侧防撞杆上表面以下 50 mm。踏板最前且未踩时，闭口管隔板最前表面须在脚底之前。',
+ '取斜向上支撑全长，无法判断节点距隔板顶端的竖直高差。');
+plate(2,'T4.20.1','T4.21.2','高出 100 mm 时增三角撑','侧视','T4.21.2 · PDF 39–40',
+ ['未增三角撑时的高差',null,100,'mm','trigger'],'上侧防撞杆顶面','前环上支撑节点',
+ '本图按尚未补强检查。超过 100 mm 时，须通过上侧防撞杆或新增符合 T4.4 的杆件形成三角，把节点载荷传至主环。图中绿色斜杆示出补强路径。',
+ '以侧杆中线代替顶面会多算半径。超过阈值须核传力路径，并非禁止布置高节点。');
+plate(2,'T4.20.1','T4.20.1b','极限行程下的踏板净距','侧视','T4.23 · PDF 40–41',
+ ['最小实体净距',25,null],'踏板行程最前缘','最近障碍表面',
+ '踏板调至最前并踩满。分别检查防侵板后表面、所有前隔板结构和不可挤压件，取最短实体净距。不可挤压件本身另按 T4.23.5 核验。',
+ '量到前隔板管中心，或者用未踩位置代替极限行程，都会虚增净距。');
+plate(2,'T4.22.1','','防侵板螺接与对角支撑','正视','T4.22–23 · PDF 40–42',
+ ['最近两螺栓中心距',50,null],'螺栓一中心','螺栓二中心',
+ '钢 1.5 mm、铝 4.0 mm 或批准复材。钢管车架螺接覆盖外轮廓，至少 8 个有效防松 M8 8.8 级，每点 15 kN。外轮廓大于 400×350 mm 或用标准蜂窝时，按第 42 页重号条款核完整对角撑、两端任向 ≥30 kN 或适用的物理试验。',
+ '量两螺栓头外缘会虚增中心距。全板任意一对都要满足。');
+plate(2,'T4.22.1','T4.23.1','缓冲块前缘高度与外形','侧视','T4.23 · PDF 41–42',
+ ['底部前缘高差',null,175],'下侧杆底面最低点','缓冲块底部前缘',
+ '将下侧杆最低点水平引到车头，再量至缓冲块底部前缘。纵向长 ≥200 mm，隔板前 200 mm 内高 ≥100 mm、宽 ≥200 mm。前视另核宽度。',
+ '从地面起量 175 mm 会把离地间隙算进去。');
+plate(2,'T4.24.1','','缓冲试验与防侵板塑变','台架侧视','T4.24 · PDF 43–44',
+ ['最大向后塑变',null,25],'初始板后面','卸载后最远点',
+ '初始板距后方刚性平面 ≥50 mm，夹具代表隔板后至少 50 mm 结构且试后无损。300 kg、7 m/s 基准下吸能 ≥7350 J，平均 ≤20 g、峰值 ≤40 g。标准与自制方案均提交 IAD。',
+ '量变形后板面到刚性平面的剩余空隙，得到的不是永久变形量。');
+
+plate(4,'T5.1.1','','座舱开口六边检测板','俯视','T5.1 · 图 2.13',
+ ['下放深度（低于上杆）',25,null],'上侧杆最低点','板下放目标面',
+ '俯视六边板长 600 mm，后宽 350 mm、前宽 400 mm，最大宽 550 mm 处距后端 100 mm。右图侧视，保持水平下放，可前后移动。单体壳另按座舱最低点向上 320 mm 的规定高度检查。',
+ '从上侧杆顶面向下量 25 mm 会少下放一个管径。矩形板也不能代替六边板。');
+plate(4,'T5.1.1','T5.2.1','前舱内部异形检测板','正视','T5.2 · 图 2.14',
+ ['检测板厚度',null,7],'板背面','板正面',
+ '标准板外包 350×350 mm，四角各切 50×50 mm，上下中心各有 R50 凹口。仅规定部件可穿过中心 50 mm 带。右侧放大剖面量厚，竖直前推。',
+ '沿板面斜量会放大厚度。四角、凹口和中心带不能合并成一个矩形。');
+plate(4,'T5.1.1','T5.2.1b','前舱检测板推进终点','侧视','T5.1–2、T5.8 · PDF 53–56',
+ ['可达位置距踏板后端',null,100],'板可达前表面','未踩踏板后端面',
+ '踏板调至最前且未踩。板竖直、沿水平方向推至踏板后方 100 mm 处。与开口板允许拆件范围分开核对。逃生从全装备正常握盘到模拟拍停并双脚落地 ≤5 s。',
+ '取踏板踩下后的前端面会把检测目标推得过远。');
+plate(4,'T5.3.1','','防火墙视线与底板拼缝','侧视','T5.3–7 · PDF 54–56',
+ ['多片底板拼缝',null,3],'后片前边缘','前片后边缘',
+ '座椅最低点不得无保护低于车架下表面。硬质不渗防火墙须足够高或靠后，遮挡最高车手头盔底部以上 100 mm 范围对供油、冷却和润滑系统的直视，安全带不得穿墙。视野左右各 ≥100°。右图放大底板拼缝。',
+ '沿两片底板的对角量会把板厚也计入拼缝。');
+
+plate(5,'T6.1.2','','直立坐姿腰带角','侧视','T6.1–3 · PDF 56–58',
+ ['腰带对水平夹角',45,65,'°'],'腰带与坐垫交点','骨盆侧腰带中线',
+ '靠背与竖直夹角 ≤30°。腰带绕髋骨以下骨盆，带中线与坐垫交点在接缝前 0–76 mm，固定螺栓 ≥M10 8.8 级。核安全带认证与有效期。',
+ '拿靠背或竖直线作角度零线，无法核对水平夹角。');
+plate(5,'T6.1.2','T6.1.2b','斜躺坐姿腰带角','侧视','T6.1–3 · PDF 56–58',
+ ['腰带对水平夹角',60,80,'°'],'腰带与坐垫交点','骨盆侧腰带中线',
+ '靠背与竖直夹角 >30° 时用斜躺范围，交点可在接缝后。须用 6 或 7 点式，反潜带具快调扣或两套反潜带。',
+ '误套直立坐姿 45°–65° 范围，会错判两端的角度。');
+plate(5,'T6.4.1','','肩带安装点中心距','正视','T6.4 · PDF 58–59',
+ ['安装点中心距',175,235],'左安装中心','右安装中心',
+ '独立双肩带安装在车手后方符合 T4.4.1 的管件上。无防传载支撑时不得借用主环斜撑。固定螺栓 ≥M10 8.8 级，非直安装管另核三角加强和 SES。',
+ '带边之间的空隙随带宽变化，不能用作安装点中心距。');
+plate(5,'T6.4.1','T6.4.1b','肩带后引角度','侧视','T6.4 · PDF 58–59',
+ ['肩带仰角',-20,10,'°','signed'],'肩部出带点','后方安装中心',
+ '从肩部向车尾看，水平为零。向上为正，向下为负。双肩带独立布置，禁止 Y 形，可用 H 形。',
+ '忽略方向会把下倾 15° 记成上仰 15°，导致判定相反。');
+plate(5,'T6.4.1','T6.6.1','头枕与实际头盔净距','侧视','T6.6 · PDF 61',
+ ['未压缩净距',null,25],'未压缩头枕前面','实际头盔后缘',
+ '每位车手都要检查。头枕厚 ≥40 mm，接触点距边 ≥50 mm。方形区宽 ≥150 mm，面积 ≥235 cm² 且可调 ≥175 mm，或高度 ≥280 mm。用规定材料并核安装载荷。',
+ '量到头盔中心会多计半径。95 百分位模板的 25.4 mm 不能替代实际车手的 25 mm。');
+plate(5,'T6.7.1','','防滚管包裹与腿部隔挡','剖视','T6.7 · PDF 61',
+ ['包裹径向厚度',12,null],'钢管外壁','包裹外表面',
+ '头盔可能接触的杆件包裹须符合 SFI 45.1 或 FIA 8857-2001。右图从踏板后 100 mm 垂直面到前环，运动件和尖锐件用固体材料隔挡。',
+ '从钢管内壁起量会把钢管壁厚算进缓冲层。');
+
+plate(6,'T4.4.1','','圆管外径与径向壁厚','端面剖视','T4.4.1 · 表 2.1',
+ ['第一类管壁厚',2,null],'内壁','外圆',
+ '基准低碳钢或合金钢含碳量 ≥0.1%。以内径 d＝D−2t 求 A＝π(D²−d²)/4、I＝π(D⁴−d⁴)/64。外径、壁厚、面积和惯性矩同时查表，尺寸公差另核。',
+ '外径减内径得到两倍壁厚。沿偏心弦量也会高估径向厚度。');
+plate(6,'T4.4.1','T4.4.1b','表 2.1 三类基准钢管同尺对照','端面剖视','T4.4.1 · 表 2.1',
+ ['第二类外径',25,null],'第二类左外缘','第二类右外缘',
+ '图按 D 与 t 下限同尺绘制，仅用于比形。主前环及肩带安装杆、主环斜撑及前隔板、前隔板支撑等三类的 I 下限依次为 11320 / 8509 / 6695 mm⁴，A 下限 173 / 114 / 91 mm²。弯曲或多段上侧杆另按 35×1.2、18015 mm⁴、126 mm²。',
+ '内径不能代替外径。即使外径和壁厚均到下限，面积与惯性矩仍可能不足。');
+plate(6,'T4.5.1','','替代钢管 H 形试样','正视','T4.5–6 · 图 2.5',
+ ['两长管中心距',38,38],'上长管轴线','下长管轴线',
+ '两平行管各长 203 mm，短管垂直，中心分别距相对的两管端 50 mm。基准与替代每种接头各至少两件，焊后处理一致，不磨焊缝，提交失效曲线和 SES。表 2.3 减薄规格仅适用于规定物理试验路线。',
+ '量两管相邻表面只得到间隙。这里按图样标称值核对，制造公差另查。');
+plate(6,'T4.5.3','','弯管中心线半径 R ≥ 3D','平面剖视','T4.5 · PDF 30',
+ ['Φ25.4 管中心线半径',76.2,null],'弯曲圆心','管轴圆弧',
+ '本图固定外径 D＝25.4 mm，换管径时按 3D 重算。弯曲连续无皱裂。除主前环外，最偏离弦线处按 T4.5.6 设同径同厚支撑接回节点，支撑与弯管平面夹角通常 ≤30°。',
+ '量到内弧少半个管径，量到外弧多半个管径。');
+plate(6,'T4.7.1','','铝管、复材与 SES 禁令','端面剖视','T4.5、T4.7–9 · PDF 30–34',
+ ['允许部位的焊接铝管壁厚',3,null],'铝管内壁','铝管外壁',
+ '仅在 T4.5 允许范围使用，非焊接铝管壁厚 ≥2 mm。SES 附采购和性能证据，焊态强度按规定取值。复材提交树脂、铺层、芯材、胶膜及相对 SAE/AISI 1010 的拉弯扭强度和吸能等效证明。主环及其斜撑必须用钢，SES 无法豁免。基本结构禁焊接钛、镁管及其连接件。',
+ '斜穿管壁会高估厚度。不能将非焊接铝管的 2 mm 下限移用于焊接管。');
+
+// 每张图使用等比坐标。标注坐标是实体上的点，投影尺寸另画引出线。
+function drawPlate(p){
+ const ns='http://www.w3.org/2000/svg';
+ function node(tag,attrs,parent){
+  const el=document.createElementNS(ns,tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+  if(parent)parent.append(el);
+  return el;
+ }
+ const svg=node('svg',{viewBox:'0 0 920 440',role:'img','aria-label':p.title+'，'+p.a+' 至 '+p.b+'，'+p.limit});
+ const steel='var(--steel)',ink='var(--ink)',green='var(--good)',wash='var(--wash)';
+ const red='var(--accent-text)',mist='var(--mist)',paper='var(--card)';
+ const path=(d,stroke=steel,width=3,fill='none',dash='none',parent=svg)=>
+  node('path',{d,stroke,fill,'stroke-width':width,'stroke-dasharray':dash,'stroke-linejoin':'round'},parent);
+ const line=(points,...style)=>path('M'+points.join('L'),...style);
+ const guide=d=>path(d,'var(--sub)',2,'none','9 6');
+ const box=(x,y,width,height,fill=mist,stroke=steel)=>node('rect',{x,y,width,height,fill,stroke,'stroke-width':3},svg);
+ const band=(x,y,w,h)=>box(x,y,w,h,wash,green);
+ const ring=(cx,cy,r,fill=paper,stroke=steel,width=3)=>node('circle',{cx,cy,r,fill,stroke,'stroke-width':width},svg);
+ function tube(d,w=18){
+  path(d,steel,w);
+  path(d,mist,w-4);
+ }
+ function label(x,y,str,anchor='middle',cls=''){
+  node('text',{x,y,'text-anchor':anchor,class:cls},svg).textContent=str;
+ }
+ function arrow(x,y,angle,color){
+  node('path',{d:'M0 0L-13 -6V6Z',transform:'translate('+x+' '+y+') rotate('+angle+')',fill:color},svg);
+ }
+ function measure(a,b){
+  const angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+  line([a,b],red,3);
+  if(Math.hypot(a[0]-b[0],a[1]-b[1])>55){
+   arrow(...a,angle+180,red);
+   arrow(...b,angle,red);
+  }
+ }
+ // projection 可取两条引出线上的尺寸端点，角度图则另绘扇区。
+ function mark(a,b,wrong,projection){
+  if(projection){
+   line([a,projection[0]],red,1.8);
+   line([b,projection[1]],red,1.8);
+   measure(...projection);
+  }else measure(a,b);
+  const fault=node('g',{class:'fault'},svg);
+  line(wrong,red,5,'none','12 7',fault);
+  const [x,y]=wrong.at(-1);
+  const cross='M'+(x-11)+' '+(y-11)+'l22 22m0 -22l-22 22';
+  path(cross,paper,10,'none','none',fault);
+  path(cross,red,5,'none','none',fault);
+  for(const [cx,cy] of [a,b])node('circle',{cx,cy,r:8,class:'datum'},svg);
+ }
+ function sector(x,y,r,from,to){
+  const at=t=>[x+r*Math.cos(t*Math.PI/180),y+r*Math.sin(t*Math.PI/180)];
+  path('M'+[x,y]+'L'+at(from)+'A'+[r,r,0,0,1,...at(to)]+'Z',green,2,wash);
+ }
+ function side(){
+  tube('M185 80V316H745V98M185 164H745L185 316',16);
+  guide('M75 360H845');
+ }
+ const direction=['侧视','俯视','台架侧视'].includes(p.view)?' · 车头向右 →':'';
+ label(26,42,p.view+direction,'start');
+ band(588,9,315,48);
+ label(745,42,p.limit,'middle','limit');
+ path('M20 382H900','var(--line)',2);
+ label(24,421,'A  '+p.a,'start');
+ label(896,421,'B  '+p.b,'end');
+ switch(p.id){
+ case 'T4.27.2':
+ case 'T4.27.2b':
+  // 0.5 单位/mm，外表面高差 320，离地 72。
+  band(180,151.5,570,27.5);
+  tube('M180 79V316H750V96M180 172H750L180 316',16);
+  guide('M62 360H861M180 172H750M180 316H750');
+  label(464,127,'上杆顶面允许带');
+  label(510,285,'下侧防撞杆');
+  label(104,350,'地面');
+  if(p.id==='T4.27.2')mark([260,324],[260,164],[[334,316],[334,172]],[[112,324],[112,164]]);
+  else mark([638,360],[638,324],[[558,360],[558,316]],[[811,360],[811,324]]);
+  break;
+ case 'T4.28.1':
+  guide('M70 361H852');
+  box(149,309,614,17);
+  box(325,191,246,100);
+  tube('M182 309V128H730V309M182 309L300 128M730 309L612 128',18);
+  label(450,247,'被保护部件');
+  label(456,99,'附加三角保护结构');
+  mark([678,326],[678,119],[[586,361],[586,119]],[[807,326],[807,119]]);
+  break;
+ case 'T4.15.2':
+  tube('M294 93V342M114 342L294 155M114 342H410');
+  path('M294 155L213 97L185 133L277 176Z',green,3,wash);
+  ring(282,154,11);
+  label(126,102,'可转耳片');
+  label(143,368,'主环节点');
+  // 颈侧金属隔挡及转向件正面防护，侧视车头向右。
+  ring(379,179,44,mist);
+  path('M373 226L394 308H467',steel,15);
+  band(325,212,20,75);
+  path('M410 220L464 257',steel,12);
+  path('M432 192L499 271H432Z',green,6);
+  label(420,129,'颈侧挡护');
+  label(433,357,'转向防护');
+  box(600,103,46,232);
+  box(647,103,70,232,paper);
+  box(527,202,266,32);
+  box(548,181,52,74);
+  box(717,182,50,72);
+  label(650,83,'斜撑连接剖面');
+  mark([600,141],[646,141],[[548,192],[646,192]]);
+  break;
+ case 'T4.31.1':
+  band(209,145,496,203);
+  box(209,322,496,26);
+  tube('M209 87V322M705 108V322',15);
+  guide('M135 106.5H770');
+  label(448,96,'345 mm 评估线');
+  label(470,245,'两环间连续侧板');
+  mark([621,348],[621,145],[[565,322],[565,145]],[[804,348],[804,145]]);
+  break;
+ case 'T4.1.1':
+  side();
+  tube('M64 316L185 105M745 145L852 246V316H745M745 246H852L745 316',13);
+  box(859,247,43,61);
+  // 局部放大，单列弯折处与相邻连接轴线。
+  box(296,78,326,280,paper);
+  tube('M410 114V201L449 334M410 141H579',34);
+  guide('M410 105V201L449 334M410 141H579');
+  label(519,249,'弯折局部');
+  mark([410,201],[410,141],[[451,201],[451,158]],[[339,201],[339,141]]);
+  break;
+ case 'T4.10.5': {
+  // 包络斜率 1/3。沿法向量取圆的切点和直线上的垂足。
+  tube('M68 341L260 90M260 81V341H788V257');
+  path('M260 81L788 257M260 81L68 341',green,4);
+  const x=395,y=235,r=75,t=(3*(y-81)-(x-260))/10;
+  ring(x,y,r,mist);
+  label(x,244,'头盔');
+  label(652,132,'两环顶连线');
+  label(167,344,'后斜撑');
+  const foot=[x+t,y-3*t];
+  path('M'+foot+'l15 5 -5 15',green,2);
+  mark([x+r/Math.sqrt(10),y-3*r/Math.sqrt(10)],foot,[[395,160],[395,126]]);
+  break;
+ }
+ case 'T4.10.5b':
+  band(286,99,64,245);
+  tube('M298 78V345H778V210M298 113L653 345',24);
+  guide('M286 65V359M298 72V345');
+  ring(437,192,88,mist);
+  label(440,201,'头盔');
+  label(152,151,'主环后平面');
+  label(663,239,'前置斜撑');
+  mark([286,192],[349,192],[[349,210],[298,210]]);
+  break;
+ case 'T4.10.6': {
+  // 比例 0.375，髋肩方向 (4,3)，头肩方向 (3,4)。
+  const hip=[361,307],shoulder=[214,196.75],head=[151,112.75];
+  const end=[361+Math.sqrt((915*.375)**2-105**2),202];
+  box(76,77,10,95);
+  for(const [c,r] of [[head,56.25],[shoulder,37.5],[hip,37.5]])ring(...c,r,mist);
+  line([head,shoulder,hip],steel,3);
+  box(end[0],156,18,126);
+  path('M143 222L304 352H479',ink,6);
+  label(302,126,'280 mm');
+  label(395,223,'490 mm');
+  label(793,225,'踏板');
+  label(554,335,'R ≥915');
+  mark(hip,end,[hip,[502,121],end]);
+  break;
+ }
+ case 'T4.11.1':
+  tube('M257.3 350V174Q257.3 98 333 98H587Q662.7 98 662.7 174V350',25.4);
+  tube('M110 280H244.6M675.4 280H810',25.4);
+  guide('M257.3 169V353M662.7 169V353');
+  label(460,171,'连续闭口钢管');
+  label(460,336,'内宽 380 mm');
+  mark([270,280],[650,280],[[257.3,231],[662.7,231]]);
+  break;
+ case 'T4.11.2':
+  sector(220,296,208,-100,-80);
+  sector(652,296,208,-110,-70);
+  tube('M220 343V296H652V343M652 296L707.7 88M220 296L190.8 88',15);
+  guide('M220 296V70M652 296V70');
+  path('M652 296L707.7 88',steel,5);
+  label(355,151,'主环 ±10°');
+  label(505,225,'前环 ±20°');
+  mark([220,296],[190.8,88],[[220,296],[94,296]]);
+  break;
+ case 'T4.12.4':
+  tube('M602 97V327H150',24);
+  path('M282 147L348 289M315 218H590',steel,18);
+  ring(315,218,16,mist);
+  guide('M138 85H659M602 92V343');
+  label(214,123,'方向盘');
+  label(710,172,'前环');
+  label(476,347,'中心线方向 →');
+  // 平头线段前缘为下端点沿外法线偏移半个笔宽。
+  const n=9/Math.hypot(142,66);
+  mark([348+142*n,289-66*n],[590,289-66*n],[[315,218],[602,218]]);
+  break;
+ case 'T4.13.4':
+  tube('M79 342L299 195V84M299 195V342H619V146M619 181L829 304V342H619',18);
+  guide('M299 84V335M619 146V335');
+  sector(299,195,73,90,146.25);
+  label(183,150,'主环');
+  label(508,250,'前环 ≤50');
+  label(337,299,'≥30°');
+  path('M619 146H695M619 181H695M681 146V181',green,3);
+  mark([299,84],[299,195],[[299,195],[79,342]],[[391,84],[391,195]]);
+  break;
+ case 'T4.13.3':
+  tube('M432 82V333H797M432 217H797M432 105L143 282L432 217M143 282L432 333',17);
+  sector(432,105,86,90,148.5);
+  guide('M432 74V347');
+  label(633,202,'上侧防撞节点');
+  label(633,317,'下侧防撞节点');
+  label(211,159,'直斜撑');
+  mark([432,105],[143,282],[[143,282],[432,257]]);
+  break;
+ case 'T4.20.1':
+ case 'T4.21.2': {
+  const high=p.id==='T4.21.2',y=high?139:251;
+  tube('M117 80V342H777V165M437 91V342M117 229H437L117 342',18);
+  tube('M437 '+y+'L777 201M437 '+y+'L777 342',15);
+  guide('M117 220H448M117 229H437');
+  if(high){
+   path('M117 229L437 139',green,10);
+   label(243,142,'补强至主环');
+   label(674,136,'上支撑');
+   mark([437,220],[437,139],[[372,229],[372,139]],[[524,220],[524,139]]);
+  }else{
+   band(749,165,18,40);
+   label(242,200,'上侧杆顶面');
+   label(575,181,'上支撑');
+   label(535,319,'斜撑');
+   label(678,371,'下支撑');
+   label(362,125,'前环');
+   label(776,119,'前隔板');
+   mark([777,165],[777,201],[[777,201],[437,251]],[[846,165],[846,201]]);
+  }
+  break;
+ }
+ case 'T4.20.1b':
+  box(715,82,12,260);
+  tube('M666 107V327',64);
+  box(606,300,28,28);
+  path('M355 348L482 202V112H534V222L405 348Z',steel,4,mist);
+  guide('M666 103V333M329 114V221L232 348');
+  label(230,154,'未踩位置');
+  label(411,90,'踩满踏板');
+  label(802,207,'防侵板');
+  label(596,366,'主缸');
+  mark([534,183],[634,183],[[534,136],[666,136]]);
+  break;
+ case 'T4.22.1':
+  box(210,108,500,235);
+  box(246,144,428,163,paper);
+  path('M246 307L674 144',green,10);
+  for(const x of [228,460,692])for(const y of [126,225.5,325])if(x!==460||y!==225.5)ring(x,y,11,paper);
+  label(458,266,'完整对角撑');
+  label(840,215,'8 × M8');
+  mark([228,126],[228,225.5],[[239,115],[239,236.5]],[[134,126],[134,225.5]]);
+  break;
+ case 'T4.23.1':
+  tube('M86 319H456V90',22);
+  box(467,102,12,228);
+  band(479,82.5,300,150);
+  guide('M59 366H855M75 330H832');
+  label(629,164,'200 × 100');
+  label(290,143,'前隔板与防侵板');
+  label(266,291,'下侧杆');
+  mark([323,330],[779,232.5],[[725,366],[725,232.5]],[[830,330],[830,232.5]]);
+  break;
+ case 'T4.24.1':
+  box(147,95,25,248);
+  box(432,120,361,198);
+  guide('M420 83V351');
+  path('M420 93V122Q220 218 420 314V345',steel,9);
+  label(180,80,'后刚性平面');
+  label(608,182,'300 kg · 7 m/s');
+  label(608,233,'≥7350 J');
+  label(608,287,'平均 20 g / 峰值 40 g');
+  mark([420,218],[320,218],[[320,218],[172,218]]);
+  break;
+ case 'T5.1.1':
+  // 六边板 0.5 单位/mm，右侧为独立下放剖面。
+  path('M130 131.5L180 81.5L430 119V319L180 356.5L130 306.5Z',steel,4,mist);
+  guide('M180 81.5V356.5');
+  label(303,210,'600 × 550');
+  label(302,258,'前宽 400');
+  label(688,114,'侧视 · 水平下放');
+  ring(637,209,30,mist);
+  box(667,289,146,10);
+  path('M752 143V266',green,4);
+  arrow(752,266,90,green);
+  label(730,347,'目标 25 mm');
+  mark([637,239],[667,289],[[607,179],[607,229]],[[551,239],[551,289]]);
+  break;
+ case 'T5.2.1':
+  // 0.8 单位/mm。上、下半圆均向板内凹。
+  path('M120 116L160 76H220A40 40 0 0 0 300 76H360L400 116V316L360 356H300A40 40 0 0 0 220 356H160L120 316Z',steel,4,mist);
+  band(240,116,40,200);
+  label(260,165,'R50');
+  label(260,241,'350 × 350');
+  label(260,293,'中心带 50');
+  box(621,132,56,189);
+  label(649,97,'板厚放大');
+  mark([621,234],[677,234],[[621,206],[677,146]]);
+  break;
+ case 'T5.2.1b':
+  tube('M167 91V338H805');
+  box(522,85,10,244);
+  path('M692 147V241L642 330H682L724 249V147Z',steel,3,mist);
+  guide('M532 110H692V147M762 151V258');
+  label(350,174,'竖直前推');
+  path('M221 210H470',green,4);
+  arrow(470,210,0,green);
+  label(733,101,'踏板');
+  mark([532,218],[692,218],[[532,179],[762,179]]);
+  break;
+ case 'T5.3.1':
+  ring(281,165,68,mist);
+  path('M250 227L318 306H424M187 80V341M64 341H484',steel,10);
+  box(77,210,74,98);
+  guide('M187 133H394M281 233H394M374 133V233');
+  label(118,126,'防火墙');
+  label(440,191,'100 mm');
+  box(549,236,116,43);
+  box(710,236,116,43);
+  label(687,138,'底板接缝放大');
+  mark([665,236],[710,236],[[665,236],[710,279]],[[665,183],[710,183]]);
+  break;
+ case 'T6.1.2':
+ case 'T6.1.2b': {
+  const low=p.id.endsWith('b'),a=[456,319],angle=low?70:55;
+  const b=[456+220*Math.cos(angle*Math.PI/180),319-220*Math.sin(angle*Math.PI/180)];
+  tube(low?'M123 95L397 319H818':'M314 94L397 319H818');
+  ring(...b,48,mist);
+  sector(...a,151,-p.max,-p.min);
+  guide('M397 319V75M456 319V114M456 319H817');
+  line([a,b],steel,15);
+  label(206,253,low?'靠背 ＞30°':'靠背 ≤30°');
+  label(738,304,'水平基线');
+  label(699,160,'骨盆');
+  if(low)sector(...a,110,-65,-45);
+  mark(a,b,low?[a,[591,184]]:[a,[456,115]]);
+  break;
+ }
+ case 'T6.4.1':
+  tube('M97 146H823',38);
+  for(const [x,s] of [[260,1],[660,-1]]){
+   path('M'+x+' 146l'+(60*s)+' 194',steel,59);
+   ring(x,146,21);
+  }
+  label(460,257,'独立双肩带');
+  mark([260,146],[660,146],[[305,197],[615,197]],[[260,87],[660,87]]);
+  break;
+ case 'T6.4.1b':
+  sector(702,177,435,160,190);
+  guide('M168 177H775');
+  path('M723 179Q770 213 789 330M306 85V335',steel,19);
+  ring(306,283.1,17);
+  label(717,133,'肩部');
+  label(187,105,'上仰 +10°');
+  label(461,340,'下倾 −20°');
+  mark([702,177],[306,283.1],[[702,177],[306,70.9]]);
+  break;
+ case 'T6.6.1':
+  box(243,85,80,267);
+  ring(507,217,134,mist);
+  label(511,228,'头盔');
+  label(137,217,'头枕');
+  label(757,267,'厚 ≥40 mm');
+  mark([323,217],[373,217],[[323,217],[507,217]],[[323,96],[373,96]]);
+  break;
+ case 'T6.7.1':
+  ring(222,217,123.5,wash,green);
+  ring(222,217,63.5,mist);
+  ring(222,217,53.5);
+  tube('M502 109V329H826M783 175V329');
+  band(511,185,172,131);
+  guide('M683 135V334M783 135V175M683 151H783');
+  label(650,91,'腿部固体隔挡 →');
+  label(734,135,'100');
+  label(599,254,'防护区');
+  mark([285.5,217],[345.5,217],[[222,163.5],[222,93.5]]);
+  break;
+ case 'T4.4.1':
+ case 'T4.7.1': {
+  const al=p.id==='T4.7.1',r=125-(al?30:20);
+  ring(277,218,125,mist);
+  ring(277,218,r);
+  guide('M126 218H438M277 69V370');
+  label(277,196,'内径 d');
+  if(al){
+   label(664,111,'非焊接 ≥2 · 焊接 ≥3 mm');
+   box(510,147,308,84);
+   band(510,164,308,50);
+   path('M510 156H818M510 223H818',steel,3);
+   label(664,197,'复材芯层');
+   label(664,275,'铺层与等效证明 → SES');
+   label(664,333,'主环与主斜撑限钢');
+  }else{
+   label(664,143,'D ≥25 mm');
+   label(664,214,'d ＝ D − 2t');
+   label(664,285,'D、t、A、I 同查');
+  }
+  mark([277+r,218],[402,218],[[277+r,218],[377,143]],[[277+r,94],[402,94]]);
+  break;
+ }
+ case 'T4.4.1b':
+  for(const [i,x] of [177,460,743].entries()){
+   ring(x,213,100,mist);
+   ring(x,213,i?90.4:84);
+   label(x,175,['Ⅰ 主前环','Ⅱ 主斜撑','Ⅲ 隔板支撑'][i]);
+   label(x,352,i?'25 × 1.2':'25 × 2.0');
+  }
+  mark([360,213],[560,213],[[369.6,239],[550.4,239]]);
+  break;
+ case 'T4.5.1':
+  // 2 单位/mm，203 长，错开 103，中心距 38，端距各 50。
+  tube('M560 170V246',40);
+  tube('M254 170H660M460 246H866',50);
+  guide('M147 170H660M147 246H866M560 112V308M660 112V170M460 246V308');
+  path('M560 120H660M460 297H560',green,3);
+  label(610,104,'50');
+  label(510,332,'50');
+  label(343,112,'203 mm');
+  label(747,324,'203 mm');
+  mark([486,170],[486,246],[[630,195],[630,221]],[[172,170],[172,246]]);
+  break;
+ case 'T4.5.3':
+  tube('M229 80V179A152.4 152.4 0 0 0 381.4 331.4H747',50.8);
+  guide('M229 80V179A152.4 152.4 0 0 0 381.4 331.4H747M381.4 83V204M347 179H464');
+  label(619,156,'D ＝ 25.4 mm');
+  label(619,228,'3D ＝ 76.2 mm');
+  mark([381.4,179],[229,179],[[381.4,179],[381.4,306]]);
+  break;
+ default:throw new Error('缺少图版 '+p.id);
+ }
+ return svg;
+}
+
+initLabTheme();
+const byId=id=>document.getElementById(id);
+const search=byId('search'),indexList=byId('index'),jump=byId('jump'),field=byId('value');
+const readings=new Map();
+let selected=plates[0],matches=plates,category=groups[0],wrong=false;
+
+function evaluateReading(p,value){
+ if(value===undefined)return {value:null,status:'未测',margin:null};
+ if(!Number.isFinite(value)||(value<0&&!['signed','trigger'].includes(p.kind))){
+  return {value:null,status:'输入无效',margin:null};
+ }
+ const delta=Math.min(p.min===null?Infinity:value-p.min,p.max===null?Infinity:p.max-value);
+ const pass=p.kind==='strict'?delta>0:delta>=0;
+ return {value,status:pass?'通过':'红线',margin:Number(delta.toPrecision(12))};
+}
+
+function showReading(){
+ const result=byId('result');
+ const {status,margin}=evaluateReading(selected,readings.get(selected.id));
+ result.className=status==='通过'?'ok':status==='未测'?'':'fail';
+ result.textContent=status;
+ if(margin!==null){
+  result.textContent+=' · 余量 '+(margin>0?'+':'')+margin+' '+selected.unit;
+  if(status==='红线'&&selected.kind==='trigger')result.textContent+=' · 需三角补强';
+  if(selected.kind==='strict'&&margin===0)result.textContent+=' · 不含边界';
+ }
+}
+
+function showMode(){
+ byId('mode').setAttribute('aria-pressed',String(wrong));
+ byId('mode').textContent=wrong?'❌ 常见错误量法':'✅ 正确双基准点';
+ byId('drawing').classList.toggle('wrong',wrong);
+ byId('warning').hidden=!wrong;
+}
+
+function selectPlate(p){
+ selected=p;
+ jump.value=p.id;
+ for(const button of indexList.children){
+  if(button.dataset.id===p.id){
+   button.setAttribute('aria-current','true');
+   const item=button.getBoundingClientRect(),list=indexList.getBoundingClientRect();
+   if(item.bottom>list.bottom)indexList.scrollTop+=item.bottom-list.bottom;
+   if(item.top<list.top)indexList.scrollTop-=list.top-item.top;
+  }else button.removeAttribute('aria-current');
+ }
+ byId('code').textContent=p.id+'  /  '+p.group;
+ byId('title').textContent=p.title;
+ byId('drawing').replaceChildren(drawPlate(p));
+ byId('method').textContent='A '+p.a+' → B '+p.b+' · '+p.limit;
+ byId('warning').textContent='误量示例 · '+p.trap;
+ byId('note').textContent=p.note;
+ byId('metric').textContent=p.metric;
+ byId('unit').textContent=p.unit;
+ byId('refs').textContent=(matches.indexOf(p)+1)+' / '+matches.length+'　'+p.refs;
+ field.value=readings.get(p.id)??'';
+ showReading();
+}
+
+function searchText(text){
+ return text.toLowerCase().replace(/[～~–—−]/g,'-').replace(/\s+/g,'');
+}
+function filterPlates(){
+ const words=search.value.trim().split(/\s+/).map(searchText);
+ matches=plates.filter(p=>{
+  if(category!==groups[0]&&category!==p.group)return false;
+  const text=searchText(Object.values(p).join('|'));
+  return words.every(word=>text.includes(word));
+ });
+ byId('count').textContent=matches.length+' / '+plates.length+' 图 · '+new Set(matches.map(p=>p.rule)).size+' 条 TS 规则';
+ for(const button of byId('filters').children)button.setAttribute('aria-pressed',String(button.textContent===category));
+ byId('empty').hidden=!!matches.length;
+ byId('sheet').parentElement.hidden=!matches.length;
+ indexList.replaceChildren();
+ jump.replaceChildren();
+ for(const p of matches){
+  const button=document.createElement('button'),code=document.createElement('b');
+  button.dataset.id=p.id;
+  button.dataset.rule=p.rule;
+  code.textContent=p.id;
+  button.append(code,document.createTextNode(p.title));
+  button.onclick=()=>selectPlate(p);
+  indexList.append(button);
+  const option=document.createElement('option');
+  option.value=p.id;
+  option.textContent=p.id+' · '+p.title;
+  jump.append(option);
+ }
+ if(matches.length)selectPlate(matches.includes(selected)?selected:matches[0]);
+}
+
+for(const name of groups){
+ const button=document.createElement('button');
+ button.textContent=name;
+ button.onclick=()=>{category=name;filterPlates()};
+ byId('filters').append(button);
+}
+search.oninput=filterPlates;
+jump.onchange=()=>selectPlate(matches[jump.selectedIndex]);
+for(const [id,step] of [['prev',-1],['next',1]]){
+ byId(id).onclick=()=>selectPlate(matches[(matches.indexOf(selected)+step+matches.length)%matches.length]);
+}
+byId('mode').onclick=()=>{wrong=!wrong;showMode()};
+field.oninput=()=>{
+ if(!field.value&&!field.validity.badInput)readings.delete(selected.id);
+ else readings.set(selected.id,field.valueAsNumber);
+ showReading();
+};
+byId('export').onclick=()=>{
+ const items=plates.map(p=>({
+  id:p.id,rule:p.rule,title:p.title,metric:p.metric,unit:p.unit,limit:p.limit,
+  ...evaluateReading(p,readings.get(p.id))
+ }));
+ const audit={total:items.length,rules:new Set(items.map(p=>p.rule)).size,items};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(audit,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='CHASSIS-RULES-AUDIT.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+showMode();
+filterPlates();
+
+</script></body></html>

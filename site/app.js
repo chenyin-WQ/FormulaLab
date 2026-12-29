@@ -3576,38 +3576,9 @@ return [['单盘吸热',q/1000,'kJ'],['单盘热容',d*c,'J/K'],['平均温升',
 ];
 function renderChartsSection() {
 return `
- <section class="charts-stack" aria-label="工程权衡可视化"><div class="chart-card" id="chart-tire"><div class="chart-head"><div>
- <span class="mini-tag">INTERACTIVE CURVE · 01</span><h3>轮胎载荷敏感性：为什么载荷转移越多越“亏”？</h3><p>拖动滑块模拟单轴过弯时的左右载荷转移。因为抓地力曲线向下弯曲（斜率递减），在本例的凹形教学曲线、单轴总载荷固定时，外轮增加的抓地力小于内轮损失；实际需测量轮胎曲线。</p></div>
- <a class="chip-link" href="#article/2">配套精读·其三 →</a></div><div class="chart-body"><div class="chart-controls">
- <label class="slider-row">
- <span>整车总质量（含车手，假设单轴50%）</span>
- <strong id="ct-mass-val">300 kg</strong>
- <input type="range" id="ct-mass" min="200" max="360" step="10" value="300">
- </label>
- <label class="slider-row">
- <span>转移量 / 单轮初始载荷</span>
- <strong id="ct-xfer-val">67%</strong>
- <input type="range" id="ct-xfer" min="0" max="88" step="1" value="67">
- </label><div class="chart-kpis" id="ct-kpis"></div></div><div class="chart-canvas" id="ct-svg-wrap"></div></div></div>
+ <section class="charts-stack" aria-label="工程权衡可视化"><div class="chart-card" id="chart-tire"><div class="chart-head"><div><span class="mini-tag">INTERACTIVE CURVE · 01</span><h3>轮胎载荷敏感性：为什么载荷转移越多越“亏”？</h3><p>拖动滑块模拟单轴过弯时的左右载荷转移。因为抓地力曲线向下弯曲（斜率递减），在本例的凹形教学曲线、单轴总载荷固定时，外轮增加的抓地力小于内轮损失；实际需测量轮胎曲线。</p></div><a class="chip-link" href="#article/2">配套精读·其三 →</a></div><div class="chart-body"><div class="chart-controls"><label class="slider-row"><span>整车总质量（含车手，假设单轴50%）</span><strong id="ct-mass-val">300 kg</strong><input type="range" id="ct-mass" min="200" max="360" step="10" value="300"></label><label class="slider-row"><span>转移量 / 单轮初始载荷</span><strong id="ct-xfer-val">67%</strong><input type="range" id="ct-xfer" min="0" max="88" step="1" value="67"></label><div class="chart-kpis" id="ct-kpis"></div></div><div class="chart-canvas" id="ct-svg-wrap"></div></div></div>
 
- <div class="chart-card" id="chart-aero"><div class="chart-head"><div>
- <span class="mini-tag">PARETO ENVELOPE · 02</span><h3>空套速度权衡：下压力、阻力与增重的量级</h3><p>固定气动系数时，下压力、空气阻力随相对风速平方增长。用增重重力作量级对照；二者相等并不意味着圈速回本，新增惯性和阻力仍须计算。</p></div>
- <a class="chip-link" href="#article/7">配套精读·其八 →</a></div><div class="chart-body"><div class="chart-controls">
- <label class="slider-row">
- <span>有效下压力面积 Cl·A</span>
- <strong id="ca-cla-val">2.4 m²</strong>
- <input type="range" id="ca-cla" min="0.5" max="4.5" step="0.1" value="2.4">
- </label>
- <label class="slider-row">
- <span>有效阻力面积 Cd·A</span>
- <strong id="ca-cda-val">1.1 m²</strong>
- <input type="range" id="ca-cda" min="0.4" max="2.0" step="0.05" value="1.1">
- </label>
- <label class="slider-row">
- <span>空套总增重（含支架）</span>
- <strong id="ca-wt-val">12 kg</strong>
- <input type="range" id="ca-wt" min="5" max="25" step="1" value="12">
- </label><div class="chart-kpis" id="ca-kpis"></div></div><div class="chart-canvas" id="ca-svg-wrap"></div></div></div></section>`;
+ <div class="chart-card" id="chart-aero"><div class="chart-head"><div><span class="mini-tag">PARETO ENVELOPE · 02</span><h3>空套速度权衡：下压力、阻力与增重的量级</h3><p>固定气动系数时，下压力、空气阻力随相对风速平方增长。用增重重力作量级对照；二者相等并不意味着圈速回本，新增惯性和阻力仍须计算。</p></div><a class="chip-link" href="#article/7">配套精读·其八 →</a></div><div class="chart-body"><div class="chart-controls"><label class="slider-row"><span>有效下压力面积 Cl·A</span><strong id="ca-cla-val">2.4 m²</strong><input type="range" id="ca-cla" min="0.5" max="4.5" step="0.1" value="2.4"></label><label class="slider-row"><span>有效阻力面积 Cd·A</span><strong id="ca-cda-val">1.1 m²</strong><input type="range" id="ca-cda" min="0.4" max="2.0" step="0.05" value="1.1"></label><label class="slider-row"><span>空套总增重（含支架）</span><strong id="ca-wt-val">12 kg</strong><input type="range" id="ca-wt" min="5" max="25" step="1" value="12"></label><div class="chart-kpis" id="ca-kpis"></div></div><div class="chart-canvas" id="ca-svg-wrap"></div></div></div></section>`;
 }
 const tireGrip = fz => Math.max(0,fz * (1.85 - 0.00028 * fz));
 const aeroForce = (v, area) => 0.5 * 1.225 * (v / 3.6) ** 2 * area;
@@ -3659,8 +3630,7 @@ grid += `<text x="${xx}" y="${H - pb + 18}" text-anchor="middle" class="svg-axis
 $('#ct-svg-wrap').innerHTML = `
  <svg viewBox="0 0 ${W} ${H}" class="trade-svg" role="img" aria-label="轮胎载荷敏感性抓地力曲线">
         ${grid}
- <text x="${(pl + W - pr) / 2}" y="${H - 4}" text-anchor="middle" class="svg-label">单轮垂向载荷 Fz (N)</text><text x="14" y="${(pt + H - pb) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(pt + H - pb) / 2})" class="svg-label">侧向抓地力 Fy (N)</text>
- <clipPath id="ct-clip"><rect x="${pl}" y="${pt}" width="${W - pl - pr}" height="${H - pt - pb}"/></clipPath><g clip-path="url(#ct-clip)"><path d="${linD}" class="svg-ref" stroke-dasharray="5 5"/><path d="${curveD}" class="svg-curve"/><path d="${chordD}" class="svg-chord"/><line x1="${sx(f0)}" x2="${sx(f0)}" y1="${sy(avgY)}" y2="${sy(g0)}" class="svg-loss"/><circle cx="${sx(fIn)}" cy="${sy(gIn)}" r="5.5" class="svg-dot-muted"/><circle cx="${sx(fOut)}" cy="${sy(gOut)}" r="5.5" class="svg-dot-muted"/><circle cx="${sx(f0)}" cy="${sy(g0)}" r="6" class="svg-dot-ideal"/><circle cx="${sx(f0)}" cy="${sy(avgY)}" r="5.5" class="svg-dot-accent"/></g><text x="${pl + 8}" y="${pt + 14}" class="svg-legend">虚线：理想恒定 μ（无损失）</text><text x="${sx(fOut) - 4}" y="${Math.max(pt + 28, sy(gOut) - 12)}" text-anchor="end" class="svg-note">外轮</text><text x="${sx(fIn) - 2}" y="${Math.max(pt + 28, sy(gIn) - 12)}" text-anchor="middle" class="svg-note">内轮</text></svg>`;
+ <text x="${(pl + W - pr) / 2}" y="${H - 4}" text-anchor="middle" class="svg-label">单轮垂向载荷 Fz (N)</text><text x="14" y="${(pt + H - pb) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(pt + H - pb) / 2})" class="svg-label">侧向抓地力 Fy (N)</text><clipPath id="ct-clip"><rect x="${pl}" y="${pt}" width="${W - pl - pr}" height="${H - pt - pb}"/></clipPath><g clip-path="url(#ct-clip)"><path d="${linD}" class="svg-ref" stroke-dasharray="5 5"/><path d="${curveD}" class="svg-curve"/><path d="${chordD}" class="svg-chord"/><line x1="${sx(f0)}" x2="${sx(f0)}" y1="${sy(avgY)}" y2="${sy(g0)}" class="svg-loss"/><circle cx="${sx(fIn)}" cy="${sy(gIn)}" r="5.5" class="svg-dot-muted"/><circle cx="${sx(fOut)}" cy="${sy(gOut)}" r="5.5" class="svg-dot-muted"/><circle cx="${sx(f0)}" cy="${sy(g0)}" r="6" class="svg-dot-ideal"/><circle cx="${sx(f0)}" cy="${sy(avgY)}" r="5.5" class="svg-dot-accent"/></g><text x="${pl + 8}" y="${pt + 14}" class="svg-legend">虚线：理想恒定 μ（无损失）</text><text x="${sx(fOut) - 4}" y="${Math.max(pt + 28, sy(gOut) - 12)}" text-anchor="end" class="svg-note">外轮</text><text x="${sx(fIn) - 2}" y="${Math.max(pt + 28, sy(gIn) - 12)}" text-anchor="middle" class="svg-note">内轮</text></svg>`;
 };
 const updateAero = () => {
 const cla = Number($('#ca-cla').value);
@@ -4454,16 +4424,14 @@ btn.setAttribute('aria-label',open ? '关闭菜单' :'展开菜单');
 }
 }
 function secHead(stamp,eyebrow,title,desc,to = '',moreText = '') {
-return `<div class="sec-head"><div class="sec-head-left">
- <span class="vstamp">${stamp}</span><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2>
+return `<div class="sec-head"><div class="sec-head-left"><span class="vstamp">${stamp}</span><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2>
         ${desc ? `<p>${desc}</p>` : ''}
  </div></div>
     ${to ? `<a class="more-link" href="#${to}">${moreText} ${icon('arrow-right', 15)}</a>` : ''}
  </div>`;
 }
 function pageHeader(stamp,eyebrow,title,desc,back = 'home',backLabel = '首页',rightHtml = '') {
-return `<a class="crumb" href="#${back}">${icon('arrow-left', 15)} 返回${backLabel}</a><div class="page-header"><div class="page-header-left">
- <span class="vstamp accent">${stamp}</span><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p class="page-lead">${desc}</p></div></div>
+return `<a class="crumb" href="#${back}">${icon('arrow-left', 15)} 返回${backLabel}</a><div class="page-header"><div class="page-header-left"><span class="vstamp accent">${stamp}</span><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p class="page-lead">${desc}</p></div></div>
     ${rightHtml ? `<div class="page-actions">${rightHtml}</div>` : ''}
  </div>`;
 }
@@ -4652,8 +4620,7 @@ function card(i) {
 if (!diagrams[i]) return '';
 const [slug,stage] = diagrams[i];
 const wf = seriesWorkflows[slug];
-return `<figure class="calc-visual"><svg viewBox="0 0 640 240" data-calc-visual="${i}" role="img" aria-label="${tools[i][1]}示意图"></svg><figcaption><span>${wf.shortName} · ${wf.stages[stage-1].shortTitle}</span>
- <a class="chip-link" href="#series/${slug}/${stage}">配套全流程动画专题 →</a></figcaption></figure>`;
+return `<figure class="calc-visual"><svg viewBox="0 0 640 240" data-calc-visual="${i}" role="img" aria-label="${tools[i][1]}示意图"></svg><figcaption><span>${wf.shortName} · ${wf.stages[stage-1].shortTitle}</span><a class="chip-link" href="#series/${slug}/${stage}">配套全流程动画专题 →</a></figcaption></figure>`;
 }
 function update(i,values,rows,validFields) {
 const svg = $('[data-calc-visual]');
@@ -4678,8 +4645,7 @@ const layers = [
 `${datum}${hoops}${driver}
  <path class="thin" d="M509 96L521 129M499 100L519 92M511 133L531 125M514 112L646 110"/><text x="655" y="117">≥ 50 mm</text><path class="flow" d="M480 212Q425 87 289 52"/><text x="66" y="51">5 秒独立离车</text><text x="87" y="162">方向盘快拆</text><path class="thin" d="M192 166L412 197M546 161L675 173M382 233V258M382 246H586M586 233V258"/><text x="685" y="180">Percy 示意</text><text x="370" y="383">座舱开口 · 实测通行</text>`
 ];
-return `<svg class="frame-sheet" viewBox="0 0 920 440" role="img" aria-label="桁架式钢管车架侧视示意，车头向左，非比例图"><defs>
- <pattern id="grid9" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" fill="none" stroke="currentColor" opacity=".12"/></pattern>
+return `<svg class="frame-sheet" viewBox="0 0 920 440" role="img" aria-label="桁架式钢管车架侧视示意，车头向左，非比例图"><defs><pattern id="grid9" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" fill="none" stroke="currentColor" opacity=".12"/></pattern>
       ${['A','B'].map((id,i)=>`<linearGradient id="zone${id}" x2="0" y2="1"><stop stop-color="var(--${i?'red':'blue'})" stop-opacity=".04"/><stop offset="1" stop-color="var(--${i?'red':'blue'})" stop-opacity=".32"/></linearGradient>`).join('')}
  <marker id="tip" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0L4 2L0 4Z" fill="var(--red)"/></marker></defs><rect width="920" height="440" fill="url(#grid9)"/><g class="skeleton" opacity="${index===0?1:.48}"><path stroke-width="1" stroke-dasharray="12 6" d="M36 347H884"/><path stroke-width="6" d="M170 326V235L345 155L365 326H590L615 58L743 222H825V312L590 326H170L353 226H599L365 326M170 235L365 326M599 226L825 222L743 317L599 226M590 326L743 222L825 312"/><path stroke-width="3" fill="url(#zoneA)" d="M68 255L159 238V324L68 308ZM84 253V310M101 249V313M118 246V317M135 243V320"/>
       ${nodes.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="var(--surface)" stroke-width="3"/>`).join('')}
@@ -4692,15 +4658,13 @@ function renderExplainer(v) {
 const d = videoExplainers[v.bv];
 const episodes = [v,...d.series];
 const external = (ep,label) => `<a href="${biliUrl(ep)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
-return `<section class="explainer" data-bv="${v.bv}"><h2>互动动画图解</h2><p class="ex-note">${d.notice}</p><div class="ex-controls"><div>${d.steps.map((s,i)=>`<button data-step="${i}" aria-label="${pad(i+1)} · ${s[0]}">${pad(i+1)}</button>`).join('')}</div><div><button data-nav="-1">上一步</button><button data-play>自动演示</button><button data-nav="1">下一步</button></div></div><div class="ex-stage"></div><p class="ex-note">示意图不按比例绘制。具体尺寸与管材规格以当季 FSCC 正式规则为准。</p><h2>车架设计全流程路线图</h2><div class="ex-route">${d.route.map(([name,out,nums,chapter],i)=>`<div>
- <b>${i+1} · ${name}</b><p>${out}</p><div>${nums.map(n=>{
+return `<section class="explainer" data-bv="${v.bv}"><h2>互动动画图解</h2><p class="ex-note">${d.notice}</p><div class="ex-controls"><div>${d.steps.map((s,i)=>`<button data-step="${i}" aria-label="${pad(i+1)} · ${s[0]}">${pad(i+1)}</button>`).join('')}</div><div><button data-nav="-1">上一步</button><button data-play>自动演示</button><button data-nav="1">下一步</button></div></div><div class="ex-stage"></div><p class="ex-note">示意图不按比例绘制。具体尺寸与管材规格以当季 FSCC 正式规则为准。</p><h2>车架设计全流程路线图</h2><div class="ex-route">${d.route.map(([name,out,nums,chapter],i)=>`<div><b>${i+1} · ${name}</b><p>${out}</p><div>${nums.map(n=>{
         const ep = episodes.find(e=>e.title.startsWith('【'+n+'】'));
         return ep===v ? '01 当前页' : ep ? external(ep,n) : '';
       }).join(' / ')}　<a href="#chapter/${chapter}">原书</a></div></div>`).join('')}</div><div class="ex-bottom"><section class="ex-check"><h2>1 分钟车检自查</h2><output></output>
  <progress max="${d.checks.length}" value="0" aria-label="自查进度"></progress>
         ${d.checks.map(([q,h,id])=>`<div><label><input type="checkbox"> ${q}</label><small>${h} <a href="#chapter/2/${id}">查阅 ${id} →</a></small></div>`).join('')}
- <p class="ex-note">勾选仅记录自查进度，正式车检以裁判判定为准。</p></section><section class="ex-series"><h2>同系列全流程连载（【01】→【08】）</h2>
- <b>正在查看第 01 集 · ${v.durationText}</b>
+ <p class="ex-note">勾选仅记录自查进度，正式车检以裁判判定为准。</p></section><section class="ex-series"><h2>同系列全流程连载（【01】→【08】）</h2><b>正在查看第 01 集 · ${v.durationText}</b>
         ${d.series.map(ep=>external(ep,escapeText(ep.title)+' · '+ep.durationText)).join('')}
  </section></div></section>`;
 }
@@ -5554,18 +5518,13 @@ const card = cards[id];
 if (!card) return;
 const calc = articles[id].linkedTool;
 const [name,min,max,step,start,unit] = card.range || [];
-const controls = card.range ? `<label class="av-range">${name}<output></output>
- <input type="range" aria-label="${name}" min="${min}" max="${max}" step="${step}" value="${start}"></label>`
+const controls = card.range ? `<label class="av-range">${name}<output></output><input type="range" aria-label="${name}" min="${min}" max="${max}" step="${step}" value="${start}"></label>`
 : card.modes ? `<div class="switches" role="group" aria-label="${card.title}">
       ${card.modes.map((m,i)=>`<button data-av-mode="${i}">${m}</button>`).join('')}</div>` : '';
-$('.reading-guide').insertAdjacentHTML('afterend', `<section class="article-visual" aria-labelledby="av-title">
- <span class="mini-tag">交互图解　/　FIG. ${pad(articles[id].order)}</span><h2 id="av-title">${card.title}</h2>${controls}
+$('.reading-guide').insertAdjacentHTML('afterend', `<section class="article-visual" aria-labelledby="av-title"><span class="mini-tag">交互图解　/　FIG. ${pad(articles[id].order)}</span><h2 id="av-title">${card.title}</h2>${controls}
     ${scrollableSheet(`<svg class="frame-sheet av-sheet" viewBox="0 0 840 340" role="${id===0?'group':'img'}"
       aria-label="${card.title}"></svg>`)}
- <p class="av-result" aria-live="polite"></p><p class="av-note">${card.note}</p><div class="av-links"><a class="ghost-btn"></a>
- <a class="ghost-btn" href="#calc/${calc}">试算 · ${tools[calc][1]} →</a>
- <a class="ghost-btn" href="#quiz">裁判快问快答 →</a>
- <a class="ghost-btn" href="#onboarding">7 天入队路线 →</a></div></section>`);
+ <p class="av-result" aria-live="polite"></p><p class="av-note">${card.note}</p><div class="av-links"><a class="ghost-btn"></a><a class="ghost-btn" href="#calc/${calc}">试算 · ${tools[calc][1]} →</a><a class="ghost-btn" href="#quiz">裁判快问快答 →</a><a class="ghost-btn" href="#onboarding">7 天入队路线 →</a></div></section>`);
 const root = $('.article-visual');
 const svg = root.querySelector('.av-sheet');
 const slider = root.querySelector('input');
@@ -5784,12 +5743,9 @@ return `<div class="wrap page-wrap rookie">
     ${pageHeader('入队','ROOKIE ROADMAP','新队员 7 天<span>零基础</span>入队通关路线图','每天完成三个动作，合上资料讲给队友听。能讲清楚就打卡，进度保存在本机。','series','全部专题')}
  <div class="rookie-summary">
  <output aria-live="polite"></output>
- <progress max="7" aria-label="入队打卡进度"></progress>
- <button type="button" data-reset-rookie aria-expanded="false">重置打卡</button>
- <button type="button" data-clear-rookie hidden>确认清空打卡</button></div>
+ <progress max="7" aria-label="入队打卡进度"></progress><button type="button" data-reset-rookie aria-expanded="false">重置打卡</button><button type="button" data-clear-rookie hidden>确认清空打卡</button></div>
     ${onboardingDays.map(([title, minutes, goal, links, check], i) => `
- <section class="rookie-day"><div><strong>DAY ${pad(i+1)}</strong><small>约 ${minutes} 分钟</small></div><div><h2>${title}</h2><p>${goal}</p><div class="rookie-links">${links.map(([route,label]) => `<a href="#${route}">${label} →</a>`).join('')}</div><p><b>自检</b> ${check}</p></div>
- <label><input type="checkbox" aria-label="第 ${i+1} 天打卡">打卡</label></section>`).join('')}
+ <section class="rookie-day"><div><strong>DAY ${pad(i+1)}</strong><small>约 ${minutes} 分钟</small></div><div><h2>${title}</h2><p>${goal}</p><div class="rookie-links">${links.map(([route,label]) => `<a href="#${route}">${label} →</a>`).join('')}</div><p><b>自检</b> ${check}</p></div><label><input type="checkbox" aria-label="第 ${i+1} 天打卡">打卡</label></section>`).join('')}
  <div class="rookie-links"><a href="#quiz">静态设计答辩 · 裁判快问快答（20 题）→</a></div><details><summary>拓展练习 · 9 个实时计算器</summary>
       ${tools.map(([,name],i)=>`<a href="#calc/${i}">${name}</a>`).join('')}
  </details><details><summary>延伸阅读 · ${readingOrder.length} 篇</summary>
@@ -5986,16 +5942,9 @@ function renderQuiz() {
 return `<div class="wrap page-wrap quiz">
     ${pageHeader('自测','DESIGN REVIEW / 20 QUESTIONS','静态设计答辩 <span><i>· </i>裁判快问快答</span>',
       '先口述你的判断，再选出最有依据的回答。模拟题仅供练习，规则以当季官方文件为准。','series/testing/5','设计答辩专题')}
- <div class="quiz-layout"><section aria-label="答题区"><div class="quiz-toolbar">
- <select aria-label="按系统筛选">
- <option value="all">全部系统</option>
+ <div class="quiz-layout"><section aria-label="答题区"><div class="quiz-toolbar"><select aria-label="按系统筛选"><option value="all">全部系统</option>
             ${Object.entries(quizSystems).map(([slug,name])=>`<option value="${slug}">${name}</option>`).join('')}
- <option value="wrong" hidden>仅看错题</option>
- </select>
- <button class="ghost-btn" data-retry></button></div><div class="quiz-sheet"></div></section><aside aria-label="薄弱系统统计"><div class="quiz-totals"></div><div class="quiz-legend">各系统错题 <span>错题 / 题量</span></div><div class="quiz-bars"></div><div class="quiz-key"><span>答对</span><span>答错</span><span>未答</span></div><div class="quiz-reset">
- <small>按最近一次作答统计 · 本机保存</small>
- <button data-reset-quiz aria-expanded="false">重置记录</button>
- <button data-clear-quiz hidden>确认清空答题记录</button></div></aside></div></div>`;
+ <option value="wrong" hidden>仅看错题</option></select><button class="ghost-btn" data-retry></button></div><div class="quiz-sheet"></div></section><aside aria-label="薄弱系统统计"><div class="quiz-totals"></div><div class="quiz-legend">各系统错题 <span>错题 / 题量</span></div><div class="quiz-bars"></div><div class="quiz-key"><span>答对</span><span>答错</span><span>未答</span></div><div class="quiz-reset"><small>按最近一次作答统计 · 本机保存</small><button data-reset-quiz aria-expanded="false">重置记录</button><button data-clear-quiz hidden>确认清空答题记录</button></div></aside></div></div>`;
 }
 const quizKey = 'fl_judge_quiz';
 function readQuizProgress() {
@@ -6032,8 +5981,7 @@ $('.quiz-bars').innerHTML = Object.entries(quizSystems).map(([slug,name]) => {
 const group = judgeQuestions.filter(q=>q.system===slug);
 const misses = group.filter(wrong).length;
 return `<button data-system="${slug}" aria-pressed="${filter.value===slug}" aria-label="${name}，共 ${group.length} 题，答错 ${misses} 题，未答 ${group.filter(unanswered).length} 题">
-        ${name}<span>${group.map(q=>`<i class="${unanswered(q)?'':wrong(q)?'miss':'hit'}"></i>`).join('')}</span>
- <b class="${misses?'miss':''}">${misses} / ${group.length}</b></button>`;
+        ${name}<span>${group.map(q=>`<i class="${unanswered(q)?'':wrong(q)?'miss':'hit'}"></i>`).join('')}</span><b class="${misses?'miss':''}">${misses} / ${group.length}</b></button>`;
 }).join('');
 retry.textContent = `重做错题（${errors}）`;
 retry.disabled = !errors;
@@ -6053,8 +6001,7 @@ function showQuestion(focus) {
 const q = round[index];
 if (!q) {
 const correct = round.length - round.filter(wrong).length;
-sheet.innerHTML = `<h2 tabindex="-1">本轮完成 · 答对 ${correct} / ${round.length} 题</h2><p>${correct===round.length?'试着合上解析，把设计依据和验证方法讲给队友听。':'重做错题时，先说出上次判断漏掉的条件。'}</p>
- <button class="primary" data-again>${filter.value==='wrong'?'返回全部系统':'再练一轮'} →</button>`;
+sheet.innerHTML = `<h2 tabindex="-1">本轮完成 · 答对 ${correct} / ${round.length} 题</h2><p>${correct===round.length?'试着合上解析，把设计依据和验证方法讲给队友听。':'重做错题时，先说出上次判断漏掉的条件。'}</p><button class="primary" data-again>${filter.value==='wrong'?'返回全部系统':'再练一轮'} →</button>`;
 } else {
 sheet.innerHTML = `<div class="quiz-meta"><strong>${quizSystems[q.system]}</strong>单选
  <span>本轮 ${pad(index+1)} / ${pad(round.length)}</span></div><h2 tabindex="-1">${q.ask}</h2><div class="quiz-options">${q.options.map((s,i)=>`<button data-choice="${i}"><b>${'ABC'[i]}</b>${s}</button>`).join('')}</div><div class="quiz-feedback"></div>`;
@@ -6080,8 +6027,7 @@ b.insertAdjacentHTML('beforeend', `<strong>${i===q.answer?'✓':'✕'}</strong>`
 const link = q.stage ? 'series/'+q.system+'/'+q.stage : 'calc/'+q.calc;
 const title = q.stage ? '动画专题 · '+seriesWorkflows[q.system].stages[q.stage-1].shortTitle :'计算器 · '+tools[q.calc][1];
 const feedback = $('.quiz-feedback');
-feedback.innerHTML = `<h3 tabindex="-1" class="${wrong(q)?'miss':'hit'}">${wrong(q)?'答错了':'回答正确'} · 正确答案 ${'ABC'[q.answer]}</h3><p><b>裁判考什么</b>${q.point}</p><p><b>工程高分答法</b>${q.model}</p><div><a href="#${link}">直达${title} →</a>
- <button class="primary" data-next>${index+1===round.length?'查看本轮结果':'下一题'} →</button></div>`;
+feedback.innerHTML = `<h3 tabindex="-1" class="${wrong(q)?'miss':'hit'}">${wrong(q)?'答错了':'回答正确'} · 正确答案 ${'ABC'[q.answer]}</h3><p><b>裁判考什么</b>${q.point}</p><p><b>工程高分答法</b>${q.model}</p><div><a href="#${link}">直达${title} →</a><button class="primary" data-next>${index+1===round.length?'查看本轮结果':'下一题'} →</button></div>`;
 feedback.querySelector('h3').focus({preventScroll:true});
 feedback.scrollIntoView({block:'nearest',behavior:'instant'});
 }
@@ -6183,22 +6129,13 @@ const workflows = Object.values(seriesWorkflows);
 const entries = workflows.flatMap(wf=>wf.videos);
 return `<div class="wrap page-wrap">
     ${pageHeader('系列·专题','DESIGN WORKFLOWS','全流程专题合集','按设计阶段看图解，按原合集追课，完成交付自查。','videos','视频课堂')}
- <div class="series-switch series-summary">
- <strong>${workflows.length} 大专题 · ${entries.length} 条视频条目（去重后 ${new Set(entries.map(v=>v.bv)).size} 条）</strong>
- <a href="#onboarding">新队员 7 天入队路线图 →</a>
- <a href="#import">＋ 快速导入分析视频</a>
- <button data-reset-series aria-expanded="false">重置学习进度</button>
- <button data-confirm-series hidden>确认清空全部专题进度</button></div>
+ <div class="series-switch series-summary"><strong>${workflows.length} 大专题 · ${entries.length} 条视频条目（去重后 ${new Set(entries.map(v=>v.bv)).size} 条）</strong><a href="#onboarding">新队员 7 天入队路线图 →</a><a href="#import">＋ 快速导入分析视频</a><button data-reset-series aria-expanded="false">重置学习进度</button><button data-confirm-series hidden>确认清空全部专题进度</button></div>
     ${renderSystemsCouplingMap()}
  <div class="series-hub">${Object.keys(seriesWorkflows).map(slug => {
       const wf = workflowWithImports(slug);
       const {lastStage,visited,checks} = progressFor(wf);
       const done = seriesComplete(wf, {visited,checks});
-      return `<article class="series-card" data-slug="${slug}">
- <strong>${slug.toUpperCase()} · ${wf.highlight}</strong><h2>${wf.title}</h2><p>${wf.videos.length} 条视频 · ${seriesDuration(wf.videos)} · ${wf.stages.length} 阶段</p><div>${wf.stages.slice(0,4).map(s=>`<a href="#series/${slug}/${s.id}">${s.code} ${s.shortTitle}</a>`).join('')}</div><div class="series-metrics">
- <label>已阅阶段 ${visited.length} / ${wf.stages.length}<progress value="${visited.length}" max="${wf.stages.length}"></progress></label>
- <label>自查完成 ${checks.length} / ${wf.checks.length}<progress value="${checks.length}" max="${wf.checks.length}"></progress></label></div>
- <a href="#series/${slug}/${lastStage}">${done ? '✓ 已完成复习' : visited.length ? '继续第 '+pad(lastStage)+' 阶段 →' : '开始学习 →'}</a></article>`;
+      return `<article class="series-card" data-slug="${slug}"><strong>${slug.toUpperCase()} · ${wf.highlight}</strong><h2>${wf.title}</h2><p>${wf.videos.length} 条视频 · ${seriesDuration(wf.videos)} · ${wf.stages.length} 阶段</p><div>${wf.stages.slice(0,4).map(s=>`<a href="#series/${slug}/${s.id}">${s.code} ${s.shortTitle}</a>`).join('')}</div><div class="series-metrics"><label>已阅阶段 ${visited.length} / ${wf.stages.length}<progress value="${visited.length}" max="${wf.stages.length}"></progress></label><label>自查完成 ${checks.length} / ${wf.checks.length}<progress value="${checks.length}" max="${wf.checks.length}"></progress></label></div><a href="#series/${slug}/${lastStage}">${done ? '✓ 已完成复习' : visited.length ? '继续第 '+pad(lastStage)+' 阶段 →' : '开始学习 →'}</a></article>`;
     }).join('')}</div></div>`;
 }
 function seriesSwitch(slug) {
@@ -6275,8 +6212,7 @@ marker.animate([{transform:`translateX(${previous - marker.dataset.x}px)`},{tran
 function seriesStage(wf,index,mode = 0) {
 const s = wf.stages[index];
 const load = s.subModes?.[mode];
-return `<div class="series-heading"><h2 aria-live="polite">${s.code} · ${s.title}${load ? ' / ' + load.label : ''}</h2>
- <span>交付物 · ${s.deliverable}</span></div>
+return `<div class="series-heading"><h2 aria-live="polite">${s.code} · ${s.title}${load ? ' / ' + load.label : ''}</h2><span>交付物 · ${s.deliverable}</span></div>
     ${stageDiagram(wf,index,mode,'loadcase')}
  <div class="ex-cards">${[['red','规则与交付红线'],['blue','工程师底层逻辑'],['green','小白大白话类比']].map(([key,title]) =>
       `<div><b>${title}</b><p>${s.cards[key]}</p></div>`).join('')}</div>
@@ -6303,20 +6239,13 @@ return `<div class="wrap page-wrap">
     ${pageHeader('系列·专题', `${slug.toUpperCase()} WORKFLOW / ${wf.videos.length} VIDEOS / ${wf.stages.length} STAGES`, wf.title, wf.subtitle,
       'videos', '视频课堂', starBtn('series/' + slug))}
     ${seriesSwitch(slug)}
- <div class="series-meta"><span>${wf.videos.length} 条视频</span><span>${seriesDuration(wf.videos)}</span>
- <span>${wf.stages.length} 个交互阶段</span><span>${wf.checks.length} 项交付自查</span>
+ <div class="series-meta"><span>${wf.videos.length} 条视频</span><span>${seriesDuration(wf.videos)}</span><span>${wf.stages.length} 个交互阶段</span><span>${wf.checks.length} 项交付自查</span>
       ${slug === 'testing' ? '<a href="#quiz">裁判快问快答 →</a>' : ''}</div>
     ${slug==='chassis'?studyEntry:''}
  <section class="series-studio" data-slug="${slug}"><p class="ex-note"><strong>编绘说明　</strong>${wf.notice}</p><div class="series-stepper" style="--steps:${wf.stages.length}" role="group" aria-label="设计阶段">${wf.stages.map((s,i) =>
-        `<button data-step="${i}" aria-pressed="${i === index}"><b>${s.code}</b>${s.shortTitle}<small>${s.phase}</small></button>`).join('')}</div><div class="series-player"><div class="ex-controls"><div><button data-nav="-1">← 上一步</button><button data-play>自动演示</button><button data-nav="1">下一步 →</button></div>
- <small class="series-keys"><kbd>←</kbd> <kbd>→</kbd> 阶段　<span><kbd>空格</kbd> 播放 / 暂停　</span><kbd>1–3</kbd> 工况</small>
- <button data-present aria-haspopup="dialog">投影演示模式</button>
- <button data-act="close">退出演示 · Esc</button></div><div class="series-stage">${seriesStage(wf, index)}</div></div><dialog class="series-present" aria-label="${wf.shortName}投影演示模式"></dialog><section class="series-playlist"><h2>全系列目录 · ${wf.videos.length} 条</h2><div class="playlist-switch" role="group" aria-label="目录排序">
- <button data-playlist-view="stage" aria-pressed="true">按设计阶段 01→${pad(wf.stages.length)}</button>
- <button data-playlist-view="group" aria-pressed="false">按同系列合集分组</button></div><p class="ex-note">阶段号与课程编号独立。${slug==='chassis'?'莞翎系列已收录【01–08】。':''}观看 B 站原帖需联网。</p><div class="playlist-rows">${playlistRows(wf, 'stage')}</div></section><section class="series-check ex-check"><h2>全流程交付自查</h2><output>0 / 6</output>
+        `<button data-step="${i}" aria-pressed="${i === index}"><b>${s.code}</b>${s.shortTitle}<small>${s.phase}</small></button>`).join('')}</div><div class="series-player"><div class="ex-controls"><div><button data-nav="-1">← 上一步</button><button data-play>自动演示</button><button data-nav="1">下一步 →</button></div><small class="series-keys"><kbd>←</kbd> <kbd>→</kbd> 阶段　<span><kbd>空格</kbd> 播放 / 暂停　</span><kbd>1–3</kbd> 工况</small><button data-present aria-haspopup="dialog">投影演示模式</button><button data-act="close">退出演示 · Esc</button></div><div class="series-stage">${seriesStage(wf, index)}</div></div><dialog class="series-present" aria-label="${wf.shortName}投影演示模式"></dialog><section class="series-playlist"><h2>全系列目录 · ${wf.videos.length} 条</h2><div class="playlist-switch" role="group" aria-label="目录排序"><button data-playlist-view="stage" aria-pressed="true">按设计阶段 01→${pad(wf.stages.length)}</button><button data-playlist-view="group" aria-pressed="false">按同系列合集分组</button></div><p class="ex-note">阶段号与课程编号独立。${slug==='chassis'?'莞翎系列已收录【01–08】。':''}观看 B 站原帖需联网。</p><div class="playlist-rows">${playlistRows(wf, 'stage')}</div></section><section class="series-check ex-check"><h2>全流程交付自查</h2><output>0 / 6</output>
  <progress aria-label="自查进度" value="0" max="6"></progress>
-        ${wf.checks.map(([q,note,ref]) => `<div><label><input type="checkbox">${q}</label>
- <small>${note} <a href="#chapter/${parseInt(ref)}/${ref}">原书 ${ref} ↗</a></small></div>`).join('')}
+        ${wf.checks.map(([q,note,ref]) => `<div><label><input type="checkbox">${q}</label><small>${note} <a href="#chapter/${parseInt(ref)}/${ref}">原书 ${ref} ↗</a></small></div>`).join('')}
  </section></section></div>`;
 }
 function mountSeriesStudio(signal,reduced) {
@@ -6575,12 +6504,9 @@ return `<form class="import-preview" data-source="${importAttr(JSON.stringify(v)
       ${field('title','视频标题','填写标题以自动推荐专题',true)}
       ${field('uploader','UP 主','待补') }${field('durationText','时长','分:秒 或 时:分:秒')}
  <label>目标专题<select name="targetSeries">${[...Object.values(seriesWorkflows).map(w=>[w.slug,w.shortName]),['standalone','独立视频']].map(([val,label])=>
-        `<option value="${val}" ${val===v.targetSeries?'selected':''}>${label}</option>`).join('')}</select></label>
- <label>对应阶段<select name="stage">${importStages(v.targetSeries,v.stage)}</select></label>
+        `<option value="${val}" ${val===v.targetSeries?'selected':''}>${label}</option>`).join('')}</select></label><label>对应阶段<select name="stage">${importStages(v.targetSeries,v.stage)}</select></label>
       ${field('seriesGroup','合集名称')}${field('notes','备注','例如，复查模型边界条件')}
- </div><div class="import-suggestions">${importSuggestions(v)}</div><div class="import-actions"><button class="primary" type="submit" ${v.existing?'disabled':''}>保存到本地合集</button>
- <button type="button" data-export-one>导出 JSON</button>
- <button type="button" data-cli>复制 CLI 解析命令</button></div></form>`;
+ </div><div class="import-suggestions">${importSuggestions(v)}</div><div class="import-actions"><button class="primary" type="submit" ${v.existing?'disabled':''}>保存到本地合集</button><button type="button" data-export-one>导出 JSON</button><button type="button" data-cli>复制 CLI 解析命令</button></div></form>`;
 }
 function importDestination(v) {
 return v.targetSeries==='standalone' ? '#import' : `#series/${v.targetSeries}/${v.stage}`;
@@ -6594,8 +6520,7 @@ function importLibrary() {
 const items = getImportedVideos();
 return `<h2>我的本地导入库 · ${items.length}</h2>${items.length ?
     `<div class="import-actions"><button data-export-all>导出全部 JSON</button><button data-clear-imports>清空本地导入</button></div>
-    ${items.map(v=>`<div class="series-video"><div><strong>${escapeText(v.title)}</strong>
- <small>${escapeText([v.seriesGroup,v.uploader,v.durationText,v.notes].filter(Boolean).join(' · '))}</small></div><div>${v.stage ? `<a href="${importDestination(v)}">${seriesWorkflows[v.targetSeries].shortName} · 阶段 ${pad(v.stage)} ↗</a>` : ''}
+    ${items.map(v=>`<div class="series-video"><div><strong>${escapeText(v.title)}</strong><small>${escapeText([v.seriesGroup,v.uploader,v.durationText,v.notes].filter(Boolean).join(' · '))}</small></div><div>${v.stage ? `<a href="${importDestination(v)}">${seriesWorkflows[v.targetSeries].shortName} · 阶段 ${pad(v.stage)} ↗</a>` : ''}
  <a href="${v.canonicalUrl}" target="_blank" rel="noopener noreferrer">B 站原帖 ↗</a>${removeImportButton(v)}</div></div>`).join('')}` :
     '<p>还没有本地视频。保存后可从这里跳转到对应专题，也可以导出备份。</p>'}`;
 }
@@ -6603,8 +6528,7 @@ function renderImporter() {
 return `<div class="wrap page-wrap importer">
     ${pageHeader('视频·导入','LINK IMPORTER / OFFLINE ANALYZER','快速导入与分析 B 站视频',
       '粘贴分享文案或视频编号，按标题匹配原书章节和设计阶段。记录仅保存在当前浏览器。','videos','视频课堂')}
- <section class="import-box">
- <label for="importInput">分享文案或链接 <small>可一次粘贴多条，建议每行一条</small></label>
+ <section class="import-box"><label for="importInput">分享文案或链接 <small>可一次粘贴多条，建议每行一条</small></label>
  <textarea id="importInput" rows="4" placeholder="【视频标题-哔哩哔哩】 https://b23.tv/…&#10;也支持 BV 号、av 号和完整视频链接"></textarea><div class="import-actions"><button class="primary" data-analyze>立即分析</button><button data-example>填入示例</button><button data-reset-input>清空</button>
  <output id="importStatus" aria-live="polite"></output></div><p>离线模式不会访问 B 站。短链只保留地址，真实时长、UP 主与官方合集可用 CLI 联网查询。</p></section><div id="importResults"></div><section class="imported-library">${importLibrary()}</section></div>`;
 }
@@ -6706,8 +6630,7 @@ return `<section class="dark-banner module-banner-bg" style="--photo:var(--img-$
 }
 function machiningStrip() {
 return `<section class="wrap mach-strip"><div class="mach-cover" style="background-image:var(--img-mach-l1)"><b>WORKSHOP　/　01—04</b></div><div><h2>车间·机加工艺</h2><div class="mach-options">${layerKeys.map((k,i) =>
-      `<a href="#machining/${k}">${k} · ${['选工艺','做设计','挑材料','进车间'][i]}</a>`).join('')}<a href="#instruments">量具动画实验室 · ${instruments.length} 大仪器 →</a></div></div>
- <a class="primary" href="#machining">进入机加工艺模块 →</a></section>`;
+      `<a href="#machining/${k}">${k} · ${['选工艺','做设计','挑材料','进车间'][i]}</a>`).join('')}<a href="#instruments">量具动画实验室 · ${instruments.length} 大仪器 →</a></div></div><a class="primary" href="#machining">进入机加工艺模块 →</a></section>`;
 }
 function machTable(columns,rows) {
 return `<div class="mach-scroll" tabindex="0"><table><thead><tr>${columns.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -6725,11 +6648,7 @@ const layer = layerKeys.includes(route) ? route :'';
 return `<div class="wrap page-wrap mach">
     ${moduleBanner('mach-l1','WORKSHOP　/　FSAE','机加工艺',`4 层　/　${machiningGuides.length} 篇指南　/　3 张速查表　/　<span style="white-space:nowrap">${Object.keys(machiningSources).length} 个核验来源</span>`,
       '<button class="btn-pill solid" data-jump="mach-tables">工程速查表 ↓</button>')}
- <div class="mach-branches"><button data-jump="mach-list">机加工艺指南 · ${machiningGuides.length} 篇 ↓</button>
- <a href="#instruments">测量仪器与量具动画实验室 · ${instruments.length} 大仪器 →</a></div><div class="mach-options"><a href="#series/machining">制造全流程 · 6 阶段动画与视频 →</a></div><div class="mach-layers">${layerKeys.map(k=>`<button data-layer="${k}" aria-pressed="${k===layer}">
- <span class="mach-cover" style="background-image:var(--img-${layerCover(k)})"><b>${k}　/　${machiningGuides.filter(g=>g.layer===k).length} 篇</b></span>
- <strong>${machLayers[k]}</strong></button>`).join('')}</div><section id="mach-list"><h2>工艺指南</h2><div class="mach-options">${['',...layerKeys].map(k=>`<button data-layer="${k}" aria-pressed="${k===layer}">${k||'全部'}</button>`).join('')}</div><div class="mach-grid">${machiningGuides.map(g=>`<a href="#machining/${g.id}" data-level="${g.layer}" ${layer && g.layer!==layer?'hidden':''}>
- <small>${g.layer}　/　${pad(g.order)}　·　${g.difficulty}　↗</small><h3>${g.title}</h3><p>${g.summary}</p></a>`).join('')}</div></section><section id="mach-tables"><h2>工程速查表</h2><div id="quick-sheet">${quickTable(/^table[0-2]$/.test(route) ? Number(route.at(-1)) : 0)}</div></section></div>`;
+ <div class="mach-branches"><button data-jump="mach-list">机加工艺指南 · ${machiningGuides.length} 篇 ↓</button><a href="#instruments">测量仪器与量具动画实验室 · ${instruments.length} 大仪器 →</a></div><div class="mach-options"><a href="#series/machining">制造全流程 · 6 阶段动画与视频 →</a></div><div class="mach-layers">${layerKeys.map(k=>`<button data-layer="${k}" aria-pressed="${k===layer}"><span class="mach-cover" style="background-image:var(--img-${layerCover(k)})"><b>${k}　/　${machiningGuides.filter(g=>g.layer===k).length} 篇</b></span><strong>${machLayers[k]}</strong></button>`).join('')}</div><section id="mach-list"><h2>工艺指南</h2><div class="mach-options">${['',...layerKeys].map(k=>`<button data-layer="${k}" aria-pressed="${k===layer}">${k||'全部'}</button>`).join('')}</div><div class="mach-grid">${machiningGuides.map(g=>`<a href="#machining/${g.id}" data-level="${g.layer}" ${layer && g.layer!==layer?'hidden':''}><small>${g.layer}　/　${pad(g.order)}　·　${g.difficulty}　↗</small><h3>${g.title}</h3><p>${g.summary}</p></a>`).join('')}</div></section><section id="mach-tables"><h2>工程速查表</h2><div id="quick-sheet">${quickTable(/^table[0-2]$/.test(route) ? Number(route.at(-1)) : 0)}</div></section></div>`;
 }
 document.addEventListener('click',e => {
 const b = e.target.closest('button[data-layer],button[data-table]');
@@ -6752,12 +6671,10 @@ const first = stages[0];
 return `<div class="wrap page-wrap mach">
     ${moduleBanner(layerCover(g.layer),g.layer+'　/　'+g.layerTitle,g.title,g.subtitle,
       `<div class="mach-actions">${starBtn('machining/'+g.id)} ${g.difficulty} · 约 ${g.readMin} 分钟</div>`,'machining')}
- <section class="mach-preview watch-mini-diagram mini-stage" data-slug="machining"><div class="mini-art">${stageDiagram(wf, first.id-1, 0, 'mini-mode')}</div><div class="mach-overview">
- <small>制造图解　/　${first.code} · ${first.phase}</small><h2>${first.title}</h2><p>${g.summary}</p><div class="mach-options">${stages.map(s=>`<a href="#series/machining/${s.id}">制造动画 · ${s.code} ${s.shortTitle} →</a>`).join('')}</div></div></section><article class="mach-detail">
+ <section class="mach-preview watch-mini-diagram mini-stage" data-slug="machining"><div class="mini-art">${stageDiagram(wf, first.id-1, 0, 'mini-mode')}</div><div class="mach-overview"><small>制造图解　/　${first.code} · ${first.phase}</small><h2>${first.title}</h2><p>${g.summary}</p><div class="mach-options">${stages.map(s=>`<a href="#series/machining/${s.id}">制造动画 · ${s.code} ${s.shortTitle} →</a>`).join('')}</div></div></section><article class="mach-detail">
       ${related.length ? `<div class="mach-options">车间实操
         ${related.map(t=>`<a href="#instruments/${t.id}">${t.short} →</a>`).join('')}</div>` : ''}
- <h2>工程规则</h2><div class="mach-rules">${machTable(['检查对象','判定依据','加工与验证'],g.rules.map(r=>[r.metric,r.value,r.note]))}</div><h2>常见误区</h2><div class="mach-pitfalls">${g.pitfalls.map(p=>`<div><b>别这么做</b>${p.bad}</div><div><b>应该这么做</b>${p.good}</div>`).join('')}</div><h2>车间自检</h2><div class="mach-checklist">${g.checklist.map(t=>`<label><input type="checkbox"> ${t}</label>`).join('')}</div>
- <a class="primary" href="#chapter/${g.linkedChapter}">原书 · ${chapterName(g.linkedChapter)} →</a><h2>参考来源</h2>${machRefs(g.sources)}
+ <h2>工程规则</h2><div class="mach-rules">${machTable(['检查对象','判定依据','加工与验证'],g.rules.map(r=>[r.metric,r.value,r.note]))}</div><h2>常见误区</h2><div class="mach-pitfalls">${g.pitfalls.map(p=>`<div><b>别这么做</b>${p.bad}</div><div><b>应该这么做</b>${p.good}</div>`).join('')}</div><h2>车间自检</h2><div class="mach-checklist">${g.checklist.map(t=>`<label><input type="checkbox"> ${t}</label>`).join('')}</div><a class="primary" href="#chapter/${g.linkedChapter}">原书 · ${chapterName(g.linkedChapter)} →</a><h2>参考来源</h2>${machRefs(g.sources)}
  </article></div>`;
 }
 const cad3d = (() => {
@@ -9430,20 +9347,9 @@ const tabs=(title,isMachine)=>`<div><b>${title}</b>${instruments.map((item,i)=>(
     `<a href="#instruments/${item.id}" ${item===t ? 'aria-current="page"' : ''}><small>${pad(i+1)}</small>${item.short}</a>` : '').join('')}</div>`;
 const [name,min,max,step,start] = t.range || [];
 const guide = machiningGuides.find(g=>g.id===t.guide);
-return `<div class="wrap page-wrap instrument-lab" data-tool="${t.id}" data-kind="${t.kind || 'gauge'}"><div class="il-heading"><a href="#machining">← 机加工艺</a><h1>测量仪器与量具动画实验室</h1><button data-jump="gauge-picker">10:1 量具选型 ↓</button></div><div class="il-tabs">${tabs('精密量具 · 7',false)}${tabs('车间加工设备',true)}</div><div class="il-work"><section class="il-board"><div class="il-head"><h2>${t.name}</h2><div class="il-view-switch il-switch">
- <button data-il-view="3d" aria-pressed="true">3D 实体模型</button>
- <button data-il-view="2d" aria-pressed="false">2D 精密图纸</button></div>
- <button class="il-zoom" aria-pressed="false" hidden>放大图纸 ＋</button></div>
+return `<div class="wrap page-wrap instrument-lab" data-tool="${t.id}" data-kind="${t.kind || 'gauge'}"><div class="il-heading"><a href="#machining">← 机加工艺</a><h1>测量仪器与量具动画实验室</h1><button data-jump="gauge-picker">10:1 量具选型 ↓</button></div><div class="il-tabs">${tabs('精密量具 · 7',false)}${tabs('车间加工设备',true)}</div><div class="il-work"><section class="il-board"><div class="il-head"><h2>${t.name}</h2><div class="il-view-switch il-switch"><button data-il-view="3d" aria-pressed="true">3D 实体模型</button><button data-il-view="2d" aria-pressed="false">2D 精密图纸</button></div><button class="il-zoom" aria-pressed="false" hidden>放大图纸 ＋</button></div>
         ${machine ? `<div class="il-switch edm-view-switch"><button data-edm-view="machine" aria-pressed="true">01 整机结构解剖</button><button data-edm-view="process" aria-pressed="false">02 全程操作动画</button></div>` : ''}
- <div class="il-stage-3d"><div class="cad3d-viewport"></div><div class="cad3d-bar">
- <button data-cad-view="iso" aria-pressed="true">等轴测 3D</button>
- <button data-cad-view="front" aria-pressed="false">正视</button>
- <button data-cad-view="top" aria-pressed="false">俯视</button>
- <button data-explode aria-pressed="false">爆炸拆解</button>
- <button data-xray aria-pressed="false">透视解剖</button>
- <button data-zoom="0.8" aria-label="放大模型">＋</button>
- <button data-zoom="1.25" aria-label="缩小模型">－</button>
- <span>拖拽 360° 旋转 · 滚轮缩放</span></div></div><div class="il-scroll" hidden tabindex="0" aria-label="仪器原理图，放大后可横向滚动"><svg class="instrument-sheet" role="img" viewBox="0 0 920 ${machine && t.id!=='wire-edm'?440:420}" aria-labelledby="il-title il-desc">
+ <div class="il-stage-3d"><div class="cad3d-viewport"></div><div class="cad3d-bar"><button data-cad-view="iso" aria-pressed="true">等轴测 3D</button><button data-cad-view="front" aria-pressed="false">正视</button><button data-cad-view="top" aria-pressed="false">俯视</button><button data-explode aria-pressed="false">爆炸拆解</button><button data-xray aria-pressed="false">透视解剖</button><button data-zoom="0.8" aria-label="放大模型">＋</button><button data-zoom="1.25" aria-label="缩小模型">－</button><span>拖拽 360° 旋转 · 滚轮缩放</span></div></div><div class="il-scroll" hidden tabindex="0" aria-label="仪器原理图，放大后可横向滚动"><svg class="instrument-sheet" role="img" viewBox="0 0 920 ${machine && t.id!=='wire-edm'?440:420}" aria-labelledby="il-title il-desc">
  <title id="il-title">${t.name} · ${t.task}</title><desc id="il-desc">${t.notes[1]}</desc><g class="il-art"></g></svg></div><div class="il-control">
           ${machine ? machineControls(t) : ''}
           ${t.modes ? `<div class="il-switch">${t.modes.map((m,i)=>`<button data-mode="${i}" aria-pressed="${i===0}">${m}</button>`).join('')}</div>` : ''}
@@ -9452,15 +9358,13 @@ return `<div class="wrap page-wrap instrument-lab" data-tool="${t.id}" data-kind
           ${lessonControls(t)}
  </div></section><aside class="il-plate"><small>${t.task}</small>
  <output aria-live="polite"><strong></strong><span></span></output><h3>技术铭牌 <small>${machine ? '教学示例 · 以本机为准' : '教学示例 · 20 °C'}</small></h3>
- <dl>${t.plate.map((val,i)=>`<div><dt>${plateLabels[i]}</dt><dd>${val}</dd></div>`).join('')}</dl>
- <a href="#machining/${t.guide}">${guide.title} →</a></aside></div><div class="ex-cards">${t.notes.map((text,i)=>`<div><b>${['操作红线','工程逻辑','大白话'][i]}</b><p>${text}</p></div>`).join('')}</div><section class="il-sop"><h2>车间操作 · SOP</h2><ol>${t.sop.map((s,i)=>`<li><b>${pad(i+1)}　${sopLabels[i]}</b>${s}</li>`).join('')}</ol></section>
+ <dl>${t.plate.map((val,i)=>`<div><dt>${plateLabels[i]}</dt><dd>${val}</dd></div>`).join('')}</dl><a href="#machining/${t.guide}">${guide.title} →</a></aside></div><div class="ex-cards">${t.notes.map((text,i)=>`<div><b>${['操作红线','工程逻辑','大白话'][i]}</b><p>${text}</p></div>`).join('')}</div><section class="il-sop"><h2>车间操作 · SOP</h2><ol>${t.sop.map((s,i)=>`<li><b>${pad(i+1)}　${sopLabels[i]}</b>${s}</li>`).join('')}</ol></section>
     ${t.prepGuide ? `<p><a href="#machining/${t.prepGuide}">${machiningGuides.find(g=>g.id===t.prepGuide).title} →</a></p>` : ''}
     ${machine ? machineVideo(t) : ''}
  <section id="gauge-picker"><h2>10:1 量具选型决策器</h2><p>分辨力 ≤ 总公差 / 10。双边公差先取上下限之差，跳动用允许峰谷差，位置度用公差带直径。</p><div class="il-switch">${gaugeCases.map(([title],i)=>`<button data-case="${i}" aria-pressed="${i===0}">${title}</button>`).join('')}</div><div class="il-advice" aria-live="polite">${gaugeAdvice(0)}</div></section><p class="il-note">本实验室按 ISO 13385、ISO 3611、ISO 286 等 ISO / GB 概念教学。分度、分辨力、最大允许误差（MPE）、测力及 20 °C 参考温度均为教学参考，图中位移可放大。10:1 仅作初筛，正式验收须依据图纸、量具校准证书及最新适用国标或国际标准，评估测量不确定度。</p></div>`;
 }
 function machineVideo({video:v,basis,revision}) {
-return `<section class="edm-video-card"><div><h2>${v.title}</h2><small>UP主：${v.uploader} · ${v.durationText} · ${v.bv} · 发布 ${v.pubDate}</small></div>
- <a href="${v.url}" target="_blank" rel="noopener">前往 B 站观看原视频 ↗</a><p>本页流程拆解依据视频主题《${v.title}》及${basis}整理，不虚构原视频未核实的逐字口播或时间码；实际操作请结合原视频与本机说明书。${revision || ''}</p></section>`;
+return `<section class="edm-video-card"><div><h2>${v.title}</h2><small>UP主：${v.uploader} · ${v.durationText} · ${v.bv} · 发布 ${v.pubDate}</small></div><a href="${v.url}" target="_blank" rel="noopener">前往 B 站观看原视频 ↗</a><p>本页流程拆解依据视频主题《${v.title}》及${basis}整理，不虚构原视频未核实的逐字口播或时间码；实际操作请结合原视频与本机说明书。${revision || ''}</p></section>`;
 }
 const labCases={
 'press-brake':['支架卸载后孔位对不上，哪个变化要复查？','孔边靠近折线，局部拉伸使孔变长','两翼各回弹 2°，孔形不变',.54],
@@ -9496,8 +9400,7 @@ if(instruments.indexOf(t)%2) answers.reverse();
 return `<div class="lab-lesson">
     ${t.kind?'':`<input class="lesson-range" type="range" min="0" max="100" step=".5" value="0" aria-label="测量演示进度"><div class="il-switch">${button('prev','上一步')}${button('play','播放演示')}${button('next','下一步')}
       ${button('slow','1×')}${button('normal','正常')}${button('fault','错误对照')}</div>`}
- <div class="il-switch">${button('key','关键动作')}${button('focus','教学特写')}${button('reset','复位')}</div><p class="lesson-part" role="status"></p><p class="lesson-note"></p><div class="lab-quiz" hidden><b>车队判断 · ${question}</b><div class="il-switch edm-quality-grid">${answers.join('')}</div><p role="status"></p></div>
- <small>教学简化 · 运动慢放，尺寸与误差可能放大，实车以图纸和设备规程为准。</small></div>`;
+ <div class="il-switch">${button('key','关键动作')}${button('focus','教学特写')}${button('reset','复位')}</div><p class="lesson-part" role="status"></p><p class="lesson-note"></p><div class="lab-quiz" hidden><b>车队判断 · ${question}</b><div class="il-switch edm-quality-grid">${answers.join('')}</div><p role="status"></p></div><small>教学简化 · 运动慢放，尺寸与误差可能放大，实车以图纸和设备规程为准。</small></div>`;
 }
 function gaugePose(id,v,mode,pressure,p,fault) {
 const s={v,mode,pressure,fault,demo:p};
@@ -9542,15 +9445,7 @@ return s;
 function machineControls(tool) {
 const choices = (key,items) => items.map(([name],i)=>
 `<button data-edm-${key}="${i}" aria-pressed="${!i}">${pad(i+1)} ${name}</button>`).join('');
-return `<div class="il-switch edm-parts">${choices('part',tool.parts)}</div><div class="edm-process" hidden><div class="edm-timeline"><div class="il-switch edm-transport">
- <button data-edm-nav="auto" aria-pressed="false">播放全程</button>
- <button data-edm-speed aria-label="切换 1× / 0.5× 慢放" aria-pressed="false">1×</button>
- <button data-edm-follow aria-pressed="true">跟随镜头</button></div>
- <span class="edm-status"></span>
- <input type="range" class="edm-scrubber" min="0" max="100" step="0.5" value="0" aria-label="全程操作进度"></div><div class="il-switch edm-steps">${choices('step',tool.steps)}</div><div class="il-switch edm-quality" hidden>
- <button data-edm-fault="0" aria-pressed="true">${tool.fault[1]}</button>
- <button data-edm-fault="1" aria-pressed="false">${tool.fault[2]}</button></div><div class="il-switch edm-nav">
- <button data-edm-nav="prev">上一步</button><button data-edm-nav="next">下一步</button></div></div>`;
+return `<div class="il-switch edm-parts">${choices('part',tool.parts)}</div><div class="edm-process" hidden><div class="edm-timeline"><div class="il-switch edm-transport"><button data-edm-nav="auto" aria-pressed="false">播放全程</button><button data-edm-speed aria-label="切换 1× / 0.5× 慢放" aria-pressed="false">1×</button><button data-edm-follow aria-pressed="true">跟随镜头</button></div><span class="edm-status"></span><input type="range" class="edm-scrubber" min="0" max="100" step="0.5" value="0" aria-label="全程操作进度"></div><div class="il-switch edm-steps">${choices('step',tool.steps)}</div><div class="il-switch edm-quality" hidden><button data-edm-fault="0" aria-pressed="true">${tool.fault[1]}</button><button data-edm-fault="1" aria-pressed="false">${tool.fault[2]}</button></div><div class="il-switch edm-nav"><button data-edm-nav="prev">上一步</button><button data-edm-nav="next">下一步</button></div></div>`;
 }
 function mountMachineLab(lab,tool,drawing,signal,reduced,syncModel) {
 const art=$('.il-art'),auto=$('[data-edm-nav="auto"]'),slider=$('.edm-scrubber');
@@ -10404,22 +10299,15 @@ return `<section class="wrap sec bulletins" aria-label="官方赛讯与荣誉榜
     ${secHead('官方·赛讯', 'OFFICIAL BULLETINS &amp; HONORS', '官方赛讯与荣誉榜')}
  <div class="bulletin-stage"><div class="bulletin-frame"><div class="bulletin-track">
           ${bulletins.map((b, i) => `
- <article class="bulletin-slide" aria-label="${i+1} / ${bulletins.length}" ${i ? 'inert' : ''}><div class="bulletin-image" style="background-image:var(--img-${b.image.split('.')[0]});background-position:${b.pos || 'center 35%'}"></div><div class="bulletin-grid"></div>
- <span class="bulletin-mark" aria-hidden="true">${b.mark}</span><div class="bulletin-venue"><svg viewBox="0 0 100 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 33 36 7 Q40 3 45 6 L55 15 Q60 19 66 16 L85 9 C98 4 100 20 89 23 L60 32 Q55 34 52 29 L47 22 Q43 17 38 24 L24 45 C17 56 0 44 9 33Z"/><path d="M9 33 36 7 Q40 3 45 6" stroke="#ffb961" stroke-width="3"/><circle cx="9" cy="33" r="3" fill="white"/></svg>${b.location}
- </div><div class="bulletin-caption"><div class="bulletin-meta"><strong>${b.tag}</strong>${b.date}</div><h3>${b.title}</h3><p>${b.summary}</p><div class="bulletin-actions">
- <a href="${b.url}" target="_blank" rel="noopener noreferrer">官方公告 ${icon('arrow-up-right',15)}</a>
+ <article class="bulletin-slide" aria-label="${i+1} / ${bulletins.length}" ${i ? 'inert' : ''}><div class="bulletin-image" style="background-image:var(--img-${b.image.split('.')[0]});background-position:${b.pos || 'center 35%'}"></div><div class="bulletin-grid"></div><span class="bulletin-mark" aria-hidden="true">${b.mark}</span><div class="bulletin-venue"><svg viewBox="0 0 100 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 33 36 7 Q40 3 45 6 L55 15 Q60 19 66 16 L85 9 C98 4 100 20 89 23 L60 32 Q55 34 52 29 L47 22 Q43 17 38 24 L24 45 C17 56 0 44 9 33Z"/><path d="M9 33 36 7 Q40 3 45 6" stroke="#ffb961" stroke-width="3"/><circle cx="9" cy="33" r="3" fill="white"/></svg>${b.location}
+ </div><div class="bulletin-caption"><div class="bulletin-meta"><strong>${b.tag}</strong>${b.date}</div><h3>${b.title}</h3><p>${b.summary}</p><div class="bulletin-actions"><a href="${b.url}" target="_blank" rel="noopener noreferrer">官方公告 ${icon('arrow-up-right',15)}</a>
                   ${b.rules ? '<button data-act="notice">打开规则告示板</button>' : ''}
                   ${b.credit ? `<span class="bulletin-credit">${b.credit}</span>` : ''}
  </div></div></article>`).join('')}
- </div>
- <button class="bulletin-prev" aria-label="上一条赛讯">${icon('chevron-right',20)}</button>
- <button class="bulletin-next" aria-label="下一条赛讯">${icon('chevron-right',20)}</button><div class="bulletin-dots">${bulletins.map((b,i) =>
+ </div><button class="bulletin-prev" aria-label="上一条赛讯">${icon('chevron-right',20)}</button><button class="bulletin-next" aria-label="下一条赛讯">${icon('chevron-right',20)}</button><div class="bulletin-dots">${bulletins.map((b,i) =>
           `<button data-slide="${i}" aria-label="第 ${i+1} 条，${b.short}"><i></i></button>`).join('')}
- </div>
- <span class="bulletin-page"></span></div><div class="bulletin-index">
-        ${bulletins.map((b,i) => `<button data-slide="${i}">
- <b>${pad(i+1)}</b><span>${b.tag}<small>${b.date}</small></span><strong>${b.short}</strong>
- </button>`).join('')}
+ </div><span class="bulletin-page"></span></div><div class="bulletin-index">
+        ${bulletins.map((b,i) => `<button data-slide="${i}"><b>${pad(i+1)}</b><span>${b.tag}<small>${b.date}</small></span><strong>${b.short}</strong></button>`).join('')}
  <button class="bulletin-all" data-act="notice">查看全部规则红线与备赛节点 ${icon('arrow-right',16)}</button></div></div></section>`;
 }
 function attachBulletins(signal) {
@@ -10482,36 +10370,20 @@ const count = n => `<b data-count="${n}" style="min-width:${String(n).length}ch"
 const extL = rows => rows.map(([h, t]) => `<a href="${h}" target="_blank" rel="noopener"><span>${t} ↗</span>${icon('arrow-right', 14)}</a>`).join('');
 return `
  <section class="studio-hero" aria-label="方程式工坊主视觉"><div class="studio-bg" style="background-image:var(--img-garage)"></div>
- <canvas id="windTunnelCanvas" aria-hidden="true"></canvas><div class="studio-grid"></div><div class="wrap studio-inner"><div class="studio-pill"><b>FORMULA LAB</b><span>大学生方程式赛车设计 · 新手百科手账</span></div><h1 class="studio-title">方程式工坊 <em>Formula Lab</em></h1><p class="studio-sub">从总布置到赛道测试，<a style="color:inherit;text-decoration:underline" href="#study">按设计任务入门 →</a></p><div class="studio-stats tabular">
- <span><i></i>原书 ${count(guides.length)} 章 · ${count(toc.length)} 节目录</span>
- <span><i></i>中文精读 ${count(verifiedArtCount)} 篇</span>
- <span><i></i>${tools.length} 个试算器 · 2 张交互图</span>
- <span><i></i>视频 ${count(videos.length)} 条 · 旧版 S 级候选 ${count(topVideos.length)} 条</span></div>
- <button class="studio-search" data-act="search">
+ <canvas id="windTunnelCanvas" aria-hidden="true"></canvas><div class="studio-grid"></div><div class="wrap studio-inner"><div class="studio-pill"><b>FORMULA LAB</b><span>大学生方程式赛车设计 · 新手百科手账</span></div><h1 class="studio-title">方程式工坊 <em>Formula Lab</em></h1><p class="studio-sub">从总布置到赛道测试，<a style="color:inherit;text-decoration:underline" href="#study">按设计任务入门 →</a></p><div class="studio-stats tabular"><span><i></i>原书 ${count(guides.length)} 章 · ${count(toc.length)} 节目录</span><span><i></i>中文精读 ${count(verifiedArtCount)} 篇</span><span><i></i>${tools.length} 个试算器 · 2 张交互图</span><span><i></i>视频 ${count(videos.length)} 条 · 旧版 S 级候选 ${count(topVideos.length)} 条</span></div><button class="studio-search" data-act="search">
         ${icon('search', 18)}
  <span>搜设计任务、规则条号或 BV 号</span>
- <kbd>Ctrl K</kbd>
- <b>${icon('arrow-right', 18)}</b>
- </button>
+ <kbd>Ctrl K</kbd><b>${icon('arrow-right', 18)}</b></button>
 
- <div class="pillars">
- <a class="pillar" href="#articles"><div class="pillar-top"><span class="pillar-num">壹 · 精读</span><small>${verifiedArtCount} 篇含原稿复核</small></div><h3>小白入门精读</h3><ul class="pillar-mini"><li><span>整车设计 10 大优先级</span><span class="mini-badge soft">零基础</span></li><li><span>速度翻倍与尾翼下压力</span><span class="mini-badge">算例</span></li><li><span>新手该不该装尾翼？</span><span class="mini-badge soft">空动</span></li></ul>
- <span class="pillar-foot">进入精读文章库 ${icon('arrow-right', 14)}</span>
- </a>
+ <div class="pillars"><a class="pillar" href="#articles"><div class="pillar-top"><span class="pillar-num">壹 · 精读</span><small>${verifiedArtCount} 篇含原稿复核</small></div><h3>小白入门精读</h3><ul class="pillar-mini"><li><span>整车设计 10 大优先级</span><span class="mini-badge soft">零基础</span></li><li><span>速度翻倍与尾翼下压力</span><span class="mini-badge">算例</span></li><li><span>新手该不该装尾翼？</span><span class="mini-badge soft">空动</span></li></ul><span class="pillar-foot">进入精读文章库 ${icon('arrow-right', 14)}</span></a>
 
- <a class="pillar" href="#tools"><div class="pillar-top"><span class="pillar-num">贰 · 试算</span><small>9 工具 + 2 图</small></div><h3>工程计算与权衡</h3><ul class="pillar-mini"><li><span>轮胎载荷敏感性交互图</span><span class="mini-badge">交互</span></li><li><span>悬架偏频与轮心刚度</span><span class="mini-badge soft">标尺</span></li><li><span>空套下压力与增重量级</span><span class="mini-badge soft">权衡</span></li></ul>
- <span class="pillar-foot">打开工程计算台 ${icon('arrow-right', 14)}</span>
- </a>
+ <a class="pillar" href="#tools"><div class="pillar-top"><span class="pillar-num">贰 · 试算</span><small>9 工具 + 2 图</small></div><h3>工程计算与权衡</h3><ul class="pillar-mini"><li><span>轮胎载荷敏感性交互图</span><span class="mini-badge">交互</span></li><li><span>悬架偏频与轮心刚度</span><span class="mini-badge soft">标尺</span></li><li><span>空套下压力与增重量级</span><span class="mini-badge soft">权衡</span></li></ul><span class="pillar-foot">打开工程计算台 ${icon('arrow-right', 14)}</span></a>
 
- <a class="pillar" href="#library"><div class="pillar-top"><span class="pillar-num">叁 · 卷册</span><small>10 卷 ${toc.length} 节</small></div><h3>原书与设计专题</h3><ul class="pillar-mini"><li><span>卷壹 · 总布与人机样架</span><span class="mini-badge soft">1.1–1.5</span></li><li><span>卷贰 · 车架刚度与焊接</span><span class="mini-badge soft">2.1–2.5</span></li><li><span>卷肆 · 悬架几何与转向</span><span class="mini-badge soft">4.1–4.7</span></li></ul>
- <span class="pillar-foot">翻阅原书 10 大专题 ${icon('arrow-right', 14)}</span>
- </a>
+ <a class="pillar" href="#library"><div class="pillar-top"><span class="pillar-num">叁 · 卷册</span><small>10 卷 ${toc.length} 节</small></div><h3>原书与设计专题</h3><ul class="pillar-mini"><li><span>卷壹 · 总布与人机样架</span><span class="mini-badge soft">1.1–1.5</span></li><li><span>卷贰 · 车架刚度与焊接</span><span class="mini-badge soft">2.1–2.5</span></li><li><span>卷肆 · 悬架几何与转向</span><span class="mini-badge soft">4.1–4.7</span></li></ul><span class="pillar-foot">翻阅原书 10 大专题 ${icon('arrow-right', 14)}</span></a>
 
  <a class="pillar" href="#videos"><div class="pillar-top"><span class="pillar-num">肆 · 视频</span><small>${videos.length} 条 · S 级 ${topVideos.length} 条</small></div><h3>车队视频阶梯榜</h3><ul class="pillar-mini">
             ${topVideos.slice(0,3).map(v => `<li><span>#${pad(v.overallRank)}　${v.tags[0]}</span><span class="mini-badge">${v.qualityScore} 分</span></li>`).join('')}
- </ul>
- <span class="pillar-foot">查看全部视频 ${icon('arrow-right',14)}</span>
- </a></div></div></section>
+ </ul><span class="pillar-foot">查看全部视频 ${icon('arrow-right',14)}</span></a></div></div></section>
 
  <section class="wrap prep-dashboard" aria-label="我的 FSAE 备赛控制台"><h2>我的 FSAE 备赛控制台</h2><div aria-live="polite">${prepLinks()}</div></section>
 
@@ -10519,37 +10391,11 @@ return `
 
  <section class="wrap sec">
     ${secHead('先选路线', 'QUICK START ROUTES', '刚进车队不知道从哪下手？按你的阶段选一条路线', '从车架开始，沿车轮、选管和制造走到交付。也可单独查制动和轮边。', 'study', '按设计任务入门')}
- <div class="route-grid"><div class="route-card"><div class="route-cover" style="background-image:var(--img-route-1);background-position:center 36%"><span>ROUTE 01</span></div>
- <span class="route-tag">其一 · 零基础萌新</span><h3>还没分专业组 / 刚入队第 1 周</h3><p>先搞懂比赛怎么赢、车队怎么运转、为什么读规则比画图更重要，建立整车大局观。</p><div class="route-links">
- <a href="#exam"><span>抢车号 · 2026规则复习手册</span>${icon('arrow-right', 14)}</a>
- <a href="#onboarding"><span>新队员 7 天零基础入队路线图</span>${icon('arrow-right', 14)}</a>
- <a href="#article/0"><span>${pad(articles[0].order)}. 整车设计的 10 大优先级</span>${icon('arrow-right', 14)}</a>
- <a href="#article/1"><span>${pad(articles[1].order)}. 新队伍怎么活过第一年？</span>${icon('arrow-right', 14)}</a>
- <a href="#import"><span>＋ 快速导入分析视频</span>${icon('arrow-right', 14)}</a>
- <a href="#chapter/1"><span>原书卷壹 · 整车总布置与人机</span>${icon('arrow-right', 14)}</a>
+ <div class="route-grid"><div class="route-card"><div class="route-cover" style="background-image:var(--img-route-1);background-position:center 36%"><span>ROUTE 01</span></div><span class="route-tag">其一 · 零基础萌新</span><h3>还没分专业组 / 刚入队第 1 周</h3><p>先搞懂比赛怎么赢、车队怎么运转、为什么读规则比画图更重要，建立整车大局观。</p><div class="route-links"><a href="#exam"><span>抢车号 · 2026规则复习手册</span>${icon('arrow-right', 14)}</a><a href="#onboarding"><span>新队员 7 天零基础入队路线图</span>${icon('arrow-right', 14)}</a><a href="#article/0"><span>${pad(articles[0].order)}. 整车设计的 10 大优先级</span>${icon('arrow-right', 14)}</a><a href="#article/1"><span>${pad(articles[1].order)}. 新队伍怎么活过第一年？</span>${icon('arrow-right', 14)}</a><a href="#import"><span>＋ 快速导入分析视频</span>${icon('arrow-right', 14)}</a><a href="#chapter/1"><span>原书卷壹 · 整车总布置与人机</span>${icon('arrow-right', 14)}</a>
           ${extL([['ergo.html','专项 · 人机座舱、安全带与头枕'],['tire.html','专项 · 轮胎特性与胎压窗口'],['telemetry.html','专项 · 赛道遥测与数采分析'],['drivetrain.html','专项 · 驱动传动与半轴校核'],['stiffness.html','专项 · 车架扭刚与焊缝疲劳'],['pitops.html','专项 · P 房运维与耐久换手'],['mastery.html','总控 · 整车工程 24 项全景矩阵'],['labs.html','总控 · 全站 41 工坊全景目录']])}
- </div></div><div class="route-card"><div class="route-cover" style="background-image:var(--img-route-2);background-position:center 50%"><span>ROUTE 02</span></div>
- <span class="route-tag">其二 · 机械与底盘组</span><h3>车架 / 悬架 / 轮胎 / 制动</h3><p>先定车手与踏板，再查车轮扫掠。空间留够后，复算杆件并交接加工图。</p><div class="route-links">
- <a href="#study"><span>五项设计任务 · 从依据到验收</span>${icon('arrow-right', 14)}</a>
- <a href="layout.html"  target="_blank" rel="noopener"><span>实训 · 车架总布置 ↗</span>${icon('arrow-right', 14)}</a>
- <a href="suspension.html" target="_blank" rel="noopener"><span>双叉臂硬点与选簧 ↗</span>${icon('arrow-right', 14)}</a>
- <a href="review.html" target="_blank" rel="noopener"><span>跨组设计评审与交接 ↗</span>${icon('arrow-right', 14)}</a>
- <a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a>
- <a href="#study/sections/design"><span>实训 · 侧防撞直杆选型与校核</span>${icon('arrow-right', 14)}</a>
- <a href="#study/brake"><span>实训 · 制动时前轴增载多少</span>${icon('arrow-right', 14)}</a>
- <a href="#series/suspension"><span>专题：轮胎与双叉臂悬架（14 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
- <a href="#series"><span>${Object.keys(seriesWorkflows).length} 大专题 · 查看学习进度</span>${icon('arrow-right', 14)}</a>
- <a href="#series/chassis"><span>专题：车架设计全流程（${seriesWorkflows.chassis.videos.length} 视频 · 8 阶段动画）</span>${icon('arrow-right', 14)}</a>
- <a href="#calc/2"><span>工具：悬架偏频 + 经验标尺</span>${icon('arrow-right', 14)}</a>
+ </div></div><div class="route-card"><div class="route-cover" style="background-image:var(--img-route-2);background-position:center 50%"><span>ROUTE 02</span></div><span class="route-tag">其二 · 机械与底盘组</span><h3>车架 / 悬架 / 轮胎 / 制动</h3><p>先定车手与踏板，再查车轮扫掠。空间留够后，复算杆件并交接加工图。</p><div class="route-links"><a href="#study"><span>五项设计任务 · 从依据到验收</span>${icon('arrow-right', 14)}</a><a href="layout.html"  target="_blank" rel="noopener"><span>实训 · 车架总布置 ↗</span>${icon('arrow-right', 14)}</a><a href="suspension.html" target="_blank" rel="noopener"><span>双叉臂硬点与选簧 ↗</span>${icon('arrow-right', 14)}</a><a href="review.html" target="_blank" rel="noopener"><span>跨组设计评审与交接 ↗</span>${icon('arrow-right', 14)}</a><a href="partflow.html" target="_blank" rel="noopener">实训 · 真实零件设计到加工全流程 ↗</a><a href="#study/sections/design"><span>实训 · 侧防撞直杆选型与校核</span>${icon('arrow-right', 14)}</a><a href="#study/brake"><span>实训 · 制动时前轴增载多少</span>${icon('arrow-right', 14)}</a><a href="#series/suspension"><span>专题：轮胎与双叉臂悬架（14 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a><a href="#series"><span>${Object.keys(seriesWorkflows).length} 大专题 · 查看学习进度</span>${icon('arrow-right', 14)}</a><a href="#series/chassis"><span>专题：车架设计全流程（${seriesWorkflows.chassis.videos.length} 视频 · 8 阶段动画）</span>${icon('arrow-right', 14)}</a><a href="#calc/2"><span>工具：悬架偏频 + 经验标尺</span>${icon('arrow-right', 14)}</a>
           ${extL([['composites.html','专项 · 复材夹层 SES 与工艺'],['electronics.html','专项 · 低压线束、CAN 与数采'],['scrut.html','专项 · 赛场车检六关记录表'],['workshop.html','专项 · 紧固件、公差与焊缝轴承'],['autonomous.html','专项 · 无人驾驶感知、EBS 与 ASSI'],['steering.html','专项 · 阿克曼转向与跳动转向'],['iad.html','专项 · 缓冲吸能与防侵板（IAD）']])}
- </div></div><div class="route-card"><div class="route-cover" style="background-image:var(--img-route-3);background-position:center 35%"><span>ROUTE 03</span></div>
- <span class="route-tag">其三 · 空动 / 电控 / 答辩</span><h3>套件验证 / 测试数采 / 静态答辩</h3><p>比较尾翼下压力、阻力及增重，学会核算采样率与记录容量，并掌握裁判的提问逻辑。</p><div class="route-links">
- <a href="#series/braking"><span>专题：制动与轮边（9 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
- <a href="#series/ev"><span>专题：电车三电与电气车检（15 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
- <a href="#series/aero"><span>专题：空动套件全流程（11 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a>
- <a href="#article/7"><span>${pad(articles[7].order)}. 新手到底该不该装尾翼？</span>${icon('arrow-right', 14)}</a>
- <a href="#study/logger"><span>实训 · 采样率与记录容量</span>${icon('arrow-right', 14)}</a>
- <a href="#series/testing/5"><span>设计答辩 · 用证据解释方案</span>${icon('arrow-right', 14)}</a>
+ </div></div><div class="route-card"><div class="route-cover" style="background-image:var(--img-route-3);background-position:center 35%"><span>ROUTE 03</span></div><span class="route-tag">其三 · 空动 / 电控 / 答辩</span><h3>套件验证 / 测试数采 / 静态答辩</h3><p>比较尾翼下压力、阻力及增重，学会核算采样率与记录容量，并掌握裁判的提问逻辑。</p><div class="route-links"><a href="#series/braking"><span>专题：制动与轮边（9 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a><a href="#series/ev"><span>专题：电车三电与电气车检（15 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a><a href="#series/aero"><span>专题：空动套件全流程（11 视频 · 6 阶段动画）</span>${icon('arrow-right', 14)}</a><a href="#article/7"><span>${pad(articles[7].order)}. 新手到底该不该装尾翼？</span>${icon('arrow-right', 14)}</a><a href="#study/logger"><span>实训 · 采样率与记录容量</span>${icon('arrow-right', 14)}</a><a href="#series/testing/5"><span>设计答辩 · 用证据解释方案</span>${icon('arrow-right', 14)}</a>
           ${extL([['evpack.html','实训 · 电车三电与高压安全回路'],['aero.html','实训 · 空气动力学与规则包络'],['brake.html','实训 · 制动液压与抱死车检'],['powertrain.html','实训 · 动力齿比与冷却热平衡'],['testing.html','实训 · 赛道动态计分与胎温诊断'],['static.html','实训 · 静态三赛与千分策略'],['thermal.html','专项 · 电池包热管理与 60 °C 红线'],['intake.html','专项 · 进气限流与喷油标定'],['weight.html','专项 · 整车称重与角重配平']])}
  </div></div></div></section>
 
@@ -10566,16 +10412,7 @@ return `
           ].map(([num, label, x, y, l, t]) =>
             `<a class="tag" href="#chapter/${num}" style="--x:${x}%;--y:${y}%;--l:${l}%;--t:${t}%"><span>${label} ${icon('arrow-up-right', 12)}</span><i></i></a>`
           ).join('')}
- </div><div class="plate-key"><svg viewBox="0 0 72 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M34 5v24L11 42m7 0h-7l3-7M30 11l4-6 4 6M34 29l24 12-3-7m3 7-8 1"/><g fill="currentColor" stroke="none"><text x="0" y="52">+X</text><text x="55" y="52">+Y</text><text x="40" y="10">+Z</text></g></svg>
- <b>SAE J670 · +X 前进 / +Y 左 / +Z 上</b>
- <span>FS SPEC · WB 1550–1600mm · TRACK ~1200mm · CGz ~280mm</span></div><div class="plate-tools">
- <button data-act="tags" aria-pressed="true">${icon('crosshair', 14)} 标注</button>
- <button data-act="zoom" aria-label="查看大图">${icon('expand', 14)} 大图</button></div></div><div class="anatomy-side"><div class="eyebrow">CHASSIS EXPLORER</div><h3>五大高频设计核心区</h3><p>点击图中红点或下方索引，直接跳转对应卷册的名词词典、原书页码与设计任务。</p><div class="hotspot-list">
- <a href="#chapter/2"><span><em>02</em>车架结构与 SES 合规</span>${icon('arrow-up-right', 15)}</a>
- <a href="#chapter/4"><span><em>04</em>双叉臂悬架与转向几何</span>${icon('arrow-up-right', 15)}</a>
- <a href="#chapter/5"><span><em>05</em>制动载荷转移与双回路</span>${icon('arrow-up-right', 15)}</a>
- <a href="#chapter/7"><span><em>07</em>传动链、差速器与轮边</span>${icon('arrow-up-right', 15)}</a>
- <a href="#chapter/9"><span><em>09</em>前翼、尾翼与扩散器空动</span>${icon('arrow-up-right', 15)}</a></div><div class="anatomy-tip">提示：赛车示意图由 AI 生成，仅用于系统认知与结构导览，不可直接用于下料或加工。</div></div></div></section>
+ </div><div class="plate-key"><svg viewBox="0 0 72 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M34 5v24L11 42m7 0h-7l3-7M30 11l4-6 4 6M34 29l24 12-3-7m3 7-8 1"/><g fill="currentColor" stroke="none"><text x="0" y="52">+X</text><text x="55" y="52">+Y</text><text x="40" y="10">+Z</text></g></svg><b>SAE J670 · +X 前进 / +Y 左 / +Z 上</b><span>FS SPEC · WB 1550–1600mm · TRACK ~1200mm · CGz ~280mm</span></div><div class="plate-tools"><button data-act="tags" aria-pressed="true">${icon('crosshair', 14)} 标注</button><button data-act="zoom" aria-label="查看大图">${icon('expand', 14)} 大图</button></div></div><div class="anatomy-side"><div class="eyebrow">CHASSIS EXPLORER</div><h3>五大高频设计核心区</h3><p>点击图中红点或下方索引，直接跳转对应卷册的名词词典、原书页码与设计任务。</p><div class="hotspot-list"><a href="#chapter/2"><span><em>02</em>车架结构与 SES 合规</span>${icon('arrow-up-right', 15)}</a><a href="#chapter/4"><span><em>04</em>双叉臂悬架与转向几何</span>${icon('arrow-up-right', 15)}</a><a href="#chapter/5"><span><em>05</em>制动载荷转移与双回路</span>${icon('arrow-up-right', 15)}</a><a href="#chapter/7"><span><em>07</em>传动链、差速器与轮边</span>${icon('arrow-up-right', 15)}</a><a href="#chapter/9"><span><em>09</em>前翼、尾翼与扩散器空动</span>${icon('arrow-up-right', 15)}</a></div><div class="anatomy-tip">提示：赛车示意图由 AI 生成，仅用于系统认知与结构导览，不可直接用于下料或加工。</div></div></div></section>
 
  <section class="wrap sec home-picks">
     ${secHead('编辑精选', 'VIDEO CLASSROOM', '旧版筛选候选 Top 3', '旧版元数据筛选，不代表内容质量已验证。', 'videos', '查看视频总榜')}
@@ -10590,12 +10427,9 @@ return `
         const meta = chapterMeta[i];
         const secCount = chapterContents(i + 1).length;
         const done = progressOf(i + 1);
-        return `<a class="topic-card" href="#chapter/${i + 1}"><div class="topic-cover" style="background-image:var(--img-vol-${pad(i+1)})"><span class="volume-number">${pad(i+1)}</span></div><div class="topic-card-top">
- <span class="topic-stamp">${meta.stamp}</span>
+        return `<a class="topic-card" href="#chapter/${i + 1}"><div class="topic-cover" style="background-image:var(--img-vol-${pad(i+1)})"><span class="volume-number">${pad(i+1)}</span></div><div class="topic-card-top"><span class="topic-stamp">${meta.stamp}</span>
             ${done === 3 ? techPass : icon('arrow-up-right', 15)}
- </div><h3>${name}</h3>
- <small>${en.toUpperCase()}</small><div class="topic-meta tabular">${secCount} 节${done ? ` · 已完成 ${done}/3` : ''}</div>
- </a>`;
+ </div><h3>${name}</h3><small>${en.toUpperCase()}</small><div class="topic-meta tabular">${secCount} 节${done ? ` · 已完成 ${done}/3` : ''}</div></a>`;
       }).join('')}
  </div></section>
 
@@ -10603,8 +10437,7 @@ return `
     ${secHead('车检·实景', 'TECH SCRUTINEERING', '先过这四关，再谈上赛道刷圈速', '四张真实国内外方程式赛事车检与动态测试现场，点开直达规则红线与全球工具库。', 'resources', '全球核验网站库')}
  <div class="scrut-grid">
       ${scrutineeringGallery.map(s => `
- <article class="scrut-card"><div class="scrut-cover" style="background-image:var(--img-${s.img.replace('.webp','')});background-position:${s.pos}">
- <span>${s.badge}</span></div><div class="scrut-body"><h3>${s.title}</h3><p>${s.desc}</p>
+ <article class="scrut-card"><div class="scrut-cover" style="background-image:var(--img-${s.img.replace('.webp','')});background-position:${s.pos}"><span>${s.badge}</span></div><div class="scrut-body"><h3>${s.title}</h3><p>${s.desc}</p>
             ${s.notice
               ? `<button class="scrut-link" data-act="notice">${s.action} ${icon('arrow-right', 14)}</button>`
               : `<a class="scrut-link" href="#${s.route}">${s.action}</a>`}
@@ -10612,8 +10445,7 @@ return `
  </div></section>
 
   ${machiningStrip()}
- <section class="wrap sec resonance" aria-label="车房共鸣">
- <span class="vstamp accent">车房·共鸣</span>
+ <section class="wrap sec resonance" aria-label="车房共鸣"><span class="vstamp accent">车房·共鸣</span>
     ${[
       ['车检铁律', '没过车检的车，跑得再快也进不了赛道。', '先读规则红线与安全结构等效，再画第一个零件。', 'chapter/2'],
       ['轮胎本质', '你设计的不是悬架和车架，你是在帮四块巴掌大的橡胶干活。', '一切载荷转移与几何设定，最终都回到轮胎附着椭圆。', 'study/circle'],
@@ -10637,8 +10469,7 @@ const nextDay = days.indexOf(false) + 1;
 const answered = Object.keys(readQuizProgress()).length;
 const link = (route,label,count,total,action) =>
 `<a href="#${route}"><strong>${label}</strong><b>${count}/${total}</b>
- <progress aria-label="${label}" value="${count}" max="${total}"></progress>
- <small>${action} →</small></a>`;
+ <progress aria-label="${label}" value="${count}" max="${total}"></progress><small>${action} →</small></a>`;
 return [
 link(slug ? `series/${slug}/${stage}` : 'series', '全流程专题', complete, workflows.length,
 slug ? `${seriesWorkflows[slug].shortName} · 阶段 ${pad(stage)}` : '选择专题'),
@@ -10672,20 +10503,12 @@ return `<div class="wrap page-wrap">
     ${studyEntry}
  <div class="catalog-bar"><div class="switches" role="group" aria-label="文章排序">
         ${['推荐阅读顺序','零基础优先','系统分类'].map(label => `<button data-art-sort="${label}" aria-pressed="${articleSort === label}">${label}</button>`).join('')}
- </div>
- <span aria-live="polite">共 ${filtered.length} 篇</span></div><div class="filters art-cats">
+ </div><span aria-live="polite">共 ${filtered.length} 篇</span></div><div class="filters art-cats">
       ${cats.map(c => `<button data-art-cat="${c}" aria-pressed="${activeArticleCat === c}">${c}</button>`).join('')}
  </div><div class="article-grid">
       ${filtered.map(a => {
         const idx = articles.indexOf(a);
-        return `<a class="article-card" href="#article/${idx}"><div class="ac-meta">
- <strong class="step">${inReadingPath(a)?'原编号 '+a.id.slice(-2):'仅供查阅'}</strong>
- <span class="badge">${a.level === '零基础' ? '★☆☆' : '★★☆'} ${a.level}</span>
- <span class="badge dashed">${a.category}</span>
- <span class="tabular">${icon('clock', 13)} ${a.readMin} 分钟</span></div><h3>${a.title}</h3><p>${a.reason}</p><div class="ac-foot">
- <span><strong>${a.sourceKind ? "观点型精读" : "原稿 " + articleReview[a.id][0]}</strong> · ${a.sourceKind ? "原文已读" : chapterName(a.linkedChapter)}</span>
- <span>精读全文 →</span></div>
- </a>`;
+        return `<a class="article-card" href="#article/${idx}"><div class="ac-meta"><strong class="step">${inReadingPath(a)?'原编号 '+a.id.slice(-2):'仅供查阅'}</strong><span class="badge">${a.level === '零基础' ? '★☆☆' : '★★☆'} ${a.level}</span><span class="badge dashed">${a.category}</span><span class="tabular">${icon('clock', 13)} ${a.readMin} 分钟</span></div><h3>${a.title}</h3><p>${a.reason}</p><div class="ac-foot"><span><strong>${a.sourceKind ? "观点型精读" : "原稿 " + articleReview[a.id][0]}</strong> · ${a.sourceKind ? "原文已读" : chapterName(a.linkedChapter)}</span><span>精读全文 →</span></div></a>`;
       }).join('')}
  </div></div>`;
 }
@@ -10727,17 +10550,9 @@ return `<div class="wrap page-wrap article-page">
 
     ${a.sourceKind ? `<p class="doc-lead">${a.sourceKind} · ${a.sourceEvidence}</p>` : reviewDetails(a)}
     ${a.sourceKind ? "" : studyRelated(idx)}
- <details class="article-toc"><summary>本页目录</summary><div>
- <button data-jump="sec-summary">一句话结论与类比</button>
+ <details class="article-toc"><summary>本页目录</summary><div><button data-jump="sec-summary">一句话结论与类比</button>
         ${a.takeaways.map((t,i) => `<button data-jump="point-${i}">${pad(i+1)}　${escapeText(t.heading)}</button>`).join('')}
- <button data-jump="sec-warn">新手高频踩坑与红线</button>
- <button data-jump="sec-links">延伸阅读与原书页码</button>
- <button data-jump="ref-1">参考原文出处</button></div></details><div class="sticky-subnav"><div class="subnav-links">
- <button data-jump="sec-summary"><b>01</b>一句话结论</button>
- <button data-jump="sec-body"><b>02</b>核心干货</button>
- <button data-jump="sec-warn"><b>03</b>避坑红线</button>
- <button data-jump="sec-links"><b>04</b>延伸阅读</button></div><div class="subnav-right">
- <button class="ghost-btn" data-act="top">${icon('arrow-up', 14)} 顶部</button></div><div class="reading-progress" role="progressbar" aria-label="阅读进度" aria-valuenow="0"></div></div>
+ <button data-jump="sec-warn">新手高频踩坑与红线</button><button data-jump="sec-links">延伸阅读与原书页码</button><button data-jump="ref-1">参考原文出处</button></div></details><div class="sticky-subnav"><div class="subnav-links"><button data-jump="sec-summary"><b>01</b>一句话结论</button><button data-jump="sec-body"><b>02</b>核心干货</button><button data-jump="sec-warn"><b>03</b>避坑红线</button><button data-jump="sec-links"><b>04</b>延伸阅读</button></div><div class="subnav-right"><button class="ghost-btn" data-act="top">${icon('arrow-up', 14)} 顶部</button></div><div class="reading-progress" role="progressbar" aria-label="阅读进度" aria-valuenow="0"></div></div>
 
  <div class="reader-layout"><article><section class="doc-block reading-guide" id="sec-summary"><h2><em>01</em>一句话先说结论</h2><div class="doc-lead">${citedText(a.summary)}</div><div class="doc-analogy"><strong>大白话类比</strong>${citedText(a.analogy)}</div></section>
 
@@ -10756,17 +10571,13 @@ return `<div class="wrap page-wrap article-page">
             ${a.linkedPages.map(([id, name, p]) =>
               listRow(`chapter/${parseInt(id)}/${id}`, `${id} ${name}`, `《大学生方程式赛车设计》 · PDF 第 ${p} 页`, 'book-open')
             ).join('')}
- </div><div style="display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap">
- <a class="ghost-btn" href="#article/${prevIdx}">${icon('arrow-left', 14)} 上一篇：${articles[prevIdx].title.slice(0, 14)}…</a>
- <a class="primary" href="#article/${nextIdx}">下一篇：${articles[nextIdx].title.slice(0, 14)}… ${icon('arrow-right', 14)}</a></div></section></article>
+ </div><div style="display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap"><a class="ghost-btn" href="#article/${prevIdx}">${icon('arrow-left', 14)} 上一篇：${articles[prevIdx].title.slice(0, 14)}…</a><a class="primary" href="#article/${nextIdx}">下一篇：${articles[nextIdx].title.slice(0, 14)}… ${icon('arrow-right', 14)}</a></div></section></article>
 
  <aside><div class="side-card"><h3>${a.sourceKind ? "工程实践" : "配套工程试算器"}</h3>
           ${a.sourceKind ? `<a class="primary" href="${a.relatedRoute}" target="_blank" rel="noopener">${a.relatedLabel} →</a>` : listRow('calc/' + a.linkedTool, linkedTool[1], 'FSC 经验标尺 · CSV 导出', linkedTool[2])}
- </div><div class="side-card references"><h3>参考原文出处</h3><div class="source-cite">
- <strong id="ref-1" tabindex="-1">[1] ${a.sourceTitle}</strong><br>
+ </div><div class="side-card references"><h3>参考原文出处</h3><div class="source-cite"><strong id="ref-1" tabindex="-1">[1] ${a.sourceTitle}</strong><br>
             作者：${a.sourceAuthor}<br>
-            原收录日期：${a.verifiedDate}<br><br>
- <a class="primary" href="${a.sourceUrl}" target="_blank" rel="noopener noreferrer" style="width:100%;justify-content:center">${a.sourceKind ? "查看原文" : "查看英文原文"} ${icon('arrow-up-right', 15)}</a>
+            原收录日期：${a.verifiedDate}<br><br><a class="primary" href="${a.sourceUrl}" target="_blank" rel="noopener noreferrer" style="width:100%;justify-content:center">${a.sourceKind ? "查看原文" : "查看英文原文"} ${icon('arrow-up-right', 15)}</a>
             ${extraSource ? `<p id="ref-2" tabindex="-1">${escapeText(extraSource.split('：')[1]).replace(/https:\/\/[\w./-]+/, '<a href="$&" target="_blank" rel="noopener noreferrer">$&</a>')}</p>` : ''}
  </div></div><div class="side-card"><h3>本文标签</h3><div class="vc-tags">
             ${a.tags.map(t => `<span class="badge">${t}</span>`).join('')}
@@ -10850,8 +10661,7 @@ let current = scrutGates.findIndex((_,i) => !done.has(i + 1));
 if (current < 0) current = total - 1;
 let mode = 0;
 root.innerHTML = `
- <div class="scrut-head"><h2>车检六关通关动画模拟</h2><div><progress max="${total}" aria-label="车检自查进度"></progress>
- <strong role="status"></strong><button data-scrut-reset>重置自查</button></div></div><div class="scrut-gates" role="group" aria-label="选择车检关卡">
+ <div class="scrut-head"><h2>车检六关通关动画模拟</h2><div><progress max="${total}" aria-label="车检自查进度"></progress><strong role="status"></strong><button data-scrut-reset>重置自查</button></div></div><div class="scrut-gates" role="group" aria-label="选择车检关卡">
       ${scrutGates.map((g, i) => `<button data-scrut-gate="${i+1}"><span>${pad(i+1)}</span>${g.name}<i aria-hidden="true"></i></button>`).join('')}
  </div><div class="scrut-panel"><div class="scrut-tools"><h3 aria-live="polite"></h3><div class="scrut-modes" role="group" aria-label="切换演示工况"></div></div><div class="scrut-workbench"><div class="scrut-figure"></div><div class="scrut-side"><div class="scrut-notes"></div><div class="scrut-actions"><label><input type="checkbox">本关已自查</label><button data-scrut-next></button></div></div></div></div><p class="scrut-ref">赛前自查示意 · 参考 FS Rules 2026 v1.1。流程、限值及放行资格以当季赛事规则和现场裁判为准。</p>`;
 const tabs = [...root.querySelectorAll('[data-scrut-gate]')];
@@ -10969,8 +10779,7 @@ const counts = guides.map((_,i) => progressOf(i + 1));
 const total = counts.reduce((sum,n) => sum + n,0);
 const led = n => `<i class="pit-led ${n === 3 ? 'passed' : n ? 'active' : ''}"></i>`;
 if (compact) return `<a class="pit-mini" href="#library">备赛进度 ${counts.map(led).join('')} <b>${total} / 30</b></a>`;
-return `<section class="pit-wall"><div class="pit-heading"><h2>整车备赛进度灯 <small>PIT-WALL READINESS</small></h2>
- <span>${total} / 30 项设计任务　${counts.filter(n => n === 3).length} / 10 卷</span></div><div class="pit-volumes">${counts.map((n,i) => `
+return `<section class="pit-wall"><div class="pit-heading"><h2>整车备赛进度灯 <small>PIT-WALL READINESS</small></h2><span>${total} / 30 项设计任务　${counts.filter(n => n === 3).length} / 10 卷</span></div><div class="pit-volumes">${counts.map((n,i) => `
  <a href="#chapter/${i+1}" title="${guides[i][0]} · ${n}/3">
         VOL.${pad(i+1)}${led(n)}${n === 3 ? techPass : n + ' / 3'}
  </a>`).join('')}</div></section>`;
@@ -11005,18 +10814,11 @@ const relTools = tools.map((t,i) => [t[0],i]).filter(([c]) => c === (n === 10 ? 
 const relVids = videos.filter(v => v.chapter === n);
 const secs = chapterContents(n);
 const done = progressOf(n);
-return `<div class="wrap page-wrap"><div class="dark-banner volume-banner" style="--garage:var(--img-vol-${pad(n)})"><div>
- <a class="crumb" href="#library">${icon('arrow-left', 14)} 返回全部 10 卷专题</a><div class="banner-pills">
- <span class="bpill accent">${meta.stamp}</span>
- <span class="bpill">CHAPTER ${pad(n)}</span>
- <select class="sibling-select" id="chapterSwitcher" aria-label="切换其他系统专题">
+return `<div class="wrap page-wrap"><div class="dark-banner volume-banner" style="--garage:var(--img-vol-${pad(n)})"><div><a class="crumb" href="#library">${icon('arrow-left', 14)} 返回全部 10 卷专题</a><div class="banner-pills"><span class="bpill accent">${meta.stamp}</span><span class="bpill">CHAPTER ${pad(n)}</span><select class="sibling-select" id="chapterSwitcher" aria-label="切换其他系统专题">
             ${guides.map(([gn], i) => `<option value="${i + 1}" ${i + 1 === n ? 'selected' : ''}>切换：${chapterMeta[i].stamp} · ${gn}</option>`).join('')}
- </select></div><h1>${name}</h1><p>${d}</p><div class="banner-ctas">
- <button class="btn-pill solid" data-jump="ch-glossary">白话词典 ↓</button>
- <button class="btn-pill" data-jump="ch-contents">原书目录 (${secs.length}) ↓</button>
+ </select></div><h1>${name}</h1><p>${d}</p><div class="banner-ctas"><button class="btn-pill solid" data-jump="ch-glossary">白话词典 ↓</button><button class="btn-pill" data-jump="ch-contents">原书目录 (${secs.length}) ↓</button>
           ${starBtn('chapter/' + n)}
- </div></div><div class="volume-panel">
- <span class="volume-mark" aria-hidden="true">VOL.${pad(n)}</span>
+ </div></div><div class="volume-panel"><span class="volume-mark" aria-hidden="true">VOL.${pad(n)}</span>
         ${n <= 4 ? `<div class="blueprint p${n-1}" aria-hidden="true" style="background-image:var(--img-parts)"></div>` :
           `<div class="telemetry"><div><strong>原书 ${secs.length} 节</strong><span>设计自检 <b id="volumeDone">${done} / 3</b></span></div>
  <progress aria-label="本卷设计自检" max="3" value="${done}"></progress><div>
@@ -11026,12 +10828,7 @@ return `<div class="wrap page-wrap"><div class="dark-banner volume-banner" style
 
  <div class="kpi-strip tabular"><div><small>原书小节数</small><b>${secs.length} 节</b></div><div><small>配套精读文章</small><b>${relArts.length} 篇</b></div><div><small>关联计算器</small><b>${relTools.length} 个</b></div><div><small>设计自检进度</small><b id="progressTop">${done} / 3</b></div></div>
 
- <div class="sticky-subnav"><div class="subnav-links">
- <button data-jump="ch-glossary"><b>01</b>必懂问题与词典</button>
- <button data-jump="ch-tasks"><b>02</b>设计任务 <span id="taskCount">(${done}/3)</span></button>
- <button data-jump="ch-contents"><b>03</b>原书目录跳转</button>
- <button data-jump="ch-practice"><b>04</b>配套练习</button></div><div class="subnav-right">
- <button class="ghost-btn" data-act="top">${icon('arrow-up', 14)} 顶部</button></div></div>
+ <div class="sticky-subnav"><div class="subnav-links"><button data-jump="ch-glossary"><b>01</b>必懂问题与词典</button><button data-jump="ch-tasks"><b>02</b>设计任务 <span id="taskCount">(${done}/3)</span></button><button data-jump="ch-contents"><b>03</b>原书目录跳转</button><button data-jump="ch-practice"><b>04</b>配套练习</button></div><div class="subnav-right"><button class="ghost-btn" data-act="top">${icon('arrow-up', 14)} 顶部</button></div></div>
 
  <div class="reader-layout"><article>
         ${selectedId ? `<section class="doc-block"><h2><em>定位</em>当前跳转小节</h2>${renderSectionRow(refSection(selectedId))}</section>` : ''}
@@ -11050,12 +10847,9 @@ return `<div class="wrap page-wrap"><div class="dark-banner volume-banner" style
 
  <section class="doc-block" id="ch-contents"><h2><em>03</em>原书目录（共 ${secs.length} 节）</h2>
           ${secs.map(renderSectionRow).join('')}
- <div style="margin-top:24px;display:flex;justify-content:flex-end">
- <a class="primary" href="#chapter/${n % 10 + 1}">下一卷：${chapterMeta[n % 10].stamp} · ${chapterName(n % 10 + 1)} ${icon('arrow-right', 14)}</a></div></section></article>
+ <div style="margin-top:24px;display:flex;justify-content:flex-end"><a class="primary" href="#chapter/${n % 10 + 1}">下一卷：${chapterMeta[n % 10].stamp} · ${chapterName(n % 10 + 1)} ${icon('arrow-right', 14)}</a></div></section></article>
 
- <aside id="ch-practice"><div class="review-bar">
- <strong id="progress">${done} / 3 已完成</strong>
- <button id="exportReview">${icon('download', 14)} 导出记录</button></div>
+ <aside id="ch-practice"><div class="review-bar"><strong id="progress">${done} / 3 已完成</strong><button id="exportReview">${icon('download', 14)} 导出记录</button></div>
 
         ${relArts.length ? `<div class="side-card"><h3>相关精读文章</h3><div class="row-list">${relArts.map(([a, i]) => listRow('article/' + i, a.title, `${a.level} · ${a.readMin} 分钟`, 'file-text')).join('')}</div></div>` : ''}
 
@@ -11135,15 +10929,11 @@ return `<div class="wrap page-wrap">
     ${studyProblems.some(p=>p.calc===i)?`<div class="kentry">${studyProblems.filter(p=>p.calc===i).map(studyLink).join('')}</div>`:''}
  <div class="calc-grid"><form class="calc-panel" id="calcInputs"><div class="calc-sub"><span>输入参数</span><button type="reset">${icon('rotate-ccw', 14)} 恢复示例</button></div>
         ${fields.map(([label, u, val, min, max, step, smin, smax], j) => `
- <div class="calc-field"><div class="calc-field-top">
- <label for="ci-${j}">${label}</label>
- <b><input id="ci-${j}" data-idx="${j}" aria-label="${label}" type="number" required step="any" min="${min}" max="${max}" value="${val}"><span>${u}</span></b></div>
- <input type="range" data-range="${j}" min="${smin}" max="${smax}" step="${step}" value="${Math.min(smax, Math.max(smin, val))}" aria-label="${label}滑块"></div>`).join('')}
+ <div class="calc-field"><div class="calc-field-top"><label for="ci-${j}">${label}</label><b><input id="ci-${j}" data-idx="${j}" aria-label="${label}" type="number" required step="any" min="${min}" max="${max}" value="${val}"><span>${u}</span></b></div><input type="range" data-range="${j}" min="${smin}" max="${smax}" step="${step}" value="${Math.min(smax, Math.max(smin, val))}" aria-label="${label}滑块"></div>`).join('')}
         ${calcVisuals.card(i)}
  </form>
 
- <div class="calc-panel"><div class="calc-sub"><span>计算结果 · 教学参考（非规则）</span><button data-act="download">${icon('download', 14)} 导出 CSV</button></div><div id="results" aria-live="polite"></div><div id="benchmarkBox"></div>
- <code class="formula">${formula}</code><p style="font-size:13px;color:var(--muted);line-height:1.7">${desc}</p></div></div>
+ <div class="calc-panel"><div class="calc-sub"><span>计算结果 · 教学参考（非规则）</span><button data-act="download">${icon('download', 14)} 导出 CSV</button></div><div id="results" aria-live="polite"></div><div id="benchmarkBox"></div><code class="formula">${formula}</code><p style="font-size:13px;color:var(--muted);line-height:1.7">${desc}</p></div></div>
 
  <div class="grid-2"><div class="panel-row">${listRow('chapter/' + n + '/' + id, '查阅原书 · ' + refSection(id)[1], `${chapterName(n)} · PDF 第 ${refSection(id)[2]} 页`, 'book-open')}</div><div class="panel-row">${listRow('tools', '返回全部计算器与权衡图', '查看轮胎载荷敏感性与空套速度曲线', 'sliders')}</div></div><div class="note">工具仅供概念设计与教学估算，实车设计必须按当季规则完成工程复核与试验验证。</div></div>`;
 }
@@ -11170,9 +10960,7 @@ if (bench) {
 const bm = bench(rows,values);
 const badgeCls = bm.zone === 'ok' ? 'ok' :(bm.zone === 'low' ? 'warn' :'accent');
 $('#benchmarkBox').innerHTML = `
- <div class="benchmark"><div class="bm-head">
- <span class="badge ${badgeCls}">${bm.label}</span>
- <span style="color:var(--muted);font-family:var(--mono);font-size:11.5px">${bm.rangeText}</span></div><div class="bm-track"><div class="bm-fill ${bm.zone}" style="width:${bm.percent.toFixed(1)}%"></div></div><div class="bm-advice">${bm.advice}</div></div>`;
+ <div class="benchmark"><div class="bm-head"><span class="badge ${badgeCls}">${bm.label}</span><span style="color:var(--muted);font-family:var(--mono);font-size:11.5px">${bm.rangeText}</span></div><div class="bm-track"><div class="bm-fill ${bm.zone}" style="width:${bm.percent.toFixed(1)}%"></div></div><div class="bm-advice">${bm.advice}</div></div>`;
 }
 latestCsv = [['项目','数值','单位'],...fields.map(([nm,u],j) => [nm,values[j],u]),...rows,['公式',formula],['假设',desc]];
 } catch (e) {
@@ -11233,33 +11021,22 @@ return `<div class="${key === 'view' ? 'switches' : 'filters'} filter-${key}" ro
  </div>`;
 }
 function videoStats(v) {
-return `<div class="video-meta">
- <span>UP · ${escapeText(v.uploader)}</span><span>${v.durationText}</span>
- <span>${v.views.toLocaleString('zh-CN')} 播放</span>
- <span>${v.favorites.toLocaleString('zh-CN')} 收藏</span><span>收藏率 ${(v.favRate * 100).toFixed(2)}%</span></div>`;
+return `<div class="video-meta"><span>UP · ${escapeText(v.uploader)}</span><span>${v.durationText}</span><span>${v.views.toLocaleString('zh-CN')} 播放</span><span>${v.favorites.toLocaleString('zh-CN')} 收藏</span><span>收藏率 ${(v.favRate * 100).toFixed(2)}%</span></div>`;
 }
 function videoSummary(v,grouped = false) {
-return `<div class="vc-top">
- <span class="rank-stamp">${grouped ? '卷内 ' : ''}#${pad(grouped ? v.chapterRank : v.overallRank)}</span>
- <b class="tier">${v.bv===brakeCourse?'L2 · 片段核验':'旧榜 '+v.tier[0]+' · 候选'}</b>
- <span class="badge">${v.bv===brakeCourse?'已读转录与抽帧 · 整课待核':'元数据参考 · 待内容复核'}</span>
- <strong class="total-score" title="旧版元数据筛选分，非内容质量评价">${v.qualityScore}<small> / 100 · 参考</small></strong></div>`;
+return `<div class="vc-top"><span class="rank-stamp">${grouped ? '卷内 ' : ''}#${pad(grouped ? v.chapterRank : v.overallRank)}</span><b class="tier">${v.bv===brakeCourse?'L2 · 片段核验':'旧榜 '+v.tier[0]+' · 候选'}</b><span class="badge">${v.bv===brakeCourse?'已读转录与抽帧 · 整课待核':'元数据参考 · 待内容复核'}</span><strong class="total-score" title="旧版元数据筛选分，非内容质量评价">${v.qualityScore}<small> / 100 · 参考</small></strong></div>`;
 }
 function videoNote(v) {
 return `<blockquote class="vc-note"><strong>编辑提示</strong>${v.editorNote}</blockquote>`;
 }
 function videoActions(v) {
-return `<div class="vc-foot">
- <a href="#watch/${v.id}">评分与原书小节 ${icon('arrow-right',14)}</a>
- <a href="${biliUrl(v)}" target="_blank" rel="noopener noreferrer">B 站原帖 ${icon('arrow-up-right',14)}</a>
+return `<div class="vc-foot"><a href="#watch/${v.id}">评分与原书小节 ${icon('arrow-right',14)}</a><a href="${biliUrl(v)}" target="_blank" rel="noopener noreferrer">B 站原帖 ${icon('arrow-up-right',14)}</a>
     ${starBtn('watch/' + v.id)}
  </div>`;
 }
 function podium() {
 return `<div class="podium" aria-label="编辑部总榜前三名">
-    ${videos.slice(0,3).map((v,i) => `<article class="video-card podium-card" data-bv="${v.bv}"><div class="vc-top">
- <strong class="honor">${['状元','榜眼','探花'][i]} · <b>#${pad(v.overallRank)}</b></strong>
- <span class="total-score" title="旧版元数据筛选分，非内容质量评价">${v.qualityScore}<small> / 100 · 参考</small></span></div><h3><a href="#watch/${v.id}">${escapeText(v.title)}</a></h3><div class="video-meta"><span>UP · ${escapeText(v.uploader)}</span><span>${v.durationText}</span><span>收藏率 ${(v.favRate*100).toFixed(2)}%</span></div>
+    ${videos.slice(0,3).map((v,i) => `<article class="video-card podium-card" data-bv="${v.bv}"><div class="vc-top"><strong class="honor">${['状元','榜眼','探花'][i]} · <b>#${pad(v.overallRank)}</b></strong><span class="total-score" title="旧版元数据筛选分，非内容质量评价">${v.qualityScore}<small> / 100 · 参考</small></span></div><h3><a href="#watch/${v.id}">${escapeText(v.title)}</a></h3><div class="video-meta"><span>UP · ${escapeText(v.uploader)}</span><span>${v.durationText}</span><span>收藏率 ${(v.favRate*100).toFixed(2)}%</span></div>
       ${videoNote(v)}
       ${videoActions(v)}
  </article>`).join('')}
@@ -11300,9 +11077,7 @@ return `<div class="catalog-bar video-toolbar">
  <div class="video-filters">
         ${videoButtons('level','门槛',['全部','零基础','低门槛','进阶'])}
         ${videoButtons('tier','梯队',['全部', ...tiers])}
- </div>
- <span aria-live="polite">已选 ${shown.length} / ${videos.length} 条</span>
- <button data-act="clear-video">清除筛选</button></div>
+ </div><span aria-live="polite">已选 ${shown.length} / ${videos.length} 条</span><button data-act="clear-video">清除筛选</button></div>
     ${videoButtons('system','系统',['全部', ...videoSystems],counts)}
     ${featured ? podium() : ''}
     ${shown.length ? groups.map((name, i) => {
@@ -11312,14 +11087,9 @@ return `<div class="catalog-bar video-toolbar">
     }).join('') : `<div class="empty">没有符合这组条件的视频。<button data-act="clear-video">清除筛选</button></div>`}`;
 }
 function renderVideos() {
-return `<div class="wrap page-wrap"><div class="dark-banner video-banner" style="--garage:var(--img-cover-videos)"><div>
- <a class="crumb" href="#home">${icon('arrow-left',14)} 返回首页</a><div class="banner-pills">
- <span class="bpill accent">视频课堂</span><span class="bpill">${videos.length} 条视频目录</span>
- <span class="bpill">${topVideos.length} 条旧版 S 级候选</span></div><h1>车队实操与技术视频</h1><p>旧榜只按元数据初筛，内容待核验。播放需联网。<a href="#study">工程问题与片段拆解 →</a></p></div><div class="collage" aria-hidden="true">
+return `<div class="wrap page-wrap"><div class="dark-banner video-banner" style="--garage:var(--img-cover-videos)"><div><a class="crumb" href="#home">${icon('arrow-left',14)} 返回首页</a><div class="banner-pills"><span class="bpill accent">视频课堂</span><span class="bpill">${videos.length} 条视频目录</span><span class="bpill">${topVideos.length} 条旧版 S 级候选</span></div><h1>车队实操与技术视频</h1><p>旧榜只按元数据初筛，内容待核验。播放需联网。<a href="#study">工程问题与片段拆解 →</a></p></div><div class="collage" aria-hidden="true">
         ${[0,1,2,3].map(i => `<div class="collage-cell c${i}" style="background-image:var(--img-lessons)"></div>`).join('')}
- </div></div><div class="videos-hub-bar">
- <span><a href="#series"><span>8 大专题 · </span>车架${seriesWorkflows.chassis.videos.length} / 空动11 / 悬架14 / 电车15 / 制动9 / 加工12 / 测试${seriesWorkflows.testing.videos.length} / 动力6</a></span>
- <a href="#import">＋ 导入视频</a></div>
+ </div></div><div class="videos-hub-bar"><span><a href="#series"><span>8 大专题 · </span>车架${seriesWorkflows.chassis.videos.length} / 空动11 / 悬架14 / 电车15 / 制动9 / 加工12 / 测试${seriesWorkflows.testing.videos.length} / 动力6</a></span><a href="#import">＋ 导入视频</a></div>
     ${importStrip()}
  <div class="video-search"><input type="search" id="videoQuery" aria-label="搜索视频" placeholder="搜标题、BV号、av号、UP主、车队或标签（如 莞翎 / CATIA / av41331573）"><button data-act="clear-query">清空</button></div><div id="videoBoard">${videoBoard()}</div></div>`;
 }
@@ -11350,16 +11120,13 @@ function renderPreloadLesson() {
 const v = preloadVideo;
 return `<div class="wrap page-wrap watch-page">
     ${pageHeader('系列补充课','OPTIMUM G / 04',v.title,`UP ${v.uploader} · ${v.durationText} · ${v.bv}`,'series/braking/5','返回差速器阶段')}
- <div class="series-jump-banner"><span>观察预载变化对弯中轮速差和出弯牵引力的影响。</span>
- <a href="#series/braking/5">进入阶段 05 →</a></div>
+ <div class="series-jump-banner"><span>观察预载变化对弯中轮速差和出弯牵引力的影响。</span><a href="#series/braking/5">进入阶段 05 →</a></div>
     ${watchMiniDiagram(v.bv)}
- <div class="watch-actions"><a class="primary" href="${biliUrl(v)}" target="_blank" rel="noopener noreferrer">前往 B 站观看 ↗</a>
- <a href="#chapter/7/7.3.3">原书 7.3.3 · 摩擦片式限滑差速器</a></div></div>`;
+ <div class="watch-actions"><a class="primary" href="${biliUrl(v)}" target="_blank" rel="noopener noreferrer">前往 B 站观看 ↗</a><a href="#chapter/7/7.3.3">原书 7.3.3 · 摩擦片式限滑差速器</a></div></div>`;
 }
 function watchStageLink(stage) {
 const wf = seriesWorkflows[stage.slug];
-return `<span>已整合进《${wf.title} · ${wf.stages.length} 阶段交互动画专题》 · 当前对应阶段 ${stage.code} · ${stage.title}</span>
- <a href="#series/${stage.slug}/${stage.id}">进入阶段 ${stage.code} →</a>`;
+return `<span>已整合进《${wf.title} · ${wf.stages.length} 阶段交互动画专题》 · 当前对应阶段 ${stage.code} · ${stage.title}</span><a href="#series/${stage.slug}/${stage.id}">进入阶段 ${stage.code} →</a>`;
 }
 function watchMiniDiagram(bv) {
 const stages = stagesByVideo[bv];
@@ -11430,20 +11197,14 @@ return `<div class="wrap page-wrap watch-page">
               return `<div><span>${label}</span><span class="track"><i style="width:${100*n/max}%"></i></span><b>${n} / ${max}</b></div>`;
             }).join('')}
  </div><p class="source-cite">${v.verifiedDate} 元数据登记 · ${v.likes.toLocaleString('zh-CN')} 点赞 · ${v.coins.toLocaleString('zh-CN')} 投币</p><details class="score-guide"><summary>历史筛选分依据与证据边界</summary><p>前三项由编辑根据标题、简介、分集和时长评估，未逐条完整观影，不是工程质量或教学效果的验证。社区分包括收藏率 8 分、点赞率 4 分、播放规模 3 分。</p><p>为减小样本量的影响，评分时两项比率均以播放量加 500 为分母，分别在 6% 和 4% 封顶。播放规模按 log₁₀(1 + 播放量) / 5 折算，最高 3 分。三项相加后取整。卡片展示原始收藏率。</p></details><div class="watch-actions"><a class="primary" href="${biliUrl(v)}" target="_blank" rel="noopener noreferrer">${icon('play',16)} 前往 B 站观看 ${icon('arrow-up-right',15)}</a>
-          ${v.watchFrom ? `<span class="start-at">简介标注起点（未核验实片） ${v.watchFrom}</span>` : ''}</div></div></article><aside><div class="side-card"><h3>原书配套小节</h3>
- <a href="#chapter/${v.chapter}/${id}">${id}　${section} →</a><div class="watch-pdf">${pdfLink(page)}</div></div>
+          ${v.watchFrom ? `<span class="start-at">简介标注起点（未核验实片） ${v.watchFrom}</span>` : ''}</div></div></article><aside><div class="side-card"><h3>原书配套小节</h3><a href="#chapter/${v.chapter}/${id}">${id}　${section} →</a><div class="watch-pdf">${pdfLink(page)}</div></div>
         ${reading.length ? `<div class="side-card watch-reading"><h3>同卷精读文章</h3><div class="row-list">${reading.map(a => listRow('article/' + articles.indexOf(a), a.title, `${a.level} · ${a.readMin} 分钟`, 'file-text')).join('')}</div></div>` : ''}
  <div class="side-card"><h3>${chapterName(v.chapter)} · 相关视频</h3><div class="row-list">${related.map(({x,reasons}) => listRow('watch/' + x.id, escapeText(x.title), `<span class="match-reason">${reasons.join(' / ')}</span>`, 'circle-play')).join('')}</div></div></aside></div></div>`;
 }
 function renderResources() {
 const shown = curatedSites.filter(s => activeSiteCat === '全部' || s.cat === activeSiteCat);
 const catCounts = Object.fromEntries(siteCategories.map(c => [c,curatedSites.filter(s => s.cat === c).length]));
-return `<div class="wrap page-wrap resources-page"><div class="dark-banner module-banner-bg resources-banner" style="--photo:var(--img-cover-resources)"><div>
- <a class="crumb" href="#home">${icon('arrow-left', 14)} 返回首页</a><div class="banner-pills">
- <span class="bpill accent">全球资料库</span>
- <span class="bpill">${curatedSites.length} 个核验网站</span>
- <span class="bpill">${siteCategories.length} 大工程分类</span>
- <span class="bpill">免费与开源优先</span></div><h1>全球方程式与工程网站库</h1><p>筛选并逐一实测 HTTP 200 可达的权威赛事规则、翼型材料百科、开源仿真仓库、学生免费软件栈与测试安全资料。</p></div></div>
+return `<div class="wrap page-wrap resources-page"><div class="dark-banner module-banner-bg resources-banner" style="--photo:var(--img-cover-resources)"><div><a class="crumb" href="#home">${icon('arrow-left', 14)} 返回首页</a><div class="banner-pills"><span class="bpill accent">全球资料库</span><span class="bpill">${curatedSites.length} 个核验网站</span><span class="bpill">${siteCategories.length} 大工程分类</span><span class="bpill">免费与开源优先</span></div><h1>全球方程式与工程网站库</h1><p>筛选并逐一实测 HTTP 200 可达的权威赛事规则、翼型材料百科、开源仿真仓库、学生免费软件栈与测试安全资料。</p></div></div>
 
  <div class="mach-options site-cats" role="group" aria-label="网站分类筛选">
       ${['全部', ...siteCategories].map(c => {
@@ -11454,21 +11215,14 @@ return `<div class="wrap page-wrap resources-page"><div class="dark-banner modul
 
  <div class="site-grid">
       ${shown.map(s => `
- <article class="site-card" id="${s.id}"><div class="site-card-top">
- <span class="badge accent">${s.cat}</span>
- <span class="badge dashed">${s.cost}</span></div><h3>${s.name}</h3><div class="site-domain">${s.domain} · 适合：${s.bestFor}</div><p>${s.summary}</p><div class="site-tip"><strong>怎么用：</strong>${s.howToUse}</div><div class="site-foot">
- <a class="primary" href="${s.url}" target="_blank" rel="noopener noreferrer">访问网站 ${icon('arrow-up-right', 14)}</a>
- <span class="site-date">核验 ${s.verifiedDate}</span>
+ <article class="site-card" id="${s.id}"><div class="site-card-top"><span class="badge accent">${s.cat}</span><span class="badge dashed">${s.cost}</span></div><h3>${s.name}</h3><div class="site-domain">${s.domain} · 适合：${s.bestFor}</div><p>${s.summary}</p><div class="site-tip"><strong>怎么用：</strong>${s.howToUse}</div><div class="site-foot"><a class="primary" href="${s.url}" target="_blank" rel="noopener noreferrer">访问网站 ${icon('arrow-up-right', 14)}</a><span class="site-date">核验 ${s.verifiedDate}</span>
             ${starBtn('resources/' + s.id)}
  </div></article>`).join('')}
  </div>
 
  <div class="reader-layout resources-bottom"><article><h2 class="sub-h2">核心规则与原书索引</h2><div class="row-list">
           ${sources.map(([t, d, url], i) => `
- <div class="row" id="source${i}">
- <a href="${url}" target="_blank" rel="noopener noreferrer">
- <span class="mark">${icon(i < 2 ? 'flag' : 'file-text', 18)}</span>
- <span><strong>${t}</strong><small>${d}</small></span>
+ <div class="row" id="source${i}"><a href="${url}" target="_blank" rel="noopener noreferrer"><span class="mark">${icon(i < 2 ? 'flag' : 'file-text', 18)}</span><span><strong>${t}</strong><small>${d}</small></span>
                 ${icon('arrow-up-right', 16)}
  </a>
               ${starBtn('resources/' + i)}
@@ -11477,8 +11231,7 @@ return `<div class="wrap page-wrap resources-page"><div class="dark-banner modul
           本站基于桌面《大学生方程式赛车设计》原书结构与公开权威资料重构升级（核验日期：2026-12-26）。部分赛车及工程插图由 AI 生成，仅供学习认知，不可用于加工。图标采用 Lucide（ISC 许可）。所有收藏、检查记录、主题偏好与告示已读状态均保存在当前浏览器本地存储中。
  </div><h2 class="sub-h2">封面图片与素材来源（共 ${mediaCredits.length} 项）</h2><ul class="media-credits">${mediaCredits.map(m => `<li><code>${m.filename}</code>　${m.sourceType === 'scraped_real'
           ? `<a href="${m.sourceUrl}" target="_blank" rel="noopener noreferrer">${m.credit} ↗</a>`
-          : m.credit + '，仅用于认知导览，不可直接用于加工。'}</li>`).join('')}</ul></article><aside><div class="side-card"><h3>本地原书关联</h3><p style="font-size:14px;font-weight:600;margin-bottom:6px">《大学生方程式赛车设计》</p><p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px">王建、林海英、梁颖华、周文立 编著 · 北京理工大学出版社（367 页扫描版）。<br>关联后点击任意原书页码即可在新标签页自动定位到对应扫描页。</p>
- <button class="primary" data-act="bind" style="width:100%;justify-content:center">${icon('folder-open', 16)} ${book ? '更换本地原书 PDF' : '关联本地原书 PDF'}</button></div></aside></div></div>`;
+          : m.credit + '，仅用于认知导览，不可直接用于加工。'}</li>`).join('')}</ul></article><aside><div class="side-card"><h3>本地原书关联</h3><p style="font-size:14px;font-weight:600;margin-bottom:6px">《大学生方程式赛车设计》</p><p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px">王建、林海英、梁颖华、周文立 编著 · 北京理工大学出版社（367 页扫描版）。<br>关联后点击任意原书页码即可在新标签页自动定位到对应扫描页。</p><button class="primary" data-act="bind" style="width:100%;justify-content:center">${icon('folder-open', 16)} ${book ? '更换本地原书 PDF' : '关联本地原书 PDF'}</button></div></aside></div></div>`;
 }
 function renderSaved() {
 const entries = [...saved].reverse().map(key => searchIndex.find(r => r[0] === key)).filter(Boolean);
@@ -11533,21 +11286,12 @@ const cur = list.find(x => x.id === activeNoticeId) || list[0];
 $('#noticeModal').innerHTML = `
  <div class="nm-head"><div class="nm-tabs" role="tablist">
         ${tabMeta.map(([k, lbl]) => `<button role="tab" data-nm-tab="${k}" aria-selected="${activeNoticeTab === k}">${lbl}</button>`).join('')}
- </div>
- <button class="icon-btn" data-act="close" aria-label="关闭告示">${icon('x', 18)}</button></div><div class="nm-body"><div class="nm-list">
+ </div><button class="icon-btn" data-act="close" aria-label="关闭告示">${icon('x', 18)}</button></div><div class="nm-body"><div class="nm-list">
         ${list.map(item => `
- <button class="nm-item" data-nm-item="${item.id}" aria-selected="${item.id === cur.id}"><div class="nm-item-top">
- <span class="badge ${item.urgency === '高危' ? 'accent' : 'dashed'}">${item.urgency}</span>
- <span>${item.meta.split('·')[0].trim()}</span></div>
- <strong>${item.title}</strong>
- </button>`).join('')}
+ <button class="nm-item" data-nm-item="${item.id}" aria-selected="${item.id === cur.id}"><div class="nm-item-top"><span class="badge ${item.urgency === '高危' ? 'accent' : 'dashed'}">${item.urgency}</span><span>${item.meta.split('·')[0].trim()}</span></div><strong>${item.title}</strong></button>`).join('')}
  </div><div class="nm-detail"><div class="ac-meta"><span class="badge accent">${cur.tag}</span><span>${cur.meta}</span></div><h3>${cur.title}</h3><p style="font-size:14px;color:var(--muted);line-height:1.7">${cur.summary}</p><div class="nm-points">
           ${cur.points.map(([h, b]) => `<div class="nm-pt"><b>${h}</b><span>${b}</span></div>`).join('')}
- </div><div style="margin-top:8px">
- <a class="primary" href="${cur.link}" data-act="close-go">${cur.linkText}</a></div></div></div><div class="nm-foot">
- <span style="font-size:12px;color:var(--muted)">核验日期：2026-12-26 · 具体条款请核对当季官方规则书</span><div style="display:flex;gap:8px">
- <button class="ghost-btn" data-act="close">稍后再看</button>
- <button class="primary" data-act="notice-ack">知道了</button></div></div>`;
+ </div><div style="margin-top:8px"><a class="primary" href="${cur.link}" data-act="close-go">${cur.linkText}</a></div></div></div><div class="nm-foot"><span style="font-size:12px;color:var(--muted)">核验日期：2026-12-26 · 具体条款请核对当季官方规则书</span><div style="display:flex;gap:8px"><button class="ghost-btn" data-act="close">稍后再看</button><button class="primary" data-act="notice-ack">知道了</button></div></div>`;
 }
 function openNoticeModal() {
 setMenu(false);
@@ -11770,14 +11514,7 @@ return {L,A,I,N,delta,u,m,stress:N/A,cr:Math.PI**2*2e5*I/L**2,fail};
 }
 const sideInputs=[['跨度 b · mm',600,350,800,10],['中心高差 h · mm',300,240,340,1],['斜杆 D · mm',28,25,36,.5],['壁厚 t · mm',1.5,1,2.5,.1],['水平力 H · N',3000,-5000,5000,100],['离地 g · mm',70,45,105,1]];
 function sideLesson(){
-return `<section class="side38 knotes" id="sideDesign"><h2>设计实训 · 侧防撞直斜杆</h2><p>先在整车上找前环与主环之间的三角区。亮色为同侧五根中心线，粗线是 M16。拖动视角，辨认靠近你的一侧。</p><svg role="img" aria-label="车架中心线与侧防撞区域" viewBox="0 0 400 212" class="frame38"></svg>
- <label>观察角 <output></output><input type="range" min="-32" max="32" value="18" class="turn38"></label><p>由本机 CAD 派生 59 根教学中心线，两处上侧节点已调整。M16 三向跨度绝对值为 442、274.6、37.45 mm，空间弦长约 521.70 mm。侧视投影会漏掉横向跨度。不能由此推断原件壁厚、接头或合规状态。</p><h2>换成可独立复算的平面方案</h2><p>教学需求为 ±3000 N 水平力下，单根斜管质量 ≤0.70 kg，节点水平位移幅值 ≤0.12 mm。先预测把管径改为 25 mm、壁厚改为 1.2 mm 会在哪几项失效。载荷与目标均为练习假设。</p><p>安装和截面规则只做名义预筛。将上下杆固定为直管，忽略弯段。上下直杆外径均设 28 mm，中心距 h。上杆接两环，下杆接环底。把斜杆下端固定，上端仅允许水平位移，其他构件提供竖向反力。假定全部水平力由斜杆承担，忽略节点柔度。</p><div class="sfields">${sideInputs.map(([label,v,min,max,step])=>`<label>${label} <output></output><input type="range" min="${min}" max="${max}" value="${v}" step="${step}"></label>`).join('')}</div><svg role="img" aria-label="直斜杆侧视几何与变形" viewBox="0 0 360 211" class="bay38"></svg>
- <small>侧视等比例 · 灰色横带为允许的上杆顶部高度，虚线为斜杆变形趋势，仅水平位移放大 100 倍。</small><p class="state38" aria-live="polite"></p><div class="sresults"></div>
- <button class="ghost-btn" data-challenge>试 Ø25×1.2</button> <button class="ghost-btn" data-side-reset>恢复方案</button><h2>怎样独立校核</h2><p><b>01　先定用途。</b><a href="${studySources.cn[1]}#page=29" target="_blank" rel="noopener">中国赛 2026 最终版 · T 4.4.1 表 2.1 第二行 ↗</a>。直侧防撞钢管同时查 D≥25、t≥1.2 mm、A≥114 mm²、I≥8509 mm⁴。使用上面的截面公式。弯曲或多段上杆另查第四行。</p><p><b>02　再查安装。</b><a href="${studySources.cn[1]}#page=45" target="_blank" rel="noopener">T 4.27.1–6、图 2.9 ↗</a>。每侧至少三根封闭管，区域严格三角化。77 kg 车手正常坐姿时，以最低下表面为零，上杆顶部全段在 290–345 mm；本例为 h+28。侧防撞最低点离地不超过 90 mm，建议不超过 75 mm。实车须沿全段核查两侧连接。</p><p><b>03　由节点平衡求位移。</b>L = √(b²+h²)，方向余弦 c = b/L。轴力 N = H/c，轴向变形 ΔL = NL/(EA)。小位移下 ΔL ≈ uc，故 u = H L³/(EA b²)。钢 E 取 200000 N/mm²，质量 = 7.85×10⁻⁶ AL kg。默认值应得 N≈3354 N，u≈0.101 mm。</p><p><b>04　反向加载。</b>压杆再看理想铰支欧拉值 π²EI/L²。若临界应力已超过材料比例极限，弹性屈曲模型不适用。禁止把它当许用载荷。还需查材料、偏心、焊接、屈服和局部屈曲。</p><p><b>05　交付验证。</b>提交带基准尺寸的两侧节点图、材料证书、实测外径与壁厚及 SES。对照同约束桁架算例，确认反力平衡、位移符号及载荷翻倍时的线性响应。再用车队批准的试验记录扣除工装柔度，比较同测点力位移斜率。差异未解释前保留待验证。</p>
- <label>独立复算 · 按当前 H 输入轴力 N（拉正压负）<input class="answer38" type="number" step="any"></label>
- <button class="ghost-btn" data-grade>检查方向和数值</button><p aria-live="polite" class="hint38"></p>
- <label>可选 · 输入同约束下已扣工装的实测斜率 N/mm<input class="slope38" type="number" min="0" step="any"></label><p class="compare38"></p>
- <button class="ghost-btn" data-record>导出本次校核记录</button></section>`;
+return `<section class="side38 knotes" id="sideDesign"><h2>设计实训 · 侧防撞直斜杆</h2><p>先在整车上找前环与主环之间的三角区。亮色为同侧五根中心线，粗线是 M16。拖动视角，辨认靠近你的一侧。</p><svg role="img" aria-label="车架中心线与侧防撞区域" viewBox="0 0 400 212" class="frame38"></svg><label>观察角 <output></output><input type="range" min="-32" max="32" value="18" class="turn38"></label><p>由本机 CAD 派生 59 根教学中心线，两处上侧节点已调整。M16 三向跨度绝对值为 442、274.6、37.45 mm，空间弦长约 521.70 mm。侧视投影会漏掉横向跨度。不能由此推断原件壁厚、接头或合规状态。</p><h2>换成可独立复算的平面方案</h2><p>教学需求为 ±3000 N 水平力下，单根斜管质量 ≤0.70 kg，节点水平位移幅值 ≤0.12 mm。先预测把管径改为 25 mm、壁厚改为 1.2 mm 会在哪几项失效。载荷与目标均为练习假设。</p><p>安装和截面规则只做名义预筛。将上下杆固定为直管，忽略弯段。上下直杆外径均设 28 mm，中心距 h。上杆接两环，下杆接环底。把斜杆下端固定，上端仅允许水平位移，其他构件提供竖向反力。假定全部水平力由斜杆承担，忽略节点柔度。</p><div class="sfields">${sideInputs.map(([label,v,min,max,step])=>`<label>${label} <output></output><input type="range" min="${min}" max="${max}" value="${v}" step="${step}"></label>`).join('')}</div><svg role="img" aria-label="直斜杆侧视几何与变形" viewBox="0 0 360 211" class="bay38"></svg><small>侧视等比例 · 灰色横带为允许的上杆顶部高度，虚线为斜杆变形趋势，仅水平位移放大 100 倍。</small><p class="state38" aria-live="polite"></p><div class="sresults"></div><button class="ghost-btn" data-challenge>试 Ø25×1.2</button> <button class="ghost-btn" data-side-reset>恢复方案</button><h2>怎样独立校核</h2><p><b>01　先定用途。</b><a href="${studySources.cn[1]}#page=29" target="_blank" rel="noopener">中国赛 2026 最终版 · T 4.4.1 表 2.1 第二行 ↗</a>。直侧防撞钢管同时查 D≥25、t≥1.2 mm、A≥114 mm²、I≥8509 mm⁴。使用上面的截面公式。弯曲或多段上杆另查第四行。</p><p><b>02　再查安装。</b><a href="${studySources.cn[1]}#page=45" target="_blank" rel="noopener">T 4.27.1–6、图 2.9 ↗</a>。每侧至少三根封闭管，区域严格三角化。77 kg 车手正常坐姿时，以最低下表面为零，上杆顶部全段在 290–345 mm；本例为 h+28。侧防撞最低点离地不超过 90 mm，建议不超过 75 mm。实车须沿全段核查两侧连接。</p><p><b>03　由节点平衡求位移。</b>L = √(b²+h²)，方向余弦 c = b/L。轴力 N = H/c，轴向变形 ΔL = NL/(EA)。小位移下 ΔL ≈ uc，故 u = H L³/(EA b²)。钢 E 取 200000 N/mm²，质量 = 7.85×10⁻⁶ AL kg。默认值应得 N≈3354 N，u≈0.101 mm。</p><p><b>04　反向加载。</b>压杆再看理想铰支欧拉值 π²EI/L²。若临界应力已超过材料比例极限，弹性屈曲模型不适用。禁止把它当许用载荷。还需查材料、偏心、焊接、屈服和局部屈曲。</p><p><b>05　交付验证。</b>提交带基准尺寸的两侧节点图、材料证书、实测外径与壁厚及 SES。对照同约束桁架算例，确认反力平衡、位移符号及载荷翻倍时的线性响应。再用车队批准的试验记录扣除工装柔度，比较同测点力位移斜率。差异未解释前保留待验证。</p><label>独立复算 · 按当前 H 输入轴力 N（拉正压负）<input class="answer38" type="number" step="any"></label><button class="ghost-btn" data-grade>检查方向和数值</button><p aria-live="polite" class="hint38"></p><label>可选 · 输入同约束下已扣工装的实测斜率 N/mm<input class="slope38" type="number" min="0" step="any"></label><p class="compare38"></p><button class="ghost-btn" data-record>导出本次校核记录</button></section>`;
 }
 function mountSide(){
 const root=document.querySelector('.side38');
@@ -11972,9 +11709,7 @@ const alt=hubSolve([80,10,...v.slice(2)],seat);
 const reference=hubSolve([60,30,...v.slice(2)],seat);
 const compare=`保持轮心 x = 90 mm、A 不动，B 从 60 移到 80 mm（e 从 30 降到 10）。当前载荷下 A 径向 ${f(reference.FrA)} → ${f(alt.FrA)} N，B 径向 ${f(reference.FrB)} → ${f(alt.FrB)} N。单调 b 滑块会保持 e、同时移动轮心。`;
 const load=`${hubDiagram(v,q)}
- <div class="h44table"><b>N</b><b>y</b><b>z</b><b>径向合力</b>
- <b>A</b><span>${f(Ay)}</span><span>${f(Az)}</span><b>${f(FrA)}</b>
- <b>B</b><span>${f(By)}</span><span>${f(Bz)}</span><b>${f(FrB)}</b></div>
+ <div class="h44table"><b>N</b><b>y</b><b>z</b><b>径向合力</b><b>A</b><span>${f(Ay)}</span><span>${f(Az)}</span><b>${f(FrA)}</b><b>B</b><span>${f(By)}</span><span>${f(Bz)}</span><b>${f(FrB)}</b></div>
  Fy ${f(Fy)} N · 倾覆 My ${f(My/1000)} N·m<br>绕轴 Mx ${f(Mx)} N·m · 轴向合计 ${f(sumAxial)} N
  <p>${Fz<0?'向下台架题，不能当路面支持力。':Fz===0?'法向为零，不能据此假定可传递胎力。':'若全靠胎地摩擦，至少需 μ '+f(Math.hypot(Fx,Fy)/Fz)+'，须对照胎测。'}
  ${FrA===FrB?'两排径向等大':(FrA>FrB?'A':'B')+' 排径向更大'}。${Az*Bz<0?'两排竖向反向，检查倾覆与支座刚度。':''}</p>
@@ -12001,19 +11736,11 @@ const view=hubView();
 const fields=(a,b)=>hubFields.slice(a,b).map(([name,,min,max,step],j)=>`<label>${name} <output>${hubFmt(hubState.v[a+j])}</output><input type="range" data-h="${a+j}" min="${min}" max="${max}" step="${step}" value="${hubState.v[a+j]}"></label>`).join('');
 const select=(key,options)=>`<select data-hsel="${key}">${options.map((s,i)=>`<option ${i===hubState[key]?'selected':''}>${s}</option>`).join('')}</select>`;
 const rule=n=>`<a href="${studySources.cn[1]}#page=${n}" target="_blank" rel="noopener">PDF ${n} ↗</a>`;
-return `<details class="knotes hub42" open><summary>轮边复算 · 从接地力到装配剖面</summary><p>只把轮载平分，可能连方向都算反。先用向下 1 kN 复现旧题，再试左右侧力。观察哪一排换向，比较加大 b 与减小 e 的代价。</p><div class="h44tools"><button data-hub="reset">恢复 1 kN</button><button data-hub="plus">侧力 +600</button><button data-hub="minus">侧力 −600</button><button data-hub="road">路面制动</button></div><details ${hubTransfer?'open':''}><summary>接入制动复算 · 按单轮目标加载</summary><p><a href="#watch/41/check">制动课调参</a>后点带算例链接，或选本地 v43 原始导出。只在本页内存复算。按直行、左右等分轴荷，Y = −目标扭矩 / 半径，未扣除转动惯量。改载荷后解除关联。</p>
- <input aria-label="读取制动复算 JSON" type="file" accept=".json" data-brake-file><p role="status">${hubTransfer?'已备好制动算例，请选车轮。':'未载入'}</p><div class="h44tools"><button data-hub="front" ${hubTransfer?'':'disabled'}>加载前轮</button><button data-hub="rear" ${hubTransfer?'':'disabled'}>加载后轮</button></div></details><h3>01　先画右轮自由体</h3>
+return `<details class="knotes hub42" open><summary>轮边复算 · 从接地力到装配剖面</summary><p>只把轮载平分，可能连方向都算反。先用向下 1 kN 复现旧题，再试左右侧力。观察哪一排换向，比较加大 b 与减小 e 的代价。</p><div class="h44tools"><button data-hub="reset">恢复 1 kN</button><button data-hub="plus">侧力 +600</button><button data-hub="minus">侧力 −600</button><button data-hub="road">路面制动</button></div><details ${hubTransfer?'open':''}><summary>接入制动复算 · 按单轮目标加载</summary><p><a href="#watch/41/check">制动课调参</a>后点带算例链接，或选本地 v43 原始导出。只在本页内存复算。按直行、左右等分轴荷，Y = −目标扭矩 / 半径，未扣除转动惯量。改载荷后解除关联。</p><input aria-label="读取制动复算 JSON" type="file" accept=".json" data-brake-file><p role="status">${hubTransfer?'已备好制动算例，请选车轮。':'未载入'}</p><div class="h44tools"><button data-hub="front" ${hubTransfer?'':'disabled'}>加载前轮</button><button data-hub="rear" ${hubTransfer?'':'disabled'}>加载后轮</button></div></details><h3>01　先画右轮自由体</h3>
  车体 X 向右、Y 向前、Z 向上。绕 +Z 左转为正，轮系 x 沿轴向外，y 沿滚动前向。保持车体给定力，只换坐标，不预测轮胎响应。
- <div class="klab"><div>${fields(0,7)}</div><div data-view="load">${view.load}</div></div>
- <b>保持轮心，单独移动 B 会怎样？</b><p data-view="compare">${view.compare}</p><details><summary>对 A 取矩 · 复算方向和载荷路径</summary><p>接地点 (b+e, 0, −R) mm。Fx = X cosδ + Y sinδ，Fy = Y cosδ − X sinδ，Fz = Z。移至轮心后 My = −R Fx，Mx = R Fy（N·mm）。</p><p>By = −(b+e)Fy/b，Bz = [My − (b+e)Fz]/b。Ay = −Fy − By，Az = −Fz − Bz。径向合力取 y、z 平方和开根。负号只表反向。图中 A、B 箭头为 z 分量。</p><p>轮胎→轮辋→轮毂→套圈→立柱。表为支承对旋转件的反力，立柱受力反向。绕轴矩另走轮毂、盘、卡钳、立柱或驱动轴。此处用纯偶矩平衡，未计卡钳实际作用点和附加横向力。不能把径向反力当滚动体内力或寿命载荷。</p></details><h3>02　把载荷落到 CAD 剖面</h3>
- <label>支承方案 ${select('seat',hubSeats)}</label><p data-view="locate">${view.locate}</p><p>先定轮辋中心面和安装面，再定盘面、卡钳与两排有效压力中心。b 取两中心间距，e 从 B 量到轮心面，区别于安装面相对轮辋中心面的 ET。加宽 b 会占空间，内移轮心须复查转向扫掠。换拓扑后按厂家作用线重填 b、e。</p><p>画轴颈、座孔、定位肩、隔套和锁止件。以轴颈公共轴线和定位端面标盘面跳动、肩垂直度与配合，核倒角让位、压装受力套圈和拆卸空间。配合按载荷相对套圈的旋转、温差与厂家资料选。</p><details><summary>从加工图到试装 · 哪一步该停？</summary><ol><li>在同一轴向剖面画两条闭合路径。旋转侧追轮毂肩、内圈、隔套和锁紧件；固定侧追立柱肩、外圈和盖板。浮动端要把释放方向留出来，防止锁死热伸长。</li><li>对照厂家尺寸、倒角与装配说明，记录轴颈、孔径和肩距的实测极限。压装工具只推紧配套圈，不能经滚动体传力。压装异常先停查歪斜、毛刺和配合。</li><li>按选定方案调整隔套或预载，记录紧固条件。固定立柱，表头垂直接触盘安装面，在图纸指定半径慢转一圈，最大与最小示值之差为端面圆跳动。另按规定载荷测轴向窜动，不能由端跳推预载。缺限值或记录不得放行。</li></ol></details>
- <b>试装盖板 · 要求留隙的教学支路</b><div class="klab"><div>${fields(7,9)}</div><div>${fields(9,11)}</div></div><div class="h44section" data-view="section">${view.section}</div>
- <small>上半示意轴颈与座孔之间的两排套圈。O / X 虚线交轴处为有效压力中心，角度示意，待定及浮动模型只标支承位置。下半为独立盖板支路。</small><br>
- <b data-view="fit">${view.fit}</b><p>L 为基准肩至盖板内面，S 为同基准至被避让件端面。最坏范围 L − S ± 两项半公差之和。不能据此设轴承游隙或预载。<a href="suspension.html" target="_blank" rel="noopener">双叉臂硬点与轮跳实训 ↗</a> · <a href="#study/stack">练尺寸链</a> · <a href="#machining/m-06">核套圈配合</a> · <a href="#machining/m-07">准备加工图</a></p><h3>03　锁止与验收 · 2026 中国赛</h3>
- <label>车轮固定 ${select('lock',hubLocks)}</label><p data-view="retain">${view.retain}</p>
+ <div class="klab"><div>${fields(0,7)}</div><div data-view="load">${view.load}</div></div><b>保持轮心，单独移动 B 会怎样？</b><p data-view="compare">${view.compare}</p><details><summary>对 A 取矩 · 复算方向和载荷路径</summary><p>接地点 (b+e, 0, −R) mm。Fx = X cosδ + Y sinδ，Fy = Y cosδ − X sinδ，Fz = Z。移至轮心后 My = −R Fx，Mx = R Fy（N·mm）。</p><p>By = −(b+e)Fy/b，Bz = [My − (b+e)Fz]/b。Ay = −Fy − By，Az = −Fz − Bz。径向合力取 y、z 平方和开根。负号只表反向。图中 A、B 箭头为 z 分量。</p><p>轮胎→轮辋→轮毂→套圈→立柱。表为支承对旋转件的反力，立柱受力反向。绕轴矩另走轮毂、盘、卡钳、立柱或驱动轴。此处用纯偶矩平衡，未计卡钳实际作用点和附加横向力。不能把径向反力当滚动体内力或寿命载荷。</p></details><h3>02　把载荷落到 CAD 剖面</h3><label>支承方案 ${select('seat',hubSeats)}</label><p data-view="locate">${view.locate}</p><p>先定轮辋中心面和安装面，再定盘面、卡钳与两排有效压力中心。b 取两中心间距，e 从 B 量到轮心面，区别于安装面相对轮辋中心面的 ET。加宽 b 会占空间，内移轮心须复查转向扫掠。换拓扑后按厂家作用线重填 b、e。</p><p>画轴颈、座孔、定位肩、隔套和锁止件。以轴颈公共轴线和定位端面标盘面跳动、肩垂直度与配合，核倒角让位、压装受力套圈和拆卸空间。配合按载荷相对套圈的旋转、温差与厂家资料选。</p><details><summary>从加工图到试装 · 哪一步该停？</summary><ol><li>在同一轴向剖面画两条闭合路径。旋转侧追轮毂肩、内圈、隔套和锁紧件；固定侧追立柱肩、外圈和盖板。浮动端要把释放方向留出来，防止锁死热伸长。</li><li>对照厂家尺寸、倒角与装配说明，记录轴颈、孔径和肩距的实测极限。压装工具只推紧配套圈，不能经滚动体传力。压装异常先停查歪斜、毛刺和配合。</li><li>按选定方案调整隔套或预载，记录紧固条件。固定立柱，表头垂直接触盘安装面，在图纸指定半径慢转一圈，最大与最小示值之差为端面圆跳动。另按规定载荷测轴向窜动，不能由端跳推预载。缺限值或记录不得放行。</li></ol></details><b>试装盖板 · 要求留隙的教学支路</b><div class="klab"><div>${fields(7,9)}</div><div>${fields(9,11)}</div></div><div class="h44section" data-view="section">${view.section}</div><small>上半示意轴颈与座孔之间的两排套圈。O / X 虚线交轴处为有效压力中心，角度示意，待定及浮动模型只标支承位置。下半为独立盖板支路。</small><br><b data-view="fit">${view.fit}</b><p>L 为基准肩至盖板内面，S 为同基准至被避让件端面。最坏范围 L − S ± 两项半公差之和。不能据此设轴承游隙或预载。<a href="suspension.html" target="_blank" rel="noopener">双叉臂硬点与轮跳实训 ↗</a> · <a href="#study/stack">练尺寸链</a> · <a href="#machining/m-06">核套圈配合</a> · <a href="#machining/m-07">准备加工图</a></p><h3>03　锁止与验收 · 2026 中国赛</h3><label>车轮固定 ${select('lock',hubLocks)}</label><p data-view="retain">${view.retain}</p>
  T2.5–2.6 ${rule(24)}　车检项目无需工具即可看清，可移车身板件。标准车轮螺栓、传动销须钢制，改造或定制车轮螺栓备设计依据。
- <details><summary>逐件核对 T11.2 · 非所有轴承通用</summary><p>${rule(70)} T11.2.1–2 对重要及转向、制动、悬架等指定螺栓螺母，须可见且不依赖夹紧力，略松仍防脱。按场景查锁紧线、开口销等，单用螺纹胶不满足。浮动盘销其他锁紧机构另核 .3。</p><p>${rule(71)} .4 卡环、挡圈例外限未改 OEM 应用，按规定或等效标准，正常无承载，槽完好并按标准制造。不能用来推定自制承载挡圈合规。.5 防松螺母外露至少两圈完整螺纹。.6–7 另针对悬架和转向关节连接。.8 金属预置扭矩防松螺母核全新、完好和备件。</p></details><p>原书 §7.5 图 7-25 总成 ${pdfLink(272)}、图 7-27 轮毂 ${pdfLink(274)}、图 7-29 偏置 ${pdfLink(276)}。上图为独立静力示意，#03 原声画待核。</p><p>${hubTodo.join('。')}。</p>
- <button class="primary" data-hub="save">导出轮边核查 JSON</button>　<a href="#study">返回设计任务</a></details>`;
+ <details><summary>逐件核对 T11.2 · 非所有轴承通用</summary><p>${rule(70)} T11.2.1–2 对重要及转向、制动、悬架等指定螺栓螺母，须可见且不依赖夹紧力，略松仍防脱。按场景查锁紧线、开口销等，单用螺纹胶不满足。浮动盘销其他锁紧机构另核 .3。</p><p>${rule(71)} .4 卡环、挡圈例外限未改 OEM 应用，按规定或等效标准，正常无承载，槽完好并按标准制造。不能用来推定自制承载挡圈合规。.5 防松螺母外露至少两圈完整螺纹。.6–7 另针对悬架和转向关节连接。.8 金属预置扭矩防松螺母核全新、完好和备件。</p></details><p>原书 §7.5 图 7-25 总成 ${pdfLink(272)}、图 7-27 轮毂 ${pdfLink(274)}、图 7-29 偏置 ${pdfLink(276)}。上图为独立静力示意，#03 原声画待核。</p><p>${hubTodo.join('。')}。</p><button class="primary" data-hub="save">导出轮边核查 JSON</button>　<a href="#study">返回设计任务</a></details>`;
 }
 const hubTodo=['补齐载荷谱、转速、厂家型号与额定数据再做寿命校核','交付剖面、公差表、紧固依据与装拆顺序','实装记录压装与预载、紧固扭矩和防松照片，测端跳、窜动，复查满舵与跳动干涉'];
 function refreshHub(lab){
@@ -12625,67 +12352,71 @@ const examChassisDiagrams={
 'T4.1.1':[
 ["认识车架实际杆件 · 空间桁架全貌",[27,28,37,38,39,44],"主环、前环、前隔板均为跨车宽的空间结构。前环斜撑与前隔板的上/下/斜支撑分别显示；主环斜撑底部再经两条支承构件接至主环节点。保留真实杆件连接关系；仅作结构识别，尺寸合规仍须按具体赛车测量。",580,"","","ISO59"]],
 'T4.10.5':[
-["95百分位模板 · 915不是腿部折线",[35,36],"髋、肩和头盔圆心距离固定；从髋圆心到踏板最后端面按图2.7的直线半径距离R测，不沿腿部折线，也不要测到踏板前面。文字条款规定头部圆距头枕≤25.4 mm，图2.7标25 mm，勿混淆实际车手头枕≤25 mm。仅规定无人驱动器特例为865 mm。",360,"侧视 · 前方朝右 · 距离按规则图2.7|Φ300|Φ200|Φ200|280 mm|490 mm|R ≥915 mm|≤25.4|头枕|踏板后端面|座椅最后；踏板最前",[180,126,162,182,265,255,312,92,391,159,520,266,101,53,70,154,666,124,380,338],"M105 76V134M650 143V232M119 197L294 310H412","M105 104V70M132 104V70M180 104L230 65M235 175L285 136M360 270L406 210M235 175L281 115M191 177H203M294 250L329 262","M105 90H132M360 270L650 178M230 65L285 136M281 115L406 210",[180,104,48,235,175,32,360,270,32,180,104,2,235,175,2,360,270,2]],
-["翻车保护线 · 两条净距分别检查",[35],"以实际头盔外缘为始点，到两条包络直线分别测最短垂距（不是竖直距离）。前置主环斜撑的后部限制不同，按图2.6b检查后平面。",345,"侧视 · 后置主环斜撑示意|≥50 mm|≥50 mm|主环顶|前环顶|斜撑底|头盔|前置斜撑：头盔后部不超过主环后平面（另核）",[266,165,464,146,315,54,668,155,75,296,370,201,380,327],"M75 268L315 70V268H665V172","M315 70L665 172","M340 159L286 94M383 150L400 95",[370,196,48]]],
+["95百分位模板 · 915不是腿部折线",[35,36],"髋、肩和头盔圆心距离固定；从髋圆心到踏板最后端面按图2.7的直线半径距离R测，不沿腿部折线，也不要测到踏板前面。文字条款规定头部圆距头枕≤25.4 mm，图2.7标25 mm，勿混淆实际车手头枕≤25 mm。仅规定无人驱动器特例为865 mm。",360,"侧视 · 前方朝右 · 距离按规则图2.7|Φ300|Φ200|Φ200|280 mm|490 mm|R ≥915 mm|≤25.4|头枕|踏板后端面|座椅最后；踏板最前",[176,127,152,181,280,243,296,79,406,138,534,260,100,48,70,150,660,124,380,338],"M102.5 76V134M652.5 143V232M119 197L294 310H412","M105 104V55M132 104V55M180 104L235 61.39M235 175L290 132.39M235 175L298 92.105M360 270L423 187.105M180 175H203M308 238L333 253","M105 63H132M360 270L650 178M235 61.39L290 132.39M298 92.105L423 187.105",[180,104,46.5,235,175,30.5,360,270,30.5],0,[105,104,132,104,180,104,235,175,360,270,650,178]],
+["翻车保护线 · 两条净距分别检查",[35],"以实际头盔外缘为始点，到两条包络直线分别测最短垂距（不是竖直距离）。前置主环斜撑的后部限制不同，按图2.6b检查后平面。",345,"侧视 · 后置主环斜撑示意|≥50 mm|≥50 mm|主环顶|前环顶|斜撑底|头盔|前置斜撑：头盔后部不超过主环后平面（另核）",[254,190,462,153,315,54,680,151,75,296,370,201,380,327],"M51 268L315 70V268H675V175","M51 268L315 70L675 175|M280.92 95.56l6.6 8.8 8.8-6.6M410.1168 97.7424l-3.08 10.56-10.56-3.08","M341.2 157.6L289.72 88.96M383.44 149.92L399.5568 94.6624",[370,196,46.5],0,[341.2,157.6,289.72,88.96,383.44,149.92,399.5568,94.6624]]],
 'T4.11.1':[
-["主环正视 · 380 mm测内宽",[36],"两根主环管内侧的总净宽≥380 mm。对于对称Φ25.4圆管，中心线间距需≥405.4 mm（几何换算，不是规则另一个限值）。",345,"正视 · 两侧主体结构连接处|内宽总计 ≥380 mm|连续未切割闭口钢管|左右连接处内表面 → 内表面|不是单边380；也不是钢管中心距",[380,205,380,112,380,285,380,321],"M184 257V140Q184 60 264 60H496Q576 60 576 140V257H560V140Q560 76 496 76H264Q200 76 200 140V257H184M75 234H184M576 234H685","M200 234H220M540 234H560","M200 228H560"]],
+["主环正视 · 380 mm测内宽",[36],"两根主环管内侧的总净宽≥380 mm。对于对称Φ25.4圆管，中心线间距需≥405.4 mm（几何换算，不是规则另一个限值）。",345,"正视 · 两侧主体结构连接处|内宽总计 ≥380 mm|连续未切割闭口钢管|左右连接处内表面 → 内表面|不是单边380；也不是钢管中心距",[380,253,380,112,380,286,380,321],"M184 257V140Q184 60 264 60H496Q576 60 576 140V257H562.5V140Q562.5 76 496 76H264Q197.5 76 197.5 140V257H184M75 234H184M576 234H685","M200 234V274M560 234V274","M200 266H560",[],0,[200,234,560,234]]],
 'T4.12.4':[
-["主/前环斜撑连接高度与夹角",[36,37,38],"160、50 mm都表示上端连接点低于对应环顶的高度差；30°测主环中心线与主环斜撑中心线夹角。前环上段≤20°、后倾>10°要再加后斜撑；主环上段≤10°，下段前倾不限、后倾<10°。",335,"侧视 · 本图车头朝左|≤160 mm|≤50|≥30°|主环上段≤10°|前环上段≤20°|上侧防撞杆安装点以下另查|主环斜撑|前环向前斜撑",[376,103,168,129,524,202,570,68,288,67,380,313,645,161,95,159],"M62 270V218L227 144V107M227 144V270H62M227 270H700L478 120V60M478 120V270M227 202H478","M416 60H478M416 120H478M194 107H227M194 144H227M478 189A69 69 0 0 0 535 159M288 74L227 107M542 75L478 80","M430 60V120M204 107V144"],
-["方向盘位置 · 250 mm水平距离",[37],"沿赛车中心线水平测量前环后端至方向盘前端，所有方向盘位置≤250 mm；还要检查转动全过程最高点低于前环顶。",325,"侧视 · 前方朝左|≤250 mm|方向盘任何转角最高点低于前环顶|前环后端|方向盘前端|车头",[380,84,452,304,262,276,498,276,81,234],"M250 246V58M130 246H595M472 131L515 221M493 176H347","M250 58H680M250 101H472V131M75 201H147M75 201l13-8M75 201l13 8","M253 101H469"]],
+["主/前环斜撑连接高度与夹角",[36,37,38],"160、50 mm都表示上端连接点低于对应环顶的高度差；30°测主环中心线与主环斜撑中心线夹角。前环上段≤20°、后倾>10°要再加后斜撑；主环上段≤10°，下段前倾不限、后倾<10°。",335,"侧视 · 车头朝右|≤160 mm|≤50 mm|≥30°|主环上段≤10°|前环上段≤20°|上侧防撞杆安装点以下另查|主环斜撑|前环向前斜撑",[370,99,438,132,217,207,161,101,615,119,380,313,107,170,650,165],"M65 270H700V228L510 135M544 270L498 117.5H511L557 270M276 270L244 62.5H257L289 270M65 270L260 124M271 199H529","M250 60V181M250 60L282.81 270M504 115V212M504 115L550.5 270M250 60H328M260 124H328M478 115H504M478 135H510|M250 156A96 96 0 0 0 264.82 154.85M504 185A70 70 0 0 0 524.11 182.05M268.34 177.35A54 54 0 0 1 216.78 156.36M222 99L255 150M554 124L517 175","M318 60V124M485 115V135",[],0,[250,60,260,124,504,115,510,135]],
+["方向盘位置 · 250 mm水平距离",[37],"沿赛车中心线水平测量前环后端至方向盘前端，所有方向盘位置≤250 mm；还要检查转动全过程最高点低于前环顶。",325,"侧视 · 车头朝右|≤250 mm|方向盘任何转角最高点低于前环顶|前环最后外表面|方向盘最前外表面|车头 →",[380,84,380,304,600,147,140,147,666,210],"M492.5 246V58H504V246M130 246H595M267.5 136V126H258L216 216L225 221ZM234 202H418","M80 58H520M490 100V131M270 100V131M270 131L215 141M490 131L532 141","M270 100H490",[],0,[270,131,490,131]]],
 'T4.13.3':[
-["主环斜撑底端 · 每侧至少两个回接构件",[37,38],"上支撑回接主环与上侧防撞杆的连接节点，下支撑回接下侧节点；不能只接到任意中间位置。",330,"侧视 · 另一侧同样设置|斜撑底端|上侧防撞节点|下侧防撞节点|上支撑|下支撑|主环斜撑必须为直管",[666,239,132,165,132,308,395,168,440,276,455,67],"M89 185H251V61L622 210 251 185V276H76M251 276L622 210","M247 185H201M251 276H202","",[251,185,6,251,276,6,622,210,6]]],
+["主环斜撑底端 · 每侧至少两个回接构件",[37,38],"上支撑回接主环与上侧防撞杆的连接节点，下支撑回接下侧节点；不能只接到任意中间位置。",330,"侧视 · 车头朝右 · 两侧相同|斜撑底端|上侧防撞节点|下侧防撞节点|上支撑|下支撑|主环斜撑必须为直管",[94,239,628,165,628,308,365,168,320,276,305,67],"M671 185H509V61L138 210 509 185V276H684M509 276L138 210","M509 185H559M509 276H558M138 210L106 220","",[509,185,6,509,276,6,138,210,6],0,[509,185,509,276,138,210]]],
 'T4.4.1':[
-["圆管截面 · 四项同时达标",[29,32],"壁厚是外圆与内圆之间的径向距离；D、t、A、I同时查表2.1。计算的名义值不是实测，第二类25.4×1.6的I≈8508.815，四舍五入8509；仍核对公差与SES。",300,"圆管端面剖视|D 外径|t 壁厚|d 内径|A = π(D²−d²)/4|I = π(D⁴−d⁴)/64|d = D−2t|四项一起检查|D / t / A / I",[201,286,345,141,200,133,550,145,550,184,550,223,550,65,550,99],"","M106 151V272M294 151V272M280 151L315 144","M106 263H294M263 151H294M137 151H263",[200,151,94,200,151,63]]],
+["圆管截面 · 四项同时达标",[29,32],"壁厚是外圆与内圆之间的径向距离；D、t、A、I同时查表2.1。计算的名义值不是实测，第二类25.4×1.6的I≈8508.815，四舍五入8509；仍核对公差与SES。",300,"圆管端面剖视|D 外径|t 壁厚|d 内径|A = π(D²−d²)/4|I = π(D⁴−d⁴)/64|d = D−2t|四项一起检查|D / t / A / I",[201,286,345,141,200,133,550,145,550,184,550,223,550,65,550,99],"","M106 151V272M294 151V272M279 151L309 138","M106 263H294M263 151H294M137 151H263",[200,151,92.5,200,151,64.5],0,[106,151,294,151,137,151,263,151]]],
 'T4.5.3':[
-["弯管 · 最小中心线弯曲半径",[36,30],"最小R≥3D，无褶皱或壁面损伤。除前/主环以外弯管的额外支撑要求须按T4.5.6核验。",300,"平面视图 · 半径从弯曲圆心到管中心线|R ≥3D|D|弯管中心线半径|不是内弧半径|例：D=25.4 mm|R≥76.2 mm",[257,183,61,130,548,84,548,120,548,201,548,241],"M89 70V145A119 119 0 0 0 208 264H366M123 70V145A85 85 0 0 0 208 230H366","M106 70V145A102 102 0 0 0 208 247H366M198 145H218M208 135V155","M89 102H123M208 145L136 217"]],
+["弯管 · 最小中心线弯曲半径",[36,30],"最小R≥3D，无褶皱或壁面损伤。除前/主环以外弯管的额外支撑要求须按T4.5.6核验。",300,"平面视图 · 半径从弯曲圆心到管中心线|R ≥3D|D|弯管中心线半径|不是内弧半径|例：D=25.4 mm|R≥76.2 mm",[257,183,61,130,548,84,548,120,548,201,548,241],"M91.5 70V145A116.5 116.5 0 0 0 208 261.5H366M120.5 70V145A87.5 87.5 0 0 0 208 232.5H366","M106 70V145A102 102 0 0 0 208 247H366M198 145H218M208 135V155","M89 102H123M208 145L146.8 226.6",[],0,[89,102,123,102,208,145,146.8,226.6]]],
 'T4.20.1':[
-["前隔板支撑 · 上、下、斜三条路径",[39,40],"上支撑前端距隔板顶≤50 mm；接前环的点不低于上侧防撞杆上表面以下50 mm。若顶部连接高于上侧防撞构件100 mm区域，按T4.21.2另增三角传力到主环。下支撑接两底部，斜撑形成三角。",350,"侧视 · 车头朝左 · 左右各一组|≤50|≤50|上支撑|下支撑|斜支撑|前隔板|前环|上侧防撞杆|左右两侧各≥3个单元，共至少6个",[75,156,518,142,281,122,299,292,320,231,137,96,453,62,612,92,380,333],"M135 119V265H451V74M451 117H701M135 166L451 153M135 265L451 153","M88 119H135M88 166H135M451 153H505","M103 119V166M484 117V153"],
-["踏板与前隔板 · 25 mm是最短净距离",[40,41],"踏板调至最前并踩到最大行程，分别测至防侵板后端面、全部前隔板结构和不可挤压件的最短实体净距≥25 mm；不可挤压件另按T4.23.5。不是从钢管中心线量。",345,"侧视 · 车头朝左 · 极限位置|≥25 mm|≥25|≥25|防侵板|前隔板|踏板最大行程包络|主缸|同时检查三个对象|防侵平板后表面|前隔板所有结构|不可挤压部件",[178,106,224,168,284,251,74,68,144,303,385,66,188,256,603,93,607,143,607,187,607,231],"M74 88V278M102 155H174V203H102ZM130 215H246V237H130ZM374 286L285 147 320 115 411 275Z","M285 147V112M535 106H689M144 282V203","M74 124H310M174 182H307M246 222H333",[524,137,3,524,181,3,524,225,3]]],
+["前隔板支撑 · 上、下、斜三条路径",[39,40],"上支撑前端距隔板顶≤50 mm；接前环的点不低于上侧防撞杆上表面以下50 mm。若顶部连接高于上侧防撞构件100 mm区域，按T4.21.2另增三角传力到主环。下支撑接两底部，斜撑形成三角。",350,"侧视 · 车头朝右 · 左右各一组|≤50 mm|≤50 mm|上支撑|下支撑|斜支撑|前隔板顶面|前环|上侧防撞杆|上杆顶面|最低允许线|上支撑前端接点|两侧各≥3个单元，共至少6个",[144,191,693,151,440,132,448,293,407,250,575,96,265,60,123,126,211,145,192,227,491,191,380,333],"M60 156.5H265M60 163.5H265M265 74V265H604V113M265 176L604 163M265 176L604 265","M60 154H335M60 204H335M604 113H655M604 163H655M604 163L555 181M440 138V169","M96 154V204M642 113V163",[],"M240 154H324V204H240Z",[265,154,265,204,604,113,604,163]],
+["踏板与前隔板 · 25 mm是最短净距离",[40,41],"踏板调至最前并踩到最大行程，分别测至防侵板后端面、全部前隔板结构和不可挤压件的最短实体净距≥25 mm；不可挤压件另按T4.23.5。不是从钢管中心线量。",345,"侧视 · 车头朝右 · 三处局部净距|≥25 mm|≥25 mm|≥25 mm|防侵板后端面|前隔板结构|不可挤压件（主缸）|踏板最大行程最前缘",[370,70,370,161,370,252,500,106,529,197,561,288,212,56],"M230 121L337 83H347.5V121ZM230 212L337 174H347.5V212ZM230 303L337 265H347.5V303ZM392.5 79V125H405V79ZM392.5 170H460V216H392.5ZM392.5 267H460V301H392.5Z","M350 80V131M350 170V222M350 261V312M390 80V131M390 170V222M390 261V312M292 61L350 102","M350 102H390M350 193H390M350 284H390",[],0,[350,102,390,102,350,193,390,193,350,284,390,284]]],
 'T4.22.1':[
-["防侵板 · 螺栓间距与对角支撑",[40,41,42],"焊接轮廓跨过各管轴线；螺接/粘合/层压覆盖外轮廓。前隔板外轮廓大于400×350 mm或用标准蜂窝时，按PDF42重复编号T4.23.3核对完整对角线或适用的物理测试替代条件。不要把对角撑当成每侧上/下/斜支撑。",335,"前视 · 连接与条件示意|≥50 mm|完整开口对角线|防侵板厚度|钢 1.5 mm / 铝 4.0 mm|螺接 ≥8×M8 8.8级|任两中心距 ≥50 mm|每点承载 15 kN|对角撑端点任向 ≥30 kN",[151,59,225,317,557,65,557,101,557,153,557,190,557,238,557,277],"M57 94H384V288H57ZM86 119H355V263H86ZM86 263L355 119","M71 108V66M220 108V66","M71 74H220",[71,108,6,220,108,6,370,108,6,71,191,6,370,191,6,71,275,6,220,275,6,370,275,6],"M57 94H384V288H57Z"],
-["缓冲块尺寸 · 长、高、宽与底部高度",[41,42],"沿车长≥200 mm；前隔板之前200 mm范围内高≥100、宽≥200 mm。缓冲块底部前缘不得高于下侧防撞杆下表面最低点175 mm，不是离地175 mm。",350,"左：侧视；右：前视（非具体车队结构）|长度 ≥200 mm|≥100|≤175 mm|缓冲结构|前隔板/防侵板|宽 ≥200 mm|≥100|前视截面|底部前缘高度基准：下防撞杆下表面最低点",[216,72,43,160,173,255,216,160,352,66,549,72,714,161,549,245,380,328],"M99 101H329V211H99ZM329 80V293H413M440 101H660V211H440Z","M99 83V101M329 83V101M440 83V101M660 83V101M68 293H329M99 211V293","M99 85H329M79 101V211M116 211V293M440 85H660M677 101V211",[],"M99 101H329V211H99ZM440 101H660V211H440Z"]],
+["防侵板 · 螺栓间距与对角支撑",[40,41,42],"焊接轮廓跨过各管轴线；螺接/粘合/层压覆盖外轮廓。前隔板外轮廓大于400×350 mm或用标准蜂窝时，按PDF42重复编号T4.23.3核对完整对角线或适用的物理测试替代条件。不要把对角撑当成每侧上/下/斜支撑。",335,"前视 · 连接与条件示意|≥50 mm|完整开口对角线|防侵板厚度|钢 1.5 mm / 铝 4.0 mm|螺接 ≥8×M8 8.8级|任两中心距 ≥50 mm|每点承载 15 kN|对角撑端点任向 ≥30 kN",[151,59,225,317,557,65,557,101,557,153,557,190,557,238,557,277],"M57 94H384V288H57ZM86 119H355V263H86ZM86 263L355 119","M71 108V66M220 108V66","M71 74H220",[71,108,6,220,108,6,370,108,6,71,191,6,370,191,6,71,275,6,220,275,6,370,275,6],"M57 94H384V288H57Z",[71,108,220,108]],
+["缓冲块尺寸 · 长、高、宽与底部高度",[41,42],"沿车长≥200 mm；前隔板之前200 mm范围内高≥100、宽≥200 mm。缓冲块底部前缘不得高于下侧防撞杆下表面最低点175 mm，不是离地175 mm。",350,"左：侧视（车头朝右）　右：前视|长度 ≥200 mm|≥100|≤175 mm|缓冲结构|前隔板/防侵板|宽 ≥200 mm|≥100|前视截面|高度基准：下防撞杆下表面最低点",[234,72,392,160,285,259,234,160,101,54,550,72,714,161,550,245,380,328],"M122.5 103.5H347.5V208.5H122.5ZM117.5 80V283H40V290.5H117.5ZM442.5 103.5H657.5V208.5H442.5Z","M120 101V80M350 101V80M440 80V101M660 80V101M350 101H375M350 211H375M350 211V293H80M660 101H685M660 211H685","M120 85H350M365 101V211M350 211V293M440 85H660M677 101V211",[],"M123 104H347V208H123ZM443 104H657V208H443Z",[120,101,350,101,350,211,80,293,440,101,660,101,660,211]]],
 'T4.27.2':[
-["侧防撞 · 290–345 mm与90 mm从哪量",[44,45],"上杆顶面与下杆下表面最低点的垂直高差全段290–345 mm；侧防撞最低点至地面≤90 mm（建议≤75 mm）。不要用管中心距，也不要把离地≤90和整车最低离地≥30混为一谈。",350,"侧视 · 前方朝右|290–345 mm|≤90|上侧防撞杆：顶部|下侧防撞杆：下表面最低点|对角杆|主环|前环|77 kg驾驶员正常就座；≤75 mm只是建议",[77,178,100,268,376,88,425,268,425,197,188,61,619,90,380,334],"M188 73V227H619V107M188 115H619L188 227M188 125H619M188 217H619","M67 292H705M113 115H188M113 227H188","M148 115V227M148 227V292"]],
+["侧防撞 · 290–345 mm与90 mm从哪量",[44,45],"上杆顶面与下杆下表面最低点的垂直高差全段290–345 mm；侧防撞最低点至地面≤90 mm（建议≤75 mm）。不要用管中心距，也不要把离地≤90和整车最低离地≥30混为一谈。",350,"侧视 · 前方朝右|290–345 mm|≤90|上侧防撞杆：顶部|下侧防撞杆：下表面最低点|对角杆|主环|前环|77 kg驾驶员正常就座；≤75 mm只是建议",[77,178,100,268,376,88,438,258,425,197,188,61,619,90,380,334],"M188 73V224.5H619V107M188 117.5H619L188 224.5M188 125H619M188 217H619","M113 115H188M113 227H188M188 227V292|M67 292H705","M148 115V227M148 227V292",[],0,[188,115,188,227,188,292]]],
 'T5.1.1':[
-["座舱开口检测板 · 完整六边轮廓",[53],"总长600；前宽400；后宽350；最大宽550；最宽处距后端100。保持水平姿态向下，至上侧防撞杆最低点以下25 mm；单体壳按规定320 mm高度。允许前后移动，不可用普通矩形板代替。",460,"俯视板形 · 规则图2.13比例复绘 · mm|600 mm|100|400|550|350|前 ←|水平姿态 ↓",[370,55,515,446,143,254,630,254,577,254,88,203,368,254],"M196 132L486 88.5 544 146.5V349.5L486 407.5 196 364Z","M196 132V61M544 147V61M486 89H612M486 407H612M544 147H572M544 349H572M486 408V432M544 349V432","M196 68H544M486 423H544M171 132V364M609 89V407M555 147V349",[],1],
-["前舱内部检测板 · 异形350×350",[53,54],"外包络350×350，四角50×50切角，上/下中心R50凹口，中心允许区宽50，板厚最大7 mm。保持竖直向前推至踏板后端之后100 mm（踏板最前、未踩）；只能按原文允许拆件，不能用350×350矩形误测。",485,"正视板形 · 规则图2.14比例复绘 · mm|350 mm|350 mm|50|50|50|R50|R50|中心50 mm带|见原文允许穿过件|厚 ≤7 mm|向车头推进",[298,55,85,262,149,166,81,119,298,476,298,176,298,354,610,166,610,207,610,303,610,344],"M123 134L173 84H248A50 50 0 0 0 348 84H423L473 134V384L423 434H348A50 50 0 0 0 248 434H173L123 384Z","M123 134V58M473 134V58M37 84H173M37 434H173M273 128V456M323 128V456M323 259H497V161H542M298 155V134M298 363V384","M123 66H473M37 84V434M123 135H173M108 84V134M273 447H323",[],"M273 128H323V390H273Z"],
-["检测板放入方向 · 25与100不可混用",[53,54,56],"开口板水平下放至上防撞杆最低点以下25；内部板始终竖直沿水平方向推至踏板后端面之后100。开口测试与内部测试允许拆件范围不同。逃生另核5秒。",345,"示意侧视 · 车头朝左|25 mm|100 mm|开口板水平下放|内部板竖直前推|踏板后端面|车头 ←",[347,185,488,267,181,73,552,73,440,313,96,317],"M47 150H80V255H280V150H312M101 98H259V110H101ZM101 202H259V214H101ZM439 115V244M535 113H548V240H535ZM676 113H689V240H676Z","M180 110V189l-8-12m8 12 8-12M280 150H315M259 202H316M659 178H566l12-8m-12 8 12 8M439 244V287M535 240V287","M300 150V202M439 280H535"]],
+["座舱开口检测板 · 完整六边轮廓",[53],"总长600；前宽400；后宽350；最大宽550；最宽处距后端100。保持水平姿态向下，至上侧防撞杆最低点以下25 mm；单体壳按规定320 mm高度。允许前后移动，不可用普通矩形板代替。",460,"俯视板形 · 规则图2.13比例复绘 · mm|600 mm|100|400|550|350|前 →|水平姿态 ↓",[380,55,235,446,616,254,123,254,176,254,681,203,380,254],"M564 132L274 88.5 216 146.5V349.5L274 407.5 564 364Z","M564 132V61M216 146.5V61M274 88.5H143M274 407.5H143M216 146.5H190M216 349.5H190M274 407.5V432M216 349.5V432M564 132H596M564 364H596","M216 68H564M216 423H274M589 132V364M150 88.5V407.5M199 146.5V349.5",[],1,[216,146.5,564,132,274,407.5,216,349.5,564,364,274,88.5]],
+["前舱内部检测板 · 异形350×350",[53,54],"外包络350×350，四角50×50切角，上/下中心R50凹口，中心允许区宽50，板厚最大7 mm。保持竖直向前推至踏板后端之后100 mm（踏板最前、未踩）；只能按原文允许拆件，不能用350×350矩形误测。",485,"正视板形 · 规则图2.14比例复绘 · mm|350 mm|350 mm|50|50|50|R50|R50|中心50 mm带|见原文允许穿过件|厚 ≤7 mm|向车头推进",[298,55,85,262,149,166,81,119,298,476,298,176,298,354,610,166,610,207,610,303,610,344],"M123 134L173 84H248A50 50 0 0 0 348 84H423L473 134V384L423 434H348A50 50 0 0 0 248 434H173L123 384Z","M123 134V58M473 134V58M31 84H173M31 434H173M273 128V456M323 128V456M323 259H497V161H525M173 84V144M123 134H99","M123 66H473M37 84V434M123 134H173M108 84V134M273 447H323M298 84V134M298 434V384",[],"M273 128H323V390H273Z",[123,134,473,134,173,84,173,434,273,390,323,390,298,84,298,134,298,434,298,384]],
+["检测板放入方向 · 25与100不可混用",[53,54,56],"开口板水平下放至上防撞杆最低点以下25；内部板始终竖直沿水平方向推至踏板后端面之后100。开口测试与内部测试允许拆件范围不同。逃生另核5秒。",345,"侧视 · 车头朝右|25 mm|100 mm|开口板水平下放|内部板竖直前推|踏板后端面|车头 →",[348,174,650,267,181,73,552,73,675,313,96,317],"M47 147.5H80V255H280V147.5H312M101 98H259V110H101ZM101 177.5H259V189H101ZM702.5 115V244M585 113H597.5V240H585ZM439 113H452V240H439Z","M280 150H315M259 175H316M700 244V287M600 240V287|M180 110V163l-8-12m8 12 8-12M466 178H568l-12-8m12 8-12 8","M300 150V175M600 280H700",[],0,[290,150,259,175,600,240,700,244]]],
 'T5.3.1':[
-["座椅、防火墙 · 以实际车手为基准",[54,55,56],"座椅最低点不能无保护低于车架底部下表面；防火墙足够高或靠后，须在最高车手头盔底部以上100 mm高度范围内遮挡规则所列系统的直接视线。底板多片拼接间隙≤3 mm。安全带不能穿墙。",330,"侧视 · 防火墙位于车手与危险部件之间|≥100 mm|防火墙|头盔|座椅最低点|车架底部下表面|底板拼缝≤3 mm",[611,111,525,293,353,106,298,302,170,302,597,252],"M65 268H692M146 203L258 249H347L427 145M510 58V268M410 155L362 228H271L176 190","M353 145H573M510 58H573M348 249V265M297 249V281","M552 58V145",[353,100,45]]],
+["座椅、防火墙 · 以实际车手为基准",[54,55,56],"座椅最低点不能无保护低于车架底部下表面；防火墙足够高或靠后，须在最高车手头盔底部以上100 mm高度范围内遮挡规则所列系统的直接视线。底板多片拼接间隙≤3 mm。安全带不能穿墙。",330,"侧视 · 车头朝右 · 防火墙隔开车手与危险部件|≥100 mm|防火墙|头盔|座椅最低点|车架底部下表面|底板拼缝≤3 mm",[147,111,236,301,407,106,451,302,617,302,147,235],"M65 265.5H692M614 203L502 246.5H413L333 145M250 58V268M350 155L398 228H489L584 190","M407 145H195M250 58H195M450 249V281M614 268V281","M208 58V145",[407,100,43.5],0,[407,145,250,58,450,249,614,268]]],
 'T6.1.2':[
-["腰带安装角 · 区分直立与斜躺",[56,58],"直立坐姿靠背与竖直≤30°，腰带45–65°，腰带中心线与坐垫交点位于接缝前0–76 mm。斜躺靠背>30°，腰带60–80°，交点可在接缝后。固定腰带螺栓≥M10 8.8级。",345,"侧视 · 角度相对水平面|45°–65°|0–76 mm|直立 ≤30°|骨盆|斜躺：靠背＞30°|60°–80°|腰带固定螺栓≥M10 8.8级",[109,198,250,266,207,66,145,116,550,66,475,193,380,324],"M48 218H282L323 92M203 153L252 218M433 218H581L691 103M594 145L620 218","M228 153H302M240 153A37 37 0 0 1 225 183M252 218V247M282 218V247M619 145H695M636 145A42 42 0 0 1 608 184","M252 241H282",[203,153,25,594,145,25]]],
+["腰带安装角 · 区分直立与斜躺",[56,58],"直立坐姿靠背与竖直≤30°，腰带45–65°，腰带中心线与坐垫交点位于接缝前0–76 mm。斜躺靠背>30°，腰带60–80°，交点可在接缝后。固定腰带螺栓≥M10 8.8级。",345,"侧视 · 车头朝右 · 腰带角度相对水平面|45°–65°|0–76 mm|直立 ≤30°|骨盆|斜躺：靠背＞30°|60°–80°|腰带固定螺栓≥M10 8.8级",[228,207,115,266,176,66,234,145,550,66,639,205,380,324],"M330 218H100L59 92M179 153L130 218M712 218H548L438 103M574 145L548 218","M179 153H79M130 218V247M100 218V247M574 145H495|M142 153A37 37 0 0 0 156.7 182.5M532 145A42 42 0 0 0 559.9 184.6","M100 241H130",[179,153,25,574,145,25],0,[100,218,130,218,179,153,574,145,548,218]]],
 'T6.4.1':[
-["肩带安装点间距与安装角",[58,59],"间距175–235 mm从安装点中心测；肩带相对水平 +10°至−20°，从车手肩部向后测；固定螺栓≥M10 8.8级。非直安装杆需另按T6.4.3三角支撑。",325,"左：正视；右：侧视（车手后方朝右）|175–235 mm|正视：中心到中心|+10°|−20°|肩|安装点|侧视：车手肩部 → 后方安装点",[186,66,186,285,635,90,642,257,401,136,698,165,541,301],"M52 140H316M96 140L133 236M276 140L239 236M430 142L653 103M430 142L653 223","M96 140V74M276 140V74M430 142H673M653 103V223","M96 87H276",[96,140,9,276,140,9,430,142,7,653,142,7],"M430 142L653 103V223Z"],
-["头枕 · 厚度、净距、接触面积",[61],"未压缩头枕距实际车手头盔后部≤25 mm；厚≥40，方形区宽≥150，面积≥235 cm²并具有175 mm高度可调范围，或高度≥280 mm。接触点距边≥50 mm；图为示意，需所有车手分别验收。",362,"左：侧视；右：正视|≤25|≥40|头盔|未压缩头枕|≥50|≥50|宽≥150|接触点|面积≥235 cm²|侧视：间隙与厚度|可调≥175 mm或高度≥280 mm",[214,85,295,85,116,170,285,269,472,143,619,143,545,63,545,216,545,274,186,316,545,329],"M250 102H321V238H250ZM414 93H680V243H414Z","M181 165V94M250 102V91M321 102V91M547 170V193","M181 96H250M250 96H321M414 170H547M547 170H680M414 78H680",[116,165,65,547,170,6]]],
+["肩带安装点间距与安装角",[58,59],"间距175–235 mm从安装点中心测；肩带相对水平 +10°至−20°，从车手肩部向后测；固定螺栓≥M10 8.8级。非直安装杆需另按T6.4.3三角支撑。",325,"左：正视；右：侧视（车头朝右）|175–235 mm|正视：中心到中心|+10°|−20°|肩|安装点|侧视：车手肩部 → 后方安装点",[186,66,186,285,465,85,465,257,696,136,383,165,541,301],"M52 140H316M96 140L133 236M276 140L239 236M653 142L430 102.68M653 142L430 223.17","M96 140V74M276 140V74M653 142H410M430 102.68V223.17","M96 87H276",[96,140,9,276,140,9,653,142,7],"M653 142L430 102.68V223.17Z",[96,140,276,140,653,142,430,102.68,430,223.17]],
+["头枕 · 厚度、净距、接触面积",[61],"未压缩头枕距实际车手头盔后部≤25 mm；厚≥40，方形区宽≥150，面积≥235 cm²并具有175 mm高度可调范围，或高度≥280 mm。接触点距边≥50 mm；图为示意，需所有车手分别验收。",362,"左：侧视（车头朝右）；右：正视|≤25|≥40|头盔|未压缩头枕|≥50|≥50|宽≥150|接触点|面积≥235 cm²|侧视：间隙与厚度|可调≥175 mm或高度≥280 mm",[164,80,90,80,264,170,100,269,472,143,619,143,545,63,545,216,545,274,186,316,545,329],"M57.5 102H123.5V238H57.5ZM416.5 93H677.5V243H416.5Z","M199 165V88M126 165V88M55 165V88M547 170V193M414 93V73M680 93V73","M126 96H199M55 96H126M414 170H547M547 170H680M414 78H680",[264,165,63.5,547,170,6],0,[55,165,126,165,199,165,414,170,547,170,680,170,414,93,680,93]]],
 'T6.7.1':[
-["防护包裹与腿部隔挡 · 两个尺寸",[61],"可触及头盔的杆件需要≥12 mm符合指定认证的包裹；踏板后100 mm垂直平面至前环之间的可运动或尖锐件应用固体材料隔挡。",350,"左：钢管剖面；右：前舱侧视（前方朝右）|≥12 mm|车手可能触及的防滚管包裹|100|固体防护隔挡|前环|踏板",[310,130,181,302,641,276,524,310,432,67,677,124],"M431 83V227H704M671 144V227M431 141H606V212H431","M606 120V272M671 227V272M249 155L268 141","M222 167H275M606 245H671",[176,167,99,176,167,46,176,167,33],"M431 141H606V212H431Z"]],
+["防护包裹与腿部隔挡 · 两个尺寸",[61],"可触及头盔的杆件需要≥12 mm符合指定认证的包裹；踏板后100 mm垂直平面至前环之间的可运动或尖锐件应用固体材料隔挡。",350,"左：钢管剖面；右：前舱侧视（前方朝右）|≥12 mm|车手可能触及的防滚管包裹|100|固体防护隔挡|前环|踏板",[310,130,181,302,641,276,524,310,432,67,677,124],"M431 83V227H704M673.5 144V227M431 141H603.5V212H431","M606 120V272M671 227V272M249 155L268 141","M222 167H275M606 245H671",[176,167,97.5,176,167,44.5,176,167,33],"M431 141H603.5V212H431Z",[222,167,275,167,606,212,671,227]]],
 'T4.5.1':[
-["替代钢管 · H形物理试样",[31,32],"两个长203 mm、中心距38 mm的平行长管，垂直短连接管距一管顶端和另一管末端均50 mm；上下长管交错布置；测量位置与图2.5一致。表2.2与表2.3按SES/物理测试分别适用，不是任意减薄许可。",310,"几何示意 · 具体装夹方向见原图2.5|203 mm|203 mm|38|50|50|连接样件|基准≥2件|替代≥2件|拉伸至失效|短管为最小壁厚管；两长管分别距端50 mm",[193,62,347,256,65,151,320,99,229,210,615,79,615,125,615,168,615,214,380,290],"M41 122H345M270 122V179M195 179H499","M41 73V122M345 73V122M195 179V233M499 179V233M95 179H195","M41 76H345M195 229H499M90 122V179M270 112H345M195 191H270"]],
+["替代钢管 · H形物理试样",[31,32],"两个长203 mm、中心距38 mm的平行长管，垂直短连接管距一管顶端和另一管末端均50 mm；上下长管交错布置；测量位置与图2.5一致。表2.2与表2.3按SES/物理测试分别适用，不是任意减薄许可。",310,"几何示意 · 具体装夹方向见原图2.5|203 mm|203 mm|38|50|50|连接样件|基准≥2件|替代≥2件|拉伸至失效|短管为最小壁厚管；两长管分别距端50 mm",[193,62,347,256,135,151,320,99,229,210,615,79,615,125,615,168,615,214,380,290],"M41 122H345M270 122V179M195 179H499","M41 73V122M345 73V122M195 179V233M499 179V233M160 179H195M270 101V199","M41 76H345M195 229H499M160 122V179M270 108H345M195 193H270",[],0,[41,122,345,122,195,179,499,179,195,122,270,122,270,179]]],
 'T4.24.1':[
-["缓冲结构测试 · 变形距离与能量阈值",[43,44],"按原规则测试机构及IAD执行。防侵板至后方刚性平面≥50 mm，碰撞后向后塑性变形≤25 mm；夹具需代表前隔板后至少50 mm内结构且不能损伤。300 kg、7 m/s为规则基准。",340,"侧视 · 台架示意，不是自建撞击试验方案|≥50 mm|≤25 mm|缓冲结构|防侵板|后刚性平面|300 kg / 7.0 m/s|能量 ≥7350 J|平均 ≤20g|峰值 ≤40g",[358,67,349,273,163,171,295,308,470,308,596,88,596,143,596,192,596,240],"M44 108H284V222H44ZM284 89V279M433 83V278","M284 88H433M284 109Q425 165 284 222M355 164V253","M284 81H433M284 245H355"]],
+["缓冲结构测试 · 变形距离与能量阈值",[43,44],"按原规则测试机构及IAD执行。防侵板至后方刚性平面≥50 mm，碰撞后向后塑性变形≤25 mm；夹具需代表前隔板后至少50 mm内结构且不能损伤。300 kg、7 m/s为规则基准。",340,"侧视 · 车头朝右 · 台架示意|≥50 mm|≤25 mm|缓冲结构|防侵板|后刚性平面|300 kg / 7.0 m/s|能量 ≥7350 J|平均 ≤20g|峰值 ≤40g",[165,67,191,273,362,171,240,308,90,308,596,88,596,143,596,192,596,240],"M242.5 108H470V222H242.5ZM242.5 89V279M87.5 83V278","M240 81V108M90 81V108M169 165V253M240 165V253|M240 109Q98 165 240 221","M90 81H240M169 245H240",[],0,[90,108,240,108,169,165,240,165]]],
 'T4.28.1':[
-["附加防撞结构 · 顶部高度限制",[45],"规定部件的两侧及后方至少三根钢管构成三角结构，部件侧向伸出还须保护前端。顶部管件不得高于两环之间底盘外表面最低点345 mm；与T4.27侧防撞杆高度基准不同。",325,"侧视 · 不是侧防撞上杆高度|≤345 mm|被保护部件|附加三角保护结构|基准：两环之间底盘外表面最低点",[621,180,312,207,304,79,380,301],"M80 256V109H508V256H80L201 214M382 152L508 109","M508 109H588M508 256H588","M556 109V256",[],"M201 150H391V228H201Z"]],
+["附加防撞结构 · 顶部高度限制",[45],"规定部件的两侧及后方至少三根钢管构成三角结构，部件侧向伸出还须保护前端。顶部管件不得高于两环之间底盘外表面最低点345 mm；与T4.27侧防撞杆高度基准不同。",325,"侧视 · 不是侧防撞上杆高度|≤345 mm|被保护部件|附加三角保护结构|基准：两环之间底盘外表面最低点",[621,180,347,216,304,79,380,301],"M80 253.5V111.5H508V253.5H80L508 111.5","M508 109H588M508 256H588","M556 109V256",[],"M201 150H391V228H201Z",[508,109,508,256]]],
 'T4.31.1':[
-["单体壳 · 等效侧防撞覆盖高度",[49,50],"侧防撞板覆盖前环至主环区域并至少290 mm高；图中290 mm为T4.38.1覆盖高度；向上345 mm为T4.38.3–4抗弯与吸能评估区域。实际材料、等效EI、吸能及连接证明必须按规则和SES核验，不能直接以钢管厚度代替层压板厚度。",340,"侧视 · 面板示意|≥290 mm|单体壳等效侧边防撞板|从单体壳底板下表面最低点向上量",[635,187,323,185,380,311],"M90 119H538V260H90ZM90 65V119M538 84V119","M538 119H598M538 260H598","M573 119V260",[],"M90 119H538V260H90Z"]]
+["单体壳 · 等效侧防撞覆盖高度",[49,50],"侧防撞板覆盖前环至主环区域并至少290 mm高；图中290 mm为T4.38.1覆盖高度；向上345 mm为T4.38.3–4抗弯与吸能评估区域。实际材料、等效EI、吸能及连接证明必须按规则和SES核验，不能直接以钢管厚度代替层压板厚度。",340,"侧视 · 面板示意|≥290 mm|单体壳等效侧边防撞板|从单体壳底板下表面最低点向上量",[635,187,323,185,380,311],"M90 121.5H538V257.5H90ZM90 65V119M538 84V119","M538 119H598M538 260H598","M573 119V260",[],"M90 122H538V257H90Z",[538,119,538,260]]]
 };
 function examChassisAtlas(g){
 if(g?.id!=='TS')return '';
 return '<section class="eb-atlas"><h2>车架尺寸图谱 · 19 条规则 / 26 图</h2><div class="eb-atlas-links">'+Object.entries(examChassisDiagrams).map(([id,f])=>`<a href="#exam/TS/${id}">${id}　${f[0][0].split(' · ')[0]}${f.length>1?' ×'+f.length:''}</a>`).join('')+'</div></section>';
 }
-function examDiagram(cardId){
-const figs=examChassisDiagrams[cardId];
-if(!Array.isArray(figs))return examLegacyDiagram(cardId);
-return figs.map(([title,refs,caption,h,labels,xy,tubes,guide,dims='',rings=[],area],i)=>{
-const id='ea'+cardId.replaceAll('.','-')+'-'+i;
-if(tubes==='ISO59'){
-return `<figure class="${i===0?'eb-dim-figure eb-diagram':'eb-dim-figure eb-dim-sub'}"><div class="eb-dim-head"><b>${title}</b><button type="button" data-dim-zoom aria-label="放大查看${title}" aria-haspopup="dialog">放大</button></div><div class="eb-dim-scroll" tabindex="0" role="region" aria-label="${title}">${renderChassisIsoT411()}</div><figcaption>${examEnc(caption)}<br>${refs.map(page=>`<a href="${examPdfPage({page})}" target="_blank" rel="noopener">PDF ${page} 页 ↗</a>`).join('　')}</figcaption></figure>`;
-}
+function examDimensionSvg(id,title,h,labels,xy,tubes,guide,dims='',rings=[],area,dots=[]){
+if(tubes==='ISO59')return renderChassisIsoT411();
 const path=(d,c,w,a='')=>d?`<path d="${d}" stroke="var(--${c})" stroke-width="${w}" ${a}/>`:'';
-let body=path(tubes,'blue',5)+path(guide,'muted',1.6);
+const [dashed,solid]=guide.split('|');
+let body=path(tubes,'blue',5)+path(dashed,'muted',1.5,'stroke-dasharray="5 4"')+path(solid,'ink',1.6);
 for(let j=0;j<rings.length;j+=3)body+=`<circle cx="${rings[j]}" cy="${rings[j+1]}" r="${rings[j+2]}" stroke="var(--blue)" stroke-width="3"/>`;
 if(area)body=`<path d="${area===1?tubes:area}" fill="var(--ok-soft)" fill-opacity=".8" stroke="var(--ok)" stroke-width="2"/>`+body;
 for(const d of dims.split('M').slice(1))body+=path('M'+d,'accent-text',2,`marker-start="url(#${id})" marker-end="url(#${id})"`);
-return `<figure class="${i===0?'eb-dim-figure eb-diagram':'eb-dim-figure eb-dim-sub'}"><div class="eb-dim-head"><b>${title}</b><button type="button" data-dim-zoom aria-label="放大查看${title}" aria-haspopup="dialog">放大</button></div><div class="eb-dim-scroll" tabindex="0" role="region" aria-label="${title}"><svg viewBox="0 0 760 ${h}" role="img" aria-label="${title}"><defs><marker id="${id}" orient="auto-start-reverse" markerWidth="5" markerHeight="6" refX="5" refY="3"><path fill="var(--accent-text)" d="M0 0L5 3 0 6Z"/></marker></defs><g fill="none" stroke-linejoin="round">${body}</g><g fill="var(--ink)" font-size="17" text-anchor="middle">${labels.split('|').map((t,j)=>`<text x="${j?xy[j*2-2]:380}" y="${j?xy[j*2-1]:28}">${examEnc(t)}</text>`).join('')}</g></svg></div><figcaption>${examEnc(caption)}<br>${refs.map(page=>`<a href="${examPdfPage({page})}" target="_blank" rel="noopener">PDF ${page} 页 ↗</a>`).join('　')}</figcaption></figure>`;
+for(let j=0;j<dots.length;j+=2)body+=`<circle cx="${dots[j]}" cy="${dots[j+1]}" r="3.8" fill="var(--accent-text)" stroke="var(--surface)" stroke-width="1.5"/>`;
+return `<svg viewBox="0 0 760 ${h}" role="img" aria-label="${title}"><defs><marker id="${id}" orient="auto-start-reverse" markerWidth="5" markerHeight="6" refX="5" refY="3"><path fill="var(--accent-text)" d="M0 0L5 3 0 6Z"/></marker></defs><g fill="none" stroke-linejoin="round">${body}</g><g fill="var(--ink)" font-size="17" text-anchor="middle">${labels.split('|').map((t,j)=>`<text x="${j?xy[j*2-2]:380}" y="${j?xy[j*2-1]:28}">${examEnc(t)}</text>`).join('')}</g></svg>`;
+}
+function examDiagram(cardId){
+const figs=examChassisDiagrams[cardId];
+if(!Array.isArray(figs))return examLegacyDiagram(cardId);
+return figs.map(([title,refs,caption,...drawing],i)=>{
+const id='ea'+cardId.replaceAll('.','-')+'-'+i;
+const svg=examDimensionSvg(id,title,...drawing);
+return `<figure class="${i===0?'eb-dim-figure eb-diagram':'eb-dim-figure eb-dim-sub'}"><div class="eb-dim-head"><b>${title}</b><button type="button" data-dim-zoom aria-label="放大查看${title}" aria-haspopup="dialog">放大</button></div><div class="eb-dim-scroll" tabindex="0" role="region" aria-label="${title}">${svg}</div><figcaption>${examEnc(caption)}<br>${refs.map(page=>`<a href="${examPdfPage({page})}" target="_blank" rel="noopener">PDF ${page} 页 ↗</a>`).join('　')}</figcaption></figure>`;
 }).join('');
 }
 function examDimensionZoom(btn){
@@ -12742,9 +12473,7 @@ const s=rushState,enc=examEnc,k=s.cls,v=rushClasses[k];
 if(s.phase==='lobby'){
 const buttons=(name,obj)=>Object.entries(obj).map(([k,v])=>`<button data-rush-${name}="${k}" aria-pressed="${(name==="board"?s.boardCls:s[name])===k}">${v.label}</button>`).join('');
 const rows=rushRecords().sort((a,b)=>a.seconds-b.seconds),group=k=>rows.filter(r=>k==='ALL'||rushRecCls(r)===k),classes=f=>Object.entries(rushClasses).map(([k,v])=>f(k,v)).join('');
-return `<small>FSC / 规则竞速考场</small><h1>模拟抢车号</h1><p class="eb-note">FSC 抢号须达到 100% 满分，按最早满分提交时间戳排序，提交后有防刷冷却。虚拟对手、车号和冷却时长仅供教学模拟，以当季公告为准。</p><div class="rush-classes">${classes((k,v)=>`<button class="rush-cls-card" data-rush-cls="${k}" aria-pressed="${s.cls===k}"><span><strong>${v.label}</strong> <span class="rush-cls-band">号段 ${v.band}</span></span><small>${rushPool(k).length} 题 · ${v.scope}</small></button>`)}</div><div class="rush-options rush-modes">${buttons('mode',rushModes)}</div><div class="rush-options"><label>车队 <input id="rush-team" maxlength="20" value="${enc(s.team).replaceAll('"','&quot;')}"></label>
- <label>冷却 <select id="rush-cooldown">${[0,5,15,30].map(n=>`<option value="${n}" ${s.cooldown===n?'selected':''}>${n} s</option>`).join('')}</select></label></div>
- <button id="rush-start" class="btn-pill solid">开始抢车号计时 →</button>
+return `<small>FSC / 规则竞速考场</small><h1>模拟抢车号</h1><p class="eb-note">FSC 抢号须达到 100% 满分，按最早满分提交时间戳排序，提交后有防刷冷却。虚拟对手、车号和冷却时长仅供教学模拟，以当季公告为准。</p><div class="rush-classes">${classes((k,v)=>`<button class="rush-cls-card" data-rush-cls="${k}" aria-pressed="${s.cls===k}"><span><strong>${v.label}</strong> <span class="rush-cls-band">号段 ${v.band}</span></span><small>${rushPool(k).length} 题 · ${v.scope}</small></button>`)}</div><div class="rush-options rush-modes">${buttons('mode',rushModes)}</div><div class="rush-options"><label>车队 <input id="rush-team" maxlength="20" value="${enc(s.team).replaceAll('"','&quot;')}"></label><label>冷却 <select id="rush-cooldown">${[0,5,15,30].map(n=>`<option value="${n}" ${s.cooldown===n?'selected':''}>${n} s</option>`).join('')}</select></label></div><button id="rush-start" class="btn-pill solid">开始抢车号计时 →</button>
   ${rows.length?`<h2>本机最快成绩 · 最近十局</h2><div class="rush-bests">${classes(k=>{const r=group(k)[0];return `<div><b>${k}</b><br>${r?enc(r.carNo+' · '+r.time):'尚无成绩'}</div>`})}</div><div class="rush-board-tabs rush-options">${buttons('board',{ALL:{label:'全部'},...rushClasses})}</div><div class="fl-table-wrap"><table class="fl-data-table"><thead><tr><th>组别</th><th>车队</th><th>车号</th><th>题数</th><th>用时</th></tr></thead><tbody>${group(s.boardCls).map(r=>`<tr><td><span class="rush-cls-badge rush-cls-${rushRecCls(r)}">${rushRecCls(r)}</span></td><td>${enc(r.team)}</td><td>${enc(r.carNo)}</td><td>${enc(r.count)}</td><td>${enc(r.time)}</td></tr>`).join('')||'<tr><td colspan=5>本组别尚无成绩，切换「全部」或立即开局</td></tr>'}</tbody></table></div>`:''}`;
 }
 const done=s.phase==='done',stats={};
@@ -12756,8 +12485,7 @@ const ch=examChapterOf(q.card).title,a=stats[ch]??=[0,0],wrong=s.firstWrong.incl
 a[1]++;if(!wrong)a[0]++;
 const answer=ids=>ids.map(j=>enc(q.options[j])).join('、');
 body=`<p class="${wrong?'eb-trap':'eb-right'}">首答${wrong?'有误':'正确'} · ${answer(s.first[i])}<br>答案 · ${answer(q.correct)}</p>${enc(q.explain)} <a href="${examPathLink(q.card)}">回读 ${q.card}</a>`;
-}else body=`<fieldset><legend>${multi?'多选':'单选'}</legend>${q.options.map((o,j)=>`<label><input name="rush${i}" type="${multi?'checkbox':'radio'}" value="${j}" ${s.answers[i].includes(j)?'checked':''}>${enc(o)}</label>`).join('')}</fieldset>
- <button data-rush-flag="${i}" aria-pressed="${!!s.flags[i]}">⚑ 标疑</button>`;
+}else body=`<fieldset><legend>${multi?'多选':'单选'}</legend>${q.options.map((o,j)=>`<label><input name="rush${i}" type="${multi?'checkbox':'radio'}" value="${j}" ${s.answers[i].includes(j)?'checked':''}>${enc(o)}</label>`).join('')}</fieldset><button data-rush-flag="${i}" aria-pressed="${!!s.flags[i]}">⚑ 标疑</button>`;
 return `<section class="eb-question" id="rush-q${i}"><h2>${i+1}. ${enc(q.question)}</h2>${body}</section>`;
 }).join('');
 if(!done)return `<div class="rush-bar"><span class="rush-cls-pill rush-cls-${k}">${v.label} · ${v.band}</span><b id="rush-timer"></b><span id="rush-count"></span><b id="rush-proj"></b><button id="rush-submit" class="btn-pill solid" disabled>提交</button></div><p class="rush-alert" role="alert" ${s.message?'':'hidden'}>${s.message}</p><div class="rush-matrix" aria-label="题号导航">${s.indices.map((_,i)=>`<button data-rush-jump="${i}"></button>`).join('')}</div><details class="rush-lookup"><summary>规则速查</summary><input aria-label="规则速查" id="rush-find" placeholder="速查条款 / 数值 (不透漏题库答案)"><div></div></details>${cards}<button id="rush-restart">退出本局</button>`;

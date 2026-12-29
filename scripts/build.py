@@ -210,7 +210,7 @@ def build_static_site():
     # Keep a separator but remove redundant indentation before HTML/SVG tags.
     bundle_js = re.sub(r"(?m)^ {2,}(?=</?[A-Za-z])", " ", compact_js(bundle_js))
     bundle_js = re.sub(
-        r">\n[ \t]*(?=</?(?:div|section|article|aside|header|footer|nav|ul|ol|li|table|thead|tbody|tr|td|th|figure|figcaption|svg|g|path|circle|rect|line|polygon|polyline|text|defs|marker|p|h[1-6]|form|hr|br|summary|details|dialog)\b)",
+        r">\n[ \t]*(?=</?(?:div|section|article|aside|header|footer|nav|ul|ol|li|table|thead|tbody|tr|td|th|figure|figcaption|svg|g|path|circle|rect|line|polygon|polyline|ellipse|text|tspan|defs|marker|pattern|clipPath|linearGradient|stop|p|h[1-6]|form|hr|br|summary|details|dialog|span|label|button|option|select|input|a|b|small|strong|em|code)\b)",
         ">",
         bundle_js,
     )
@@ -457,6 +457,13 @@ def build_static_site():
     ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "labs.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
+    atlas = ROOT / "frontend/atlas"
+    template = (atlas / "atlas.html").read_text("utf-8-sig")
+    logic = read_js(atlas, [shared_js, "data.js", "render.js", "ui.js"])
+    ready = template.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "atlas.html").write_text(ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
