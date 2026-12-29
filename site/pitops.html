@@ -1,0 +1,389 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P 房运维与耐久换手指挥台 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{--ok:var(--good);max-width:1140px;overflow-wrap:anywhere}
+#presets,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#presets button{flex:1 1 250px;font-weight:700}
+#presets span{display:block;font-size:14px;font-weight:400}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0}
+#steps button{padding:9px 2px;white-space:normal}
+.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:12px}
+#work article{display:block}
+#work svg{max-height:none}
+#work text{font-size:18px;stroke:none;fill:inherit}
+aside:not(.stage-4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+aside:not(.stage-4) label{margin:0;font-size:14px}
+aside:not(.stage-4) output{display:block;float:none}
+aside:not(.stage-4) button{grid-column:1/-1}
+aside input[type=range]{min-width:0;margin-inline:0}
+#work svg{fill:var(--ink)}
+input[type=text]{width:100%;margin-top:4px;height:auto;padding:5px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[aria-invalid=true]{border-color:var(--bad)}
+#presets [aria-pressed=true]{border-color:var(--act);color:var(--act)}
+h1 small,.rule{color:var(--act)}
+#status{margin:14px 0 8px;border-color:currentColor;font-size:16px}
+article a{display:inline-block;margin-right:16px;font-weight:600}
+button:disabled{cursor:default;background:var(--bg);color:var(--sub);border:1px dashed var(--sub)}
+footer{margin-bottom:12px}
+@media(max-width:800px){
+ main{padding:12px}.grid{grid-template-columns:100%}#steps{grid-template-columns:repeat(3,1fr)}
+ article,aside{padding:12px}#presets button{padding:4px}
+}
+@media(max-width:420px){#steps{grid-template-columns:repeat(2,1fr)}}
+.stage-3 label{display:flex;align-items:center;gap:8px;padding:12px 0}
+.stage-3 input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--good)}
+</style>
+<main>
+<header><a href="index.html">← 方程式工坊</a><select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="lab-bar" role="navigation" aria-label="关联专项工作台"><a href="testing.html">赛道测试</a><a href="tire.html">轮胎特性</a><a href="scrut.html">车检记录</a><a href="telemetry.html">遥测数采</a><a href="pitops.html" aria-current="page">P 房运维</a></div>
+<h1>P 房运维 <small>/ 耐久换手计时、雨胎切换与发车预检</small></h1>
+<div id="presets"></div>
+<nav id="steps" aria-label="实战步骤"></nav>
+<div id="work" class="grid"></div>
+<footer><button id="prev">← 上一关</button><button class="next" id="next">下一关 →</button></footer>
+<small>FSAE / FS Rules 耐久换手与 P 房运维教学演练（禁止暖胎器与违规快拆），实车操作时间与安全放行以现场裁判指令为准。</small>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const pitopsSteps=['01 3 分钟耐久换手','02 干→雨胎切换','03 备件分级备勤','04 发车区 6 项安全签核','05 P 房指令签核'];
+const pitopsGrid=[
+ ['chkMasterOff','总电/灭火'],['chkTirePress','胎压'],['chkNutLock','轮毂防松'],
+ ['chkFluids','液位渗漏'],['chkHarness','安全带'],['chkBriefing','车手简报']
+];
+const pitopsPresets={
+ endurSwap:{
+  name:'22 km 耐久标准换手',sub:'180 s 上限 · 4 人协同 · 目标 ≤140 s',
+  defaults:{
+   killStopS:10,egressS:12,seatPedalS:28,enterBeltS:45,judgeCheckS:25,restartS:14,
+   wetWheelCount:4,torqueCheckS:45,wetColdKpa:86,wetGrooveMm:3.2,
+   tierAPct:100,tierBPct:90,tierCPct:80,
+   chkMasterOff:true,chkTirePress:true,chkNutLock:true,chkFluids:true,chkHarness:true,chkBriefing:true
+  }
+ },
+ wetSwitch:{
+  name:'突发降雨换雨胎工况',sub:'沟槽 ≥2.4 mm · 冷压 85–100 kPa · 快速上锁',
+  defaults:{
+   killStopS:10,egressS:14,seatPedalS:32,enterBeltS:48,judgeCheckS:26,restartS:15,
+   wetWheelCount:4,torqueCheckS:60,wetColdKpa:90,wetGrooveMm:3.5,
+   tierAPct:100,tierBPct:95,tierCPct:85,
+   chkMasterOff:true,chkTirePress:true,chkNutLock:true,chkFluids:true,chkHarness:true,chkBriefing:true
+  }
+ }
+};
+
+function validPitopsCode(v){
+ return typeof v==='string'&&/^[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9_-]{1,48}$/.test(v);
+}
+
+function evaluatePitops(s){
+ const swapTotalS=s.killStopS+s.egressS+s.seatPedalS+s.enterBeltS+s.judgeCheckS+s.restartS;
+ const s0OK=swapTotalS<=180;
+ const pressureOK=s.wetColdKpa>=80&&s.wetColdKpa<=105;
+ const grooveOK=s.wetGrooveMm>=2.4,torqueOK=s.torqueCheckS<=120;
+ const s1OK=s.wetWheelCount>=4&&grooveOK&&pressureOK&&torqueOK;
+ const weightedReadyPct=s.tierAPct*0.55+s.tierBPct*0.30+s.tierCPct*0.15;
+ const s2OK=s.tierAPct>=100&&s.tierBPct>=80;
+ const gridChecks=[!!s.chkMasterOff,!!s.chkTirePress,!!s.chkNutLock,!!s.chkFluids,!!s.chkHarness,!!s.chkBriefing];
+ const gridCount=gridChecks.filter(Boolean).length;
+ const s3OK=gridCount===6;
+ const allPass=s0OK&&s1OK&&s2OK&&s3OK;
+ return {swapTotalS,pressureOK,grooveOK,torqueOK,weightedReadyPct,gridChecks,gridCount,
+  s0OK,s1OK,s2OK,s3OK,allPass,stages:[s0OK,s1OK,s2OK,s3OK,allPass]};
+}
+
+function drawPitopsView(s,r,step){
+ const good='var(--good)',bad='var(--bad)',act='var(--act)',line='var(--line)',card='var(--card)';
+ let svg=`<svg viewBox="0 0 860 360" role="img" aria-label="${pitopsSteps[step]}">`;
+ function text(x,y,label,anchor='start',color='var(--ink)'){
+  svg+=`<g fill="${color}"><text x="${x}" y="${y}" text-anchor="${anchor}">${label}</text></g>`;
+ }
+ function rect(x,y,w,h,fill,radius=5,extra=''){
+  svg+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${fill}" ${extra}/>`;
+ }
+ function pill(x,y,w,label,pass){
+  rect(x,y,w,54,pass?good:card,27,pass?'':'stroke="var(--sub)" stroke-width="2" stroke-dasharray="6 5"');
+  text(x+w/2,y+34,label,'middle',pass?card:'var(--sub)');
+ }
+ if(step===0){
+  const scale=640/Math.max(210,r.swapTotalS),limit=180+180*scale;
+  text(26,52,`换手合计  ${r.swapTotalS} s`,'start',r.s0OK?good:bad);
+  text(limit,52,'180 s','middle',bad);
+  let elapsed=0;
+  [s.killStopS,s.egressS,s.seatPedalS,s.enterBeltS,s.judgeCheckS,s.restartS].forEach((seconds,i)=>{
+   const y=94+i*45;
+   text(26,y,['停机','离车','调座椅','入座系带','裁判核查','重启'][i]);
+   text(162,y,seconds+' s','end');
+   rect(180,y-9,640,4,line);
+   rect(180+elapsed*scale,y-17,seconds*scale,20,elapsed+seconds>180?bad:i%2?act:good);
+   elapsed+=seconds;
+  });
+  svg+=`<path d="M${limit} 65V338" stroke="${bad}" stroke-width="3" stroke-dasharray="7 5"/>`;
+ }else if(step===1){
+  text(166,53,`雨胎安装  ${s.wetWheelCount} / 4`,'middle');
+  svg+=`<path d="M72 126H260M72 268H260M166 126V268" stroke="var(--sub)" stroke-width="9"/>
+   <path d="M150 80H182L194 165L213 195V286H119V195L138 165Z" fill="${card}" stroke="${act}" stroke-width="4"/>
+   <ellipse cx="166" cy="213" rx="24" ry="40" fill="${line}"/>`;
+  for(let i=0;i<4;i++){
+   const x=48+i%2*188,y=i<2?84:226;
+   rect(x,y,48,84,i<s.wetWheelCount?good:line,12);
+   for(let j=0;j<4;j++) svg+=`<path d="M${x+5} ${y+11+j*17}l19 9 19-9" fill="none" stroke="${card}" stroke-width="3"/>`;
+  }
+  [['冷胎压 80–105 kPa',s.wetColdKpa+' kPa',r.pressureOK],
+   ['沟槽 ≥2.4 mm',s.wetGrooveMm+' mm',r.grooveOK],
+   ['扭矩复核 ≤120 s',s.torqueCheckS+' s',r.torqueOK]].forEach(([label,value,ok],i)=>{
+    const y=80+i*99,color=ok?good:bad;
+    text(348,y,label);
+    text(820,y,value+(ok?' · 通过':' · 红线'),'end',color);
+    rect(348,y+18,472,12,color);
+   });
+ }else if(step===2){
+  text(32,60,'备件分级备勤');
+  pill(528,26,300,`加权就绪率  ${r.weightedReadyPct.toFixed(2)}%`,r.s2OK);
+  [s.tierAPct,s.tierBPct,s.tierCPct].forEach((pct,i)=>{
+   const y=130+84*i,color=i===2?act:pct>=[100,80][i]?good:bad;
+   text(32,y,['Tier A  安全关键件 100%','Tier B  易损件 ≥80%','Tier C  常用辅件'][i]);
+   text(824,y,pct+'%','end',color);
+   rect(32,y+14,792,18,line);
+   rect(32,y+14,792*pct/100,18,color);
+  });
+ }else if(step===3){
+  text(430,53,`发车区安全签核  ·  ${r.gridCount} / 6`,'middle');
+  pitopsGrid.forEach(([,label],i)=>pill(50+i%2*398,86+Math.floor(i/2)*88,362,label,r.gridChecks[i]));
+ }else{
+  rect(24,30,812,300,card,18,`stroke="${line}" stroke-width="2"`);
+  text(430,87,'P 房指令签核  /  PIT OPS','middle',act);
+  text(430,137,r.allPass?'演练通过 · 可签核':'暂缓签核 · 请复查虚线项','middle',r.allPass?good:bad);
+  ['换手','雨胎','备件','发车预检','签核'].forEach((label,i)=>pill(50+i*155,173,140,label,r.stages[i]));
+  text(430,282,`换手 ${r.swapTotalS} s　·　雨胎 ${s.wetWheelCount} 条　·　备件 ${r.weightedReadyPct.toFixed(2)}%　·　预检 ${r.gridCount}/6`,'middle');
+ }
+ return svg+'</svg>';
+}
+
+;(()=>{
+ initLabTheme();
+ const el=id=>document.getElementById(id);
+ const cloneDefaults=id=>({...pitopsPresets[id].defaults,code:'',owner:'',reviewer:''});
+ let presetId='endurSwap',step=0,s=cloneDefaults(presetId);
+ const fields=['code','owner','reviewer'];
+ const active=[];
+ const rules=[
+  '按顺序记录六段用时。练习目标为 140 s 以内，超过 180 s 触发红线。裁判核查完成后再重启。',
+  '四轮全部换装雨胎。冷胎压目标为 85–100 kPa，演练允许 80–105 kPa。检查沟槽并完成扭矩复核。',
+  'A 类须全部到位，B 类至少备齐 80%。A、B、C 三类在加权就绪率中分别占 55%、30%、15%。',
+  '逐项核对车辆和车手状态，六项全部确认后方可签核。虚线表示待确认。',
+  '前四项达到教学目标后，填写项目编号和两名成员的代号，签核并导出记录。'
+ ];
+ const sliders=[
+  [['killStopS','停机 / s',1,40,1],['egressS','离车 / s',1,45,1],['seatPedalS','调座椅与踏板 / s',1,90,1],
+   ['enterBeltS','入座系带 / s',1,100,1],['judgeCheckS','裁判核查 / s',1,60,1],['restartS','重启 / s',1,40,1]],
+  [['wetWheelCount','雨胎 / 条',0,4,1],['torqueCheckS','扭矩复核 / s',1,180,1],
+   ['wetColdKpa','冷胎压 / kPa',60,130,1],['wetGrooveMm','沟槽深度 / mm',0,8,.1]],
+  [['tierAPct','A 安全关键件 / %',0,100,1],['tierBPct','B 易损件 / %',0,100,1],['tierCPct','C 常用辅件 / %',0,100,1]],[],[]
+ ];
+ const demos=[
+  ['demoSwapFault','换手超时',{seatPedalS:65,enterBeltS:78}],
+  ['demoWetFault','沟槽过浅与胎压过高',{wetGrooveMm:1.9,wetColdKpa:112}],
+  ['demoSpareFault','备件短缺',{tierAPct:80,tierBPct:60}],
+  ['demoGridFault','漏检轮毂与安全带',{chkNutLock:false,chkHarness:false}]
+ ];
+ function valid(r){
+  return r.stages.every(Boolean)&&fields.every(k=>validPitopsCode(s[k]))&&s.owner!==s.reviewer;
+ }
+ function validate(r){
+  for(const k of fields){
+   const duplicate=k==='reviewer'&&s.owner===s.reviewer;
+   el(k).setAttribute('aria-invalid',String(!!s[k]&&(!validPitopsCode(s[k])||duplicate)));
+  }
+  for(const k of ['sign','json','csv']) el(k).disabled=!valid(r);
+  el('receipt').textContent='';
+ }
+ function sign(format){
+  const r=evaluatePitops(s);
+  if(!valid(r)) return;
+  const report={presetId,...s,...r};
+  saveRelay('pitops', report);
+  el('receipt').textContent='已签核 · '+s.code;
+  if(format==='sign') return;
+  const csv=format==='csv';
+  const values=Object.entries(report).filter(([,v])=>typeof v!=='object'&&typeof v!=='function');
+  const contents=csv?[0,1].map(i=>values.map(pair=>pair[i]).join(',')).join('\r\n'):JSON.stringify(report,null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff',contents],{type:(csv?'text/csv':'application/json')+';charset=utf-8'}));
+  link.download=`PIT-CHECK-${s.code}.${format}`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ function render(){
+  const {name}=pitopsPresets[presetId];
+  function controls(){
+   const html=step===3?pitopsGrid.map(([id,label])=>
+    `<label><input type="checkbox" id="${id}" ${s[id]?'checked':''}>${label}</label>`).join(''):sliders[step].map(([id,label,min,max,inc])=>
+    `<label>${label}<output id="${id}Val"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${inc}" value="${s[id]}"></label>`).join('');
+   if(step<4) return html+`<button id="${demos[step][0]}"></button>`;
+   return `<div id="summary"></div><p>编号与人员代号限 1–48 位汉字、字母、数字、下划线或短横线。负责人和复核人须不同。</p>
+    ${fields.map((k,i)=>`<label>${['项目编号','负责人','复核人'][i]}<input type="text" id="${k}"></label>`).join('')}
+    <div class="actions"><button id="sign">签核</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+    <small id="receipt" role="status"></small>`;
+  }
+  function update(){
+   const r=evaluatePitops(s);
+   el('diagram').innerHTML=drawPitopsView(s,r,step);
+   for(const [k] of sliders[step]) el(k+'Val').textContent=s[k];
+   const failures=[
+    [!r.s0OK&&'换手超时 '+(r.swapTotalS-180)+' s'],
+    [s.wetWheelCount<4&&'雨胎不足四条',!r.grooveOK&&'沟槽过浅',!r.pressureOK&&'冷胎压超出范围',!r.torqueOK&&'扭矩复核超时'],
+    [s.tierAPct<100&&'A 类备件不足',s.tierBPct<80&&'B 类备件不足'],
+    pitopsGrid.map(([,label],i)=>!r.gridChecks[i]&&label+'未确认'),
+    pitopsSteps.slice(0,4).filter((_,i)=>!r.stages[i])
+   ][step].filter(Boolean);
+   const status=el('status');
+   status.style.color=r.stages[step]?'var(--ok)':'var(--bad)';
+   status.textContent=failures.length?'红线 · '+failures.join('，'):'通过 · '+pitopsSteps[step];
+   el('detail').textContent=[
+    '总用时 '+r.swapTotalS+' s · '+(r.s0OK?'剩余 '+(180-r.swapTotalS)+' s':'超过 180 s 上限'),
+    '已换装 '+s.wetWheelCount+' / 4 条 · 沟槽 '+s.wetGrooveMm+' mm · 冷胎压 '+s.wetColdKpa+' kPa · 复核 '+s.torqueCheckS+' s',
+    '加权就绪率 '+r.weightedReadyPct.toFixed(2)+'% · C 类仅计入加权值',
+    '发车预检已确认 '+r.gridCount+' / 6 项',
+    name+' · 已通过 '+r.stages.filter(Boolean).length+' / 5 关'
+   ][step];
+   if(step<4) el(demos[step][0]).textContent=active[step]?'恢复演示前参数':'演示'+demos[step][1];
+   else{
+    el('summary').innerHTML=pitopsSteps.map((name,i)=>`<div>${name} · ${r.stages[i]?'通过':'未通过'}</div>`).join('');
+    validate(r);
+   }
+  }
+  for(const b of el('presets').children) b.setAttribute('aria-pressed',String(b.dataset.preset===presetId));
+  for(const b of el('steps').children){
+   if(+b.dataset.step===step) b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  }
+  el('prev').disabled=step===0;
+  el('next').disabled=step===4;
+  el('work').innerHTML=`<article><h2>${pitopsSteps[step]}</h2><div id="diagram"></div>
+   <div class="badge" role="status" id="status" style="display:block;white-space:normal"></div><p id="detail"></p>
+   <p class="rule">${rules[step]}</p><a href="testing.html">赛道测试</a><a href="tire.html">轮胎特性</a><a href="scrut.html">车检记录</a><a href="telemetry.html">遥测数采</a></article>
+   <aside class="stage-${step}">${controls()}</aside>`;
+  for(const [k] of sliders[step]) el(k).oninput=()=>{s[k]=+el(k).value;update()};
+  if(step===3) for(const [k] of pitopsGrid) el(k).onchange=()=>{s[k]=el(k).checked;update()};
+  if(step<4) el(demos[step][0]).onclick=()=>{
+   const fault=demos[step][2];
+   if(active[step]){
+    Object.assign(s,active[step]);
+    active[step]=null;
+   }else{
+    active[step]=Object.fromEntries(Object.keys(fault).map(k=>[k,s[k]]));
+    Object.assign(s,fault);
+   }
+   render();
+  };
+  update();
+  if(step===4){
+   for(const k of fields){
+    el(k).value=s[k];
+    el(k).oninput=()=>{s[k]=el(k).value;validate(evaluatePitops(s))};
+   }
+   for(const k of ['sign','json','csv']) el(k).onclick=()=>sign(k);
+   const prior=readRelay().pitops;
+   if(validPitopsCode(prior?.code)) el('receipt').textContent='上次签核 · '+prior.code;
+  }
+ }
+ el('presets').innerHTML=Object.entries(pitopsPresets).map(([id,p])=>
+  `<button data-preset="${id}">${p.name}<span>${p.sub}</span></button>`).join('');
+ el('steps').innerHTML=pitopsSteps.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('');
+ for(const b of el('presets').children) b.onclick=()=>{
+  active.length=0;presetId=b.dataset.preset;s=cloneDefaults(presetId);step=0;render();
+ };
+ for(const b of el('steps').children) b.onclick=()=>{step=+b.dataset.step;render()};
+ el('prev').onclick=()=>{if(step>0){step--;render()}};
+ el('next').onclick=()=>{if(step<4){step++;render()}};
+ render();
+})();
+
+</script></html>

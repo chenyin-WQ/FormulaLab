@@ -97,6 +97,7 @@ function renderHome() {
           <a href="telemetry.html" target="_blank" rel="noopener"><span>专项 · 赛道遥测与数采分析 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="drivetrain.html" target="_blank" rel="noopener"><span>专项 · 驱动传动与半轴校核 ↗</span>${icon('arrow-right', 14)}</a>
           <a href="stiffness.html" target="_blank" rel="noopener"><span>专项 · 车架扭刚与焊缝疲劳 ↗</span>${icon('arrow-right', 14)}</a>
+          <a href="pitops.html" target="_blank" rel="noopener"><span>专项 · P 房运维与耐久换手 ↗</span>${icon('arrow-right', 14)}</a>
         </div>
       </div>
       <div class="route-card">
