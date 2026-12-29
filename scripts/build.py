@@ -555,6 +555,16 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "cheat-sheet.html").write_text(cheat_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    cv_anim = ROOT / "frontend/cv-anim"
+    cv_tpl = (cv_anim / "cv-anim.html").read_text("utf-8-sig")
+    cv_keys = ["CV1.1.1", "CV2.1.1", "CV1.8.1", "T7.1.1", "T12.6.1"]
+    cv_raw = {k: exam_raw[k] for k in cv_keys}
+    cv_raw_js = "const cvAnimRawClauses=" + json.dumps(cv_raw, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    cv_logic = cv_raw_js + read_js(cv_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    cv_ready = cv_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", cv_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "cv-anim.html").write_text(cv_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

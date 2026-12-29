@@ -41,6 +41,7 @@ const labGroups=[
   ['gearbox','变速箱','齿轮 速比 换挡'],
   ['safety','安全回路','电气 高压 断电'],
   ['ev-anim','电车高压与无人安全影院','EV HV TSAL 预充 AIR SDC IMD AMS ASSI EBS 动画',null],
+  ['cv-anim','燃油噪声与制动影院','CV 油车 限流阀 20mm 噪声 103 110 加油颈 制动 2000N BSPD APPS 动画',null],
   ['dynoecu','测功标定','测功机 空燃比 AFR 点火 爆震 ECU'],
   ['regen','电制动回收','能量回收 制动分配 BSPD 充电倍率']
  ],

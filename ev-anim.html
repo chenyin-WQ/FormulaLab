@@ -33,7 +33,7 @@ main{flex:auto;display:flex;flex-direction:column;min-width:0}
 #lights i{width:40%;margin:0 -4%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(#cfeaff14,transparent 93%)}
 #floor{top:48%;perspective:300px;overflow:hidden;mask-image:linear-gradient(transparent,#000 60%,#0005)}
 #floor::before{content:"";position:absolute;inset:0 -75% -350%;transform-origin:50% 0;transform:rotateX(69deg);background-image:linear-gradient(#6aaee13b 1px,transparent 1px),linear-gradient(90deg,#6aaee13b 1px,transparent 1px);background-size:52px 52px}
-#model{display:flex;flex-direction:column;min-width:0;padding-top:18px}
+#model{display:flex;flex-direction:column;min-width:0;min-height:0;padding-top:18px}
 #headline{pointer-events:none;text-shadow:0 2px 6px #060b14}
 h1,h2,p{margin:0}
 h1{font-size:clamp(23px,min(2.65vw,4.2vh),52px);line-height:1.24;letter-spacing:.01em}
@@ -106,9 +106,8 @@ h2{font-size:16px}
  header nav{gap:5px 12px}
  #steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px}#steps span{display:block;font:600 11px Consolas,monospace}
  #steps button{min-height:32px}
- #stage{display:flex;flex-direction:column;min-height:0;padding:0 4%}
- #model{flex:1 0 clamp(255px,70vw,380px)}
- #model{padding-top:10px}#view{min-height:190px}
+ #stage{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding:0 4%}
+ #model{flex:0 0 clamp(275px,76vw,380px);height:clamp(275px,76vw,380px);padding-top:10px}#view{min-height:0}
  h1{font-size:clamp(20px,5.6vw,26px)}
  #detail{width:100%;padding:8px 0 12px;border-top:1px solid var(--line);grid-template-columns:38% minmax(0,1fr);text-align:left;gap:12px;justify-items:start}
  #inset{width:100%;max-width:170px;justify-self:center}

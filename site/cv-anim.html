@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>燃油动力与制动安全五幕 · 方程式工坊</title>
+<style>
+:root{color-scheme:dark;--night:#060b14;--panel:#0a1424;--line:#283b54;--steel:#cbd5e1;--muted:#a7bad1;--gold:#facc15;--cyan:#67e8f9;--red:#ff929e}
+*{box-sizing:border-box}
+#quick[hidden]{display:none}
+#steps span{font-family:Consolas,monospace;margin-right:.35em}
+output.over{color:var(--red)}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#f1f5f9;background:var(--night);font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;border:none;padding:0;background:none}
+button:disabled{cursor:default;color:#97a9c1}
+button:enabled:hover,a:hover{color:white;text-shadow:0 0 12px #38bdf8}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+header,header nav,#steps,#quick,#transport,#segments,.drawerTitle{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+header{justify-content:space-between;gap:6px 20px;padding:11px 3.6%;color:var(--steel);font-size:13px;border-bottom:1px solid var(--line)}
+header>a{font-weight:bold;color:white}
+header nav{gap:6px clamp(12px,2.4vw,40px)}
+#steps{background:var(--panel);border-bottom:1px solid var(--line);gap:0 clamp(16px,3.4vw,62px);padding:0 8px;color:var(--muted)}
+#steps button{position:relative;min-height:52px;font-size:clamp(12px,1.12vw,16px);font-weight:600}
+#steps [aria-current]::after{content:"";position:absolute;bottom:0;left:30%;right:30%;height:3px;background:var(--gold);box-shadow:0 0 12px #facc1580}
+#steps .done,#segments .done{color:var(--cyan)}
+#steps [aria-current],#segments [aria-current]{color:var(--gold)}
+main{flex:auto;display:flex;flex-direction:column;min-width:0}
+#stage{flex:auto;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(214px,24vw,378px);min-height:clamp(400px,53vh,680px);padding:0 4%;overflow:hidden;background:radial-gradient(ellipse at 47% 46%,#0e1d33 12%,#060b14 86%)}
+#lights,#floor{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#lights{display:flex;justify-content:space-around}
+#lights i{width:40%;margin:0 -4%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(#cfeaff14,transparent 93%)}
+#floor{top:48%;perspective:300px;overflow:hidden;mask-image:linear-gradient(transparent,#000 60%,#0005)}
+#floor::before{content:"";position:absolute;inset:0 -75% -350%;transform-origin:50% 0;transform:rotateX(69deg);background-image:linear-gradient(#6aaee13b 1px,transparent 1px),linear-gradient(90deg,#6aaee13b 1px,transparent 1px);background-size:52px 52px}
+#model{display:flex;flex-direction:column;min-width:0;min-height:0;padding-top:18px}
+#headline{pointer-events:none;text-shadow:0 2px 6px #060b14}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,min(2.65vw,4.2vh),52px);line-height:1.24;letter-spacing:.01em}
+#subtitle{font-size:clamp(16px,min(1.8vw,3vh),34px);font-weight:700;color:var(--accent)}
+#view{display:block;width:100%;height:0;min-height:238px;flex:1}
+#detail{align-self:center;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;text-align:center;padding:18px 0}
+#inset{display:block;width:85%;max-width:310px;aspect-ratio:1;height:auto}
+#data{min-width:0;overflow-wrap:anywhere}
+#code,#brand,#counter,output,#metric{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+#code{font-size:13px;letter-spacing:.1em;color:var(--steel)}
+#metric{font-size:clamp(24px,2.35vw,40px);font-weight:bold;color:var(--gold);overflow-wrap:anywhere;line-height:1.25;margin:.16em 0}
+#result{color:var(--cyan);font-weight:bold;font-size:clamp(14px,1.18vw,20px)}
+#stage.fault :is(#subtitle,#result,#metric){color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) #stage.fault #result{animation:warning .65s ease-out 2}
+ @keyframes warning{50%{color:#fff1f2;text-shadow:0 0 12px #ef4444}}
+}
+#note{color:var(--steel);margin:.45em auto 0;max-width:24em;font-size:13px}
+#panel{padding:13px 4%;background:var(--panel);border-top:1px solid var(--line)}
+#quick{gap:6px 10px;margin-bottom:10px}
+#quick button{border:1px solid #48627e;border-radius:6px;padding:5px 13px;color:var(--steel);font-size:13px}
+#quick [aria-pressed=true]{background:#facc1512;border-color:var(--gold);color:var(--gold)}
+#adjust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 4vw}
+#adjust label{display:grid;grid-template-columns:auto minmax(75px,1fr) 7em;align-items:center;gap:10px;flex:1 1 270px;max-width:560px;min-width:0;width:100%}
+input{width:100%;min-width:0;margin:0;height:32px;accent-color:var(--gold);cursor:ew-resize}
+output{color:var(--gold);font-weight:bold;text-align:right}
+#console{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr minmax(455px,48%) 1fr;align-items:center;padding:9px 3.6% 14px;color:var(--steel)}
+#brand{color:var(--muted);font-size:12px;letter-spacing:.18em}
+#brand i{color:var(--cyan);font-style:normal}
+#counter{text-align:right;color:var(--muted);letter-spacing:.08em}
+#counter b{color:white;font-size:20px}
+#segments{gap:6px;color:#748aa5}
+#segments button{flex:1;position:relative;height:26px}
+#segments button::after{content:"";position:absolute;inset:11px 0;background:currentColor;border-radius:8px}
+#segments [aria-current]::after{box-shadow:0 0 10px #facc1570}
+#transport{gap:clamp(12px,2.1vw,35px);font-size:13px}
+#transport button{min-height:36px}
+#play{background:var(--gold);color:#111827;min-width:80px;border-radius:22px;font-weight:bold}
+#play:hover{color:#060b14;background:#fde047;text-shadow:none}
+#rules{margin:0 0 0 auto;padding:0;width:min(490px,100%);max-width:100%;height:100%;max-height:100%;color:#e2e8f0;background:var(--panel);border:1px solid var(--line);overscroll-behavior:contain}
+#rules::backdrop{background:#020617ab}
+.drawerTitle{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:16px 20px;justify-content:space-between;gap:8px}
+h2{font-size:16px}
+#closeRules{padding:5px;color:var(--cyan)}
+#clauses,#rules footer{padding:0 22px 22px}
+#clauses h3{color:var(--cyan);font:600 15px Consolas,monospace;margin:22px 0 8px}
+#clauses p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+.hl-must{color:#ffadb6;background:#492338}
+.hl-num{color:#fde047;background:#39321b}
+#rules footer{font-size:13px;color:var(--muted)}
+@media(max-width:900px){
+ header{justify-content:center;font-size:12px;padding:8px 12px}
+ #steps{gap:0 1.6vw}
+ #steps button{min-height:40px}
+ #stage{padding:0 2.5%}
+ #adjust{gap:4px 2vw;font-size:13px}
+ #adjust label{flex-basis:305px;gap:6px}
+ #brand{max-width:105px}
+}
+@media(max-width:700px){
+ #console{display:flex;flex-wrap:wrap;justify-content:space-between;padding:5px 4% 10px}
+ #brand{max-width:none;font-size:10px}
+ #counter,#counter b{font-size:13px}
+ #player{order:-1;width:100%;margin-bottom:8px}
+ #transport{gap:4px;justify-content:space-between;font-size:12px}
+ #play{min-width:54px}
+}
+@media(max-width:640px){
+ header{gap:4px 12px}
+ header nav{gap:5px 12px}
+ #steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px}#steps span{margin:0;display:block;font:600 11px Consolas,monospace}
+ #steps button{min-height:37px}
+ #stage{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding:0 4%}
+ #model{flex:0 0 clamp(275px,76vw,380px);height:clamp(275px,76vw,380px);padding-top:10px}#view{min-height:0}
+ h1{font-size:clamp(20px,5.6vw,26px)}
+ #detail{width:100%;padding:8px 0 12px;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) 38%;text-align:left;gap:12px;justify-items:start}
+ #inset{width:100%;max-width:170px;justify-self:center;grid-area:1/2}
+ #data{grid-area:1/1}#code,#note{font-size:12px}
+ #metric{font-size:22px;margin:2px 0}
+ #note{margin:4px 0 0}
+ #panel{padding:9px 4%}
+ #quick{gap:6px;margin-bottom:5px}
+ #quick button{font-size:12px;padding:6px 5px}
+ #adjust label{flex-basis:100%;grid-template-columns:auto minmax(48px,1fr) 7em}
+ #rules{margin:auto 0 0;height:78svh;border-radius:15px 15px 0 0}
+}
+</style>
+<body>
+<header>
+ <a href="index.html">← 方程式工坊</a>
+ <nav aria-label="相关工坊"><a href="scrut-anim.html">动态车检</a><a href="ev-anim.html">电车安全</a><a href="intake.html">进气</a><a href="brake.html">制动</a><a href="labs.html">工坊目录</a></nav>
+</header>
+<nav id="steps" aria-label="燃油动力与制动安全五幕"></nav>
+<main>
+ <section id="stage" aria-labelledby="title">
+  <div id="lights" aria-hidden="true"><i></i><i></i><i></i></div><div id="floor" aria-hidden="true"></div>
+  <div id="model">
+   <div id="headline"><h1 id="title"></h1><p id="subtitle"></p></div>
+   <canvas id="view" role="img" aria-describedby="result note"></canvas>
+  </div>
+  <aside id="detail" aria-label="局部放大与判定">
+   <canvas id="inset" role="img" width="300" height="300"></canvas>
+   <div id="data"><div id="code"></div><div id="metric"></div><p id="result" role="status"></p><p id="note"></p></div>
+  </aside>
+ </section>
+ <section id="panel" aria-label="本幕参数">
+  <div id="quick" role="group" aria-label="本幕操作"></div>
+  <div id="adjust"></div>
+ </section>
+</main>
+<footer id="console">
+ <div id="brand">CV <i>/</i> POWERTRAIN</div>
+ <div id="player">
+  <nav id="segments" aria-label="选择幕次"></nav>
+  <div id="transport">
+   <button id="prev">◀ 上一幕</button><button id="play">播放</button><button id="next">下一幕 ▶</button>
+   <button id="reset">重置参数</button><button id="openRules" aria-label="查看当前幕规则原文" aria-haspopup="dialog" aria-controls="rules">规则原文</button>
+  </div>
+ </div>
+ <div id="counter">C <b id="number">01</b> / 05</div>
+</footer>
+<dialog id="rules" aria-labelledby="drawerLabel">
+ <div class="drawerTitle"><h2 id="drawerLabel">2026 · 规则原文</h2><button id="closeRules" autofocus>关闭 ×</button></div>
+ <div id="clauses"></div>
+ <footer>教学原理动画仅供入门理解，实车设计、试验和验收以当季官方规则为准。</footer>
+</dialog>
+<script>
+const cvAnimRawClauses={"CV1.1.1":[{"id":"CV1.1.1","page":89,"text":"驱动赛车的发动机必须为四冲程、排量710cc 以下的活塞式发动机。备注：所有来自初级热循环的废气或余热可以被再利用。转化的方法不局限于四冲程循环。"},{"id":"CV1.5.1","page":89,"text":"化油器/节气门：\n赛车必须装有且仅有一个化油器或有且仅有一个节气门。化油器或节气门的设计及尺寸不限。"},{"id":"CV1.6.1","page":90,"text":"为限制发动机功率，必须在进气系统中安装一个圆环形的限流阀，并且所有发动机的进气气流都应流经此限流阀。零部件只许按以下两种顺序安装：\n• 对于自然吸气发动机，顺序必须为：节气门、限流阀、发动机（见图4.1 ）；\n• 对于涡轮增压发动机和机械增压发动机，顺序必须为：限流阀、压气机、节气门、发动机（见图4.2 ）"},{"id":"CV1.6.2","page":90,"text":"限流阀内部截面的最大直径为：\n• 汽油燃料：20.0mm（0.7874 英寸）"}],"CV2.1.1":[{"id":"CV2.1.1","page":96,"text":"比赛用的基本燃料是无铅汽油和甲醇。但基本燃料可能依组委会决定而有所改变，其他类型的燃料将由组委会决定是否提供。除有特别声明，比赛燃料全部由赛事组委会提供。"},{"id":"CV3.2.1","page":99,"text":"赛车的噪音等级将使用静态方法测定。自由场测量麦克风的探头将位于尾气出口后方\n0.5m 处，与排气口水平，并与气流流动方向夹角成45°。变速箱处于空挡且发动机处于指定转速。若使用多个排气口，各排气口的噪音等级均需要测量，取最高读数为最终测量值。"},{"id":"CV3.3.1","page":99,"text":"怠速时噪音等级上限为C 加权103 分贝（快速加权Fast Weighting）。其他速度时噪音等级上限为C 加权110 分贝（快速加权Fast Weighting）。"}],"CV1.8.1":[{"id":"CV1.8.1","page":91,"text":"禁止使用塑料的油管来连接油箱和发动机（输油与回油）"},{"id":"CV1.9.1","page":92,"text":"低压喷射：\n工作压力低于1MPa 的燃油喷射系统为低压喷射系统。多数气道喷射(PFI) 为低压喷射。\n• 油管: 柔性的油管必须符合以下任一要求：\n• 带有褶皱或可再利用螺纹接头的金属编织管\n• 使用含有抗磨损成份的加强橡胶软管，并附有软管夹（见CV 1.8.2 ）。\n[备注] 禁止在金属编织软管上使用软管夹。\n• 油轨: 必须用支架和机械紧固件可靠地与发动机气缸体、气缸盖或进气歧管相连。\n禁止使用软管夹、塑料扎带或金属丝连接。用于确保油轨安全的螺纹紧固件被视为关键紧固件并且必须遵照第二章第十一节的相关规定。禁止使用塑料、碳纤维或快速成型的易燃材料制成的油轨。但若是以上材料的油轨是由原厂生产且未经修改的，则允许使用。\n• 进气歧管: 在气道喷射的发动机上，进气歧管必须牢靠地固定在缸体或汽缸盖上。"},{"id":"CV2.2.1","page":96,"text":"除燃料和空气以外，禁止任何添加剂进入发动机燃烧室，违反本规则的赛车将被取消比赛资格。"},{"id":"CV2.3.1","page":96,"text":"油箱和化油器输油系统必须有能力防止车辆在急弯和急加减速时燃油溢出。"},{"id":"CV2.5.1","page":96,"text":"所有储油系统及供油系统必须安装在表面包络面（T 4.3.4）内。在侧视图中，燃油系统的任何部分不能低于车架或单体壳下表面。"},{"id":"CV2.6.1","page":97,"text":"油箱必须装有满足以下条件的加油颈:\n• 加油颈内径至少35mm(1.375 英寸)；\n• 竖直高度至少125mm(4.9 英寸)；\n• 视油管最低点以上的加油颈与竖直方向角度不得超过30°。"},{"id":"CV2.7.1","page":98,"text":"油箱必须能在不对整车和油箱采取任何操作的情况下顺利加注到其额定容量。燃油系统加油后在水平地面因空气或其他因素，使视油管因移动或操作赛车后（除正常燃油消耗外）液面下降，是被严格禁止的。加油/补油的原则与方法由加油人员和工作人员自行决定。"}],"T7.1.1":[{"id":"T7.1.1","page":62,"text":"赛车必须安装有制动系统。制动系统必须作用于所有四个车轮上，并且通过单一的控制机构控制。"},{"id":"T7.1.2","page":62,"text":"制动系统必须有两套独立的液压制动回路，当某一条回路系统泄漏或失效时，另一条回路至少还可以保证有两个车轮可以维持有效的制动力。每个液压制动回路必须有其专用的储液罐（可以使用独立的储液罐，也可以使用厂家生产的储液罐）。"},{"id":"T7.1.4","page":62,"text":"制动系统必须在后面的测试中，能够抱死所有四个车轮。"},{"id":"T7.1.9","page":62,"text":"制动踏板以及相关系统组件必须设计能承受至少2000 N 的力而不损坏制动系统、踏板机构、踏板调整机构，且保证除制动系统外的底盘其余部分的完整不损坏。"},{"id":"T7.2.1","page":62,"text":"赛车的制动系统将被进行动态测试，测试时，赛车将首先在制动测试裁判规定的直道上加速，在直道末端，赛车必须制动至静止，并要求四轮抱死且不跑偏。"},{"id":"T7.2.3","page":62,"text":"制动测试期间的胎压最多高于任何动态赛之前的冷胎压1bar 并且不能超过轮胎生产商的限制。"}],"T12.6.1":[{"id":"T12.6.1","page":73,"text":"一个独立的非编程电路，BSPD，必须断开熄火电路，当紧急制动发生同时，\n•\n[仅燃油车] 节气门的位置超过怠速开度25 %。\n• 熄火电路必须保持断开状态直到对低压系统主开关重新上电，或者BSPD 可以在上述断开条件消失且持续10 s 以上时自行复位。\n•\n[仅电车和无人车] 当用力制动（车轮未抱死）且输出到电机的功率≥5 kW 时，独立的不可编程电路BSPD 必须断开安全回路，参见EV 6.1 。安全回路必须保持断开，直到LVMS 或BSPD 的电源重启，或者是冲突消失超过10 秒，则BSPD 可自行复位。"},{"id":"T12.6.2","page":73,"text":"在不可信信号持续500 ms 以上时，断开熄火电路/安全回路这一操作必须马上被执行。"},{"id":"T12.9.4","page":75,"text":"踏板在释放时必须返回0 % 位置。踏板必须有挡块以防止超程或者损坏传感器。必须装有两根能够独立地使踏板返回0 % 位置的回位弹簧。加速踏板位置传感器自带的弹簧不被视为是回位弹簧。"},{"id":"T12.9.5","page":75,"text":"至少有两个独立的加速踏板位置传感器，允许使用一个壳体内拥有两个独立传感器的OEM 的APPS。独立被定义为不共享电源线和信号线。"},{"id":"T12.9.8","page":75,"text":"如果加速踏板位置传感器的信号出现不可靠信号超过100 ms：\n•\n[仅电车和无人车] 输出到电机的动力必须被完全切断。不必完全关闭驱动系统，电机控制器切断电机的输出就被认为是有效的；\n•\n[仅燃油车] 电子节气门必须完全关闭。"},{"id":"T12.9.9","page":75,"text":"不可靠信号的定义是两个传感器的信号反馈的踏板行程差异超过10 % 或者任何T\n12.10 描述的故障情况。"},{"id":"T12.10.2","page":76,"text":"以下任何SCS 信号的单点故障必须导致所有连接系统的安全状态：\na) 线束传输的信号失效：\n• 开路；\n• 与地短路；\nb) 线束传输的模拟量传感器信号故障：\n• 与供电正短路；\nc) 用于编程逻辑的传感器信号故障：\n• 超程不可靠故障，比如角度传感器反馈了达到了一个机械上不可能达到的角度；\nd) 无线或者线束传播的数字信号：\n• 数据损坏（比如，通过校验和检查）；\n• 信息延迟或丢失（比如，通过传输超时检验检查）。\n• 一个信号可能满足上述的多种情况，比如线束传输的模拟信号就同时属于(a)，(b)和(c) 的适用范围。\n• 如果信号错误是可以被纠正的，比如有冗余的信号保护，车辆可以暂时不进入安全状态。"},{"id":"T12.10.5","page":77,"text":"必须根据延迟消息对连接系统的影响来选择符合T 12.10.2-d 的消息的最大允许延迟，但不得超过500 ms。"},{"id":"T12.6.6","page":73,"text":"独立定义为：在这一块印刷电路板上，没有额外的功能被应用。BSPD 的接口必须被精简到只剩必要的信号，例如，供电，要求的传感器和熄火电路。供电和传感器信号不能在进入BSPD 之前经过任何其他设备。若其他系统并联使用BSPD 使用的传感器信号，团队须在技术检查中证明其不会干扰BSPD。"},{"id":"T12.6.7","page":73,"text":"为了检测紧急制动，必须安装一个制动系统压力传感器。阈值的选择必须是没有车轮锁死或者制动压力<= 30 bar。"},{"id":"T12.9.1","page":75,"text":"只适用于电车或者是使用电子节气门控制的油车。"},{"id":"T12.9.10","page":76,"text":"如果使用了三个传感器，当三个加速踏板位置传感器的信号不可靠时，只要任意两个传感器的信号是可靠的，就可以被用来决定转矩命令而第三个传感器可以被忽略。"},{"id":"T12.9.12","page":76,"text":"完全放开的加速踏板必须能够使：\n•\n[仅电车和无人车] 轮上扭矩≤0 Nm；\n•\n[仅燃油车] 怠速或者是更低的节气门开度。仅允许在换挡时超过此开度并持续不超过500 ms。"}]};
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const cvAnim=(()=>{
+ const acts=[
+  {id:'CV1.1.1',step:'进气',title:'全部进气，只过一个喉口',subtitle:'自然吸气 · 节气门 → 限流阀 → 发动机',
+   view:'自然吸气汽油机剖面，气流通过节气门并在文丘里喉口收束',detail:'限流阀正视图，虚线为 20.0 mm 上限',
+   sliders:[['排量',450,750,600,' cc'],['喉口直径',18,22,20,' mm',.1]]},
+  {id:'CV2.1.1',step:'噪声',title:'尾口斜后方，测最响的一支',subtitle:'同高测量 · 距离 0.5 m，偏转 45°',
+   view:'俯视排气尾口，麦克风与气流轴线成 45°，探头距出口 0.5 m',detail:'C 加权声级表，红区随转速工况切换',
+   buttons:['怠速 ≤103','指定转速 ≤110'],sliders:[['最高声级',92,118,105,' dB(C)']]},
+  {id:'CV1.8.1',step:'加油颈',title:'加油颈量竖高，别量斜长',subtitle:'内径 ≥35 mm · 竖高 ≥125 mm · 倾角 ≤30°',
+   view:'油箱和加油颈侧剖面，标出垂直高度及相对竖直方向的倾角',detail:'沿管轴观察内径，虚线为 35 mm 下限',
+   sliders:[['内径',25,45,35,' mm'],['竖直高度',90,160,125,' mm'],['偏离竖直',0,45,25,'°']]},
+  {id:'T7.1.1',step:'制动',title:'一路失压，另一路仍能制动',subtitle:'双独立液压回路 · 踏板承载 ≥2000 N',
+   view:'单踏板驱动两个独立主缸和储液罐，前后轴分别制动',detail:'前后轴制动盘与卡钳的夹紧状态',
+   buttons:['正常双回路','前回路泄漏失效','后回路泄漏失效'],sliders:[['踏板承载力',500,2500,2000,' N']]},
+  {id:'T12.6.1',step:'切断',title:'制动冲突与踏板偏差，分别计时',subtitle:'BSPD ≥500 ms · APPS 差值 >10% 且 >100 ms',
+   view:'双通道示波器，上轨为制动与节气门冲突，下轨为两路踏板行程差，虚线为时间阈值',detail:'熄火电路触点与电子节气门的动作状态',
+   sliders:[['制动冲突',0,700,500,' ms'],['APPS 差值',0,20,12,'%'],['偏差持续',0,200,100,' ms']]}
+ ];
+ function initial(index){
+  return {index,values:acts[index].sliders.map(a=>a[3]),mode:0,time:0,elapsed:700};
+ }
+ function sample({index,values:[a,b,d],mode,elapsed}){
+  if(index===0){
+   const over=[a>=710,b>20];
+   return {over,fault:over.some(Boolean),metric:'Ø '+b.toFixed(1)+' mm',
+    result:over.every(Boolean)?'排量和喉口均超限':over[0]?'排量超限':over[1]?'喉口超限':'排量与喉口符合要求',
+    note:'四冲程活塞机，本演示按排量 <710 cc 校核。汽油喉口 ≤20.0 mm，进气不得旁通。'};
+  }
+  if(index===1){
+   const limit=mode?110:103,fault=a>limit;
+   return {limit,fault,over:[fault],metric:a+' dB(C)',
+    result:(mode?'指定转速':'怠速')+(fault?'超限 '+(a-limit):'余量 '+(limit-a))+' dB',
+    note:'空挡，C 加权快响应。多个尾口逐一测量，取最高值。见 CV3.2.1、CV3.3.1。'};
+  }
+  if(index===2){
+   const over=[a<35,b<125,d>30],fault=over.some(Boolean);
+   return {over,fault,metric:b+' mm / '+d+'°',
+    result:fault?['内径不足','高度不足','倾角过大'].filter((_,i)=>over[i]).join('、'):'三项尺寸均达标',
+    note:'从竖直方向量角。30° 限值适用于视油管最低点以上的加油颈。见 CV2.6.1。'};
+  }
+  if(index===3){
+   const weak=a<2000;
+   return {over:[weak],fault:weak||mode!==0,front:mode!==1,rear:mode!==2,metric:a+' N',
+    result:['四轮抱死','前路失压，后轮抱死','后路失压，前轮抱死'][mode]+(weak?' · 承载不足':' · 承载达标'),
+    note:'模拟前后分路，失效后至少两轮保有有效制动力。承载力只校核结构强度。'};
+  }
+  const ms=Math.floor(elapsed),conflict=Math.min(a,ms),span=Math.min(d,ms);
+  const bspd=conflict>=500,apps=b>10&&span>100;
+  return {conflict,span,bspd,apps,fault:bspd||apps,over:[bspd,b>10,apps],
+   metric:bspd&&apps?'BSPD + APPS':bspd?'BSPD':apps?'APPS':'监测中',
+   result:bspd&&apps?'熄火电路断开，节气门全闭':bspd?'熄火电路断开':apps?'电子节气门全闭':'未触发切断',
+   note:'紧急制动且节气门超过怠速开度 25% 时，独立硬件 BSPD 计时。两路 APPS 单独判定。'};
+ }
+ return {acts,initial,sample};
+})();
+
+function createCvStudio(view,inset){
+ const ice='#68e6ff',gold='#ffda52',red='#ff919d',green='#70efbf',white='#edf6ff';
+ const steel='#afc7df',edge='#587998',dark='#091423',tau=2*Math.PI;
+ let c,k,ox,oy;
+ function surface(el,W,H){
+  const w=el.clientWidth,h=el.clientHeight,d=Math.min(3,window.devicePixelRatio||1);
+  if(el.width!==Math.round(w*d))el.width=Math.round(w*d);
+  if(el.height!==Math.round(h*d))el.height=Math.round(h*d);
+  c=el.getContext('2d');
+  k=Math.min(w/W,h/H)||1;ox=(w-W*k)/2;oy=(h-H*k)/2;
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+  c.translate(ox,oy);c.scale(k,k);
+  c.lineCap=c.lineJoin='round';
+ }
+ function grad(x,y,X,Y,...colors){
+  const g=c.createLinearGradient(x,y,X,Y);
+  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g;
+ }
+ const alloy=(x,w)=>grad(x,0,x+w,0,'#23354c','#8ba5be','#e1ecf7','#586e88','#192942');
+ function paint(fill,col,width=1.5){
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(col){c.lineWidth=Math.max(1/k,width);c.strokeStyle=col;c.stroke()}
+ }
+ function path(points,col,width,fill){
+  c.beginPath();
+  points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  if(fill)c.closePath();
+  paint(fill,col,width);
+ }
+ function line(x,y,X,Y,col=steel,width=2){path([[x,y],[X,Y]],col,width)}
+ function box(x,y,w,h,r,fill,col,width){
+  c.beginPath();c.roundRect(x,y,w,h,r);paint(fill,col,width);
+ }
+ function dot(x,y,r,fill,col,width){
+  c.beginPath();c.arc(x,y,r,0,tau);paint(fill,col,width);
+ }
+ function label(str,x,y,col=white,size=21,max=760){
+  c.font='bold '+Math.max(size,11.5/k)+'px "Microsoft YaHei",system-ui,sans-serif';
+  c.textAlign='center';c.textBaseline='middle';c.lineWidth=5;c.strokeStyle='#071121';
+  c.strokeText(str,x,y,max);c.fillStyle=col;c.fillText(str,x,y,max);
+ }
+ function dashed(x,y,X,Y,col){
+  c.setLineDash([7,8]);line(x,y,X,Y,col);c.setLineDash([]);
+ }
+ function bolt(x,y,r=7){
+  dot(x,y,r,alloy(x-r,r*2),'#0b1829');line(x-r*.45,y+r*.4,x+r*.45,y-r*.4,dark);
+ }
+ function arc(x,y,r,start,end,col,width=2){
+  c.beginPath();c.arc(x,y,r,start,end);paint(null,col,width);
+ }
+ function dimension(x,y,X,Y,col){
+  c.save();c.translate(x,y);c.rotate(Math.atan2(Y-y,X-x));
+  const length=Math.hypot(X-x,Y-y);
+  line(0,0,length,0,col,2.5);
+  for(const [a,sign] of [[0,1],[length,-1]]){
+   line(a,-10,a,10,col);
+   path([[a,0],[a+sign*11,-5],[a+sign*11,5]],null,0,col);
+  }
+  c.restore();
+ }
+ function stream(points,color,time,width=4){
+  c.setLineDash([19,24]);c.lineDashOffset=-time*86;
+  path(points,color,width);c.setLineDash([]);c.lineDashOffset=0;
+ }
+ function bore(value,limit,col){
+  const scale=80/limit,r=value*scale;
+  dot(0,0,115,alloy(-115,230),steel,3);
+  dot(0,0,r,dark,col,4);
+  c.setLineDash([6,6]);arc(0,0,80,0,tau,white,2);c.setLineDash([]);
+  dimension(-r,0,r,0,col);
+  label('Ø '+(limit===20?value.toFixed(1):value),0,-31,col,26,116);
+  label((limit===20?'≤20.0':'≥35')+' mm',0,48,white,24,148);
+ }
+ function intake({values:[cc,dia],time},m){
+  const col=m.over[1]?red:ice,y=182;
+  // Shared contour for the machined walls and the flow field.
+  function radius(x){
+   const t=Math.min(1,Math.abs(x-336)/(x<336?125:203));
+   return dia*1.42+(76-dia*1.42)*t*t*(3-2*t);
+  }
+  const xs=Array.from({length:141},(_,i)=>26+4*i);
+  for(const sign of [-1,1]){
+   const wall=xs.map(x=>[x,y+sign*radius(x)]);
+   path([...wall,[586,y+sign*99],[26,y+sign*99]],edge,2,
+    grad(0,y+sign*26,0,y+sign*100,'#293c54','#90a7bd','#344863','#c5d9eb'));
+   path(wall,steel,3);
+   for(const x of [54,189,541])box(x,y+sign*90-16,13,32,3,alloy(x,13),edge);
+  }
+  for(const f of [-.8,-.54,-.28,.28,.54,.8]){
+   const trace=xs.map(x=>[x,y+f*radius(x)]);
+   path(trace,'#26526b',2);stream(trace,ice,time,3.2);
+  }
+  path([[75,177],[192,177],[203,182],[192,187],[75,187]],white,2,'#788fa8');
+  dot(136,y,11,alloy(125,22),gold,3);bolt(136,y,6);
+  dimension(336,y-radius(336),336,y+radius(336),col);
+  dashed(336,65,336,y-radius(336)-4,col);
+  label('节气门',133,45,gold,25);
+  label('Ø '+dia.toFixed(1)+' mm',336,45,col,26);
+  label('四冲程',658,45,white,25);
+  // Cylinder cutaway with a crank-driven piston.
+  const a=time*3.3,dx=28*Math.sin(a),cy=295+28*Math.cos(a);
+  const py=cy-Math.sqrt(94*94-dx*dx);
+  box(579,79,154,245,14,alloy(579,154),steel);
+  box(596,103,120,212,4,'#091526',edge);
+  box(578,124,21,35,1,'#123044');stream([[552,142],[627,142]],ice,time);
+  for(let i=0;i<5;i++)line(576,86+8*i,734,86+8*i,steel,3);
+  dot(656,295,50,'#1a3046',steel,4);
+  line(656,295,656+dx,cy,edge,22);bolt(656,295,10);
+  line(656+dx,cy,656,py,steel,13);bolt(656+dx,cy,8);
+  box(598,py-13,116,36,4,alloy(598,116),white);
+  for(const k of [-6,1])line(599,py+k,713,py+k,dark,3);
+  bolt(656,py+11,7);
+  label('唯一进气通道  →',190,342,ice,25);
+  label(cc+' cc',656,374,m.over[0]?red:green,24);
+ }
+ function exhaust({time,values:[db]},m){
+  const col=m.fault?red:ice;
+  const metal=grad(0,215,0,353,'#30475f','#a8bfd5','#e8eff5','#748ea7','#1d3044');
+  box(20,246,279,66,4,grad(0,246,0,312,edge,white,edge,dark),steel);
+  box(42,210,170,138,26,metal,steel);
+  for(const x of [66,176])box(x,207,13,144,5,alloy(x,13),steel);
+  box(286,241,14,76,3,alloy(286,14),steel);
+  label('消声器',127,280,white,24);
+  // Plan view. The capsule at (520,59) is 220 units off both axes.
+  c.save();c.translate(300,279);
+  c.beginPath();c.moveTo(0,0);c.arc(0,0,311,-Math.PI/4,0);c.closePath();paint('#67e8f913');
+  for(let i=0;i<4;i++){
+   const t=(i/4+time*.46)%1;
+   c.globalAlpha=1-t;arc(0,0,42+t*263,-.94,.12,col,4);
+  }
+  c.restore();
+  dashed(300,279,719,279,steel);
+  line(300,279,520,59,col,3);arc(300,279,98,-Math.PI/4,0,gold,4);
+  label('45°',447,222,gold,27);label('气流方向 →',624,312,steel,24);
+  dimension(279,258,499,38,white);
+  c.save();c.translate(360,121);c.rotate(-Math.PI/4);label('0.5 m',0,0,white,26);c.restore();
+  c.save();c.translate(520,59);c.rotate(-Math.PI/4);
+  box(0,-11,65,22,5,alloy(0,65),steel);dot(0,0,14,dark,col,4);
+  c.restore();
+  label('麦克风',650,64,white,24);
+  label('同高 · 俯视',126,86,steel,24);
+  label(db+' / '+m.limit+' dB(C)',515,367,col,26);
+ }
+ function dial(db,m){
+  const angle=v=>Math.PI*(.77+1.46*(v-92)/26);
+  arc(0,0,111,angle(92),angle(m.limit),ice,10);
+  arc(0,0,111,angle(m.limit),angle(118),red,10);
+  for(let i=92;i<=118;i++){
+   const a=angle(i),r=i%2?98:89;
+   line(r*Math.cos(a),r*Math.sin(a),104*Math.cos(a),104*Math.sin(a),steel,2);
+  }
+  const a=angle(db),col=m.fault?red:gold;
+  line(0,0,96*Math.cos(a),96*Math.sin(a),col,6);dot(0,0,10,white);
+  label(db+' dB(C)',0,45,col,26,158);label('≤'+m.limit,0,86,white,24);
+ }
+ function neck({values:[dia,height,degrees],time},m){
+  const x=266,y=309,h=height*1.42,r=dia*.71,a=degrees*Math.PI/180;
+  const X=x+h*Math.tan(a),Y=y-h,L=h/Math.cos(a);
+  const [boreCol,hCol,aCol]=m.over.map(bad=>bad?red:ice);
+  dashed(97,Y,X,Y,hCol);dashed(97,y,x,y,hCol);
+  dimension(112,Y,112,y,hCol);
+  label(height+' mm',112,(Y+y)/2,hCol,25,150);
+  dashed(x,32,x,y,steel);
+  c.save();c.translate(x,y);c.rotate(a);
+  box(-r-12,-L,2*r+24,L+28,3,alloy(-r-12,2*r+24),steel,2);
+  box(-r,-L,2*r,L+28,0,'#0c2035',boreCol,2);
+  for(const side of [-1,1]){
+   const u=side*r+(side<0?-21:0);
+   box(u,-L,21,16,3,alloy(u,21),steel);
+  }
+  for(const offset of [-.57,0,.57])stream([[r*offset,18-L],[r*offset,8]],gold,time,3);
+  dimension(-r,-L,r,-L,boreCol);
+  c.restore();
+  if(a>0)arc(x,y,104,-Math.PI/2,-Math.PI/2+a,aCol,4);
+  line(X+47,Y,603,Y,boreCol);
+  label('Ø '+dia+' mm',666,Y,boreCol,25,141);
+  dashed(x,y,x+126,y-218,gold);
+  label('30° 界线',424,40,gold,23);
+  path([[212,264],[230,264],[x,205]],aCol,2);
+  label(degrees+'°',179,264,aCol,26,62);
+  box(168,y,422,73,14,grad(0,y,0,382,edge,dark,'#293e58'),steel,3);
+  box(184,y+14,390,43,6,'#111c2c',edge);
+  box(185,y+31,388,25,5,'#755824');line(185,y+31,573,y+31,gold);
+  label('油箱',385,347,white,23);
+ }
+ function rotor(x,y,r,locked,color,time){
+  c.save();c.translate(x,y);c.scale(r/55,r/55);
+  dot(0,0,55,'#101f31',edge,4);dot(0,0,44,alloy(-44,88),steel,2);
+  dot(0,0,27,'#1f3449',dark,3);bolt(0,0,12);
+  for(let i=0;i<12;i++){
+   const a=i*tau/12+(locked?0:time*2.7);
+   dot(36*Math.cos(a),36*Math.sin(a),3,dark);
+  }
+  const offset=locked?0:12;
+  box(23+offset,-25,27,50,8,locked?color:'#394f66',color,3);
+  line(31+offset,-13,31+offset,13,dark,4);
+  c.restore();
+ }
+ function brakes({time,values:[load]},m){
+  // The balance bar transfers pedal force without joining the fluid circuits.
+  line(62,312,120,187,steel,17);bolt(62,312,14);
+  box(95,137,31,93,7,alloy(95,31),white);
+  for(let i=0;i<6;i++)line(101,148+i*14,120,148+i*14,dark,4);
+  line(125,188,167,188,steel,12);line(167,99,167,275,edge,16);
+  bolt(167,188,11);
+  label('踏板',76,68,white,25);label(load+' N',84,363,m.over[0]?red:gold,25);
+  [m.front,m.rear].forEach((active,i)=>{
+   const y=99+i*176,color=active?(i?gold:ice):red;
+   line(167,y,260,y,steel,10);bolt(167,y,9);
+   box(227,y-75,72,41,6,'#233a51',steel,2);
+   box(224,y-81,78,10,3,edge,steel);
+   box(232,y-(active?62:43),62,active?24:5,2,color);
+   line(263,y-34,263,y-20,color,8);
+   box(213,y-22,112,44,6,grad(0,y-22,0,y+22,steel,edge,dark),steel);
+   box(232,y-12,81,24,3,dark);
+   box(235,y-12,24,24,3,alloy(235,24));
+   box(261,y-9,50,18,1,active?color:'#443143');
+   const pipe=[[325,y],[416,y],[416,y-67],[676,y-67],[676,y]];
+   path(pipe,edge,9);line(514,y-67,514,y,edge,9);
+   if(active){
+    path(pipe,color,3);stream(pipe,white,time,3);
+    line(514,y-67,514,y,color,4);
+   }else{
+    line(326,y,365,y,red,5);
+    for(const sign of [-1,1])line(357,y+sign*12,380,y-sign*12,red,5);
+    for(let j=0;j<3;j++){
+     const t=(time+j/3)%1;
+     dot(369+6*Math.sin(j*2),y+18+t*38,5-t*3,red);
+    }
+   }
+   dot(514,y-67,6,color);
+   for(const x of [514,676])rotor(x,y,52,active,color,time);
+   label((i?'后轴':'前轴')+(active?' · 两轮抱死':' · 泄漏失压'),591,y+80,color,25,286);
+  });
+ }
+ function scope({values:[,diff],elapsed},m){
+  const left=57,right=710,w=right-left;
+  for(let i=0;i<2;i++){
+   const y=143+194*i,max=i?200:700,limit=i?100:500;
+   const value=i?m.span:m.conflict,trip=i?m.apps:m.bspd;
+   const x=left+w*value/max,cursor=left+w*Math.min(1,elapsed/max);
+   const threshold=left+w*limit/max,color=trip?red:i?gold:ice;
+   const high=y-(i?diff*3.8:68);
+   box(25,y-96,710,116,10,'#071421',edge,2);
+   for(let j=0;j<=14;j++)line(left+j*w/14,y-90,left+j*w/14,y+14,'#20394e',1);
+   for(let j=0;j<4;j++)line(33,y-25*j,right+14,y-25*j,'#20394e',1);
+   if(i){
+    dashed(left,y-38,right,y-38,steel);
+    label('10%',668,y-38,white,21,78);
+   }
+   dashed(threshold,y-90,threshold,y+14,gold);
+   if(value>0){
+    box(left,high,x-left,y-high,0,trip?'#ff919d26':'#67e8f91b');
+    path([[35,y],[left,y],[left,high],[x,high],[x,y],[right,y]],color,4);
+   }else line(35,y,right,y,color,4);
+   if(trip)dot(threshold,high,7,red,white,2);
+   line(cursor,y-91,cursor,y+14,white,2);
+   label(i?'APPS · 行程差 '+diff+'%':'BSPD · 制动冲突',168,y-119,color,24,287);
+   label(value+' ms',409,y-119,white,24,147);
+   label(trip?(i?'节气门全闭':'断开熄火电路'):'未触发',618,y-119,color,24,226);
+   label('0',left,y+41,steel,22);
+   label((i?'>':'≥')+limit+' ms',threshold,y+41,gold,23,156);
+   label(max+' ms',681,y+41,steel,22,106);
+  }
+ }
+ function detail(s,m){
+  surface(inset,300,300);c.translate(150,150);
+  dot(0,0,146,'#0b1829',edge,3);dot(0,0,136,dark,'#365370',2);
+  for(let i=0;i<60;i++){
+   const a=tau*i/60,r=i%5?139:132;
+   line(r*Math.cos(a),r*Math.sin(a),144*Math.cos(a),144*Math.sin(a),i%5?edge:steel);
+  }
+  switch(s.index){
+   case 0:bore(s.values[1],20,m.over[1]?red:ice);break;
+   case 1:dial(s.values[0],m);break;
+   case 2:bore(s.values[0],35,m.over[0]?red:ice);break;
+   case 3:
+    [m.front,m.rear].forEach((on,i)=>{
+     const y=i?56:-56,col=on?(i?gold:ice):red;
+     rotor(-49,y,43,on,col,s.time);
+     label((i?'后':'前')+(on?'锁止':'释放'),55,y,col,26,98);
+    });
+    break;
+   case 4:{
+    const b=m.bspd?red:green,a=m.apps?red:green;
+    label('BSPD',0,-98,b,27);
+    line(-90,-48,-35,-48,b,6);line(35,-48,90,-48,b,6);
+    line(-35,-48,35,m.bspd?-79:-48,b,6);
+    for(const x of [-35,35])dot(x,-48,7,dark,b,4);
+    line(-96,0,96,0,edge);
+    dot(-51,57,42,'#143042',steel,4);
+    const dx=m.apps?40:7,dy=m.apps?0:39;
+    line(-51-dx,57-dy,-51+dx,57+dy,a,8);bolt(-51,57);
+    label('APPS',52,54,a,26,86);break;
+   }
+  }
+ }
+ const scenes=[intake,exhaust,neck,brakes,scope];
+ return function render(s,m){
+  surface(view,760,400);scenes[s.index](s,m);detail(s,m);
+ };
+}
+
+;(()=>{
+ const $=id=>document.getElementById(id);
+ const {acts,initial,sample}=cvAnim;
+ const view=$('view'),inset=$('inset'),stage=$('stage'),rules=$('rules');
+ const render=createCvStudio(view,inset);
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=()=>media.matches||document.documentElement.dataset.motion==='reduced';
+ const states=acts.map((_,i)=>initial(i));
+ let s,controls,quick,frame=0,previous=0;
+ const number=i=>String(i+1).padStart(2,'0');
+ function button(parent,name,action){
+  const b=document.createElement('button');
+  b.textContent=name;b.onclick=action;parent.append(b);
+  return b;
+ }
+ const steps=acts.map((act,i)=>{
+  const b=button($('steps'),act.step,()=>go(i)),tag=document.createElement('span');
+  tag.textContent='C'+number(i);b.prepend(tag);return b;
+ });
+ const segments=acts.map((act,i)=>{
+  const b=button($('segments'),'',()=>go(i));
+  b.title='C'+number(i)+' · '+act.title;
+  b.setAttribute('aria-label',b.title);return b;
+ });
+ function draw(){render(s,sample(s))}
+ function update(){
+  const m=sample(s);
+  controls.forEach(({input,out,unit},i)=>{
+   input.value=s.values[i];
+   out.textContent=(input.step==='0.1'?s.values[i].toFixed(1):input.value)+unit;
+   out.classList.toggle('over',m.over[i]);
+   input.setAttribute('aria-valuetext',out.textContent);
+  });
+  quick.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s.mode)));
+  stage.classList.toggle('fault',m.fault);
+  for(const id of ['metric','result','note']){
+   if($(id).textContent!==m[id])$(id).textContent=m[id];
+  }
+  render(s,m);
+ }
+ function pause(){
+  cancelAnimationFrame(frame);frame=0;
+  $('play').textContent=reduced()?'单步':'播放';
+ }
+ function tick(now){
+  const delta=Math.max(0,now-previous);previous=now;
+  s.time+=delta/1000;
+  if(s.index===4){
+   // Replay both channels on one clock at 1/5 speed.
+   s.elapsed=Math.min(700,s.elapsed+delta/5);
+   if(s.elapsed>=700)pause();
+   if(frame)frame=requestAnimationFrame(tick);
+   update();
+  }else{
+   draw();frame=requestAnimationFrame(tick);
+  }
+ }
+ function play(){
+  if(frame){pause();return}
+  if(s.index===4&&s.elapsed>=700)s.elapsed=0;
+  if(reduced()){
+   s.time+=.25;
+   if(s.index===4)s.elapsed=[100,101,499,500,700].find(t=>t>s.elapsed);
+  }else{
+   previous=performance.now();frame=requestAnimationFrame(tick);
+   $('play').textContent='暂停';
+  }
+  update();
+ }
+ function slider([name,min,max,value,unit,step=1],i){
+  const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+  input.type='range';input.id='range'+i;
+  input.min=min;input.max=max;input.step=step;input.value=value;
+  input.setAttribute('aria-label',name);
+  label.htmlFor=input.id;out.setAttribute('for',input.id);out.setAttribute('aria-live','off');
+  label.append(document.createTextNode(name),input,out);$('adjust').append(label);
+  input.oninput=()=>{
+   s.values[i]=Number(input.value);
+   if(s.index===4){pause();s.elapsed=700}
+   update();
+  };
+  return {input,out,unit};
+ }
+ function go(index){
+  const act=acts[index];if(!act)return;
+  pause();s=states[index];
+  for(const nodes of [steps,segments])nodes.forEach((b,i)=>{
+   b.classList.toggle('done',i<index);
+   if(i===index)b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  });
+  $('number').textContent=number(index);
+  $('title').textContent=act.title;$('subtitle').textContent=act.subtitle;
+  $('code').textContent=act.id;
+  stage.style.setProperty('--accent',index===0||index===2?'var(--gold)':'var(--cyan)');
+  view.setAttribute('aria-label',act.view);inset.setAttribute('aria-label',act.detail);
+  $('prev').disabled=index===0;$('next').disabled=index===acts.length-1;
+  $('adjust').replaceChildren();controls=act.sliders.map(slider);
+  $('quick').replaceChildren();$('quick').hidden=!act.buttons;
+  quick=(act.buttons||[]).map((name,i)=>button($('quick'),name,()=>{s.mode=i;update()}));
+  s.elapsed=700;
+  if(index!==4&&!reduced()&&!document.hidden)play();
+  else update();
+ }
+ function clause({id,page,text}){
+  const heading=document.createElement('h3'),p=document.createElement('p');
+  heading.textContent=id+' · P.'+page;
+  const tokens=/必须|不得|不允许|不可|不能|不超过|不低于|不小于|至少|须|严禁|禁止|应当|[≤≥<>]?\d+(?:\.\d+)?(?:[–—-]\d+)?(?:[ \t]*(?:mm|ms|m|cc|dB|N|°|%))?/gu;
+  let start=0;
+  for(const match of text.matchAll(tokens)){
+   p.append(document.createTextNode(text.slice(start,match.index)));
+   const mark=document.createElement('mark');
+   mark.className=/\d/.test(match[0])?'hl-num':'hl-must';
+   mark.append(document.createTextNode(match[0]));p.append(mark);
+   start=match.index+match[0].length;
+  }
+  p.append(document.createTextNode(text.slice(start)));
+  $('clauses').append(heading,p);
+ }
+
+ $('openRules').onclick=()=>{
+  pause();
+  const raw=cvAnimRawClauses[acts[s.index].id];
+  $('clauses').replaceChildren();
+  for(const row of Array.isArray(raw)?raw:[raw]){
+   if(row&&typeof row.text==='string')clause(row);
+  }
+  if(!$('clauses').childElementCount)$('clauses').textContent='本幕原文未载入，请查阅当季官方规则。';
+  rules.showModal();rules.scrollTop=0;
+ };
+ $('closeRules').onclick=()=>rules.close();
+ $('prev').onclick=()=>go(s.index-1);
+ $('next').onclick=()=>go(s.index+1);
+ $('reset').onclick=()=>{states[s.index]=initial(s.index);go(s.index)};
+ $('play').onclick=play;
+ document.addEventListener('keydown',e=>{
+  if(rules.open){
+   if(e.key==='Escape'){e.preventDefault();rules.close()}
+   return;
+  }
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'||e.key===' '){
+   if(e.target.closest('button,a')&&e.target!==$('play'))return;
+   e.preventDefault();if(!e.repeat)play();
+  }else if(!e.target.closest('input')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();go(s.index+(e.key==='ArrowLeft'?-1:1));
+  }else if(e.key==='Escape')pause();
+ });
+ media.addEventListener('change',motionChanged);
+ function motionChanged(){
+  pause();if(reduced())s.elapsed=700;
+  update();
+ }
+ new MutationObserver(motionChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ go(0);
+ const observer=new ResizeObserver(draw);
+ observer.observe(view);observer.observe(inset);
+})();
+
+</script>
+</body></html>

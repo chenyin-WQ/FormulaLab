@@ -1,5 +1,11 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v108 · 《燃油动力、进气限流、噪声与双回路制动影院》（`cv-anim.html`）（2026-12-30）
+
+- 新增独立离线 `cv-anim.html`（`frontend/cv-anim/{cv-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕燃油/噪声/加油颈/双回路制动/BSPD 实时交互模拟；`labs.html` 增至 51 入口。
+- 6 张截图目检清晰零重叠零溢出；主离线包保持 **`4,491,427` B**。
+- 修复 `ev-anim.html` 与 `cv-anim.html` 在 `@media(max-width:640px)` 下 `full_page=True` 截图触发的 `ResizeObserver`/`100vh` 画布高度正反馈抖动（全局 `#model` 补 `min-height:0`，窄屏锁定 `#stage{flex:0 0 auto}`、`#model{flex:0 0 clamp(275px,76vw,380px);height:clamp(275px,76vw,380px)}` 与 `#view{min-height:0}`），`ev_anim106` ×3 与 `cv_anim108` ×2 连续复跑全绿。
+
 ## v107 · 《30 秒规则红线速查与按车型通关清单》（`cheat-sheet.html`，50 入口里程碑）（2026-12-30）
 
 - Window 2 自动唤醒后零浪费恢复暂存的 `v107`，补齐 `frontend/cheat-sheet/ui.js`（仅 `31K` tokens），上线 36 条精选红线速查卡（按油/电/无人过滤、四维度切签、遮罩背诵、打印 A4 自动展开、进度持久化、原文高亮与 JSON 导出，`0 B` 主包增量）。
