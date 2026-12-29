@@ -1,7 +1,11 @@
 """Unified Formula Lab regression runner (build + verify.py + active sub-lab suites)."""
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import argparse
+import os
 from pathlib import Path
 import subprocess
 import sys
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,22 +51,108 @@ SUITES = [
 ]
 
 
-def main():
-    only = set(sys.argv[1:])
-    total = 0.0
-    for name, cmd in SUITES:
-        if only and name not in only:
-            continue
-        t0 = time.monotonic()
-        print(f"=== [{name}] START ===", flush=True)
+def default_jobs() -> int:
+    env = os.environ.get("QA_JOBS")
+    if env:
+        return max(1, int(env))
+    return min(6, max(2, os.cpu_count() or 4))
+
+
+def run_suite(name: str, cmd: list[str], capture: bool) -> tuple[str, int, float, str]:
+    t0 = time.monotonic()
+    if capture:
+        res = subprocess.run(
+            cmd,
+            cwd=str(ROOT),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        out = res.stdout or ""
+    else:
         res = subprocess.run(cmd, cwd=str(ROOT))
-        dt = time.monotonic() - t0
-        total += dt
-        if res.returncode != 0:
-            print(f"=== [{name}] FAIL (exit {res.returncode}, {dt:.1f}s) ===", flush=True)
-            return res.returncode
+        out = ""
+    return name, res.returncode, time.monotonic() - t0, out
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run Formula Lab QA suites.")
+    parser.add_argument("--jobs", type=int, default=default_jobs(),
+                        help="Parallel worker count for read-only suites.")
+    parser.add_argument("--serial", action="store_true",
+                        help="Run all selected suites serially (jobs=1).")
+    parser.add_argument("suites", nargs="*", help="Optional subset of suite names.")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    jobs = 1 if args.serial else max(1, args.jobs)
+    only = set(args.suites)
+    selected = [(name, cmd) for name, cmd in SUITES if not only or name in only]
+    if not selected:
+        print("No matching suites selected.", flush=True)
+        return 1
+
+    wall_start = time.monotonic()
+    sum_time = 0.0
+    print_lock = threading.Lock()
+
+    build_suites = [s for s in selected if s[0] == "build"]
+    other_suites = [s for s in selected if s[0] != "build"]
+    # Submit verify first so the longest suite overlaps with independent sub-lab checks.
+    other_suites.sort(key=lambda item: (0 if item[0] == "verify" else 1))
+
+    for name, cmd in build_suites:
+        print(f"=== [{name}] START ===", flush=True)
+        _, rc, dt, _ = run_suite(name, cmd, capture=False)
+        sum_time += dt
+        if rc != 0:
+            print(f"=== [{name}] FAIL (exit {rc}, {dt:.1f}s) ===", flush=True)
+            return rc
         print(f"=== [{name}] PASS ({dt:.1f}s) ===", flush=True)
-    print(f"ALL SUITES PASSED ({total:.1f}s)")
+
+    if jobs == 1 or len(other_suites) <= 1:
+        for name, cmd in other_suites:
+            print(f"=== [{name}] START ===", flush=True)
+            _, rc, dt, _ = run_suite(name, cmd, capture=False)
+            sum_time += dt
+            if rc != 0:
+                print(f"=== [{name}] FAIL (exit {rc}, {dt:.1f}s) ===", flush=True)
+                return rc
+            print(f"=== [{name}] PASS ({dt:.1f}s) ===", flush=True)
+    else:
+        failed: list[tuple[str, int, float]] = []
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            futures = {
+                pool.submit(run_suite, name, cmd, True): name
+                for name, cmd in other_suites
+            }
+            for future in as_completed(futures):
+                name, rc, dt, out = future.result()
+                sum_time += dt
+                with print_lock:
+                    print(f"=== [{name}] START ===", flush=True)
+                    if out:
+                        print(out, end="" if out.endswith("\n") else "\n", flush=True)
+                    if rc != 0:
+                        print(f"=== [{name}] FAIL (exit {rc}, {dt:.1f}s) ===", flush=True)
+                        failed.append((name, rc, dt))
+                        for pending in futures:
+                            if not pending.done():
+                                pending.cancel()
+                    else:
+                        print(f"=== [{name}] PASS ({dt:.1f}s) ===", flush=True)
+        if failed:
+            names = ", ".join(f"{n}(exit {rc})" for n, rc, _ in failed)
+            print(f"FAILED SUITES: {names}", flush=True)
+            return failed[0][1] or 1
+
+    wall = time.monotonic() - wall_start
+    speedup = (sum_time / wall) if wall > 0 else 1.0
+    print(f"ALL SUITES PASSED (wall {wall:.1f}s, sum {sum_time:.1f}s, {speedup:.1f}x, jobs={jobs})")
     return 0
 
 

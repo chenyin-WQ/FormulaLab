@@ -463,8 +463,8 @@ def build_offline_single_file(bundle_css: str, bundle_js: str, tpl: str):
     # Collapse indentation before markup, retaining at least one space between inline nodes.
     inlined_js = bundle_js
     # Keep quoted CSS strings and significant selector spaces intact.
-    bundle_css = re.sub(r"""("[^"\n]*"|'[^'\n]*')| *([{};,]) *|(:) +""",
-                        lambda m: m[1] or m[2] or m[3], bundle_css)
+    bundle_css = re.sub(r"""("[^"\n]*"|'[^'\n]*')| *([{};,>~]) *|(:) +|:0px\b""",
+                        lambda m: m[1] or m[2] or m[3] or ":0", bundle_css.replace("\n", ""))
 
     pdf = Path.home() / "Desktop" / "大学生方程式赛车设计.pdf"
     if pdf.exists():

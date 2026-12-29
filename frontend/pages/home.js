@@ -2,6 +2,7 @@
 function renderHome() {
   const verifiedArtCount = articles.length;
   const count = n => `<b data-count="${n}" style="min-width:${String(n).length}ch">${n}</b>`;
+  const extL = rows => rows.map(([h, t]) => `<a href="${h}" target="_blank" rel="noopener"><span>${t} ↗</span>${icon('arrow-right', 14)}</a>`).join('');
   return `
   <section class="studio-hero" aria-label="方程式工坊主视觉">
     <div class="studio-bg" style="background-image:url(garage.webp)"></div>
@@ -92,13 +93,7 @@ function renderHome() {
           <a href="#article/1"><span>${pad(articles[1].order)}. 新队伍怎么活过第一年？</span>${icon('arrow-right', 14)}</a>
           <a href="#import"><span>＋ 快速导入分析视频</span>${icon('arrow-right', 14)}</a>
           <a href="#chapter/1"><span>原书卷壹 · 整车总布置与人机</span>${icon('arrow-right', 14)}</a>
-          <a href="ergo.html" target="_blank" rel="noopener"><span>专项 · 人机座舱、安全带与头枕 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="tire.html" target="_blank" rel="noopener"><span>专项 · 轮胎特性与胎压窗口 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="telemetry.html" target="_blank" rel="noopener"><span>专项 · 赛道遥测与数采分析 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="drivetrain.html" target="_blank" rel="noopener"><span>专项 · 驱动传动与半轴校核 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="stiffness.html" target="_blank" rel="noopener"><span>专项 · 车架扭刚与焊缝疲劳 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="pitops.html" target="_blank" rel="noopener"><span>专项 · P 房运维与耐久换手 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="mastery.html" target="_blank" rel="noopener"><span>总控 · 整车工程 24 项全景矩阵 ↗</span>${icon('arrow-right', 14)}</a>
+          ${extL([['ergo.html','专项 · 人机座舱、安全带与头枕'],['tire.html','专项 · 轮胎特性与胎压窗口'],['telemetry.html','专项 · 赛道遥测与数采分析'],['drivetrain.html','专项 · 驱动传动与半轴校核'],['stiffness.html','专项 · 车架扭刚与焊缝疲劳'],['pitops.html','专项 · P 房运维与耐久换手'],['mastery.html','总控 · 整车工程 24 项全景矩阵']])}
         </div>
       </div>
       <div class="route-card">
@@ -118,13 +113,7 @@ function renderHome() {
           <a href="#series"><span>${Object.keys(seriesWorkflows).length} 大专题 · 查看学习进度</span>${icon('arrow-right', 14)}</a>
           <a href="#series/chassis"><span>专题：车架设计全流程（${seriesWorkflows.chassis.videos.length} 视频 · 8 阶段动画）</span>${icon('arrow-right', 14)}</a>
           <a href="#calc/2"><span>工具：悬架偏频 + 经验标尺</span>${icon('arrow-right', 14)}</a>
-          <a href="composites.html" target="_blank" rel="noopener"><span>专项 · 复材夹层 SES 与工艺 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="electronics.html" target="_blank" rel="noopener"><span>专项 · 低压线束、CAN 与数采 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="scrut.html" target="_blank" rel="noopener"><span>专项 · 赛场车检六关记录表 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="workshop.html" target="_blank" rel="noopener"><span>专项 · 紧固件、公差与焊缝轴承 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="autonomous.html" target="_blank" rel="noopener"><span>专项 · 无人驾驶感知、EBS 与 ASSI ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="steering.html" target="_blank" rel="noopener"><span>专项 · 阿克曼转向与跳动转向 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="iad.html" target="_blank" rel="noopener"><span>专项 · 缓冲吸能与防侵板（IAD） ↗</span>${icon('arrow-right', 14)}</a>
+          ${extL([['composites.html','专项 · 复材夹层 SES 与工艺'],['electronics.html','专项 · 低压线束、CAN 与数采'],['scrut.html','专项 · 赛场车检六关记录表'],['workshop.html','专项 · 紧固件、公差与焊缝轴承'],['autonomous.html','专项 · 无人驾驶感知、EBS 与 ASSI'],['steering.html','专项 · 阿克曼转向与跳动转向'],['iad.html','专项 · 缓冲吸能与防侵板（IAD）']])}
         </div>
       </div>
       <div class="route-card">
@@ -139,15 +128,7 @@ function renderHome() {
           <a href="#article/7"><span>${pad(articles[7].order)}. 新手到底该不该装尾翼？</span>${icon('arrow-right', 14)}</a>
           <a href="#study/logger"><span>实训 · 采样率与记录容量</span>${icon('arrow-right', 14)}</a>
           <a href="#series/testing/5"><span>设计答辩 · 用证据解释方案</span>${icon('arrow-right', 14)}</a>
-          <a href="evpack.html" target="_blank" rel="noopener"><span>实训 · 电车三电与高压安全回路 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="aero.html" target="_blank" rel="noopener"><span>实训 · 空气动力学与规则包络 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="brake.html" target="_blank" rel="noopener"><span>实训 · 制动液压与抱死车检 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="powertrain.html" target="_blank" rel="noopener"><span>实训 · 动力齿比与冷却热平衡 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="testing.html" target="_blank" rel="noopener"><span>实训 · 赛道动态计分与胎温诊断 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="static.html" target="_blank" rel="noopener"><span>实训 · 静态三赛与千分策略 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="thermal.html" target="_blank" rel="noopener"><span>专项 · 电池包热管理与 60 °C 红线 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="intake.html" target="_blank" rel="noopener"><span>专项 · 进气限流与喷油标定 ↗</span>${icon('arrow-right', 14)}</a>
-          <a href="weight.html" target="_blank" rel="noopener"><span>专项 · 整车称重与角重配平 ↗</span>${icon('arrow-right', 14)}</a>
+          ${extL([['evpack.html','实训 · 电车三电与高压安全回路'],['aero.html','实训 · 空气动力学与规则包络'],['brake.html','实训 · 制动液压与抱死车检'],['powertrain.html','实训 · 动力齿比与冷却热平衡'],['testing.html','实训 · 赛道动态计分与胎温诊断'],['static.html','实训 · 静态三赛与千分策略'],['thermal.html','专项 · 电池包热管理与 60 °C 红线'],['intake.html','专项 · 进气限流与喷油标定'],['weight.html','专项 · 整车称重与角重配平']])}
         </div>
       </div>
     </div>
