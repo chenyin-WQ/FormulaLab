@@ -752,6 +752,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "tire-anim.html").write_text(tire_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    power_atlas = ROOT / "frontend/power-atlas"
+    power_tpl = (power_atlas / "power-atlas.html").read_text("utf-8-sig")
+    power_logic = read_js(power_atlas, [shared_js, "data.js", "render.js", "ui.js"])
+    power_ready = power_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", power_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "power-atlas.html").write_text(power_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

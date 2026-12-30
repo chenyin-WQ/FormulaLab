@@ -1,0 +1,125 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EV · 高压安全与预充图谱 · 方程式工坊</title>
+<style>
+@layer preview {
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+a{color:var(--act)}
+}
+/*THEME*/
+body{--accent-text:var(--bad);--steel:#345d81;--wash:#dbf2e8;--mist:#e1eaf1}
+body.dark{--steel:#98cbee;--wash:#133e36;--mist:#2a4252}
+main{max-width:1320px;overflow-wrap:anywhere}
+header,.tools,#filters,.strip,.measure,.paging{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,.strip,.paging{justify-content:space-between}
+header .lab-bar{margin:0 auto 0 8px}
+.tools{margin:12px 0 10px}
+#count{margin-right:auto;color:var(--sub);font-size:14px}
+input{height:42px;min-width:0;padding:7px 10px;color:var(--ink);background:var(--card);border:1px solid var(--sub);border-radius:6px}
+input::placeholder{color:var(--sub);opacity:1}
+#search{width:min(100%,340px)}
+#filters{margin-bottom:14px}
+#filters button,.paging button{padding:6px 11px;font-size:14px}
+button[aria-pressed=true],#download{background:var(--act);color:var(--card);border-color:var(--act)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.desk[hidden]{display:none}.desk{display:grid;grid-template-columns:clamp(248px,23vw,304px) minmax(0,1fr);gap:16px;align-items:start}
+#index{max-height:min(76vh,800px);overflow:auto;border-block:1px solid var(--line);scrollbar-width:thin}
+#index button{display:block;width:100%;padding:10px 12px;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:15px}
+#index button:focus-visible{outline-offset:-3px}
+#index button:hover{box-shadow:inset 4px 0 var(--act)}
+#index b{display:block;font:700 13px/1.6 ui-monospace,monospace;letter-spacing:.05em}
+#jump{display:none;width:100%;max-width:100%;min-width:0}
+.strip>div,.measure>*,.paging>*,header>*{min-width:0;max-width:100%}
+#sheet{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:12px;min-width:0}
+#code{color:var(--act);font:700 15px/1.6 ui-monospace,monospace}
+h2{margin:0;font-size:clamp(18px,2vw,23px)}
+#mode{font-size:14px;padding:7px 10px}
+#mode[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+#drawing{overflow:auto;margin:12px 0 8px}
+ #drawing svg{min-width:660px;width:100%;display:block;height:auto;max-height:none;background-color:var(--card)}
+#warning{color:var(--bad);font-weight:700}
+
+.measure{background:var(--bg);padding:12px;border-radius:8px;margin:12px 0}
+.measure label{margin:0;font-weight:650}
+.measure input{flex:1 1 240px;max-width:100%}
+.paging{border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--sub)}
+footer,#empty{font-size:14px;color:var(--sub)}
+body [hidden],#warning[hidden]{display:none}
+@media(max-width:850px){
+ .desk{display:block}#index{display:none}#jump{display:block;margin-bottom:9px}
+ header .lab-bar{order:3;width:100%;margin:0}
+ #sheet{padding:10px}.measure{padding:8px}
+}
+@media(max-width:560px){
+ main{padding:10px}#search{width:100%}#filters{gap:5px}
+ #filters button,.paging button,#download,#mode,select{padding:5px 7px;font-size:14px}
+ #count{font-size:13px}h1{font-size:21px}#drawing text{font-size:19px}
+ #sheet p{font-size:15px}.paging span{width:100%;order:3}
+}
+#drawing text{stroke:var(--card);stroke-width:5px;paint-order:stroke;font:650 17px system-ui,"Microsoft Yahei"}
+#checklist{display:flex;flex-wrap:wrap;gap:12px}
+#checklist input{height:auto;vertical-align:middle}
+</style>
+<body><main>
+<header>
+ <a href="/*MAIN*/">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="总控快捷入口">
+  <a href="labs.html">工坊目录</a><a href="testing-atlas.html">测试图谱</a><a href="atlas.html">车架图谱</a><a href="vehicle-atlas.html">整车图谱</a><a href="materials.html">材料与等效</a>
+  <a href="scrut-anim.html">车检动态影院</a>
+ </div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>EV · 高压安全与预充图谱</h1>
+<div class="tools">
+ <input id="search" type="search" aria-label="搜索图版" placeholder="搜 AIR、锁存、爬电距离或图号">
+ <strong id="count" role="status"></strong>
+ <button id="download">导出全部 12 图自查 JSON</button>
+</div>
+<div id="filters" role="group" aria-label="按章节筛选"></div>
+<p id="empty" hidden>没有匹配图版，请更换关键词或章节。</p>
+<div class="desk">
+ <div id="index" role="group" aria-label="图版目录"></div>
+ <select id="jump" aria-label="选择图版"></select>
+ <section id="sheet" aria-labelledby="title">
+  <div class="strip">
+   <div><b id="code"></b><h2 id="title"></h2></div>
+   <button id="mode" aria-pressed="false">显示误判提示</button>
+  </div>
+  <div id="drawing" tabindex="0" aria-label="双基准图，窄屏可横向滚动"></div>
+  <p id="warning" hidden></p><p id="note"></p>
+  <div id="checklist" role="group" aria-label="点检证据已核对" hidden></div>
+  <div class="measure">
+   <label for="status">复核状态</label>
+   <select id="status"><option>待检查</option><option>需跟进</option><option>已复核</option></select>
+   <input id="memo" aria-label="复核记录" placeholder="测点、复核证据或待处理问题">
+   <small>刷新前请导出记录</small>
+  </div>
+  <div class="paging"><button id="prev">← 上一图</button><span id="refs"></span><button id="next">下一图 →</button></div>
+ </section>
+</div>
+<footer>教学高压安全架构图谱用于辅助理解隔离与安全回路逻辑，实车电气设计、绝缘测试与操作须严格遵守当季官方规则及高压安全规程。</footer>
+</main>
+<script>
+/*LOGIC*/
+if(typeof initLabTheme==='undefined'){
+ for(const a of document.querySelectorAll('a[href]')){
+  const href=a.getAttribute('href');
+  a.href='../../site/'+(href.includes('MAIN')?'index.html'+a.hash:href);
+ }
+ for(const src of ['../lab-shared.js','data.js','render.js','ui.js']){
+  const script=document.createElement('script');
+  script.async=false;
+  script.src=src;
+  document.body.append(script);
+ }
+}
+</script></body></html>

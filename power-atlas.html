@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EV · 高压安全与预充图谱 · 方程式工坊</title>
+<style>
+@layer preview {
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+a{color:var(--act)}
+}
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+body{--accent-text:var(--bad);--steel:#345d81;--wash:#dbf2e8;--mist:#e1eaf1}
+body.dark{--steel:#98cbee;--wash:#133e36;--mist:#2a4252}
+main{max-width:1320px;overflow-wrap:anywhere}
+header,.tools,#filters,.strip,.measure,.paging{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,.strip,.paging{justify-content:space-between}
+header .lab-bar{margin:0 auto 0 8px}
+.tools{margin:12px 0 10px}
+#count{margin-right:auto;color:var(--sub);font-size:14px}
+input{height:42px;min-width:0;padding:7px 10px;color:var(--ink);background:var(--card);border:1px solid var(--sub);border-radius:6px}
+input::placeholder{color:var(--sub);opacity:1}
+#search{width:min(100%,340px)}
+#filters{margin-bottom:14px}
+#filters button,.paging button{padding:6px 11px;font-size:14px}
+button[aria-pressed=true],#download{background:var(--act);color:var(--card);border-color:var(--act)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.desk[hidden]{display:none}.desk{display:grid;grid-template-columns:clamp(248px,23vw,304px) minmax(0,1fr);gap:16px;align-items:start}
+#index{max-height:min(76vh,800px);overflow:auto;border-block:1px solid var(--line);scrollbar-width:thin}
+#index button{display:block;width:100%;padding:10px 12px;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:15px}
+#index button:focus-visible{outline-offset:-3px}
+#index button:hover{box-shadow:inset 4px 0 var(--act)}
+#index b{display:block;font:700 13px/1.6 ui-monospace,monospace;letter-spacing:.05em}
+#jump{display:none;width:100%;max-width:100%;min-width:0}
+.strip>div,.measure>*,.paging>*,header>*{min-width:0;max-width:100%}
+#sheet{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:12px;min-width:0}
+#code{color:var(--act);font:700 15px/1.6 ui-monospace,monospace}
+h2{margin:0;font-size:clamp(18px,2vw,23px)}
+#mode{font-size:14px;padding:7px 10px}
+#mode[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+#drawing{overflow:auto;margin:12px 0 8px}
+ #drawing svg{min-width:660px;width:100%;display:block;height:auto;max-height:none;background-color:var(--card)}
+#warning{color:var(--bad);font-weight:700}
+
+.measure{background:var(--bg);padding:12px;border-radius:8px;margin:12px 0}
+.measure label{margin:0;font-weight:650}
+.measure input{flex:1 1 240px;max-width:100%}
+.paging{border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--sub)}
+footer,#empty{font-size:14px;color:var(--sub)}
+body [hidden],#warning[hidden]{display:none}
+@media(max-width:850px){
+ .desk{display:block}#index{display:none}#jump{display:block;margin-bottom:9px}
+ header .lab-bar{order:3;width:100%;margin:0}
+ #sheet{padding:10px}.measure{padding:8px}
+}
+@media(max-width:560px){
+ main{padding:10px}#search{width:100%}#filters{gap:5px}
+ #filters button,.paging button,#download,#mode,select{padding:5px 7px;font-size:14px}
+ #count{font-size:13px}h1{font-size:21px}#drawing text{font-size:19px}
+ #sheet p{font-size:15px}.paging span{width:100%;order:3}
+}
+#drawing text{stroke:var(--card);stroke-width:5px;paint-order:stroke;font:650 17px system-ui,"Microsoft Yahei"}
+#checklist{display:flex;flex-wrap:wrap;gap:12px}
+#checklist input{height:auto;vertical-align:middle}
+</style>
+<body><main>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="总控快捷入口">
+  <a href="labs.html">工坊目录</a><a href="testing-atlas.html">测试图谱</a><a href="atlas.html">车架图谱</a><a href="vehicle-atlas.html">整车图谱</a><a href="materials.html">材料与等效</a>
+  <a href="scrut-anim.html">车检动态影院</a>
+ </div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>EV · 高压安全与预充图谱</h1>
+<div class="tools">
+ <input id="search" type="search" aria-label="搜索图版" placeholder="搜 AIR、锁存、爬电距离或图号">
+ <strong id="count" role="status"></strong>
+ <button id="download">导出全部 12 图自查 JSON</button>
+</div>
+<div id="filters" role="group" aria-label="按章节筛选"></div>
+<p id="empty" hidden>没有匹配图版，请更换关键词或章节。</p>
+<div class="desk">
+ <div id="index" role="group" aria-label="图版目录"></div>
+ <select id="jump" aria-label="选择图版"></select>
+ <section id="sheet" aria-labelledby="title">
+  <div class="strip">
+   <div><b id="code"></b><h2 id="title"></h2></div>
+   <button id="mode" aria-pressed="false">显示误判提示</button>
+  </div>
+  <div id="drawing" tabindex="0" aria-label="双基准图，窄屏可横向滚动"></div>
+  <p id="warning" hidden></p><p id="note"></p>
+  <div id="checklist" role="group" aria-label="点检证据已核对" hidden></div>
+  <div class="measure">
+   <label for="status">复核状态</label>
+   <select id="status"><option>待检查</option><option>需跟进</option><option>已复核</option></select>
+   <input id="memo" aria-label="复核记录" placeholder="测点、复核证据或待处理问题">
+   <small>刷新前请导出记录</small>
+  </div>
+  <div class="paging"><button id="prev">← 上一图</button><span id="refs"></span><button id="next">下一图 →</button></div>
+ </section>
+</div>
+<footer>教学高压安全架构图谱用于辅助理解隔离与安全回路逻辑，实车电气设计、绝缘测试与操作须严格遵守当季官方规则及高压安全规程。</footer>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const auditItems=['屏障与等电位联结','SDC 与复位记录','TSAL 与 IMD 自检','预充与放电波形'];
+const groups=['全部','A · 高压架构与安全边界','B · 安全回路与锁存保护','C · 预充、放电与车检操作'];
+const plates=[
+ ['高压箱内部总拓扑','双极隔离与车侧测点','沿能量路径核对',
+  ['电芯组经熔丝保护主回路','两极 AIR 隔离车侧负载','HVD 断开后箱内仍有带电段'],
+  'HVD 为维修断开装置。TSMP 经限流保护引出，用于测量车侧电压，不承载牵引电流。','车侧读数为零不能证明电芯组已无电。'],
+ ['电气间隙与爬电距离','同一对导体的两条路径','尺寸依据',
+  ['Clearance · 空气最短距离','Creepage · 沿绝缘表面量取','槽宽不满足条件时不能计入全深'],
+  '按最高工作电压、污染等级、材料组别和适用规则分别核算两项距离，复查焊点及紧固件边缘。','平面投影会忽略凸出的引脚和跨槽的空气路径。'],
+ ['高低压隔离带与屏障','IP2X 手指防触','屏障复核',
+  ['明确 TS 与低压线束分区','用规定试指核验可触及性','留意接插件背面与穿板孔'],
+  '在安全隔离条件下核查屏障、固定件和开孔。IP2X 防触及检查与电气间隙检查须分别记录。','绝缘胶带不能代替规定的机械防护。'],
+ ['橙色线缆与等电位联结','外壳至低压地','接地测量',
+  ['橙色标识沿高压线束连续可见','记录外壳与低压地间的低阻值','漆层或松动会中断联结'],
+  '按规程隔离后，用适用的低阻仪按规定测试电流测量，记录测点、引线补偿和限值依据。','等电位联结不代表将牵引负极接入车架。'],
+ ['SDC 安全回路串联链','许可触点串联示意','断链响应',
+  ['急停与保护触点共同许可','任一断开应撤销接触器驱动','禁止旁路互锁或遗漏断线测试'],
+  'Inertia 为惯性开关，TSMS 为牵引系统主开关。图示仅列六个环节，实车还须核对 HVD、连接器互锁等全部规定节点及顺序。','线圈失电后仍需核实实际触点状态及母线残压。'],
+ ['TSAL 红绿灯独立逻辑','两路独立检测源','故障时如何判读',
+  ['低压供电正常时分别判定','绿灯须满足全部安全条件','失效后若仍高压且红路正常则闪红'],
+  '红路独立检测直流链电压。绿路独立核实 AIR 和预充继电器实际断开、车侧电压达标及信号可信。异常时禁止据灯色接触。','“失效亮红”有条件。失电可能双灯全灭，绿灯也不能代替验电。'],
+ ['IMD 绝缘监测与自检','对地绝缘等效桥路','响应值下限示例',
+  ['按最高牵引电压换算','400 V × 500 Ω/V = 200 kΩ','低绝缘或监测故障应触发保护'],
+  '以 500 Ω/V 为响应值下限示例。按厂家与赛事规程验证自检、故障指示和 SDC 锁存，记录动作结果。','桥路仅表示漏电路径。禁止在带电系统上临时搭接试验电阻。'],
+ ['锁存继电器与手动复位','Latching · 状态转移','AMS / IMD 跳闸后',
+  ['非可编程逻辑保持断开','排故后由车旁非驾驶员手动复位','复位不得自动恢复牵引高压'],
+  '区分故障消退、解除锁存和重新激活三个事件。验证持续故障时复位无效，并记录复位人。','软件清除故障码不能替代硬件锁存。'],
+ ['RC 预充与主接触器','母线电压比 · 理想 RC','预充支路与判据',
+  ['预充继电器与电阻串联旁通主触点','实测达到目标后才允许主触点闭合','超时或采样异常应中止上电'],
+  'τ = RC，Vbus / Vpack = 1 − exp(−t/τ)。示例目标 90% 对应 2.303τ，5τ 约为 99.3%。按赛事核对实际门槛。','固定延时无法证明母线已达到目标电压。'],
+ ['主动与被动放电','断开后的母线电压','放电路径',
+  ['主动式需验证掉电时仍能放电','被动常接电阻须校核持续发热','示例目标为 5 s 内降至 <60 V'],
+  '示例从 400 V 起放，τ = 2 s，V(t) = V₀ exp(−t/τ)，5 s 时约 32.8 V。须复核最坏容差、热负荷和实际残压。','等待 5 s 不能代替验电。接触器粘连时曲线可能完全不同。'],
+ ['HVD 免工具断开与 PPE','授权人员作业边界','隔离流程要点',
+  ['按规程停机并确认无负载','免工具断开后防止意外重接','按规程验电并保持隔离'],
+  '仅限受训授权人员。按风险评估选配 PPE，核验 1000 V 绝缘手套的交直流适用等级、检验期和完整性，并配套面部防护。','免工具不代表可以带载拔插。HVD 两侧均须按可能带电处理。'],
+ ['电气车检与上电前点检','点检证据清单','高频漏项',
+  ['对照实车核实图纸版本与标识','核查互锁、锁存和放电测试记录','证据缺失或异常未关闭时禁止上电'],
+  '逐项记录检查人、时间、测点和结果。各图复核状态与备注可一起导出，供车检前追踪。','勾选已复核不构成实车上电许可。']
+].map(([title,a,b,checks,note,trap],i)=>({
+ id:'P'+String(i+1).padStart(2,'0'),group:groups[1+Math.floor(i/4)],title,a,b,checks,note,trap
+}));
+
+function drawPlate(p){
+ function node(tag,attrs,parent){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  if(parent)parent.append(el);
+  return el;
+ }
+ const svg=node('svg',{viewBox:'0 0 920 440',role:'img','aria-label':[p.title,p.a,p.b,...p.checks].join('，')});
+ const blue='var(--steel)',green='var(--good)',red='var(--bad)',ink='var(--ink)',grid='var(--line)',paper='var(--card)';
+ const path=(d,stroke=blue,w=3,dash='none')=>node('path',{d,stroke,'stroke-width':w,'stroke-dasharray':dash,fill:'none','stroke-linejoin':'round'},svg);
+ const rect=(x,y,width,height,stroke=blue,fill=paper)=>node('rect',{x,y,width,height,rx:5,stroke,fill,'stroke-width':2},svg);
+ const dot=(cx,cy,stroke=blue)=>node('circle',{cx,cy,r:5,stroke,fill:paper,'stroke-width':3},svg);
+ const label=(x,y,s,fill=ink,anchor='middle')=>node('text',{x,y,fill,'text-anchor':anchor},svg).textContent=s;
+ function block(x,y,s,c=blue,w=106){
+  rect(x-w/2,y-23,w,46,c);
+  label(x,y+6,s,c);
+ }
+ for(const x of [6,466]){
+  rect(x,8,448,424,grid);
+  path('M'+x+' 69h448',grid,2);
+ }
+ label(230,46,'A  /  '+p.a,blue);
+ label(690,46,'B  /  '+p.b,blue);
+ for(let x=30;x<=430;x+=25)path('M'+x+' 85V405',grid,0.6);
+ for(let y=95;y<=405;y+=25)path('M24 '+y+'H436',grid,0.6);
+ p.checks.forEach((s,i)=>{
+  const y=117+i*110,c=[blue,green,red][i];
+  path('M492 '+y+'h36l16 -14h340',c,2);
+  dot(492,y,c);
+  label(518,y+42,'0'+(i+1),c);
+  label(557,y+42,s,c,'start');
+ });
+ switch(p.id){
+ case 'P01':
+  path('M87 248V141H393V340H87V248');
+  block(87,248,'电芯组',red);
+  block(136,141,'熔丝');
+  block(254,141,'AIR +');
+  block(254,340,'AIR −');
+  block(393,192,'HVD',red,86);
+  block(393,268,'负载',blue,86);
+  path('M319 141V190M319 340V290',green);
+  dot(319,190,green);dot(319,290,green);
+  label(267,228,'TSMP ±',green);
+  label(267,256,'限流引出',green);
+  break;
+ case 'P02':
+  path('M40 215H195V320H265V215H420V362H40Z',ink);
+  rect(49,177,94,38,red);rect(317,177,94,38,red);
+  path('M143 210H317',blue,3,'6 4');
+  path('M143 218H191V324H269V218H317',green,4);
+  label(230,150,'空气间隙',blue);
+  path('M230 160V202');
+  label(230,390,'沿面爬电路径',green);
+  break;
+ case 'P03':
+  rect(50,125,166,228,red,'var(--mist)');
+  block(133,239,'TS 高压',red);
+  path('M235 100V377',green,10);
+  path('M421 206H278Q250 206 250 232T278 258H421M330 206V258M383 206V258',ink);
+  label(336,177,'试指向左探入');
+  label(330,322,'低压侧',blue);
+  label(230,404,'隔离带',green);
+  break;
+ case 'P04':
+  rect(67,151,211,163,blue,'var(--mist)');
+  path('M25 207H153V267H242','#e47619',14);
+  label(172,125,'橙色高压线缆');
+  path('M278 283H372V348M337 348H407M349 359H395M361 370H383',green,4);
+  path('M278 283V190H372V283',blue,2,'5 4');
+  block(325,190,'低阻仪');
+  dot(278,283);dot(372,283);
+  label(154,348,'金属外壳');label(372,401,'低压地',green);
+  break;
+ case 'P05':
+  path('M82 110V165H378V273H82V366H230');
+  ['急停','BSPD','IMD','AMS','Inertia','TSMS'].forEach((s,i)=>block([82,230,378,378,230,82][i],i<3?165:273,s));
+  label(82,102,'低压许可');block(230,366,'AIR 线圈',green,152);
+  path('M368 211l10 10 10 -10M164 263l-10 10 10 10',red);
+  break;
+ case 'P06':
+  path('M221 151H346M221 310H346');
+  block(130,151,'直流链超阈值',blue,182);
+  block(130,310,'触点与车侧电压',blue,182);
+  block(346,151,'闪红',red);block(346,310,'常绿',green);
+  path('M40 230H420',ink,2,'6 6');
+  label(230,235,'独立采样与判断');
+  label(230,389,'绿路异常时抑制绿灯',red);
+  break;
+ case 'P07':
+  path('M76 130H384V235H76ZM76 130H26V342H230V235');
+  block(230,130,'牵引电源',red,140);
+  block(76,185,'R +',blue,78);block(384,185,'R −',blue,78);
+  block(230,342,'IMD',green);
+  dot(76,235);dot(384,235);dot(230,235);
+  label(315,266,'车架参考地');
+  label(230,400,'500 Ω/V × Umax',red);
+  break;
+ case 'P08':
+  path('M230 123V365M218 183l12 12 12 -12M218 295l12 12 12 -12');
+  block(230,123,'AMS / IMD 故障',red,240);
+  block(230,228,'SDC 锁存断开',red,240);
+  path('M350 228H400V279H230',red,2,'6 4');
+  label(318,284,'故障仍在',red);
+  block(230,365,'排故 + 人工复位',green,240);
+  break;
+ case 'P09':
+ case 'P10':{
+  const charge=p.id==='P09';
+  const y=t=>343-210*(charge?1-Math.exp(-t):Math.exp(-t/2));
+  const threshold=charge?154:311.5;
+  path('M65 103V343H417');
+  path('M65 '+threshold+'H415',red,2,'6 4');
+  path(Array.from({length:101},(_,i)=>(i?'L':'M')+(65+i*3.4)+' '+y(i/20)).join(' '),green,4);
+  const t=charge?Math.log(10):2*Math.log(400/60);
+  dot(65+t*68,threshold,red);
+  label(116,112,charge?'Vbus / Vpack':'400 V',blue);
+  label(charge?94:108,threshold-10,charge?'90%':'60 V',red);
+  for(let i=0;i<=5;i++)label(65+i*68,373,i+(charge?'τ':' s'));
+  label(297,charge?230:171,charge?'5τ ≈ 99.3%':'5 s ≈ 32.8 V',green);
+  break;
+ }
+ case 'P11':
+  rect(54,202,352,134);
+  path('M80 239H164V275M380 239H296V275',red,5);
+  dot(164,275,red);dot(296,275,red);
+  path('M164 177V131H296V177',green,10);
+  path('M230 217V157M218 169l12 -12 12 12',green);
+  label(230,110,'HVD · 无负载断开',green);
+  label(230,316,'防重接 · 验电',red);
+  label(230,386,'PPE / 1000 V 绝缘手套');
+  break;
+ case 'P12':
+  auditItems.forEach((s,i)=>{
+   const y=132+74*i;
+   label(76,y+6,'0'+(i+1),blue);
+   label(115,y+6,s,ink,'start');
+   path('M60 '+(y+30)+'H400',blue,1);
+  });
+ }
+ return svg;
+}
+
+initLabTheme();
+const byId=id=>document.getElementById(id);
+const search=byId('search'),indexList=byId('index'),jump=byId('jump');
+const records=plates.map(({id,title,group,note})=>({id,title,group,note,status:'待检查',memo:''}));
+const checklist=byId('checklist');
+records[records.length-1].checks=auditItems.map(item=>{
+ const entry={item,checked:false};
+ const label=document.createElement('label'),input=document.createElement('input');
+ input.type='checkbox';
+ input.onchange=()=>{entry.checked=input.checked};
+ label.append(input,document.createTextNode(item));
+ checklist.append(label);
+ return entry;
+});
+let selected=plates[0],matches=plates,category=groups[0],wrong=false;
+function showMode(){
+ byId('mode').setAttribute('aria-pressed',String(wrong));
+ byId('mode').textContent=wrong?'隐藏误判提示':'显示误判提示';
+ byId('warning').hidden=!wrong;
+}
+
+function selectPlate(p){
+ selected=p;
+ checklist.hidden=p.id!=='P12';
+ jump.value=p.id;
+ for(const button of indexList.children){
+  if(button.dataset.id===p.id){
+   button.setAttribute('aria-current','true');
+   const item=button.getBoundingClientRect(),list=indexList.getBoundingClientRect();
+   if(item.bottom>list.bottom)indexList.scrollTop+=item.bottom-list.bottom;
+   if(item.top<list.top)indexList.scrollTop-=list.top-item.top;
+  }else button.removeAttribute('aria-current');
+ }
+ byId('code').textContent=p.id+'  /  '+p.group;
+ byId('title').textContent=p.title;
+ byId('drawing').replaceChildren(drawPlate(p));
+ byId('drawing').scrollLeft=0;
+ byId('note').textContent=p.note;
+ byId('warning').textContent=p.trap;
+ byId('refs').textContent=(matches.indexOf(p)+1)+' / '+matches.length+'　蓝 · 基准　绿 · 核对　红 · 风险';
+ const record=records[plates.indexOf(p)];
+ for(const key of ['status','memo']){
+  const field=byId(key);
+  field.value=record[key];
+  field.oninput=()=>{record[key]=field.value};
+ }
+}
+
+function searchText(text){
+ return text.toLowerCase().replace(/[～~–—−]/g,'-').replace(/\s+/g,'');
+}
+function filterPlates(){
+ const words=search.value.trim().split(/\s+/).map(searchText);
+ matches=plates.filter(p=>{
+  if(category!==groups[0]&&category!==p.group)return false;
+  const text=searchText(Object.values(p).join('|'));
+  return words.every(word=>text.includes(word));
+ });
+ byId('count').textContent=matches.length+' / '+plates.length+' 图 · '+new Set(matches.map(p=>p.group)).size+' 章';
+ for(const button of byId('filters').children)button.setAttribute('aria-pressed',String(button.textContent===category));
+ byId('empty').hidden=!!matches.length;
+ byId('sheet').parentElement.hidden=!matches.length;
+ indexList.replaceChildren();
+ jump.replaceChildren();
+ for(const p of matches){
+  const button=document.createElement('button'),code=document.createElement('b');
+  button.dataset.id=p.id;
+
+  code.textContent=p.id;
+  button.append(code,document.createTextNode(p.title));
+  button.onclick=()=>selectPlate(p);
+  indexList.append(button);
+  const option=document.createElement('option');
+  option.value=p.id;
+  option.textContent=p.id+' · '+p.title;
+  jump.append(option);
+ }
+ if(matches.length)selectPlate(matches.includes(selected)?selected:matches[0]);
+}
+
+for(const name of groups){
+ const button=document.createElement('button');
+ button.textContent=name;
+ button.onclick=()=>{category=name;filterPlates()};
+ byId('filters').append(button);
+}
+search.oninput=filterPlates;
+jump.onchange=()=>selectPlate(matches[jump.selectedIndex]);
+for(const [id,step] of [['prev',-1],['next',1]]){
+ byId(id).onclick=()=>selectPlate(matches[(matches.indexOf(selected)+step+matches.length)%matches.length]);
+}
+byId('mode').onclick=()=>{wrong=!wrong;showMode()};
+byId('download').onclick=()=>{
+ const audit={total:records.length,items:records,createdAt:new Date().toISOString()};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(audit,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='HV-SAFETY-AUDIT.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+showMode();
+filterPlates();
+
+if(typeof initLabTheme==='undefined'){
+ for(const a of document.querySelectorAll('a[href]')){
+  const href=a.getAttribute('href');
+  a.href='../../site/'+(href.includes('MAIN')?'index.html'+a.hash:href);
+ }
+ for(const src of ['../lab-shared.js','data.js','render.js','ui.js']){
+  const script=document.createElement('script');
+  script.async=false;
+  script.src=src;
+  document.body.append(script);
+ }
+}
+</script></body></html>

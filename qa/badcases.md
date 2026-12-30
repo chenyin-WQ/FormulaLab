@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v133 · 《EV · 高压安全与预充 12 图版图谱》（`power-atlas.html`）（2026-12-30）
+
+- 新增独立离线 `power-atlas.html`（`frontend/power-atlas/{power-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 3 章 × 12 幅双基准电气安全蓝图 SVG（含 `HV-SAFETY-AUDIT.json` 导出与 `getScreenCTM()` 真实坐标重叠校验）；`labs.html` 增至 **76 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（`P01` 暖纸、`P05` SDC 安全回路夜墨、`390px` 移动端横向精读视图）目检通过；全量 `py qa/run_all.py` **91/91 PASS（wall `172.7s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v132 · 《轮胎力学与魔术公式 · 5 幕暗场 CAD 影院》（`tire-anim.html`，75 入口 & 90 套件双里程碑）（2026-12-30）
 
 - 新增独立离线 `tire-anim.html`（`frontend/tire-anim/{tire-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕 Pacejka 侧偏峰值/载荷敏感度抓地损失/摩擦椭圆限幅/气动拖距归零/热循环起泡诊断（含移动端防回流锁，60,822 组数值自检）；`labs.html` 突破 **75 入口里程碑**（同步更新 `qa/labs88.py` 第 93/121 行）。
