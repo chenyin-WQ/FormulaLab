@@ -433,6 +433,18 @@
   byId('numeric').textContent = meta.withNums;
   byId('progress').max = meta.total;
   for (const group of [tabs, chips, modes]) selectButton(group, group.firstElementChild);
+  const qs = new URLSearchParams(location.search);
+  const reqChap = qs.get('chap');
+  const reqPart = qs.get('part');
+  const matchedChap = reqChap && chapterById.get(reqChap);
+  if (matchedChap) {
+    part = matchedChap.part;
+    chapter = matchedChap.id;
+  } else if (reqPart && parts[reqPart]) {
+    part = reqPart;
+  }
+  const activeTab = [...tabs.children].find(b => b.dataset.part === part);
+  if (activeTab) selectButton(tabs, activeTab);
   buildChapters();
   render();
   byId('notice').hidden = true;

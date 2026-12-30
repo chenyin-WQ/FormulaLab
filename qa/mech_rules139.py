@@ -135,8 +135,18 @@ def check_rules(page):
         mode(label)
         assert page.evaluate("Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) <= innerWidth"), label
     capture("mobile_390")
-    page.goto(HTML.as_uri() + "#exam/TS")
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.goto(HTML.as_uri() + "#exam")
+    assert page.locator("header nav a").count() == 7
+    expect(page.locator('.eb-cover a[href="mech-rules.html"]')).to_be_visible()
+    expect(page.locator('.eb-desktop-toc .eb-toc a[href="mech-rules.html"]')).to_be_visible()
+    page.screenshot(path=OUT / "v139_exam_entry_1440.png", animations="disabled")
+    page.goto(HTML.as_uri() + "#exam/index")
     expect(page.locator('.eb-mod-banner a[href="mech-rules.html"]')).to_be_visible()
+    page.goto(HTML.as_uri() + "#exam/TS")
+    expect(page.locator('.eb-mod-banner a[href="mech-rules.html?chap=T4"]')).to_be_visible()
+    page.goto(RULES.as_uri() + "?chap=T4")
+    expect(page.locator("#results .sec-group .master")).to_have_count(204)
 
 
 def main():
