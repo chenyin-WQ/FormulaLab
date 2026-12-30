@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v125
+# 方程式工坊 · Formula Lab v126
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v126 · 《FSAE 中英工程术语词典》（`glossary.html`，84 套件里程碑）
+
+- **95 条中英术语缩写速查词典**：新增独立离线 [glossary.html](./site/glossary.html)（`frontend/glossary/{glossary.html,data.js,ui.js}`，**`0 B` 主包增量**），覆盖规则车检 / 车架复材 / 悬架轮胎 / 空气动力 / 动力传动 / 三电与无人 **6 大类共 95 条唯一术语**，支持双语即时检索、`A–Z` 字母索引跳转、新人 `遮罩自测`、A4 打印当前结果与 `FSAE-GLOSSARY-2026.json` 导出；挂接 [labs.html](./site/labs.html)（**69 入口**）。
+- **回归验收**：新增 [glossary126.py](./qa/glossary126.py) 并入 `qa/run_all.py`，全量 **84/84 套件并发全绿（wall `190.4s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v125 · 《人机工程、视野与 5 秒逃生 · 5 幕暗场 CAD 影院》（`ergo-anim.html`，83 套件里程碑）
 

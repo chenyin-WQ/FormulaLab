@@ -703,6 +703,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "ergo-anim.html").write_text(ergo_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    glossary = ROOT / "frontend/glossary"
+    glossary_tpl = (glossary / "glossary.html").read_text("utf-8-sig")
+    glossary_logic = read_js(glossary, [shared_js, "data.js", "ui.js"])
+    glossary_ready = glossary_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", glossary_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "glossary.html").write_text(glossary_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

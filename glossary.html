@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FSAE 中英工程术语词典 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+</style>
+<style>
+*{box-sizing:border-box}
+body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;
+ margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+body.blue{--act:#344f9c}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;color-scheme:dark}
+body.dark.blue{--act:#a3baff}
+main{max-width:1220px;margin:auto;padding:clamp(12px,3vw,30px);overflow-wrap:anywhere}
+header,.tools,nav,label,.meta,.status{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.meta,.status{justify-content:space-between}
+a,h1 span,h2,.trap b{color:var(--act)}
+h1{font-size:clamp(24px,3vw,36px);margin:24px 0 6px;line-height:1.3}
+p,h2{margin:0}
+#notice,.status,.meta,.trap,.en,label{color:var(--sub);font-size:14px}
+button,input,select{min-width:0;max-width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--sub);padding:8px 12px;border-radius:7px}
+button,select,label{cursor:pointer}
+button:enabled:hover{border-color:var(--act);text-decoration:underline}
+:focus-visible,article:focus{outline:2px solid var(--act);outline-offset:2px}
+.tools,article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tools{margin:18px 0 12px;font-size:14px}
+#search{flex:1 1 300px;background:var(--bg);font-size:16px;height:44px}
+#search::placeholder{color:var(--sub);opacity:1}
+label{min-height:40px;margin:0 6px}
+#quiz{width:18px;height:18px;accent-color:var(--act);margin:0}
+#categories{width:100%;margin-top:4px}
+#categories button{border-radius:24px;padding:6px 13px}
+button[aria-pressed=true]{color:var(--card);background:var(--act);border-color:var(--act)}
+#letters{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:4px}
+#letters button{font:600 15px/36px monospace;padding:0;color:var(--act);border-color:var(--line)}
+#letters button:disabled{color:var(--sub);opacity:1;background:transparent;border-color:transparent;cursor:default;font-weight:400}
+.status{margin:14px 0 10px}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#cards article{display:flex;flex-direction:column;min-width:0;scroll-margin-top:16px}
+#cards [hidden]{display:none}
+h2{font:700 26px/1.2 system-ui,sans-serif}
+.en{margin:5px 0 12px}
+h3{font-size:17px;margin:0 0 4px}
+.answer{border-top:1px solid var(--line);padding-top:12px}
+.trap{margin-top:10px}
+.reveal{width:100%;margin-top:auto;color:var(--act);font-size:14px}
+.answer+.reveal{margin-top:12px}
+@media(max-width:960px){
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #letters{grid-template-columns:repeat(13,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ #cards{grid-template-columns:1fr}
+ .tools{padding:10px;gap:6px}
+ #search{flex-basis:100%}
+ .tools button,#categories button{padding:8px;font-size:13px}
+ #categories{gap:5px}
+ #letters{grid-template-columns:repeat(auto-fit,minmax(34px,1fr))}
+ label{margin:0;gap:4px}
+}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+ body,body.blue,body.dark,body.dark.blue{--bg:white;--card:white;--ink:black;--sub:#333;--act:black;--line:#aaa;color-scheme:light;font-size:10pt}
+ main{padding:0}
+ header,.tools,#letters,.status a,.reveal{display:none}
+ h1{font-size:17pt;margin:0}
+ #cards{display:block;columns:2;column-gap:6mm}
+ #cards article{display:block;break-inside:avoid;margin-bottom:3mm;padding:3mm}
+ #cards article[hidden]{display:none}
+ h2{font-size:14pt}h3{font-size:11pt}
+ .meta,.en,.trap,#notice,.status{font-size:9pt}
+ .answer{padding-top:2mm}.en,.trap{margin:1mm 0}
+ article:focus{outline:none}
+}
+</style>
+<main id="top">
+<header>
+  <a href="方程式工坊.html">← 方程式工坊</a>
+  <select id="theme" aria-label="主题">
+    <option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option>
+    <option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option>
+  </select>
+</header>
+<h1>FSAE <span>中英工程术语词典</span></h1>
+<p id="notice">本词典供学习检索与团队新人破冰使用，具体术语定义与验收口径以当季官方规则书为准。</p>
+<div class="tools">
+  <input id="search" type="search" aria-label="搜索缩写、中英文名称或释义" placeholder="搜缩写、英文或中文，如 MR、运动比">
+  <label><input id="quiz" type="checkbox">遮罩自测</label>
+  <button id="print">A4 打印当前结果</button>
+  <button id="save">导出全部 JSON</button>
+  <nav id="categories" aria-label="按类别筛选"></nav>
+</div>
+<nav id="letters" aria-label="按首字母跳转"></nav>
+<div class="status"><p id="count" role="status"></p><a href="#top">返回顶部 ↑</a></div>
+<section id="cards" aria-label="术语卡片"></section>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+// 每组依次为缩写、英文、中文、直观解释、易错点。
+const glossaryTerms = Object.entries({
+  规则车检: [
+    ['FSAE','Formula SAE','大学生方程式赛事','学生团队设计、制造赛车，并通过静态答辩和动态项目展示设计成果。','不同赛区的文件模板和截止日期可能不同。'],
+    ['FSCC','Formula Student Combustion China','中国大学生方程式燃油组','以发动机为动力，车检涉及燃油供给、进排气和噪声等项目。','先核对燃油组专用条款，再套用通用检查表。'],
+    ['FSEC','Formula Student Electric China','中国大学生方程式电动组','用电机驱动车轮，团队需说明储能、绝缘和故障切断设计。','机械车检通过后仍要完成适用的电气检查。'],
+    ['FSAC','Formula Student Autonomous China','中国大学生方程式无人组','赛车依靠传感器识别赛道，自主规划路线并控制转向、驱动和制动。','跑通一圈还要验证通信丢失等故障下的停车行为。'],
+    ['SES','Structural Equivalency Spreadsheet','结构等效性表','用截面、材料和试验数据说明车架结构如何满足规定的性能要求。','更改管壁厚度后要同步更新表格和实车记录。'],
+    ['IAD','Impact Attenuator Data','吸能装置数据报告','记录车头吸能装置的配置、安装和性能证据，供审查时核对。','核对报告中的安装方式与实车是否一致。'],
+    ['IA','Impact Attenuator','前端吸能装置','正面撞击时通过受控压溃吸收能量，降低传给车架的冲击。','只看总吸能会漏掉过高的减速度峰值。'],
+    ['AIP','Anti-Intrusion Plate','防侵入板','位于吸能装置与前隔板之间，分散载荷并阻挡部件向脚舱侵入。','板材合格也要核对边界支承和连接。'],
+    ['BSPD','Brake System Plausibility Device','制动系统合理性检查装置','监视强制动与异常驱动请求或功率同时出现的情况，按规定触发关断。','各组别监测的信号和触发条件可能不同。'],
+    ['BOTS','Brake Over-Travel Switch','制动踏板超行程开关','制动回路失效导致踏板异常深踩时，开关触发关断。','正常制动灯开关无法代替超行程检测。'],
+    ['BOM','Bill of Materials','物料清单','按总成列出零件编号、数量和版本，方便采购、装配和成本核算。','别漏掉紧固件，也别把单侧用量当整车用量。'],
+    ['FMEA','Failure Mode and Effects Analysis','失效模式与影响分析','逐项追问零件会怎样失效、影响谁、如何发现并减少风险。','把失效原因、表现和后果分栏记录。'],
+    ['DFMEA','Design Failure Mode and Effects Analysis','设计失效模式与影响分析','在设计阶段检查功能、接口与载荷条件，提前安排验证。','只列制造缺陷会漏掉设计裕量不足。']
+  ],
+  车架复材: [
+    ['FB','Front Bulkhead','前隔板','车架前端横向结构，位于车手脚部前方，承接车头载荷。','区分车架结构与前方的防侵入板。'],
+    ['FBH','Front Bulkhead','前隔板（图纸简写）','部分图纸用 FBH 标出脚舱前端结构，可与 FB 对照。','先看项目图例，不能仅凭末尾 H 判断它是高度。'],
+    ['FBM','Front Bulkhead Member','前隔板构件（图纸简写）','在采用这一记号的管架图中，指构成前隔板的一根杆件。','属于项目简写，审查时以图纸图例和规则原文为准。'],
+    ['MH','Main Hoop','主防滚环','车手背后跨过座舱的主要防滚结构，翻滚时帮助保留生存空间。','头盔净空要用实际坐姿核对。'],
+    ['FH','Front Hoop','前防滚环','靠近方向盘的横向防滚结构，与主环共同保护车手。','前环与脚部前方的前隔板位置不同。'],
+    ['SIS','Side Impact Structure','侧面碰撞防护结构','座舱两侧的杆件或复材壁板把侧向撞击载荷传入车架。','外覆盖件不能自动计入承载结构。'],
+    ['CAD','Computer-Aided Design','计算机辅助设计','用数字模型定义零件形状、装配关系和运动空间。','静态无干涉还需检查全行程。'],
+    ['CAM','Computer-Aided Manufacturing','计算机辅助制造','把模型和工艺要求转成刀具路径与机床指令。','仿真时要包括夹具和刀柄。'],
+    ['FEA','Finite Element Analysis','有限元分析','把连续结构分成小单元，近似计算载荷下的应力和变形。','约束过多会让模型显得过硬。'],
+    ['DFM','Design for Manufacturability','面向制造的设计','画图时就考虑刀具能否到达、工件如何装夹和公差能否稳定实现。','铣削内角要留出刀具半径。'],
+    ['FAI','First Article Inspection','首件检验','用首件逐项核对图纸和工艺要求，尽早发现批量偏差。','首件通过后仍需监控过程波动。'],
+    ['GD&T','Geometric Dimensioning and Tolerancing','几何尺寸与公差标注','通过基准和公差带描述形状、方向与位置允许的偏差。','孔径合格不代表孔位合格。'],
+    ['CMM','Coordinate Measuring Machine','三坐标测量机','采集表面点的空间坐标，拟合平面、圆孔等几何特征。','测量坐标系要与图纸基准对应。'],
+    ['Ra','Arithmetic Mean Roughness','轮廓算术平均偏差','对粗糙度轮廓相对中线的偏差取绝对值再求平均。','比较数值前核对滤波条件和测量方向。'],
+    ['CFRP','Carbon Fiber Reinforced Polymer','碳纤维增强聚合物','碳纤维承担主要方向的载荷，树脂固定纤维并传递剪切力。','沿纤维方向的强度不能套到横向。'],
+    ['GFRP','Glass Fiber Reinforced Polymer','玻璃纤维增强聚合物','用玻璃纤维增强树脂，可制成覆盖件或电气隔离层。','相同厚度的玻纤与碳纤铺层刚度不同。'],
+    ['VARI','Vacuum Assisted Resin Infusion','真空辅助树脂灌注','利用压差让树脂流过真空袋内的干纤维铺层。','漏气或流道短路都可能留下干斑。'],
+    ['Prepreg','Pre-impregnated Fiber Reinforcement','预浸料','出厂前已浸入受控比例树脂的增强材料，铺好后按工艺固化。','累计室温暴露时间也要记入台账。'],
+    ['Nomex','Nomex Aramid Paper Honeycomb','芳纶纸蜂窝芯材','在夹层板里撑开两层面板，用较少质量提高弯曲刚度。','Nomex 是商标，选芯材还要注明密度与孔格方向。']
+  ],
+  悬架轮胎: [
+    ['CoG','Center of Gravity','重心','可把整车重力看成集中作用在这一点，重心高度影响加减速时的载荷转移。','称重时注明车手与油量状态。'],
+    ['WB','Wheelbase','轴距','从侧面看，前后轴中心之间的纵向距离。','左右车轮之间量到的是轮距。'],
+    ['MR','Motion Ratio','悬架运动比','这里取弹簧压缩量与车轮垂向位移之比，用来换算轮端刚度。','有些软件取倒数，刚度换算还要平方。'],
+    ['RC','Roll Center','侧倾中心','在给定姿态下，用于描述车身与车轮间侧向力传递的几何参考点。','悬架跳动时它可能横向和上下移动。'],
+    ['Ackermann','Ackermann Steering Geometry','阿克曼转向几何','低速纯滚动转弯时，内轮需比外轮转得更多，才能绕同一圆心行驶。','高速时还要考虑轮胎侧偏角。'],
+    ['Camber','Camber Angle','外倾角','从车头看车轮相对竖直线的倾角，轮顶向内通常记为负。','静态外倾与弯中外倾可能相差很大。'],
+    ['Caster','Caster Angle','主销后倾角','从侧面看转向轴线的倾斜角，上端向后通常为正。','后倾角和机械拖距的单位不同。'],
+    ['Toe','Toe Angle','前束角','俯视车轮，左右轮前缘比后缘更靠近时为内束。','记录单轮还是总前束，毫米值还需标明测量直径。'],
+    ['Kingpin','Kingpin Axis','主销轴线','车轮转向时绕其旋转的轴线，双横臂悬架中常由上下球头中心确定。','虚拟转向轴线未必对应实体销轴。'],
+    ['KPI','Kingpin Inclination','主销内倾角','从正面看转向轴线与竖直线的夹角，影响打方向时的车身升降。','别把车轮中心平面当转向轴线。'],
+    ['Scrub','Scrub Radius','磨胎半径','正视图中，转向轴线落地点与轮胎接地中心之间的横向距离。','更换轮辋偏距后需要重算。'],
+    ['Anti-dive','Anti-dive Geometry','抗俯冲几何','利用前悬架连杆传递制动力，减少刹车时前悬架压缩。','车头少下沉仍会有前后轴载荷转移。'],
+    ['Anti-squat','Anti-squat Geometry','抗下蹲几何','用驱动力经过悬架产生的竖向作用，抵消一部分加速时的车尾下沉。','计算时要明确驱动形式和反力路径。'],
+    ['SA','Slip Angle','侧偏角','轮胎指向与接地点附近车轮实际行进方向之间的夹角。','车身侧偏角与各车轮侧偏角通常不同。']
+  ],
+  空气动力: [
+    ['CoP','Center of Pressure','压力中心','把分布气动力简化成合力时，用它描述作用位置，便于判断前后气动平衡。','俯仰和离地高度变化都会移动压力中心。'],
+    ['L/D','Lift-to-Drag Ratio','升阻比','升力与阻力之比，赛车常用下压力绝对值除以阻力评估效率。','注明升力正方向，避免负号误导比较。'],
+    ['ClA','Lift Coefficient × Reference Area','升力系数面积积','升力系数乘参考面积，再乘动压即可求出升力。','单位是平方米，向下为正时应单独声明。'],
+    ['CdA','Drag Coefficient × Reference Area','阻力系数面积积','阻力除以动压得到的等效面积，可比较不同尺寸赛车的气动阻力。','只有阻力系数时还缺参考面积。'],
+    ['DRS','Drag Reduction System','减阻系统','通过改变翼面姿态等方式降低直道阻力，同时可能损失下压力。','先核对当季可动气动装置限制。'],
+    ['CFD','Computational Fluid Dynamics','计算流体力学','把空气流动区域划分成网格，数值求解速度和压力分布。','残差下降后还要检查气动力收敛和网格敏感性。'],
+    ['Re','Reynolds Number','雷诺数','衡量惯性与黏性作用的相对大小，帮助判断缩比试验是否可比。','模型缩小后同风速往往无法保持相同雷诺数。'],
+    ['AoA','Angle of Attack','攻角','翼型弦线与局部来流之间的夹角，影响翼面载荷与分离。','上游车轮会改变局部来流方向。'],
+    ['PIV','Particle Image Velocimetry','粒子图像测速','对比短时间内两幅示踪粒子图像，估算流场速度分布。','二维测量会漏掉垂直测量面的速度分量。']
+  ],
+  动力传动: [
+    ['LSD','Limited-Slip Differential','限滑差速器','允许左右轮转速不同，同时限制过度差速，改善出弯牵引。','锁止过强可能增加转弯阻力。'],
+    ['CV','Constant Velocity Joint','等速万向节','让有夹角的两根轴以相同瞬时角速度传递动力。','组别表里的 CV 也可能指燃油车。'],
+    ['TPS','Throttle Position Sensor','节气门位置传感器','测量节气门实际开度，供控制器对照目标位置。','踏板位置与节气门开度可能不同。'],
+    ['APPS','Accelerator Pedal Position Sensor','加速踏板位置传感器','把车手踩踏板的程度转换成电信号，供控制器判断动力请求。','双通道须按各自标定换算后再比较。'],
+    ['RPM','Revolutions per Minute','每分钟转数','轴在一分钟内旋转的圈数，结合传动比可估算轮速。','算功率时先乘 2π 再除以 60 换成弧度每秒。'],
+    ['ECU','Engine Control Unit','发动机控制单元','根据转速、负荷等输入控制喷油和点火。','在整车网络图中 ECU 也可泛指电子控制单元。'],
+    ['AFR','Air–Fuel Ratio','空燃比','进入发动机的空气质量与燃料质量之比，用于描述混合气浓稀。','燃料配方改变后理论空燃比也会变。'],
+    ['MAP','Manifold Absolute Pressure','进气歧管绝对压力','测量进气歧管相对真空的压力，可帮助估算发动机负荷。','表压与绝对压力的零点不同。'],
+    ['FDR','Final Drive Ratio','主减速比','末级传动输入转速除以输出转速，决定同一挡位下的轮端扭矩与车速。','链传动时用从动齿数除以主动齿数。'],
+    ['ICE','Internal Combustion Engine','内燃机','燃料在发动机内部燃烧，膨胀气体推动机构输出机械功。','峰值扭矩与峰值功率通常出现在不同转速。']
+  ],
+  三电与无人: [
+    ['IMD','Insulation Monitoring Device','绝缘监测装置','持续监视牵引系统与底盘之间的绝缘状况，发现异常时发出故障信号。','绝缘故障可能没有明显过流。'],
+    ['AMS','Accumulator Management System','储能系统管理装置','监控储能单元的电压、温度等安全参数，并在异常时参与关断。','核对从检测到关断的完整链路。'],
+    ['BMS','Battery Management System','电池管理系统','采集电芯状态，可承担均衡、荷电估计和安全保护。','产品标有 BMS 仍需逐项核对 AMS 要求。'],
+    ['TSAL','Tractive System Active Light','牵引系统状态指示灯','用规定灯态向车外人员提示牵引系统状态。','不能仅凭灯灭判断系统无电。'],
+    ['TSMP','Tractive System Measuring Point','牵引系统测量点','为检查牵引系统电位提供规定的测量接口。','测量点不是供电插口。'],
+    ['AIR','Accumulator Isolation Relay','储能系统隔离继电器','通过主触点接通或隔离储能装置与外部牵引回路。','线圈断电不保证主触点没有粘连。'],
+    ['HVD','High Voltage Disconnect','高压断开装置','提供手动断开高压路径的接口，便于紧急隔离。','断开后下游电容仍可能储能。'],
+    ['MSD','Manual Service Disconnect','手动维修断开装置','在维修隔离方案中提供可人工断开的电气连接。','器件名称不能证明满足赛事 HVD 要求。'],
+    ['SDC','Shutdown Circuit','关断回路','把多个安全条件串入允许链，任一关键条件失效时触发系统关断。','软件发出零扭矩指令不能代替硬件关断。'],
+    ['LVMS','Low Voltage Master Switch','低压主开关','控制规定低压供电路径的总开关。','低压掉电不能证明高压已经消失。'],
+    ['TSMS','Tractive System Master Switch','牵引系统主开关','通过关断回路控制牵引系统启用许可。','主开关位置不能代替实际电压验证。'],
+    ['HV','High Voltage','高压','用于标记需按高压要求防护的电路和部件。','分界值取决于适用规则及交直流条件。'],
+    ['LV','Low Voltage','低压','赛车上常为控制器、传感器和辅助设备供电的电压等级。','低电压电池短路时也可能产生大电流。'],
+    ['EBS','Emergency Brake System','紧急制动系统','无人赛车发生规定故障或接到紧急指令时，负责施加制动。','切断驱动扭矩并不能保证车辆停住。'],
+    ['RES','Remote Emergency System','远程紧急系统','让场外人员通过规定的无线链路向无人赛车发送紧急停车指令。','还要验证通信中断时的系统响应。'],
+    ['ASMS','Autonomous System Master Switch','无人系统主开关','用于人工控制无人系统的使能许可。','打开主开关后仍需满足其他启动条件。'],
+    ['AMI','Autonomous Mission Indicator','无人任务指示器','向外部人员显示当前选择的无人驾驶任务。','任务名称与系统运行状态是两类信息。'],
+    ['ASSI','Autonomous System Status Indicator','无人系统状态指示器','通过规定的灯光信号显示无人系统所处状态。','不要与牵引系统状态灯混用。'],
+    ['SOC','State of Charge','荷电状态','估计电池剩余电荷占所选满充容量的比例。','电量百分比与剩余可跑圈数并非线性对应。'],
+    ['SOH','State of Health','健康状态','以容量衰减或内阻变化等指标衡量电池相对新电池的状态。','比较百分比前先统一指标和测试温度。'],
+    ['PWM','Pulse Width Modulation','脉宽调制','改变每个周期内导通时间所占比例，调节负载获得的平均输出。','占空比减半时脉冲峰值未必降低。'],
+    ['CAN','Controller Area Network','控制器局域网','多个控制器共享总线，按报文标识符仲裁发送顺序。','解析信号时要核对字节序、比例和偏置。'],
+    ['EMI','Electromagnetic Interference','电磁干扰','开关器件等产生的扰动经传导或辐射影响其他电路。','排查时要同时找干扰源、传播路径和受扰对象。'],
+    ['EMC','Electromagnetic Compatibility','电磁兼容性','设备既能在周围电磁环境中正常工作，又能限制对外干扰的能力。','只测发射会漏掉抗扰度。'],
+    ['PCB','Printed Circuit Board','印制电路板','用绝缘基材承托器件，用铜箔走线连接各个电路节点。','检查信号走线时也要看回流路径。'],
+    ['AWG','American Wire Gauge','美制线规','按导体尺寸划分线号，常见正整数线号越大，导体越细。','载流能力还受绝缘耐温、线束捆扎和散热影响。'],
+    ['IP67','Ingress Protection Rating 67','防尘与短时浸水防护等级','第一位 6 表示尘密，第二位 7 表示能承受规定条件下的短时浸水。','连接器可能仅在正确对插后达到该等级。'],
+    ['RMS','Root Mean Square','均方根值','先平方、再求平均、最后开方，可用来比较电流在同一电阻上的发热效果。','峰值除以根号二只适用于无直流偏置的正弦波等特定波形。'],
+    ['Nyquist','Nyquist Frequency','奈奎斯特频率','均匀采样频率的一半，超过这一边界的信号成分会折叠到较低频率。','采样前就需考虑抗混叠滤波。'],
+    ['PID','Proportional–Integral–Derivative Control','比例积分微分控制','分别根据当前误差、误差累积和变化趋势调整控制输出。','执行器饱和时要防止积分继续累积。']
+  ]
+}).flatMap(([cat, rows]) => rows.map(([abbr, en, zh, oneLine, pitfall]) =>
+  ({ abbr, en, zh, cat, oneLine, pitfall })));
+
+(() => {
+  initLabTheme();
+  const byId = id => document.getElementById(id);
+  const search = byId('search');
+  const quiz = byId('quiz');
+  const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  let category = '全部';
+
+  function add(parent, tag, text = '', className = '') {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text;
+    parent.append(element);
+    return element;
+  }
+
+  const categories = new Set(['全部', ...glossaryTerms.map(term => term.cat)]);
+  for (const name of categories) {
+    const button = add(byId('categories'), 'button', name);
+    button.onclick = () => {
+      category = name;
+      filter();
+    };
+  }
+
+  const letters = new Map();
+  for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+    const button = add(byId('letters'), 'button', letter);
+    letters.set(letter, button);
+    button.onclick = () => {
+      const target = first.get(letter);
+      if (target) {
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'start'});
+      }
+    };
+  }
+
+  const first = new Map();
+  const cards = [...glossaryTerms].sort((a, b) => a.abbr.localeCompare(b.abbr, 'en')).map(term => {
+    const {abbr, en, zh, cat, oneLine, pitfall} = term;
+    const card = add(byId('cards'), 'article');
+    card.tabIndex = -1;
+    const meta = add(card, 'div', '', 'meta');
+    add(meta, 'h2', abbr);
+    add(meta, 'span', cat);
+    add(card, 'p', en, 'en').lang = 'en';
+    const answer = add(card, 'div', '', 'answer');
+    add(answer, 'h3', zh);
+    add(answer, 'p', oneLine);
+    const trap = add(answer, 'p', '', 'trap');
+    add(trap, 'b', '易错点 · ');
+    trap.append(pitfall);
+    const reveal = add(card, 'button', '', 'reveal');
+    function mask(hidden) {
+      answer.hidden = hidden;
+      reveal.hidden = !quiz.checked;
+      reveal.textContent = hidden ? '查看中文释义' : '重新遮罩';
+      reveal.setAttribute('aria-expanded', String(!hidden));
+    }
+    reveal.onclick = () => mask(!answer.hidden);
+    return {card, cat, mask, letter:abbr[0].toUpperCase(), key:normalize([abbr, en, zh, oneLine].join('|'))};
+  });
+
+  function filter() {
+    const query = normalize(search.value);
+    first.clear();
+    let count = 0;
+    for (const button of byId('categories').children) {
+      button.setAttribute('aria-pressed', String(button.textContent === category));
+    }
+    for (const {card, cat, letter, key} of cards) {
+      card.hidden = (category !== '全部' && category !== cat) || !key.includes(query);
+      if (card.hidden) continue;
+      count++;
+      if (!first.has(letter)) first.set(letter, card);
+    }
+    for (const [letter, button] of letters) button.disabled = !first.has(letter);
+    byId('count').textContent = count
+      ? category + ' · ' + count + ' / ' + cards.length + ' 条' + (quiz.checked ? ' · 遮罩自测' : '')
+      : '没有匹配的术语，请更换关键词或选择全部类别。';
+  }
+
+  search.oninput = filter;
+  quiz.onchange = () => {
+    for (const {mask} of cards) mask(quiz.checked);
+    filter();
+  };
+  quiz.onchange();
+  byId('print').onclick = () => window.print();
+  byId('save').onclick = () => {
+    const data = {terms:glossaryTerms, disclaimer:byId('notice').textContent};
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const link = add(document.body, 'a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'FSAE-GLOSSARY-2026.json';
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+})();
+
+</script>
+<script>
+if (typeof initLabTheme === 'undefined') {
+  document.querySelector('header a').hidden = true;
+  for (const src of ['../lab-shared.js', 'data.js', 'ui.js']) {
+    const script = document.createElement('script');
+    script.async = false;
+    script.src = src;
+    document.body.append(script);
+  }
+}
+</script>
+</html>

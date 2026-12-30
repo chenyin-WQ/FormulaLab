@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v126 · 《FSAE 中英工程术语词典》（`glossary.html`）（2026-12-30）
+
+- 新增独立离线 `glossary.html`（`frontend/glossary/{glossary.html,data.js,ui.js}`，`0 B` 主包增量），收录 6 大类 × **95 条唯一中英术语缩写**，支持双语检索、`A–Z` 字母索引、`遮罩自测`、A4 打印与 `FSAE-GLOSSARY-2026.json` 导出（四主题最低对比度 `5.61:1`）；`labs.html` 增至 **69 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（暖纸 95 条总览、夜墨三电与无人筛选、`390px` 移动端）目检极佳、零重叠零溢出；全量 `py qa/run_all.py` **84/84 PASS（wall `190.4s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v125 · 《人机工程、视野与 5 秒逃生 · 5 幕暗场 CAD 影院》（`ergo-anim.html`）（2026-12-30）
 
 - 新增独立离线 `ergo-anim.html`（`frontend/ergo-anim/{ergo-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕 95 百分位头盔净空/踏板 `R ≥ 915 mm`/视野盲区/5 秒逃生时序/防火墙 `100 mm` 与肩带锚点角交互演示（含移动端防回流锁，修正 `qa/ergo_anim125.py` 中 1 处 `R = 925 mm` 匹配正则）；`labs.html` 增至 **68 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
