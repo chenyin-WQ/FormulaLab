@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v130
+# 方程式工坊 · Formula Lab v131
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v131 · 《Cost Report · 成本与答辩 12 图版图谱》（`cost-atlas.html`，89 套件里程碑）
+
+- **成本与工艺权衡图谱**：新增独立离线 [cost-atlas.html](./site/cost-atlas.html)（`frontend/cost-atlas/{cost-atlas.html,data.js,render.js,ui.js}`，**`0 B` 主包增量**），覆盖 3 大章节共 **12 幅双基准蓝图 SVG**（八大总成 BOM 树与编码、自制/外购边界、易漏项核对、CNC/线切割/3D 打印双对数盈亏平衡交点 `N=3/12`、碳纤工艺成本、模具分摊、公差报价跳升、实车一致性红牌风险、Real Case Pareto 前沿与 15 分钟成本答辩追问树），支持 `COST-AUDIT-2026.json` 导出；挂接 [labs.html](./site/labs.html)（**74 入口**）。
+- **回归验收**：新增 [cost_atlas131.py](./qa/cost_atlas131.py)（含 `getScreenCTM()` 变换坐标检测）并入 `qa/run_all.py`，全量 **89/89 套件并发全绿（wall `188.6s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v130 · 《4130 焊缝与夹具 · 5 幕暗场 CAD 影院》（`weld-anim.html`，88 套件里程碑）
 

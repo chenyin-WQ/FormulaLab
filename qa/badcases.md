@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v131 · 《Cost Report · 成本与答辩 12 图版图谱》（`cost-atlas.html`）（2026-12-30）
+
+- 新增独立离线 `cost-atlas.html`（`frontend/cost-atlas/{cost-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 3 章 × 12 幅双基准蓝图 SVG（含 `COST-AUDIT-2026.json` 导出与 `getScreenCTM()` 真实坐标重叠校验，仅耗 `57.2K` tokens）；`labs.html` 增至 **74 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（`C01` 暖纸、`C05` 盈亏平衡夜墨、`390px` 移动端横向精读视图）目检通过；全量 `py qa/run_all.py` **89/89 PASS（wall `188.6s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v130 · 《4130 焊缝与夹具 · 5 幕暗场 CAD 影院》（`weld-anim.html`）（2026-12-30）
 
 - 新增独立离线 `weld-anim.html`（`frontend/weld-anim/{weld-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕鱼口配合/TIG 热影响区/工装孔板焊序变形/焊缝咬边喉厚剖面/渗透探伤 4 步与 UV-A 对照（含移动端防回流锁，55 组边界自检）；`labs.html` 增至 **73 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
