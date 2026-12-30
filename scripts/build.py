@@ -731,6 +731,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "fsac-anim.html").write_text(fsac_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    weld_anim = ROOT / "frontend/weld-anim"
+    weld_tpl = (weld_anim / "weld-anim.html").read_text("utf-8-sig")
+    weld_logic = read_js(weld_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    weld_ready = weld_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", weld_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "weld-anim.html").write_text(weld_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

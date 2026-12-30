@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v130 · 《4130 焊缝与夹具 · 5 幕暗场 CAD 影院》（`weld-anim.html`）（2026-12-30）
+
+- 新增独立离线 `weld-anim.html`（`frontend/weld-anim/{weld-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕鱼口配合/TIG 热影响区/工装孔板焊序变形/焊缝咬边喉厚剖面/渗透探伤 4 步与 UV-A 对照（含移动端防回流锁，55 组边界自检）；`labs.html` 增至 **73 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`W01`–`W05` 1440px 与 `390px` 移动端）目检极佳、金属质感与剖面堪称标杆；全量 `py qa/run_all.py` **88/88 PASS（wall `192.4s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v129 · 《无人驾驶 FSAC · 5 幕暗场 CAD 影院》（`fsac-anim.html`）（2026-12-30）
 
 - 新增独立离线 `fsac-anim.html`（`frontend/fsac-anim/{fsac-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕锥桶感知融合/Delaunay 纯跟踪/EBS 双回路气压制动/RES 与 ASSI 状态机/75 m 直线与八字绕环规划（含移动端防回流锁，86,986 组 EBS 参数自检）；修正 `qa/fsac_anim129.py` 1 处 `逐步回放` 动作按钮断言；`labs.html` 增至 **72 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

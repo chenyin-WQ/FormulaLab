@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v129
+# 方程式工坊 · Formula Lab v130
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v130 · 《4130 焊缝与夹具 · 5 幕暗场 CAD 影院》（`weld-anim.html`，88 套件里程碑）
+
+- **5 幕焊接工艺与变形控制影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [weld-anim.html](./site/weld-anim.html)（`frontend/weld-anim/{weld-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `W01` 鱼口切口配合间隙与待填体积放大剖面、`W02` TIG 热输入与草黄→蓝→灰热影响区（`>0.8 kJ/mm` 过热）、`W03` 工装孔板三种焊序变形对比、`W04` 焊缝剖面有效喉厚/气孔/咬边应力集中、`W05` 渗透探伤 4 步显影与 UV-A 荧光对照；挂接 [labs.html](./site/labs.html)（**73 入口**）。
+- **回归验收**：新增 [weld_anim130.py](./qa/weld_anim130.py) 并入 `qa/run_all.py`，全量 **88/88 套件并发全绿（wall `192.4s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v129 · 《无人驾驶 FSAC · 5 幕暗场 CAD 影院》（`fsac-anim.html`，87 套件里程碑）
 
