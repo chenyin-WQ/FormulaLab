@@ -717,6 +717,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "brake-anim.html").write_text(brake_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    checklist = ROOT / "frontend/scrut-checklist"
+    checklist_tpl = (checklist / "scrut-checklist.html").read_text("utf-8-sig")
+    checklist_logic = read_js(checklist, [shared_js, "data.js", "ui.js"])
+    checklist_ready = checklist_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", checklist_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "scrut-checklist.html").write_text(checklist_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

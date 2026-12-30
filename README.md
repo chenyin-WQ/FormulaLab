@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v127
+# 方程式工坊 · Formula Lab v128
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v128 · 《五站车检自查清单》（`scrut-checklist.html`，86 套件里程碑）
+
+- **赛前五站自查清单**：新增独立离线 [scrut-checklist.html](./site/scrut-checklist.html)（`frontend/scrut-checklist/{scrut-checklist.html,data.js,ui.js}`，**`0 B` 主包增量**），覆盖机械与安全 / 车架与复材 / 电车高压与电池 / 动态专项预检 / 无人驾驶扩展 **5 站共 42 项检查条目**，每项支持 `未检 / 通过 / 待改 / 阻断` 四态持久化（`fl_scrut_audit_v1`）、备注记录、实时就绪率与阻断统计、筛选搜索、双确认重置、A4 打印与 `SCRUT-AUDIT-2026.json` 导出；挂接 [labs.html](./site/labs.html)（**71 入口**）。
+- **回归验收**：新增 [scrut_checklist128.py](./qa/scrut_checklist128.py) 并入 `qa/run_all.py`，全量 **86/86 套件并发全绿（wall `184.6s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v127 · 《制动液压与 BSPD · 5 幕暗场 CAD 影院》（`brake-anim.html`，70 入口 & 85 套件双里程碑）
 

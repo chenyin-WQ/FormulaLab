@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五站车检自查清单 · 方程式工坊</title>
+<style>
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+main{max-width:1100px;overflow-wrap:anywhere}
+header a,.num,#rate{color:var(--act);font-weight:750}
+.intro,.tools,#filters,.heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.intro,.heading{justify-content:space-between}
+.intro{margin:20px 0 10px;border-top:2px solid var(--ink);padding-top:14px}
+h1,h2,p{margin:0}
+#rate{font-size:34px;line-height:1.2}
+p,small,#scope,input::placeholder{color:var(--sub);opacity:1;font-size:14px}
+#summary{font-weight:650;margin:10px 0}
+.tools{margin:14px 0}
+input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%;min-width:0}
+input:focus-visible{outline:2px solid var(--act)}
+#search{flex:1 1 230px}
+#filters button{border-radius:30px;padding:6px 11px}
+#filters [aria-pressed=true]{background:var(--act);color:var(--card)}
+#reset,#warning,.critical,select[data-state="阻断"]{color:var(--bad)}
+select[data-state="通过"]{color:var(--good)}
+select[data-state="待改"]{color:var(--act)}
+option{background:var(--card);color:var(--ink)}
+article{margin-top:16px}
+.heading{margin-bottom:12px}
+.meter{display:flex;align-items:center;gap:10px;font-size:14px}
+progress{width:130px;height:10px;accent-color:var(--good)}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) 100px minmax(165px,24%);gap:12px;align-items:center;border-top:1px solid var(--line);padding:11px 0}
+.item:last-child{padding-bottom:0}
+.badge{border:1px solid currentColor;border-radius:5px;padding:1px 6px;font-size:13px;font-weight:650}
+.item select{font-weight:650}
+.paper,[hidden]{display:none}
+@media(max-width:740px){
+ .item{grid-template-columns:94px minmax(0,1fr);gap:9px}
+ .badge{justify-self:start;grid-area:1/1}
+ .task{grid-column:1/-1;grid-row:2}
+ .item select{grid-area:1/2;justify-self:end}
+ .item input{grid-column:1/-1}
+ #filters{gap:5px}
+ #filters button{padding:7px 9px}
+}
+@page{size:A4;margin:12mm}
+@media print{
+ body[class],body{--ink:black;--sub:#333;--card:white;--bg:white;--line:#999;--act:black;--bad:black;color-scheme:light;font-size:10pt}
+ main{padding:0}
+ header,.tools,#scope,#warning,.item input,.item select,progress{display:none}
+ .intro{margin:0;padding:0}
+ h1,#rate{font-size:16pt}
+ article,article[hidden]{display:block;border:0;padding:0}
+ .heading{break-after:avoid;margin:0}
+ .item,.item[hidden]{display:grid;grid-template-columns:auto 1fr 30%;break-inside:avoid;padding:2mm 0}
+ .badge,.task{grid-area:auto}
+ .paper{display:block;white-space:pre-wrap}
+}
+</style>
+<main>
+<header><a href="方程式工坊.html">← 方程式工坊</a>
+<select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="intro">
+ <div><small>FSAE / TECH INSPECTION　2026</small><h1>五站车检自查清单</h1></div>
+ <div>整体就绪率　<strong id="rate"></strong></div>
+</div>
+<div id="summary" aria-live="polite"></div>
+<p>按五站全部项目计算通过率，含不同车型专项。高压与动态项目请由合资格人员在受控条件下复核。</p>
+<p>本自查清单供车队赛前预检与新人熟悉流程使用，正式车检口径与判定以当季官方规则书及现场裁判要求为准。</p>
+<div class="tools">
+ <div id="filters" role="group" aria-label="按状态筛选"></div>
+ <input type="search" id="search" placeholder="搜索站点、检查内容或备注" aria-label="搜索站点、检查内容或备注">
+</div>
+<div class="tools">
+ <button id="print">A4 打印全部</button><button id="save">导出全部 JSON</button><button id="reset">重置清单</button>
+ <small id="storage">自动保存在本机浏览器</small>
+</div>
+<p id="warning" role="alert" hidden>无法读取或保存本机进度，请及时导出 JSON。</p>
+<p id="scope" role="status"></p>
+<section id="stations" aria-label="车检项目"></section>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const scrutStations=[
+ {id:'mech',name:'机械与安全（Mechanical）',items:[
+  ['lock','红线','逐一核对悬架、转向和制动紧固件的机械防松装置。'],
+  ['nuts','常规','双锁螺母按图纸对锁，检查螺纹啮合与扭矩标记。'],
+  ['steer','红线','测量方向盘自由间隙，左右打满确认无卡滞或干涉。'],
+  ['chain','红线','检查防脱链罩覆盖范围、固定点及与链条的间隙。'],
+  ['fire','红线','核对灭火器数量、规格、压力表和有效期。'],
+  ['lift','常规','确认拖车点与举升点标识清晰，工装可可靠接合。'],
+  ['seat','红线','检查座椅固定、安全带锚点与织带走向，试解中央锁扣。'],
+  ['helmet','红线','车手戴盔坐定，测量头盔与防滚架保护连线的净间隙。']
+ ]},
+ {id:'ses',name:'车架与复材（Chassis & SES）',items:[
+  ['hoops','红线','对照 SES 核对主环、前环及斜撑的管径、壁厚和材料记录。'],
+  ['rest','红线','逐名车手测量头盔后缘至头枕的水平间隙 ≤25.4 mm。'],
+  ['wall','红线','检查防火墙遮挡肩线上方 100 mm 观察区，复查边缘与穿线孔。'],
+  ['ia','红线','核对吸能器 IA 与防侵入板 AIP 的尺寸、连接和试验报告。'],
+  ['pedal','常规','常规布置核对踏板距离 R ≥915 mm，记录调节位置。'],
+  ['sign','常规','确认 SES 签署完整，版本与实车及复材铺层记录一致。'],
+  ['weld','红线','检查关键节点焊缝外观，标记裂纹、气孔和漏焊位置。'],
+  ['template','常规','按规定位置放入第 95 百分位模板，记录头部净空。']
+ ]},
+ {id:'ev',name:'电车高压与电池（EV Accumulator）',items:[
+  ['tsal','红线','按检查表核对 TSAL 红灯闪烁、绿灯常亮的触发条件与可见性。'],
+  ['imd','红线','核对 IMD 自检记录及绝缘故障时的指示灯和关断响应。'],
+  ['ams','红线','检查 AMS 单体电压与温度采样，核对 60 °C 或更低的电芯限温切断记录。'],
+  ['air','红线','核对 AIR 开闭顺序、预充电压曲线及断电后放电时间。'],
+  ['hvd','红线','确认 HVD 标识醒目，断电隔离后检查免工具断开与可达性。'],
+  ['tsmp','常规','核对 TSMP 测量口极性标识、防护盖和限流电阻记录。'],
+  ['cable','红线','检查高压线橙色外护套、绝缘检测记录与穿板防磨保护。'],
+  ['box','红线','核对电池箱阻燃材料证明，检查排水路径无堵塞。']
+ ]},
+ {id:'test',name:'动态专项预检（Tilt/Rain/Noise/Brake）',items:[
+  ['tilt','红线','核对侧倾试验记录，至 60° 无漏液且四轮不离地。'],
+  ['rain','红线','检查淋雨前的接插件 IP 防护，核对试验期间及结束后的绝缘保持记录。'],
+  ['noise','常规','按规定转速和测点核对燃油车噪音 ≤110 dB(C)，记录峰值。'],
+  ['brake','红线','核对直线制动试验影像，确认四轮抱死且车辆保持方向稳定。'],
+  ['spring','红线','检查油门双簧独立回位，确认松开踏板后无迟滞。'],
+  ['bspd','红线','复核 BSPD 触发条件、跳闸时间及关断回路复位记录。'],
+  ['sound','常规','核对 EV Ready-To-Drive 提示音的触发时机、时长与声级。'],
+  ['mass','常规','记录称重结果、前后轴荷和车手在位时的最小离地间隙。'],
+  ['stop','红线','逐个核对急停按钮的可达性及关断功能测试记录。']
+ ]},
+ {id:'as',name:'无人驾驶扩展（Autonomous EBS/RES）',items:[
+  ['ebs','红线','对照管路图与单路失效测试记录，确认 EBS 双回路独立冗余。'],
+  ['res','红线','核对 RES 远程急停指令至制动建立的响应时间。'],
+  ['asms','红线','确认 ASMS 总开关位置、方向标识和关闭后的执行器禁用状态。'],
+  ['ami','常规','逐项切换任务，核对 AMI 状态指示与所选任务一致。'],
+  ['assi','常规','对照状态表核对 ASSI 蓝黄灯色、闪烁方式及日光下亮度。'],
+  ['gas','红线','核对制动气瓶压力范围与保压记录，排查接头泄漏。'],
+  ['manual','红线','核对转向与制动执行器拆除后的机械连接和人工操纵恢复记录。'],
+  ['distance','红线','按最高测试速度、响应延迟与实测减速度预估应急停车距离，核对缓冲区。'],
+  ['loss','红线','复查遥控链路中断测试记录，确认车辆进入安全停车状态。']
+ ]}
+];
+
+initLabTheme();
+(()=>{
+ const key='fl_scrut_audit_v1';
+ const states=['未检','通过','待改','阻断'];
+ const byId=id=>document.getElementById(id);
+ function add(parent,tag,text='',cls=''){
+  const el=document.createElement(tag);
+  el.className=cls;
+  el.textContent=text;
+  parent.append(el);
+  return el;
+ }
+ function warn(){
+  byId('storage').hidden=true;
+  byId('warning').hidden=false;
+ }
+ let saved={},filter='全部',timer;
+ try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{warn()}
+
+ const filters=['全部','阻断','待改','未检','通过'].map(label=>{
+  const button=add(byId('filters'),'button',label);
+  button.onclick=()=>{
+   filter=label;
+   refresh();
+  };
+  return button;
+ });
+ const groups=scrutStations.map(({id,name,items},index)=>{
+  const section=add(byId('stations'),'article');
+  const heading=add(section,'div','','heading');
+  const title=add(heading,'h2');
+  add(title,'span','0'+(index+1)+' / ','num');
+  title.append(name);
+  const meter=add(heading,'div','','meter');
+  const bar=add(meter,'progress');
+  bar.max=items.length;
+  bar.setAttribute('aria-label',name+'通过进度');
+  const count=add(meter,'b');
+  const rows=items.map(([code,severity,task])=>{
+   const uid=id+'-'+code;
+   const record=saved[uid];
+   const row=add(section,'div','','item');
+   add(row,'span',severity,severity==='红线'?'badge critical':'badge');
+   add(row,'span',task,'task');
+   const choice=add(row,'select');
+   choice.setAttribute('aria-label',task+' 检查状态');
+   for(const state of states)add(choice,'option',state).value=state;
+   choice.value=states.includes(record?.status)?record.status:states[0];
+   const note=add(row,'input');
+   note.placeholder='备注（选填）';
+   note.setAttribute('aria-label',task+' 备注');
+   note.value=typeof record?.note==='string'?record.note:'';
+   const paper=add(row,'span','','paper');
+   choice.onchange=commit;
+   note.oninput=()=>{
+    persist();
+    paper.textContent=printLine(choice,note);
+   };
+   note.onchange=refresh;
+   return {uid,severity,task,row,choice,note,paper};
+  });
+  return {name,section,bar,count,rows};
+ });
+ const all=groups.flatMap(group=>group.rows);
+ function printLine(choice,note){
+  return choice.value+(note.value?' · '+note.value:'');
+ }
+ function refresh(){
+  const query=byId('search').value.trim().toLowerCase();
+  let passed=0,blocked=0,visible=0;
+  for(const button of filters)button.setAttribute('aria-pressed',String(button.textContent===filter));
+  for(const group of groups){
+   let done=0,shown=0;
+   for(const {row,choice,note,task,severity,paper} of group.rows){
+    const state=choice.value;
+    choice.dataset.state=state;
+    paper.textContent=printLine(choice,note);
+    if(state==='通过')done++;
+    if(state==='阻断')blocked++;
+    const match=[group.name,task,severity,note.value].join(' ').toLowerCase().includes(query);
+    row.hidden=!match||(filter!=='全部'&&state!==filter);
+    if(!row.hidden)shown++;
+   }
+   group.section.hidden=!shown;
+   group.bar.value=done;
+   group.count.textContent=done+' / '+group.rows.length+' 通过';
+   passed+=done;
+   visible+=shown;
+  }
+  byId('rate').textContent=Math.round(passed*100/all.length)+'%';
+  byId('summary').textContent='通过 '+passed+' / '+all.length+'　阻断 '+blocked+' 项';
+  byId('scope').textContent=visible?'显示 '+visible+' 项':'没有匹配项，请更换筛选条件或搜索词。';
+ }
+ function values({choice,note}){
+  return {status:choice.value,note:note.value};
+ }
+ function persist(){
+  try{
+   localStorage.setItem(key,JSON.stringify(Object.fromEntries(all.map(item=>[item.uid,values(item)]))));
+  }catch{warn()}
+ }
+ function commit(){
+  persist();
+  refresh();
+ }
+ byId('search').oninput=refresh;
+ byId('print').onclick=()=>window.print();
+ byId('save').onclick=()=>{
+  const stations=groups.map(({name,rows})=>({
+   name,items:rows.map(item=>({id:item.uid,task:item.task,severity:item.severity,...values(item)}))
+  }));
+  const json=JSON.stringify({createdAt:new Date().toISOString(),stations},null,2);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  link.download='SCRUT-AUDIT-2026.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ };
+ const reset=byId('reset');
+ function cancelReset(){
+  clearTimeout(timer);
+  timer=null;
+  reset.textContent='重置清单';
+ }
+ reset.onblur=cancelReset;
+ reset.onclick=()=>{
+  if(!timer){
+   reset.textContent='再次点击清空全部状态和备注';
+   timer=setTimeout(cancelReset,5000);
+   return;
+  }
+  cancelReset();
+  for(const {choice,note} of all){
+   choice.value=states[0];
+   note.value='';
+  }
+  filter='全部';
+  byId('search').value='';
+  commit();
+ };
+ refresh();
+})();
+
+</script>
+</html>

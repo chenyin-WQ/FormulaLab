@@ -1,0 +1,84 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五站车检自查清单 · 方程式工坊</title>
+<style>
+/*THEME*/
+main{max-width:1100px;overflow-wrap:anywhere}
+header a,.num,#rate{color:var(--act);font-weight:750}
+.intro,.tools,#filters,.heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.intro,.heading{justify-content:space-between}
+.intro{margin:20px 0 10px;border-top:2px solid var(--ink);padding-top:14px}
+h1,h2,p{margin:0}
+#rate{font-size:34px;line-height:1.2}
+p,small,#scope,input::placeholder{color:var(--sub);opacity:1;font-size:14px}
+#summary{font-weight:650;margin:10px 0}
+.tools{margin:14px 0}
+input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%;min-width:0}
+input:focus-visible{outline:2px solid var(--act)}
+#search{flex:1 1 230px}
+#filters button{border-radius:30px;padding:6px 11px}
+#filters [aria-pressed=true]{background:var(--act);color:var(--card)}
+#reset,#warning,.critical,select[data-state="阻断"]{color:var(--bad)}
+select[data-state="通过"]{color:var(--good)}
+select[data-state="待改"]{color:var(--act)}
+option{background:var(--card);color:var(--ink)}
+article{margin-top:16px}
+.heading{margin-bottom:12px}
+.meter{display:flex;align-items:center;gap:10px;font-size:14px}
+progress{width:130px;height:10px;accent-color:var(--good)}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) 100px minmax(165px,24%);gap:12px;align-items:center;border-top:1px solid var(--line);padding:11px 0}
+.item:last-child{padding-bottom:0}
+.badge{border:1px solid currentColor;border-radius:5px;padding:1px 6px;font-size:13px;font-weight:650}
+.item select{font-weight:650}
+.paper,[hidden]{display:none}
+@media(max-width:740px){
+ .item{grid-template-columns:94px minmax(0,1fr);gap:9px}
+ .badge{justify-self:start;grid-area:1/1}
+ .task{grid-column:1/-1;grid-row:2}
+ .item select{grid-area:1/2;justify-self:end}
+ .item input{grid-column:1/-1}
+ #filters{gap:5px}
+ #filters button{padding:7px 9px}
+}
+@page{size:A4;margin:12mm}
+@media print{
+ body[class],body{--ink:black;--sub:#333;--card:white;--bg:white;--line:#999;--act:black;--bad:black;color-scheme:light;font-size:10pt}
+ main{padding:0}
+ header,.tools,#scope,#warning,.item input,.item select,progress{display:none}
+ .intro{margin:0;padding:0}
+ h1,#rate{font-size:16pt}
+ article,article[hidden]{display:block;border:0;padding:0}
+ .heading{break-after:avoid;margin:0}
+ .item,.item[hidden]{display:grid;grid-template-columns:auto 1fr 30%;break-inside:avoid;padding:2mm 0}
+ .badge,.task{grid-area:auto}
+ .paper{display:block;white-space:pre-wrap}
+}
+</style>
+<main>
+<header><a href="/*MAIN*/">← 方程式工坊</a>
+<select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<div class="intro">
+ <div><small>FSAE / TECH INSPECTION　2026</small><h1>五站车检自查清单</h1></div>
+ <div>整体就绪率　<strong id="rate"></strong></div>
+</div>
+<div id="summary" aria-live="polite"></div>
+<p>按五站全部项目计算通过率，含不同车型专项。高压与动态项目请由合资格人员在受控条件下复核。</p>
+<p>本自查清单供车队赛前预检与新人熟悉流程使用，正式车检口径与判定以当季官方规则书及现场裁判要求为准。</p>
+<div class="tools">
+ <div id="filters" role="group" aria-label="按状态筛选"></div>
+ <input type="search" id="search" placeholder="搜索站点、检查内容或备注" aria-label="搜索站点、检查内容或备注">
+</div>
+<div class="tools">
+ <button id="print">A4 打印全部</button><button id="save">导出全部 JSON</button><button id="reset">重置清单</button>
+ <small id="storage">自动保存在本机浏览器</small>
+</div>
+<p id="warning" role="alert" hidden>无法读取或保存本机进度，请及时导出 JSON。</p>
+<p id="scope" role="status"></p>
+<section id="stations" aria-label="车检项目"></section>
+</main>
+<script>
+/*LOGIC*/
+</script>
+</html>
