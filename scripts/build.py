@@ -794,6 +794,19 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "damper-anim.html").write_text(damper_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    import zlib
+    mech_rules = ROOT / "frontend/mech-rules"
+    mech_tpl = (mech_rules / "mech-rules.html").read_text("utf-8-sig")
+    mech_raw = (ROOT / "content/knowledge/mech-rules.json").read_text("utf-8-sig")
+    mech_comp = zlib.compressobj(9, zlib.DEFLATED, -15)
+    mech_b64 = base64.b64encode(mech_comp.compress(mech_raw.encode("utf8")) + mech_comp.flush()).decode("ascii")
+    mech_inflate = (ROOT / "frontend/patches/inflate.js").read_text("utf-8-sig")
+    mech_data_js = mech_inflate + f'\nconst mechRulesData=_unpackB64("{mech_b64}");\n'
+    mech_logic = read_js(mech_rules, [shared_js]) + "\n" + mech_data_js + "\n" + read_js(mech_rules, ["ui.js"])
+    mech_ready = mech_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", mech_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "mech-rules.html").write_text(mech_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

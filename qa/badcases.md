@@ -1,5 +1,11 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v139 · 《2026 机械类全条款学习中心》（`mech-rules.html`）（2026-12-30）
+
+- 新增确定性 PDF 提取器 `scripts/extract_mech_rules.py` → `content/knowledge/mech-rules.json`（raw `306,947` B / deflate `79,519` B），无损覆盖 `2026赛事规则_答题版.pdf`（p.22–104，含 p.7–8 修订记录）全部 **28 章 / 757 条正文叶条款（`MISSING=0`）**，保留 `M7.1.1–M7.1.15` 内嵌引用 `T4` 原文、PDF p.42 重号 `T4.23.1–3(p.42)`、补全 `T12.10.4`（修补了正文交叉引用行以 `提到` 开头导致吞条目的边界），并附官方表 2.1–2.4 与 `T4.4.3`。
+- 新增独立离线 `mech-rules.html`（`143,886` B，`frontend/mech-rules/{mech-rules.html,ui.js}`），支持 4 部筛选、28 章导航、搜索、8 筛选芯片、3 学习模式（精学清单 / 红线速查表+表 2.1–2.4 / 遮罩抽背+随机抽背）、进度持久化、A4 打印与 `MECH-RULES-AUDIT-2026.json` 导出；`#exam` 全部 5 个机械章 `TS/TL/TT/M/CV` 横幅直达；`labs.html` 增至 **82 入口**（同步 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（暖纸 1440、夜墨 1440 `T4` 红线速查表+表 2.1–2.4、移动端 390px）目检通过、零重叠零溢出；`mech_rules139`、`labs88`、`materials_tl102` 及全量 `py qa/run_all.py --jobs 4` **97/97 PASS（wall `226.4s`，sum `883.2s`，`3.9x`）**；主离线包 **`4,491,651` B**（`+224 B`）。
+
 ## v138 · 《避震阻尼与阀系 5 幕暗场 CAD 影院》（`damper-anim.html`）（2026-12-30）
 
 - 新增独立离线 `damper-anim.html`（`frontend/damper-anim/{damper-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕临界阻尼比/低速针阀 `Jacking-down`/高速阀片组与加速度脉冲/氮气预压与空化/32 档速度直方图诊断（含移动端防回流锁，`studio.js` 经定向补全并通过 177 组模拟渲染）；`labs.html` 增至 **81 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
