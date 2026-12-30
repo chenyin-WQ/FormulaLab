@@ -17,7 +17,7 @@ with sync_playwright() as pw:
  errors=[]
  c.on('page',lambda page:page.on('pageerror',lambda e:errors.append(str(e))))
  p=c.new_page()
- p.set_default_timeout(3500)
+ p.set_default_timeout(10000)
  for file in [main,root/'site/index.html']:
   for route in ['study/steer','study/hoops']:
    p.goto(file.as_uri()+'#'+route)

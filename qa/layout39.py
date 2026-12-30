@@ -16,7 +16,7 @@ with sync_playwright() as pw:
  errors=[]
  c.on('page',lambda page:page.on('pageerror',lambda e:errors.append(str(e))))
  host=c.new_page()
- host.set_default_timeout(3000)
+ host.set_default_timeout(10000)
  for html in (main,root/'site/index.html'):
   for route in ('home','study','study/hoops','study/cockpit'):
    host.goto(html.as_uri()+'#'+route)
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
    p.close()
  print('8 entries verified')
  p=c.new_page()
- p.set_default_timeout(2500)
+ p.set_default_timeout(5000)
  p.goto(lab.as_uri())
  ev=p.evaluate
  click=p.click

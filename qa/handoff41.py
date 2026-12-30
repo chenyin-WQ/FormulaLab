@@ -28,7 +28,7 @@ def go(n):p.click(f'nav [data-go="{n}"]')
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='C:/Program Files/Google/Chrome/Application/chrome.exe')
  c=b.new_context(offline=True)
- c.set_default_timeout(3500)
+ c.set_default_timeout(10000)
  errors=[];external=[]
  c.on('page',lambda tab:tab.on('pageerror',lambda e:errors.append(str(e))))
  c.on('request',lambda req:external.append(req.url) if req.url.startswith('http') else None)

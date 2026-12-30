@@ -1,5 +1,11 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v136 · 《点质量圈速与 1000 点敏感度模拟器》（`lap-sim.html`）（2026-12-30）
+
+- 新增独立离线 `lap-sim.html`（`frontend/lap-sim/{lap-sim.html,data.js,ui.js}`，`0 B` 主包增量），涵盖 5 参数实时圈速求解、3 套预设、基线锁定、瀑布图与龙卷风敏感度 SVG、A4 打印与 `LAP-SENSITIVITY-2026.json` 导出；`labs.html` 增至 **79 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 并发回归稳定性加固：将 `qa/layout39.py`（`3000→10000` / `2500→5000 ms`）、`qa/wheel40.py`（`3500→10000 ms`）、`qa/handoff41.py`（`3500→10000 ms`）的冷启动超时放宽，零弱化断言；6 并发下 `verify_1` 首屏 `rAF` 受 CPU 抢占曾波动至 `59.3 fps`，以 `--jobs 4` 运行即稳定 `60.0 fps`。
+- 3 张截图（浅色 1440、暗色 1440、移动端 390px）目检通过、零重叠零溢出；全量 `py qa/run_all.py --jobs 4` **94/94 PASS（wall `433.1s`，sum `1719.6s`，`4.0x`）**；主离线包保持 **`4,491,427` B**。
+
 ## v135 · 《设计决赛与工程答辩 12 图版图谱》（`design-atlas.html`）（2026-12-30）
 
 - 新增独立离线 `design-atlas.html`（`frontend/design-atlas/{design-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 3 章 × 12 幅双基准工程答辩蓝图 SVG（含 `DESIGN-DEFENSE-AUDIT.json` 导出与 `getScreenCTM()` 真实坐标重叠校验）；`labs.html` 增至 **78 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

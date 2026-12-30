@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v135
+# 方程式工坊 · Formula Lab v136
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v136 · 《点质量圈速与 1000 点敏感度模拟器》（`lap-sim.html`，94 套件里程碑）
+
+- **点质量圈速与敏感度闭环**：新增独立离线 [lap-sim.html](./site/lap-sim.html)（`frontend/lap-sim/{lap-sim.html,data.js,ui.js}`，**`0 B` 主包增量**），提供整车质量、峰值动力、下压力系数 `ClA`、风阻系数 `CdA` 与轮胎摩擦 `μ` **5 维滑块**及 3 套组别预设，实时计算 75 m 直线、八字绕环、高速避障与耐久等效圈速、支持基线锁定对比、分段瀑布图 SVG 与龙卷风敏感度排行 SVG、A4 打印与 `LAP-SENSITIVITY-2026.json` 导出；挂接 [labs.html](./site/labs.html)（**79 入口**）。
+- **回归验收与冷启动防抖**：新增 [lap_sim136.py](./qa/lap_sim136.py) 并入 `qa/run_all.py`，并将 `layout39`、`wheel40`、`handoff41` 的紧迫冷启动超时放宽至 `10000 ms`（零弱化断言），全量 **94/94 套件并发全绿（wall `433.1s`，`jobs=4`，首屏 `60.0 fps`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v135 · 《设计决赛与工程答辩 12 图版图谱》（`design-atlas.html`，93 套件里程碑）
 

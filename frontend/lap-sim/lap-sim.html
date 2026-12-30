@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FSAE 质点圈速与千分制灵敏度模拟器</title>
+<style>
+/*THEME*/
+</style>
+<style>
+*{box-sizing:border-box}
+body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.55 system-ui,"Microsoft YaHei";font-variant-numeric:tabular-nums}
+@media screen{
+body.blue{--act:#344f9c}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.dark.blue{--act:#a3baff}
+}
+main{max-width:1180px;margin:auto;padding:clamp(12px,3vw,28px);overflow-wrap:anywhere}
+main *{min-width:0}
+header,.tools,label,.summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.tools{justify-content:flex-start}
+a,output,strong{color:var(--act);font-weight:750}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}
+button,select{background:var(--card);border:1px solid var(--sub);padding:7px 10px;border-radius:7px;cursor:pointer}
+button:hover,button.primary{background:var(--act);color:var(--card);border-color:var(--act)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+h1{font-size:clamp(24px,3vw,36px);line-height:1.3;margin:22px 0 12px}
+h2{margin:0 0 8px;font-size:19px}
+p,small,footer{color:var(--sub);font-size:14px;margin:8px 0}
+.grid{display:grid;grid-template-columns:2fr 3fr;gap:14px;margin:14px 0}
+.charts{grid-template-columns:1fr 1fr}
+main article{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0}
+label{margin-top:9px}
+input[type=range]{display:block;width:100%;height:24px;margin:2px 0;cursor:pointer}
+#inputs{margin-bottom:12px}
+.summary{border-top:3px solid var(--act);padding:9px 0}
+strong{display:block;font-size:clamp(25px,3vw,36px)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:9px 0}
+th:first-child{text-align:left;width:34%}
+th small{display:block;font-weight:400}
+.up{color:var(--good)}.down{color:var(--bad)}
+svg{display:block;width:100%;height:auto;background:linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(var(--line) 1px,transparent 1px);background-size:10% 20%;border:1px solid var(--line);border-radius:8px}
+svg text{fill:var(--ink);font:600 36px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:7px}
+summary{cursor:pointer;font-weight:bold}
+@media(max-width:820px){
+.grid{grid-template-columns:1fr;gap:10px}
+main article{padding:12px}
+table{font-size:13px}
+th small{font-size:12px}
+button,select{font-size:14px}
+}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+body{background:white;font-size:10pt}
+header,.tools,input[type=range],details{display:none}
+main{padding:0}
+.grid{grid-template-columns:2fr 3fr;gap:8px}
+.charts{grid-template-columns:1fr 1fr}
+main article{padding:8px;break-inside:avoid}
+h1{font-size:18pt;margin:0 0 8px}
+p,small,footer,table,th small{font-size:9pt}
+th,td{padding:5px 0}
+svg{print-color-adjust:exact}
+}
+</style>
+<main>
+<header><a href="/*MAIN*/">← 方程式工坊</a>
+<select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select></header>
+<h1>FSAE 质点圈速与千分制灵敏度模拟器</h1>
+<div class="tools" id="presets"><button id="print">A4 打印</button><button id="save">导出 JSON</button></div>
+<div class="grid">
+<article><h2>01　整车参数</h2><div id="inputs"></div>
+<div class="tools"><button id="pin" class="primary">设为对比基准</button><button id="reset">重置参数</button></div>
+<p id="base" role="status"></p></article>
+<article><h2>02　动态项目</h2>
+<div class="summary"><div>四项得分 / 575<strong id="total"></strong></div><div>相对基准 / 分<strong id="delta" aria-live="polite"></strong></div></div>
+<table><thead><tr><th>项目</th><th>基准</th><th>当前</th><th>得分</th><th>分差</th></tr></thead><tbody id="events"></tbody></table>
+<p>千分制中只计算这四项，其余 425 分保持不变。表中基准与当前均为用时，分差按未舍入得分计算。</p>
+</article>
+</div>
+<div class="grid charts">
+<article><h2>03　积分瀑布图</h2><p>从基准的零分差起，逐项累加至总分差。</p>
+<svg id="waterfall" viewBox="0 0 920 440" role="img" aria-label="各项目累计分差"></svg></article>
+<article><h2>04　龙卷风灵敏度图</h2><p>左侧为反向变化，右侧按单项改善 10% 的收益排序。</p>
+<svg id="tornado" viewBox="0 0 920 440" role="img" aria-label="参数灵敏度排名"></svg>
+<p>减重、减阻取 −10%，其余取 +10%。以当前车为起点，允许外推超出滑块范围，零值仍为零。</p></article>
+</div>
+<details><summary>赛道假设与教学计分公式</summary>
+<p>空气密度 1.225 kg/m³。轮胎力上限为 μ(mg + ρ·ClA·v²/2)，驱动力还受 P/v 限制，风阻为 ρ·CdA·v²/2。直线每 0.5 m 积分，制动从下一弯入口反推。绕环取半径 9.125 m 的单圈时间。</p>
+<p>1 km 飞驰圈含 10 个长 40 m 的定速弯，半径依次为 12、24、16、30、14、18、26、10、20、15 m，直道交替为 40、80 m。耐久重复 22 圈，忽略换人、能耗、热衰减和罚时。</p>
+<p>教学配分采用满分 × (3 × 参考用时 / 当前用时 − 2)，限制在零至满分。参考用时依次为 3.3 s、4.4 s、42 s、15.5 min。达到满分后继续提速不再增加积分。</p></details>
+<footer>教学质点圈速灵敏度估算模型用于理解质量、功率、空动与抓地力的积分收益排序，实车决策须结合多体仿真与赛道实测。</footer>
+</main>
+<script>
+/*LOGIC*/
+</script>
+<script>
+if (typeof initLabTheme === 'undefined') {
+  document.querySelector('header a').hidden = true;
+  for (const src of ['../lab-shared.js','data.js','ui.js']) {
+    const script = document.createElement('script');
+    script.async = false;
+    script.src = src;
+    document.body.append(script);
+  }
+}
+</script>
+</html>

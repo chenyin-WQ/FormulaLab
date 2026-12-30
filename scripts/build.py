@@ -773,6 +773,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "design-atlas.html").write_text(design_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    lap_sim = ROOT / "frontend/lap-sim"
+    lap_tpl = (lap_sim / "lap-sim.html").read_text("utf-8-sig")
+    lap_logic = read_js(lap_sim, [shared_js, "data.js", "ui.js"])
+    lap_ready = lap_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", lap_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "lap-sim.html").write_text(lap_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

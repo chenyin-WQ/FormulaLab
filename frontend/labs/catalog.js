@@ -37,6 +37,7 @@ const labGroups=[
   ['suspension-anim','悬架几何与四轮定位5幕影院','悬架 外倾角 Camber 前束 Toe 主销后倾 Caster 运动比 MR 轮边刚度 跳动转向 Bump Steer 动画',null],
   ['brake-anim','制动液压与BSPD5幕影院','制动 踏板比 主缸 平衡棒 偏置 抱死 卡钳 夹紧力 BSPD 5kW 湿地 动画',null],
   ['tire-anim','轮胎力学与魔术公式5幕影院','轮胎 侧偏角 魔术公式 Pacejka 载荷敏感度 摩擦椭圆 气动拖距 胎压 起泡 动画',null],
+  ['lap-sim','质点圈速与积分敏感度模拟','圈速 敏感度 龙卷风 质量 功率 下压力 风阻 附着 加速 绕环 耐久 模拟器',null],
  ],
  [
   ['evpack','电车三电','电池包 高压 EV'],
