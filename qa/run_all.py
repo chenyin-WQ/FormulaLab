@@ -83,6 +83,7 @@ SUITES = [
     ("formula_sheet119", [sys.executable, str(ROOT / "qa/formula_sheet119.py")]),
     ("thermal_anim120", [sys.executable, str(ROOT / "qa/thermal_anim120.py")]),
     ("fatigue_atlas121", [sys.executable, str(ROOT / "qa/fatigue_atlas121.py")]),
+    ("suspension_anim122", [sys.executable, str(ROOT / "qa/suspension_anim122.py")]),
     ("chassis_diagrams76", [sys.executable, str(ROOT / "qa/chassis_diagrams76.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("exam_rush77", [sys.executable, str(ROOT / "qa/exam_rush77.py")]),

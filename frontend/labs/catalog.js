@@ -32,6 +32,7 @@ const labGroups=[
   ['vehicle-atlas','整车与轮胎规则图谱','TL 75mm 轴距 轮距 离地 举升 斜台 图谱',null],
   ['vd-anim','车辆动力学5幕影院','动力学 摩擦圆 载荷转移 侧倾中心 阿克曼 制动分配 I曲线 动画',null],
   ['aero-anim','空动与规则包络5幕影院','空气动力学 下压力 阻力 压力中心 CoP 扩散器 尾翼 DRS 700 1200 250 75mm T9.3 动画',null],
+  ['suspension-anim','悬架几何与四轮定位5幕影院','悬架 外倾角 Camber 前束 Toe 主销后倾 Caster 运动比 MR 轮边刚度 跳动转向 Bump Steer 动画',null],
  ],
  [
   ['evpack','电车三电','电池包 高压 EV'],

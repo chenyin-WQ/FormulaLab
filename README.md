@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v121
+# 方程式工坊 · Formula Lab v122
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v122 · 《悬架几何与运动学 · 5 幕暗场 CAD 影院》（`suspension-anim.html`，80 套件里程碑）
+
+- **5 幕悬架运动学影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [suspension-anim.html](./site/suspension-anim.html)（`frontend/suspension-anim/{suspension-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `S01` 外倾角与接地压力谱、`S02` 前束角与横向滑移速度、`S03` 主销后倾与机械/气动拖距、`S04` 摇臂推杆运动比 `MR²` 轮边刚度与固有频率、`S05` 摆臂/拉杆双弧线差与跳动转向（Bump Steer `±0.5°` 预警）；挂接 [labs.html](./site/labs.html)（**65 入口**）。
+- **回归验收**：新增 [suspension_anim122.py](./qa/suspension_anim122.py) 并入 `qa/run_all.py`，全量突破 **80/80 套件并发全绿里程碑（wall `156.7s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v121 · 《结构失效、疲劳寿命与焊接缺陷 12 图版图谱》（`fatigue-atlas.html`，79 套件里程碑）
 

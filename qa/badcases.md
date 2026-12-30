@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v122 · 《悬架几何与运动学 · 5 幕暗场 CAD 影院》（`suspension-anim.html`，80 套件里程碑）（2026-12-30）
+
+- 新增独立离线 `suspension-anim.html`（`frontend/suspension-anim/{suspension-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕外倾角/前束角/主销后倾与拖距/摇臂推杆运动比 `MR²`/跳动转向交互演示（含移动端防回流锁，177,694 组计算自检）；`labs.html` 增至 **65 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`S01`–`S05` 1440px 与 `390px` 移动端）目检极佳、零重叠零溢出；全量 `py qa/run_all.py` 突破 **80/80 PASS 里程碑（wall `156.7s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v121 · 《结构失效、疲劳寿命与焊接缺陷图谱》（`fatigue-atlas.html`）（2026-12-30）
 
 - 新增独立离线 `fatigue-atlas.html`（`frontend/fatigue-atlas/{fatigue-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 4 类 × 12 幅双基准工程蓝图 SVG（含失效虚线、实测核对、四主题最低对比度 `5.61:1` 与自查 JSON 导出）；`labs.html` 增至 **64 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
