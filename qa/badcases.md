@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v125 · 《人机工程、视野与 5 秒逃生 · 5 幕暗场 CAD 影院》（`ergo-anim.html`）（2026-12-30）
+
+- 新增独立离线 `ergo-anim.html`（`frontend/ergo-anim/{ergo-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕 95 百分位头盔净空/踏板 `R ≥ 915 mm`/视野盲区/5 秒逃生时序/防火墙 `100 mm` 与肩带锚点角交互演示（含移动端防回流锁，修正 `qa/ergo_anim125.py` 中 1 处 `R = 925 mm` 匹配正则）；`labs.html` 增至 **68 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`E01`–`E05` 1440px 与 `390px` 移动端）目检极佳、零重叠零溢出；全量 `py qa/run_all.py` **83/83 PASS（wall `176.7s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v124 · 《试车遥测与维修区运维 12 图版图谱》（`testing-atlas.html`）（2026-12-30）
 
 - 新增独立离线 `testing-atlas.html`（`frontend/testing-atlas/{testing-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 3 章 × 12 幅双基准蓝图 SVG（含复核状态、`TRACK-TEST-AUDIT.json` 导出及 `getScreenCTM()` 真实坐标重叠校验）；`labs.html` 增至 **67 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

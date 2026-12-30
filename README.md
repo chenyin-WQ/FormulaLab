@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v124
+# 方程式工坊 · Formula Lab v125
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v125 · 《人机工程、视野与 5 秒逃生 · 5 幕暗场 CAD 影院》（`ergo-anim.html`，83 套件里程碑）
+
+- **5 幕座舱人机工程影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [ergo-anim.html](./site/ergo-anim.html)（`frontend/ergo-anim/{ergo-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `E01` 95 百分位模板与翻滚线 `50 mm` 净空、`E02` 踏板直线距离 `R ≥ 915 mm`（附 FSAC 865 mm 提示）与膝弯行程、`E03` 方向盘快拆与鼻尖前视野盲区、`E04` 5 秒应急逃生四阶段秒表与膝盖夹点、`E05` 防火墙 `100 mm`（`Φ300` 头盔 1/3）观察区与肩带 `-20°..+10°` 角度带；挂接 [labs.html](./site/labs.html)（**68 入口**）。
+- **回归验收**：新增 [ergo_anim125.py](./qa/ergo_anim125.py) 并入 `qa/run_all.py`，全量 **83/83 套件并发全绿（wall `176.7s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v124 · 《试车遥测与维修区运维 12 图版图谱》（`testing-atlas.html`，82 套件里程碑）
 

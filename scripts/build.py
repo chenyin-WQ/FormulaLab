@@ -696,6 +696,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "testing-atlas.html").write_text(testing_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    ergo_anim = ROOT / "frontend/ergo-anim"
+    ergo_tpl = (ergo_anim / "ergo-anim.html").read_text("utf-8-sig")
+    ergo_logic = read_js(ergo_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    ergo_ready = ergo_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", ergo_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "ergo-anim.html").write_text(ergo_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
