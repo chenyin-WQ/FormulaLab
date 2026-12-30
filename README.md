@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v133
+# 方程式工坊 · Formula Lab v134
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v134 · 《电控标定与 APPS 冗余 · 5 幕暗场 CAD 影院》（`ecu-anim.html`，92 套件里程碑）
+
+- **5 幕电控标定与冗余安全影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [ecu-anim.html](./site/ecu-anim.html)（`frontend/ecu-anim/{ecu-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `C01` VE/AFR 喷油脉宽与爆震边界双轴曲线、`C02` APPS 双路 `10% / 100 ms` 一致性故障切断、`C03` `Ø 20 mm` 限流阀文丘里 `Ma 1.00` 壅塞流量平台、`C04` 牵引力控制 TC 滑移率 PID 振荡与收敛、`C05` 电车再生制动扭矩融合与高低温/高 SOC 限充保护；挂接 [labs.html](./site/labs.html)（**77 入口**）。
+- **回归验收**：新增 [ecu_anim134.py](./qa/ecu_anim134.py) 并入 `qa/run_all.py`，全量 **92/92 套件并发全绿（wall `174.0s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v133 · 《EV · 高压安全与预充 12 图版图谱》（`power-atlas.html`，91 套件里程碑）
 

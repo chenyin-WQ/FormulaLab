@@ -58,6 +58,7 @@ const labGroups=[
   ['drivetrain-anim','传动与扭矩分配5幕影院','传动 差速器 LSD 终传比 加速 换挡 链条 防护罩 半轴 扭转 矢量 动画',null],
   ['fsac-anim','无人驾驶FSAC 5幕影院','无人 锥桶 感知 激光雷达 纯跟踪 Delaunay EBS RES ASSI 状态机 绕环 动画',null],
   ['power-atlas','高压安全与SDC架构12图版','高压 SDC TSAL IMD AMS 预充 放电 HVD 爬电 绝缘 500Ω/V 图谱',null],
+  ['ecu-anim','电控标定与APPS冗余5幕影院','标定 AFR 爆震 APPS 10% 100ms 限流阀 壅塞 牵引力 PID 能量回收 动画',null],
   ['dynoecu','测功标定','测功机 空燃比 AFR 点火 爆震 ECU'],
   ['regen','电制动回收','能量回收 制动分配 BSPD 充电倍率']
  ],

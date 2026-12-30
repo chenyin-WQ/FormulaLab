@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v134 · 《电控标定与 APPS 冗余 · 5 幕暗场 CAD 影院》（`ecu-anim.html`）（2026-12-30）
+
+- 新增独立离线 `ecu-anim.html`（`frontend/ecu-anim/{ecu-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕 VE/AFR 爆震边界/APPS 双路 `10% / 100 ms`/20 mm 限流阀壅塞/TC PID 振荡/再生制动扭矩融合（含移动端防回流锁，541,142 组模型自检）；`labs.html` 增至 **77 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`C01`–`C05` 1440px 与 `390px` 移动端）目检极佳、零重叠零溢出；全量 `py qa/run_all.py` **92/92 PASS（wall `174.0s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v133 · 《EV · 高压安全与预充 12 图版图谱》（`power-atlas.html`）（2026-12-30）
 
 - 新增独立离线 `power-atlas.html`（`frontend/power-atlas/{power-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 3 章 × 12 幅双基准电气安全蓝图 SVG（含 `HV-SAFETY-AUDIT.json` 导出与 `getScreenCTM()` 真实坐标重叠校验）；`labs.html` 增至 **76 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
