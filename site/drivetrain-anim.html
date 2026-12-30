@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>传动与扭矩分配五幕 · 方程式工坊</title>
+<style>
+:root{color-scheme:dark;--night:#060b14;--panel:#0a1424;--line:#283b54;--steel:#cbd5e1;--muted:#a7bad1;--gold:#facc15;--cyan:#67e8f9;--red:#ff929e}
+*{box-sizing:border-box}
+#steps span{font-family:Consolas,monospace;margin-right:.35em}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#f1f5f9;background:var(--night);font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;border:none;padding:0;background:none}
+button:disabled{cursor:default;color:#97a9c1}
+button:enabled:hover,a:hover{color:white;text-shadow:0 0 12px #38bdf8}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+header,header nav,#steps,#quick,#transport,#segments,.drawerTitle{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+header{justify-content:space-between;gap:6px 20px;padding:11px 3.6%;color:var(--steel);font-size:13px;border-bottom:1px solid var(--line)}
+header>a{font-weight:bold;color:white}
+header nav{gap:6px clamp(12px,2.4vw,40px)}
+#steps{background:var(--panel);border-bottom:1px solid var(--line);gap:0 clamp(16px,3.4vw,62px);padding:0 8px;color:var(--muted)}
+#steps button{position:relative;min-height:52px;font-size:clamp(12px,1.12vw,16px);font-weight:600}
+#steps [aria-current]::after{content:"";position:absolute;bottom:0;left:30%;right:30%;height:3px;background:var(--gold);box-shadow:0 0 12px #facc1580}
+#steps .done,#segments .done{color:var(--cyan)}
+#steps [aria-current],#segments [aria-current]{color:var(--gold)}
+main{flex:auto;display:flex;flex-direction:column;min-width:0}
+#stage{flex:auto;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(214px,24vw,378px);min-height:clamp(400px,53vh,680px);padding:0 4%;overflow:hidden;background:radial-gradient(ellipse at 47% 46%,#0e1d33 12%,#060b14 86%)}
+#lights,#floor{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#lights{display:flex;justify-content:space-around}
+#lights i{width:40%;margin:0 -4%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(#cfeaff14,transparent 93%)}
+#floor{top:48%;perspective:300px;overflow:hidden;mask-image:linear-gradient(transparent,#000 60%,#0005)}
+#floor::before{content:"";position:absolute;inset:0 -75% -350%;transform-origin:50% 0;transform:rotateX(69deg);background-image:linear-gradient(#6aaee13b 1px,transparent 1px),linear-gradient(90deg,#6aaee13b 1px,transparent 1px);background-size:52px 52px}
+#model{display:flex;flex-direction:column;min-width:0;min-height:0;padding-top:18px}
+#headline{pointer-events:none;text-shadow:0 2px 6px #060b14}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,min(2.65vw,4.2vh),52px);line-height:1.24;letter-spacing:.01em}
+#subtitle{font-size:clamp(16px,min(1.8vw,3vh),34px);font-weight:700;color:var(--accent)}
+#view{display:block;width:100%;height:0;min-height:238px;flex:1}
+#detail{align-self:center;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;text-align:center;padding:18px 0}
+#inset{display:block;width:85%;max-width:265px;aspect-ratio:1;height:auto}
+#data{min-width:0;overflow-wrap:anywhere}
+#code,#brand,#counter,output,#metric{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+#code{font-size:13px;letter-spacing:.1em;color:var(--steel)}
+#metric{font-size:clamp(24px,2.35vw,40px);font-weight:bold;color:var(--gold);overflow-wrap:anywhere;line-height:1.25;margin:.16em 0}
+#result{color:var(--cyan);font-weight:bold;font-size:clamp(14px,1.18vw,20px)}
+#stage.fault :is(#subtitle,#result,#metric){color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) #stage.fault #result{animation:warning .65s ease-out 2}
+ html:not([data-motion="reduced"]) #stage.fault .alarm{animation:blink .85s ease-in-out 3}
+ @keyframes blink{50%{opacity:.42}}
+ @keyframes warning{50%{color:#fff1f2;text-shadow:0 0 12px #ef4444}}
+}
+#note{color:var(--steel);margin:.45em auto 0;max-width:24em;font-size:13px}
+#panel{padding:13px 4%;background:var(--panel);border-top:1px solid var(--line)}
+#quick{gap:6px 10px;margin-bottom:10px}
+#quick button{border:1px solid #48627e;border-radius:6px;padding:5px 13px;color:var(--steel);font-size:13px}
+#quick [aria-pressed=true]{background:#facc1512;border-color:var(--gold);color:var(--gold)}
+#adjust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 4vw}
+#adjust label{display:grid;grid-template-columns:8.2em minmax(58px,1fr) 6.8em;align-items:center;gap:10px;flex:1 1 320px;max-width:490px;min-width:0;width:100%}
+input{width:100%;min-width:0;margin:0;height:34px;accent-color:var(--gold);cursor:ew-resize}
+output{color:var(--gold);font-weight:bold;text-align:right}
+#console{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr minmax(455px,48%) 1fr;align-items:center;padding:9px 3.6% 14px;color:var(--steel)}
+#brand{color:var(--muted);font-size:12px;letter-spacing:.18em}
+#brand i{color:var(--cyan);font-style:normal}
+#counter{text-align:right;color:var(--muted);letter-spacing:.08em}
+#counter b{color:white;font-size:20px}
+#segments{gap:6px;color:#91a8c1}
+#segments button{flex:1;position:relative;height:26px}
+#segments button::after{content:"";position:absolute;inset:11px 0;background:currentColor;border-radius:8px}
+#segments [aria-current]::after{box-shadow:0 0 10px #facc1570}
+#transport{gap:clamp(12px,2.1vw,35px);font-size:13px}
+#transport button{min-height:36px}
+#play{background:var(--gold);color:#111827;min-width:80px;border-radius:22px;font-weight:bold}
+#play:hover{color:#060b14;background:#fde047;text-shadow:none}
+#rules{margin:0 0 0 auto;padding:0;width:min(490px,100%);max-width:100%;height:100%;max-height:100%;color:#e2e8f0;background:var(--panel);border:1px solid var(--line);overscroll-behavior:contain}
+#rules::backdrop{background:#020617ab}
+.drawerTitle{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:16px 20px;justify-content:space-between;gap:8px}
+h2{font-size:16px}
+#closeRules{padding:5px;color:var(--cyan)}
+#clauses,#rules footer{padding:0 22px 22px}
+#clauses h3{color:var(--cyan);font:600 15px Consolas,monospace;margin:22px 0 8px}
+#clauses p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+#rules footer{font-size:13px;color:var(--muted)}
+svg text{font-family:"Microsoft YaHei",system-ui,sans-serif;font-weight:600;paint-order:stroke;stroke:#081425;stroke-width:4px;stroke-linejoin:round}
+svg .num{font-family:Consolas,monospace;font-weight:bold;font-variant-numeric:tabular-nums}
+#steps button,#quick button,#transport button{touch-action:manipulation}
+#inset{min-width:0}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) .stream{animation:flow var(--flow,1s) linear infinite}
+ @keyframes flow{to{stroke-dashoffset:40}}
+}
+#adjust output{white-space:nowrap}
+@media(max-width:360px){
+ #adjust label{font-size:12px}
+ #quick{column-gap:4px}
+ header nav{gap:4px 7px}
+}
+@media(max-width:900px){
+ header{justify-content:center;font-size:12px;padding:8px 12px}
+ #steps{gap:0 1.6vw}
+ #steps button{min-height:40px}
+ #stage{padding:0 2.5%}
+ #adjust{gap:4px 2vw;font-size:13px}
+ #adjust label{flex-basis:305px;gap:6px}
+ #brand{max-width:105px}
+}
+@media(max-width:700px){
+ #console{display:flex;flex-wrap:wrap;justify-content:space-between;padding:5px 4% 10px}
+ #brand{max-width:none;font-size:10px}
+ #counter,#counter b{font-size:13px}
+ #player{order:-1;width:100%;margin-bottom:8px}
+ #transport{gap:4px;justify-content:space-between;font-size:12px}
+ #play{min-width:54px}
+}
+@media(max-width:640px){
+ header{gap:4px 12px}
+ header nav{gap:5px 8px}
+ #steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px}#steps span{margin:0;display:block;font:600 11px Consolas,monospace}
+ #steps button{min-height:37px}
+ #stage{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding:0 4%}
+ #model{flex:0 0 clamp(275px,76vw,380px);height:clamp(275px,76vw,380px);padding-top:10px}#view{min-height:0}
+ h1{font-size:clamp(20px,5.6vw,26px)}
+ #detail{width:100%;padding:8px 0 12px;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) 38%;text-align:left;gap:12px;justify-items:start}
+ #inset{width:100%;max-width:170px;justify-self:center;grid-area:1/2}
+ #data{grid-area:1/1}#code,#note{font-size:12px}
+ #metric{font-size:22px;margin:2px 0}
+ #note{margin:4px 0 0}
+ #panel{padding:7px 4%}
+ #adjust{row-gap:2px}
+ #quick{gap:6px;margin-bottom:5px}
+ #quick button{font-size:12px;padding:6px 5px}
+ #adjust label{flex-basis:100%;grid-template-columns:8.2em minmax(48px,1fr) 6.8em}
+ #rules{margin:auto 0 0;height:78svh;border-radius:15px 15px 0 0}
+}
+</style>
+<body>
+<header>
+ <a href="index.html">← 方程式工坊</a>
+ <nav aria-label="相关工坊"><a href="drivetrain.html">传动</a><a href="gearbox.html">变速箱</a><a href="vd-anim.html">车辆动力学</a><a href="tire.html">轮胎</a><a href="labs.html">工坊目录</a></nav>
+</header>
+<nav id="steps" aria-label="传动与扭矩分配五幕"></nav>
+<main>
+ <section id="stage" aria-labelledby="title">
+  <div id="lights" aria-hidden="true"><i></i><i></i><i></i></div><div id="floor" aria-hidden="true"></div>
+  <div id="model">
+   <div id="headline"><h1 id="title"></h1><p id="subtitle"></p></div>
+   <svg id="view" viewBox="0 0 720 400" role="img" aria-describedby="result note"></svg>
+  </div>
+  <aside id="detail" aria-label="实时仪表与判定">
+   <svg id="inset" viewBox="0 0 300 300" role="img"></svg>
+   <div id="data"><div id="code"></div><div id="metric"></div><p id="result" role="status"></p><p id="note"></p></div>
+  </aside>
+ </section>
+ <section id="panel" aria-label="本幕参数">
+  <div id="quick" role="group" aria-label="本幕操作"></div>
+  <div id="adjust"></div>
+ </section>
+</main>
+<footer id="console">
+ <div id="brand">DRIVETRAIN <i>/</i> FSAE</div>
+ <div id="player">
+  <nav id="segments" aria-label="选择幕次"></nav>
+  <div id="transport">
+   <button id="prev">◀ 上一幕</button><button id="play">播放</button><button id="next">下一幕 ▶</button>
+   <button id="reset">重置参数</button><button id="openRules" aria-label="查看本幕模型与假设" aria-haspopup="dialog" aria-controls="rules">模型说明</button>
+  </div>
+ </div>
+ <div id="counter">D <b id="number">01</b> / 05</div>
+</footer>
+<dialog id="rules" aria-labelledby="drawerLabel">
+ <div class="drawerTitle"><h2 id="drawerLabel">传动 · 模型与假设</h2><button id="closeRules" autofocus>关闭 ×</button></div>
+ <div id="clauses"></div>
+ <footer>教学传动示意模型用于理解差速分配、速比权衡、半轴扭转与链条包络规律，实车设计与校核须结合材料手册、疲劳载荷谱及当季官方规则。</footer>
+</dialog>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const drivetrainAnim=(()=>{
+ const acts=[
+  {id:'D01',step:'差速器',title:'内轮打滑，外轮还能推多少？',subtitle:'开放式等扭矩，限滑差速器把余量送到外轮',
+   view:'左弯内外轮可用扭矩，开放式与限滑式对照',dial:'LSD 利用率',
+   sliders:[['内/外轮附着比',.2,1,'',.01],['预紧力矩',0,80,' N·m'],['输入扭矩',100,600,' N·m',5]],
+   presets:[['限滑出弯',.5,40,400],['零预紧',.5,0,400],['高预紧',.5,80,400]],
+   theory:'左弯出弯时，设外轮可传 320 N·m，内轮上限按附着比折算。开放式差速器两端等扭矩，均受内轮上限约束。\n限滑式（LSD）假设内轮有超速趋势，离合器最多转移一个预紧力矩，左右轮扭矩差最多为其两倍。图中损失指输入需求中未转化为地面驱动力的部分。\n入弯需要轮速差。预紧达到示例值 60 N·m 时提示转向不足风险。此处未模拟坡道角、摩擦片温度和瞬态轮速。'},
+  {id:'D02',step:'终传比',title:'终传比加大，75 m 就更快吗？',subtitle:'看轮上推力掉到零时，换挡花了多少时间',
+   view:'75 m 加速的车速和轮上推力随时间变化',dial:'75 m 用时',
+   sliders:[['终传比',2.5,5,'',.05],['轮胎半径',.2,.28,' m',.01],['换挡转速',8000,14000,' rpm',100]],
+   presets:[['长速比',2.8,.23,11500],['短速比',4.5,.23,11500],['触发限转',4.5,.23,14000]],
+   theory:'车手与车辆合计 285 kg，初级速比 2.0，各挡速比 2.65 / 2.00 / 1.60 / 1.32 / 1.12，效率 92%。起步允许离合器滑磨，发动机至少维持 6500 rpm。示例扭矩在 9500 rpm 达到 50 N·m，偏离峰值时按抛物线下降。\n轮上推力 = 发动机扭矩 × 总速比 × 效率 ÷ 轮胎半径，附着上限 3400 N。行驶阻力取 45 + 0.55v² N，v 用 m/s。以 0.01 s 步长积分到 75 m，不计反应时间。\n每次换挡中断动力 0.13 s。达到 13000 rpm 时强制升挡，若在最高挡则维持限转车速。估算只用于对比相同假设下的方案。'},
+  {id:'D03',step:'链条包络',title:'松边一甩，会碰到防护罩吗？',subtitle:'拉长中心距，对照链条垂度与罩内净空',
+   view:'链传动紧边、松边、甩动包络与防护罩边界',dial:'包络余量',
+   sliders:[['中心距',300,550,' mm',5],['输出峰值扭矩',150,600,' N·m',5],['链条节距',428,520,'',92]],
+   presets:[['短跨距',320,300,428],['长跨距',500,300,428],['峰值冲击',550,600,520]],
+   theory:'428 和 520 是链条规格，对应节距 12.70 和 15.875 mm。取主动 14 齿、从动 38 齿，节圆半径 r = p / [2 sin(π/Z)]。紧边与松边的张力差等于从动扭矩除以从动节圆半径。\n假设松边水平张力 20 N，单位长度重力分别取 10、14 N/m。按等高悬链线近似，跨中垂度 f = a[cosh(L/2a) − 1]，a 为张力除以单位长度重力，L 取中心距。\n虚线为示例防护罩内缘，距松边直线 32 mm。估算向外包络为垂度加半链高（6 或 8 mm）和甩幅（峰值扭矩每 50 N·m 取 1 mm）。余量 ≤ 0 提示覆盖不足。动画慢放，未求解链振动或断链飞散轨迹。'},
+  {id:'D04',step:'半轴扭转',title:'掏空轴心，刚度还剩多少？',subtitle:'同外径、同扭矩，比较截面剪应力与扭角',
+   view:'实心与空心半轴截面，颜色表示剪应力',dial:'安全系数',
+   sliders:[['外径 D',18,36,' mm'],['内径 d',0,28,' mm'],['冲击扭矩',400,1800,' N·m',10]],
+   presets:[['空心减重',30,20,1100],['实心基准',30,0,1100],['薄壁冲击',30,26,1600]],
+   theory:'均匀圆轴长 450 mm，剪切模量 G = 79000 MPa，示例剪切屈服强度 420 MPa。极惯性矩 J = π(D⁴ − d⁴)/32，扭转刚度为 GJ/L。内径必须小于外径。\n扭矩 T 换成 N·mm。半径 r 处剪应力 τ = Tr/J，扭角 θ = TL/(GJ)，由弧度转为度。相对同外径实心轴减重 (d/D)²，刚度保留 1 − (d/D)⁴。\n静强度安全系数 SF = 420 / τ最大，低于 1.3 预警。超过屈服后只显示弹性外推。未考虑花键、应力集中、弯扭组合与疲劳。'},
+  {id:'D05',step:'扭矩矢量',title:'右轮多推一点，车头往哪转？',subtitle:'单级减速与扭矩矢量分配（TV）',
+   view:'俯视车架、左右轮功率分配与横摆力矩方向',dial:'横摆力矩',
+   sliders:[['减速比',4,14,'',.1],['左右转矩差 ΔT',-200,200,' N·m',5],['电机转速',2000,16000,' rpm',100]],
+   presets:[['向左偏转',8,160,10000],['等量驱动',8,0,8000],['反向超速',6,-160,15500]],
+   theory:'车头朝上，左右后轮独立驱动。设双电机合计输出 60 N·m，单级减速效率 96%，轮端总扭矩为 60 × 减速比 × 0.96。ΔT 定义为右轮减左轮的轮端扭矩。\n轮距 1.20 m，轮胎半径 0.23 m。横摆力矩 Mz = ΔT × 轮距 / (2 × 半径)，正值使车头向左。等轮速瞬间，轮端功率 P = Tω，轮速由电机转速除以减速比得到。\n超过示例电机上限 14000 rpm 提示超速。功率为需求值，未施加电机功率、热保护或轮胎附着限制。'}
+ ];
+ const initial=index=>({index,values:acts[index].presets[0].slice(1)});
+ const signed=n=>(n>0?'+':'')+Math.round(n);
+ function diff([ratio,preload,input]){
+  const limit=320*ratio,inner=Math.min(input/2,limit);
+  const outer=Math.min(input-inner,inner+2*preload,320);
+  const loss=Math.max(0,input-inner-outer),used=(inner+outer)/input,bind=preload>=60;
+  return {inner,outer,limit,loss,fault:bind||loss>.001,level:used,dial:(100*used).toFixed(1),unit:'%',
+   metric:'损失 '+loss.toFixed(1)+' N·m',
+   result:bind?'预紧偏高 · 入弯可能推头':loss>.001?'内轮附着不足 · 出弯牵引受限':'轮端可传递全部输入扭矩',
+   note:'相比开放式，外轮多传 '+(outer-inner).toFixed(1)+' N·m。'+(bind?'过高预紧会妨碍两轮差速。':'提高预紧可减少内轮空转，但会增加入弯阻力。'),
+   description:'开放式两侧各 '+inner.toFixed(1)+'，限滑式左 '+inner.toFixed(1)+'、右 '+outer.toFixed(1)+' N·m'};
+ }
+ function sprint([finalDrive,radius,shift]){
+  const gears=[2.65,2,1.6,1.32,1.12],points=[],shifts=[];
+  let v=0,x=0,t=0,gear=0,cut=0,interruption=0,limited=false,peak=0;
+  while(x<75){
+   const ratio=2*finalDrive*gears[gear];
+   const rpm=Math.max(6500,v*ratio*30/(Math.PI*radius));
+   const drag=45+.55*v*v;
+   let thrust=Math.min(3400,(50-1.2*((rpm-9500)/1000)**2)*ratio*.92/radius);
+   if(!cut){
+    peak=Math.max(peak,Math.min(13000,rpm));
+    if(rpm>=Math.min(shift,13000)&&gear<gears.length-1){
+     limited ||= shift>=13000;
+     shifts.push(t);gear++;cut=13;
+    }else if(rpm>=13000){
+     limited=true;thrust=drag;
+    }
+   }
+   if(cut){thrust=0;cut--}
+   const last=points.at(-1);
+   if(!last||t-last[0]>=.04||Boolean(thrust)!==Boolean(last[2]))points.push([t,v*3.6,thrust]);
+   const a=(thrust-drag)/285;
+   const distance=.01*(v+.005*a);
+   const dt=.01*Math.min(1,(75-x)/distance);
+   if(!thrust)interruption+=dt;
+   x+=distance;v+=a*dt;t+=dt;
+  }
+  points.push([t,v*3.6,points.at(-1)[2]]);
+  return {points,shifts,t,peak,fault:limited,level:t/6,dial:t.toFixed(2),unit:'s',
+   metric:'尾速 '+(v*3.6).toFixed(1)+' km/h',result:limited?'触发 13000 rpm 限转':'峰值 '+Math.round(peak)+' rpm · 未限转',
+   note:'75 m 内换挡 '+gear+' 次，动力中断 '+interruption.toFixed(2)+' s。'+(limited?'调低换挡转速再试。':'速比越大，同一车速下转速越高。'),
+   description:'用时 '+t.toFixed(2)+' 秒，换挡 '+gear+' 次，尾速 '+(v*3.6).toFixed(1)+' km/h'};
+ }
+ function chain([span,torque,type]){
+  const big=type===520,pitch=big?15.875:12.7,weight=big?14:10;
+  const radius=z=>pitch/(2*Math.sin(Math.PI/z)),drive=radius(14),driven=radius(38);
+  const loose=20,tight=loose+1000*torque/driven;
+  function sag(force){
+   const a=1000*force/weight;
+   return u=>a*(Math.cosh(span/(2*a))-Math.cosh((u-.5)*span/a));
+  }
+  const upper=sag(tight),lower=sag(loose),whip=torque/50,half=big?8:6;
+  const clearance=32-lower(.5)-whip-half,fault=clearance<=0;
+  return {drive,driven,pitch,upper,lower,tight,loose,whip,half,clearance,fault,level:(clearance+16)/48,
+   dial:clearance.toFixed(1),unit:'mm',metric:'垂度 '+lower(.5).toFixed(1)+' mm',
+   result:fault?'防护罩覆盖不足 · 甩链干涉':'甩动包络在罩内',
+   note:type+' 链节距 '+pitch+' mm，预计甩幅 '+whip.toFixed(1)+' mm。'+(fault?'缩短跨距或重新布置防护罩。':'中心距越长，松边垂度越大。'),
+   description:'紧边 '+Math.round(tight)+' N，松边 '+loose+' N，净空 '+clearance.toFixed(1)+' mm'};
+ }
+ function shaft([D,d,torque]){
+  if(d>=D)return {invalid:true,fault:true,level:0,dial:'—',unit:'SF',metric:'截面无效',
+   result:'内径 d 必须小于外径 D',note:'减小内径或增大外径后再比较扭转刚度。',description:'尺寸无效，无法计算应力'};
+  const J=Math.PI*(D**4-d**4)/32,stress=torque*1000*D/(2*J);
+  const twist=torque*1000*450/(79000*J)*180/Math.PI,sf=420/stress;
+  const saving=100*(d/D)**2,retained=1-(d/D)**4,solid=stress*retained;
+  return {stress,solid,twist,sf,saving,retained,fault:sf<1.3,level:sf/3,dial:sf.toFixed(2),unit:'SF',
+   metric:'扭角 '+twist.toFixed(2)+'°',result:sf<1?'超过剪切屈服 · 弹性外推':sf<1.3?'安全系数不足 · SF < 1.3':'达到示例目标 SF ≥ 1.3',
+   note:'减重 '+saving.toFixed(1)+'%，保留 '+(retained*100).toFixed(1)+'% 扭转刚度。外缘承受最大剪应力。',
+   description:'剪应力 '+stress.toFixed(1)+' MPa，扭角 '+twist.toFixed(2)+'°，减重 '+saving.toFixed(1)+'%'};
+ }
+ function vector([ratio,delta,rpm]){
+  const sum=60*ratio*.96,left=(sum-delta)/2,right=(sum+delta)/2;
+  const omega=rpm*Math.PI/(30*ratio),yaw=delta*.6/.23,fault=rpm>14000;
+  const power=t=>(t*omega/1000).toFixed(1)+' kW';
+  return {left,right,yaw,share:left/sum,fault,level:.5+delta/400,dial:signed(yaw),unit:'N·m',
+   metric:'轮速 '+Math.round(rpm/ratio)+' rpm',result:fault?'电机超速 · 超过 14000 rpm':yaw===0?'等扭矩 · 无附加横摆':yaw>0?'右轮推力大 · 车头向左':'左轮推力大 · 车头向右',
+   note:'左轮 '+power(left)+'，右轮 '+power(right)+'。'+(fault?'降低电机转速。':'减速比增大，轮端扭矩上升。'),
+   description:'左轮 '+power(left)+'，右轮 '+power(right)+'，横摆力矩 '+signed(yaw)+' N·m'};
+ }
+ function sample({index,values}){
+  return [diff,sprint,chain,shaft,vector][index](values);
+ }
+ return {acts,initial,sample};
+})();
+
+function createDrivetrainStudio(view,inset){
+ const cyan='#67e8f9',gold='#facc15',green='#78f5bd',red='#ff929e',white='#eef6ff',steel='#bed2e9';
+ const dark='#081425',edge='#416283',track='#243e58';
+ let root;
+ function shape(tag,attrs,parent=root){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+  parent.append(node);
+  return node;
+ }
+ function text(x,y,value,fill=white,size=24,anchor='middle',numeric=false){
+  const t=shape('text',{x,y,fill,'font-size':size,'text-anchor':anchor,class:numeric?'num':''});
+  t.textContent=value;
+ }
+ function box(x,y,width,height,fill,stroke='none',rx=6){
+  return shape('rect',{x,y,width,height,rx,fill,stroke,'stroke-width':2});
+ }
+ function path(d,stroke,width=2,fill='none',dash='none'){
+  return shape('path',{d,stroke,fill,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dash});
+ }
+ function circle(cx,cy,r,fill,stroke='none',width=2){
+  return shape('circle',{cx,cy,r,fill,stroke,'stroke-width':width});
+ }
+ function cross(x,y,r){
+  shape('path',{class:'alarm',d:'M'+[x-r,y-r]+'l'+[2*r,2*r]+'m0 '+(-2*r)+'l'+[-2*r,2*r],
+   stroke:'#ff6579','stroke-width':7,'stroke-linecap':'round'});
+ }
+ function gauge(m){
+  const tint=m.fault?red:cyan;
+  const arc=portion=>{
+   const angle=(.76+1.48*portion)*Math.PI;
+   return [150+106*Math.cos(angle),150+106*Math.sin(angle)];
+  };
+  const level=Math.max(0,Math.min(1,m.level));
+  circle(150,150,146,'url(#plate)',edge,3);
+  circle(150,150,127,dark,edge);
+  for(let i=0;i<=40;i++){
+   const [x,y]=arc(i/40);
+   const tick=k=>[150+k*(x-150),150+k*(y-150)];
+   path('M'+tick(1.24)+'L'+tick(i%5?1.3:1.34),i%5?steel:tint,i%5?2:4);
+  }
+  function band(p,color){
+   path('M'+arc(0)+'A106 106 0 '+(p>1/1.48?1:0)+' 1 '+arc(p),color,10);
+  }
+  band(1,track);
+  if(level)band(level,tint);
+  circle(...arc(level),7,white);
+  text(150,110,drivetrainAnim.acts[m.index].dial,steel,23);
+  text(150,174,m.dial,tint,String(m.dial).length>5?35:String(m.dial).length>4?42:52,'middle',true);
+  text(150,221,m.unit,white,24);
+  if(m.fault)cross(150,252,12);
+ }
+ function arrow(x,y,X,Y,color,width=4){
+  const a=Math.atan2(Y-y,X-x),dx=Math.cos(a),dy=Math.sin(a);
+  path('M'+[x,y]+'L'+[X,Y],color,width);
+  path('M'+[X-12*dx+7*dy,Y-12*dy-7*dx]+'L'+[X,Y]+'L'+[X-12*dx-7*dy,Y-12*dy+7*dx],color,width);
+ }
+ function tire(x,y,w,h){
+  box(x-w/2,y-h/2,w,h,'url(#rubber)',edge,w*.22);
+  for(const side of [-1,1]){
+   const lane=x+side*w*.23;
+   path('M'+lane+' '+(y-h*.46)+'v'+h*.92,dark,w*.07);
+   for(let j=-3;j<=3;j++){
+    path('M'+[x+side*w*.08,y+j*h*.12]+'l'+[side*w*.34,-h*.05],dark,3);
+   }
+  }
+ }
+ function sprocket(x,y,r,teeth){
+  const polar=(a,l)=>[x+l*Math.cos(a),y+l*Math.sin(a)];
+  const rim=[];
+  for(let i=0;i<teeth*4;i++)rim.push(polar(Math.PI*i/(2*teeth),r+(i%4<2?3:-4)));
+  path('M'+rim.join('L')+'Z',steel,1.5,'url(#metal)');
+  circle(x,y,r*.78,'url(#plate)',dark);
+  for(let i=0;i<6;i++){
+   const a=i*Math.PI/3;
+   path('M'+polar(a,r*.23)+'L'+polar(a+.14,r*.72),edge,r*.21);
+   circle(...polar(a+.14,r*.64),r*.056,white);
+  }
+  circle(x,y,r*.37,'url(#metal)',dark);
+  circle(x,y,r*.21,dark,edge);
+ }
+ function diff({values:[,preload,input]},m){
+  text(92,35,'左 · 内轮',cyan,26);
+  text(628,35,'右 · 外轮',gold,26);
+  text(360,35,'输入 '+input+' N·m',white,26);
+  box(345,52,30,64,'url(#metal)',steel);
+  box(106,118,508,22,'url(#axle)',edge);
+  for(const side of [-1,1]){
+   const x=360+side*268,ink=side<0?cyan:gold;
+   tire(x,129,86,148);
+   for(const offset of [72,169,197]){
+    box(350+side*offset,105,20,48,'url(#metal)',edge);
+   }
+   for(let i=0;i<4;i++)box(354+side*(193+i*9),110+i*2,12,38-4*i,'url(#rubber)',edge,3);
+   arrow(360+side*95,88,360+side*190,88,ink,5);
+   text(x,235,'上限 '+(side<0?m.limit:320).toFixed(1),ink,23);
+  }
+  box(284,87,152,84,'url(#metal)',steel,23);
+  sprocket(360,129,61,26);
+  for(const side of [-1,1]){
+   for(let i=0;i<4;i++)box(356+side*(57+i*7),105,7,48,i*20<preload?gold:edge,dark,2);
+  }
+  arrow(360,51,360,80,gold,4);
+  text(360,235,'轮端扭矩 / N·m',steel,23);
+  for(const [y,label,outer] of [[277,'开放 Open',m.inner],[350,'限滑 LSD',m.outer]]){
+   text(360,y+8,label,white,25);
+   for(const side of [-1,1]){
+    const value=side<0?m.inner:outer,w=248*value/320,ink=side<0?cyan:gold;
+    const a=side<0?31:441;
+    box(a,y-16,248,32,track,edge);
+    box(side<0?279-w:a,y-16,w,32,ink);
+    text(a+124,y+9,value.toFixed(1),white,27,'middle',true);
+   }
+  }
+ }
+ function sprint(s,m){
+  const end=Math.ceil(m.t),x=t=>82+609*t/end;
+  for(const [top,max,k,ink,label] of [[55,144,1,cyan,'车速 / km/h'],[226,4000,2,gold,'轮上推力 / N']]){
+   const bottom=top+115,y=n=>bottom-n*115/max;
+   text(82,top-16,label,ink,24,'start');
+   text(691,top-16,k===1?'75 m 终点':'换挡 × '+m.shifts.length,white,23,'end');
+   box(82,top,609,115,'#061123b8',edge,1);
+   for(let i=1;i<end;i++)path('M'+x(i)+' '+top+'V'+bottom,track);
+   for(const n of [0,max/2,max]){
+    text(72,y(n)+7,n,steel,22,'end',true);
+    if(n===max/2)path('M82 '+y(n)+'H691',track,1.5);
+   }
+   for(const t of m.shifts){
+    box(x(t),top,x(Math.min(t+.13,m.t))-x(t),115,'#ff929e42','none',0);
+   }
+   const points=m.points.map(p=>[x(p[0]).toFixed(2),y(p[k]).toFixed(2)]);
+   const d='M'+points.join('L');
+   path(d+'V'+bottom+'H82Z','none',0,ink+'17');
+   path(d,ink,4);
+   path('M'+x(m.t)+' '+top+'V'+bottom,white,2,'none','5 6');
+   circle(...points.at(-1),6,ink,white);
+  }
+  for(let i=0;i<=end;i++)text(x(i),379,i+'s',steel,23);
+ }
+ function chain({values:[span]},m,reduced){
+  const scale=.88,y=177,x1=360-span*scale/2,x2=720-x1;
+  const r1=m.drive*scale,r2=m.driven*scale;
+  const sin=(r2-r1)/(x2-x1),cos=Math.sqrt(1-sin*sin);
+  const tint=m.fault?red:green;
+  // Common external tangents, with gravity acting down on both spans.
+  function point(u,side,drop=0){
+   const r=r1+u*(r2-r1);
+   return [x1+u*(x2-x1)-sin*r,y+side*cos*r+scale*drop];
+  }
+  function strand(side,offset){
+   return Array.from({length:41},(_,i)=>point(i/40,side,offset(i/40)));
+  }
+  const upper=strand(-1,m.upper),lower=strand(1,m.lower);
+  const wave=u=>m.whip*Math.sin(Math.PI*u);
+  const outside=strand(1,u=>m.lower(u)+wave(u)+m.half);
+  const inside=strand(1,u=>m.lower(u)-wave(u)-m.half);
+  const guard=strand(1,()=>32);
+  text(16,35,'紧边 '+Math.round(m.tight)+' N',cyan,24,'start');
+  text(704,35,'松边 '+m.loose+' N',gold,24,'end');
+  path('M'+[x1,66]+'H'+x2+'M'+x1+' 56V76M'+x2+' 56V76',steel);
+  text(360,74,span+' mm',white,24);
+  for(const [x,r,n] of [[x1,r1,14],[x2,r2,38]])sprocket(x,y,r,n);
+  path('M'+outside.join('L')+'L'+inside.reverse().join('L')+'Z',tint,2,tint+'42');
+  path('M'+guard.join('L'),steel,4,'none','13 9');
+  path('M'+point(0,1)+'L'+point(1,1),steel,2,'none','6 6');
+  function links(d,ink,frames){
+   for(const [stroke,w,dash] of [[dark,13,'none'],[ink,8,'none'],[dark,4,'1 9']]){
+    const line=path(d,stroke,w,'none',dash);
+    if(dash!=='none')line.setAttribute('class','stream');
+    if(frames&&!reduced)shape('animate',{attributeName:'d',dur:'1.6s',repeatCount:'indefinite',values:frames},line);
+   }
+  }
+  const wrap=(r,p,large)=>'A'+[r,r]+' 0 '+large+' 1 '+p;
+  links('M'+upper.join('L')+wrap(r2,lower.at(-1),1),cyan);
+  links('M'+lower[0]+wrap(r1,upper[0],0),gold);
+  const slack=f=>'M'+strand(1,u=>m.lower(u)+f*wave(u)).reverse().join('L');
+  links(slack(0),gold,[0,1,0,-1,0].map(slack).join(';'));
+  text(x1,183,'14T',white,21);
+  text(x2,184,'38T',white,24);
+  const [cx,cy]=outside[20],gy=guard[20][1];
+  path('M'+cx+' '+cy+'V'+gy,tint,4);
+  circle(cx,cy,5,tint,dark);
+  if(m.fault)cross(cx+24,gy,10);
+  text(18,352,'— 甩动包络',tint,24,'start');
+  text(702,352,'┄ 防护罩内缘',steel,24,'end');
+  text(360,387,'跨中余量 '+m.dial+' mm',tint,24);
+ }
+ function shaft({values:[D,d]},m){
+  const R=3.06*D;
+  for(const [x,hole,stress] of [[178,0,m.solid],[542,d,m.stress]]){
+   text(x,35,x===178?'实心基准':'试样 · d = '+hole+' mm',white,26);
+   if(m.invalid){
+    circle(x,175,R,'url(#plate)',edge,4);
+    if(x===542){circle(x,175,3.06*hole,'none',red,3);cross(x,175,24)}
+    text(x,332,x===178?'D = '+D+' mm':'d ≥ D',x===178?white:red,26);
+    continue;
+   }
+   const heat=shape('radialGradient',{id:'stress'+x});
+   for(let i=0;i<=16;i++){
+    const hue=195*(1-Math.min(1,stress*i/(16*420)));
+    shape('stop',{offset:i/16,'stop-color':'hsl('+hue+',90%,55%)'},heat);
+   }
+   circle(x,181,R+4,'url(#metal)',steel);
+   circle(x,175,R,'url(#stress'+x+')',dark,2);
+   if(hole)circle(x,175,3.06*hole,dark,edge,2);
+   path('M'+[x-R-14,175]+'h'+(2*R+28)+'M'+[x,175-R-14]+'v'+(2*R+28),steel,1.4,'none','10 6 2 6');
+   const angle=m.twist*(x===178?m.retained:1),rad=angle*Math.PI/180;
+   path('M'+[x,175-R]+'A'+[R,R]+' 0 0 1 '+[x+R*Math.sin(rad),175-R*Math.cos(rad)],white,6);
+   path('M'+[x,175]+'l'+[R*Math.sin(rad),-R*Math.cos(rad)],white,3);
+   text(x,327,stress.toFixed(1)+' MPa',stress>420/1.3?red:cyan,27);
+   text(x,369,'扭角 '+angle.toFixed(2)+'°',white,24);
+  }
+  if(!m.invalid){
+   box(346,102,28,146,'url(#heat)',edge,3);
+   text(360,83,'420+',red,23);
+   text(360,275,'0',cyan,23);
+  }
+ }
+ function vector({values:[,delta]},m){
+  const ink=delta>0?gold:delta<0?cyan:steel;
+  // Positive yaw is counterclockwise with the nose at the top of the drawing.
+  const arcPoint=a=>[360+112*Math.sin(a),162-112*Math.cos(a)];
+  const a=Math.sign(delta)*(.28+.62*Math.abs(delta)/200);
+  if(delta){
+   const finish=arcPoint(-a),near=arcPoint(-a+.13*Math.sign(a));
+   path('M'+arcPoint(a)+'A112 112 0 0 '+(delta>0?0:1)+' '+finish,ink,6);
+   arrow(...near,...finish,ink,6);
+  }else path('M270 95Q360 10 450 95',steel,3,'none','8 10');
+  text(360,30,delta>0?'左偏 ↶':delta<0?'右偏 ↷':'直行',ink,24);
+  box(274,91,172,14,'url(#axle)',edge,3);
+  box(261,300,198,14,'url(#axle)',edge,3);
+  for(const side of [-1,1]){
+   const x=360+side*125,color=side<0?cyan:gold;
+   const torque=side<0?m.left:m.right;
+   for(const y of [143,267]){
+    path('M'+[x,y]+'L'+[360+side*40,y-30]+'V'+(y+30)+'Z',steel,4);
+    tire(x,y,45,72);
+   }
+   box(252+(side>0?125:0),260,91,14,'url(#axle)',edge);
+   box(360+side*55-23,240,46,51,'url(#metal)',color,9);
+   for(let i=-2;i<=2;i++)path('M'+[360+side*55+i*7,248]+'v35',edge,3);
+   const fx=360+side*196;
+   arrow(fx,296,fx,296-30-torque*.28,color,7);
+   text(360+side*261,84,side<0?'左轮':'右轮',color,26);
+   text(360+side*261,119,torque.toFixed(1)+' N·m',white,22);
+  }
+  path('M341 92H379L391 165L411 186V233L389 246V293H331V246L309 233V186L329 165Z',steel,3,'url(#plate)');
+  box(333,173,54,61,dark,edge,22);
+  path('M337 229V204Q360 178 383 204V229',edge,6);
+  arrow(360,161,360,111,white,4);
+  const pct=Math.round(m.share*100),w=m.share*500;
+  text(360,346,'轮端功率分配',steel,23);
+  box(110,362,500,15,gold,'none',7);
+  box(110,362,w,15,cyan,'none',7);
+  path('M360 356V383',white,3);
+  text(96,378,pct+'%',cyan,26,'end');
+  text(624,378,(100-pct)+'%',gold,26,'start');
+ }
+ root=view;
+ const defs=shape('defs',{});
+ function gradient(id,colors,attrs={x2:'32%',y2:'100%'}){
+  const grad=shape('linearGradient',{id,...attrs},defs);
+  colors.forEach((color,i)=>shape('stop',{offset:i/(colors.length-1),'stop-color':color},grad));
+ }
+ const metal=['#405878','#e0f2fe','#91abc3','#465e7c','#b8cadb'];
+ gradient('plate',['#294560','#142942','#0a1729']);
+ gradient('metal',metal);
+ gradient('axle',metal,{x2:0,y2:1});
+ gradient('rubber',['#040811','#314254','#090f17','#26354a','#040811'],{});
+ gradient('heat',['#f92525','#ffd521','#65f542','#21f8ac','#21c2ff'],{x2:0,y2:1});
+ const plot=shape('g',{});
+ return (s,m,reduced)=>{
+  root=plot;plot.replaceChildren();
+  [diff,sprint,chain,shaft,vector][s.index](s,m,reduced);
+  root=inset;inset.replaceChildren();
+  gauge({...m,index:s.index});
+ };
+}
+
+;(()=>{
+ const $=id=>document.getElementById(id);
+ const {acts,initial,sample}=drivetrainAnim;
+ const view=$('view'),inset=$('inset'),stage=$('stage'),rules=$('rules');
+ const render=createDrivetrainStudio(view,inset);
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=()=>media.matches||document.documentElement.dataset.motion==='reduced';
+ const states=acts.map((_,i)=>initial(i));
+ let s,controls,quick,frame=0,start=0,elapsed=0;
+ function button(parent,name,action){
+  const b=document.createElement('button');
+  b.textContent=name;b.onclick=action;parent.append(b);
+  return b;
+ }
+ const steps=acts.map((act,i)=>{
+  const b=button($('steps'),act.step,()=>go(i)),tag=document.createElement('span');
+  tag.textContent=act.id;b.prepend(tag);return b;
+ });
+ const segments=acts.map((act,i)=>{
+  const b=button($('segments'),'',()=>go(i));
+  b.title=act.id+' · '+act.title;
+  b.setAttribute('aria-label',b.title);return b;
+ });
+ function matches(i){
+  const row=acts[s.index].presets[i];
+  return s.values.every((v,j)=>v===row[j+1]);
+ }
+ function update(){
+  const act=acts[s.index],m=sample(s);
+  controls.forEach(({input,out,unit},i)=>{
+   input.value=s.values[i];
+   out.textContent=s.values[i].toFixed(input.step<.1?2:input.step<1?1:0)+unit;
+   input.setAttribute('aria-valuetext',out.textContent);
+  });
+  quick.forEach((b,i)=>b.setAttribute('aria-pressed',String(matches(i))));
+  stage.classList.toggle('fault',!!m.fault);
+  for(const id of ['metric','result','note']){
+   if($(id).textContent!==m[id])$(id).textContent=m[id];
+  }
+  inset.setAttribute('aria-label',act.dial+' · '+m.dial+' '+m.unit);
+  view.setAttribute('aria-label',act.view+' · '+m.description);
+  render(s,m,reduced());
+ }
+ function pause(reset=false){
+  cancelAnimationFrame(frame);frame=0;
+  if(reset)elapsed=0;
+  $('play').textContent=reduced()?'单步':elapsed?'继续':'播放';
+  $('play').title=reduced()?'下一个示例':'从本幕起演示，每幕 6 秒';
+ }
+ function preset(i){
+  pause(true);
+  s.values=acts[s.index].presets[i].slice(1);
+  update();
+ }
+ function slider([name,min,max,unit,step=1],i){
+  const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+  input.type='range';input.id='range'+i;
+  input.min=min;input.max=max;input.step=step;input.value=s.values[i];
+  input.setAttribute('aria-label',name);
+  label.htmlFor=input.id;out.setAttribute('for',input.id);out.setAttribute('aria-live','off');
+  label.append(document.createTextNode(name),input,out);$('adjust').append(label);
+  input.oninput=()=>{
+   pause(true);s.values[i]=Number(input.value);
+   update();
+  };
+  return {input,out,unit};
+ }
+ function select(index){
+  const act=acts[index];s=states[index];
+  for(const nodes of [steps,segments])nodes.forEach((b,i)=>{
+   b.classList.toggle('done',i<index);
+   if(i===index)b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  });
+  $('number').textContent=act.id.slice(1);
+  $('title').textContent=act.title;$('subtitle').textContent=act.subtitle;
+  $('code').textContent=act.id+' · '+act.step;
+  stage.style.setProperty('--accent',index%2?'var(--cyan)':'var(--gold)');
+  $('prev').disabled=index===0;$('next').disabled=index===acts.length-1;
+  $('adjust').replaceChildren();controls=act.sliders.map(slider);
+  $('quick').replaceChildren();
+  quick=act.presets.map(([name],i)=>button($('quick'),name,()=>preset(i)));
+ }
+ function go(index){
+  if(!acts[index])return;
+  pause(true);select(index);update();
+ }
+ // Interpolate the presets with a short hold at each end of a transition.
+ function tick(now){
+  elapsed=Math.max(0,now-start);
+  if(elapsed>=6000&&s.index<acts.length-1){
+   select(s.index+1);start=now;elapsed=0;
+  }
+  const act=acts[s.index],last=act.presets.length-1,period=6000/last;
+  const i=Math.min(last-1,Math.floor(elapsed/period));
+  const p=Math.min(1,Math.max(0,(elapsed/period-i-.25)*2)),u=p*p*(3-2*p);
+  const a=act.presets[i],b=act.presets[i+1];
+  const values=a.slice(1).map((v,j)=>{
+   const step=act.sliders[j]?.[4]||1;
+   return Number((v+Math.round(u*(b[j+1]-v)/step)*step).toFixed(2));
+  });
+  if(elapsed===0||values.some((v,j)=>v!==s.values[j])){
+   s.values=values;update();
+  }
+  if(elapsed>=6000)pause(true);
+  else frame=requestAnimationFrame(tick);
+ }
+ function play(){
+  if(frame){pause();return}
+  if(reduced()){
+   const i=quick.findIndex((_,j)=>matches(j));
+   if(i===quick.length-1){go((s.index+1)%acts.length);preset(0)}
+   else preset(i+1);
+   return;
+  }
+  if(!elapsed&&s.index===acts.length-1&&matches(quick.length-1))go(0);
+  start=performance.now()-elapsed;
+  $('play').textContent='暂停';frame=requestAnimationFrame(tick);
+ }
+ $('openRules').onclick=()=>{
+  pause();
+  const act=acts[s.index],heading=document.createElement('h3'),p=document.createElement('p');
+  heading.textContent=act.id+' · '+act.step;p.textContent=act.theory;
+  $('clauses').replaceChildren(heading,p);
+  rules.showModal();rules.scrollTop=0;
+ };
+ $('closeRules').onclick=()=>rules.close();
+ $('prev').onclick=()=>go(s.index-1);
+ $('next').onclick=()=>go(s.index+1);
+ $('reset').onclick=()=>{states[s.index]=initial(s.index);go(s.index)};
+ $('play').onclick=play;
+ document.addEventListener('keydown',e=>{
+  if(rules.open){
+   if(e.key==='Escape'){e.preventDefault();rules.close()}
+   return;
+  }
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'||e.key===' '){
+   if(e.target.closest('button,a')&&e.target!==$('play'))return;
+   e.preventDefault();if(!e.repeat)play();
+  }else if(!e.target.closest('input')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();go(s.index+(e.key==='ArrowLeft'?-1:1));
+  }else if(e.key==='Escape')pause();
+ });
+ function motionChanged(){
+  pause(true);update();
+ }
+ media.addEventListener('change',motionChanged);
+ new MutationObserver(motionChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ go(0);
+})();
+
+// The source page also works before the offline bundle is assembled.
+if(typeof drivetrainAnim==='undefined'){
+ document.querySelector('header > a').href='../../site/index.html';
+ for(const link of document.querySelectorAll('header nav a'))link.href='../../site/'+link.getAttribute('href');
+ for(const file of ['scenes.js','studio.js','ui.js']){
+  const script=document.createElement('script');
+  script.async=false;script.src=file;document.body.append(script);
+ }
+}
+</script>
+</body></html>

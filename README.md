@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v122
+# 方程式工坊 · Formula Lab v123
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v123 · 《传动与扭矩分配 · 5 幕暗场 CAD 影院》（`drivetrain-anim.html`，81 套件里程碑）
+
+- **5 幕传动与扭矩影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [drivetrain-anim.html](./site/drivetrain-anim.html)（`frontend/drivetrain-anim/{drivetrain-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `D01` 开放式 vs LSD 限滑差速器、`D02` 终传比与 75 m 换挡推力锯齿图、`D03` 14T/38T 链条松边垂度与防护罩干涉包络、`D04` 实心 vs 空心半轴扭转剪应力分布与安全系数、`D05` 电车单级减速与矢量扭矩分配（TV 横摆力矩）；挂接 [labs.html](./site/labs.html)（**66 入口**）。
+- **回归验收**：新增 [drivetrain_anim123.py](./qa/drivetrain_anim123.py) 并入 `qa/run_all.py`，全量 **81/81 套件并发全绿（wall `174.8s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v122 · 《悬架几何与运动学 · 5 幕暗场 CAD 影院》（`suspension-anim.html`，80 套件里程碑）
 
