@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v123
+# 方程式工坊 · Formula Lab v124
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v124 · 《试车遥测与维修区运维 12 图版图谱》（`testing-atlas.html`，82 套件里程碑）
+
+- **试车与遥测图谱**：新增独立离线 [testing-atlas.html](./site/testing-atlas.html)（`frontend/testing-atlas/{testing-atlas.html,data.js,render.js,ui.js}`，**`0 B` 主包增量**），覆盖 3 大章节共 **12 幅双基准蓝图 SVG**（冷热胎压印痕、角重交叉比、制动平衡棒、安全站位、GG 摩擦圆、转角 vs 侧向 G、油门刹车重叠、悬架行程触限、22 km 耐久配速、换手 3 分钟快检、扭矩见证线与问题闭环工单），支持逐图记录复核状态与 `TRACK-TEST-AUDIT.json` 导出；挂接 [labs.html](./site/labs.html)（**67 入口**）。
+- **回归验收**：新增 [testing_atlas124.py](./qa/testing_atlas124.py)（含 `getScreenCTM()` 变换矩阵坐标重叠校验）并入 `qa/run_all.py`，全量 **82/82 套件并发全绿（wall `175.8s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v123 · 《传动与扭矩分配 · 5 幕暗场 CAD 影院》（`drivetrain-anim.html`，81 套件里程碑）
 

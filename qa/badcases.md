@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v124 · 《试车遥测与维修区运维 12 图版图谱》（`testing-atlas.html`）（2026-12-30）
+
+- 新增独立离线 `testing-atlas.html`（`frontend/testing-atlas/{testing-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 3 章 × 12 幅双基准蓝图 SVG（含复核状态、`TRACK-TEST-AUDIT.json` 导出及 `getScreenCTM()` 真实坐标重叠校验）；`labs.html` 增至 **67 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（`T01` 暖纸、`T05` GG 图夜墨、`390px` 移动端横向精读视图）目检通过；全量 `py qa/run_all.py` **82/82 PASS（wall `175.8s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v123 · 《传动与扭矩分配 · 5 幕暗场 CAD 影院》（`drivetrain-anim.html`）（2026-12-30）
 
 - 新增独立离线 `drivetrain-anim.html`（`frontend/drivetrain-anim/{drivetrain-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕 LSD 差速器/终传比 75 m 换挡/链条甩动包络/空心半轴扭转/电车扭矩矢量分配交互演示（含移动端防回流锁，5,967 组加速工况自检）；`labs.html` 增至 **66 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
