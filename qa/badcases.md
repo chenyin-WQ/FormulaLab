@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v135 · 《设计决赛与工程答辩 12 图版图谱》（`design-atlas.html`）（2026-12-30）
+
+- 新增独立离线 `design-atlas.html`（`frontend/design-atlas/{design-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 3 章 × 12 幅双基准工程答辩蓝图 SVG（含 `DESIGN-DEFENSE-AUDIT.json` 导出与 `getScreenCTM()` 真实坐标重叠校验）；`labs.html` 增至 **78 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（`D01` V 模型暖纸、`D03` 敏感度龙卷风夜墨、`390px` 移动端横向精读视图）目检通过；全量 `py qa/run_all.py` **93/93 PASS（wall `174.1s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v134 · 《电控标定与 APPS 冗余 · 5 幕暗场 CAD 影院》（`ecu-anim.html`）（2026-12-30）
 
 - 新增独立离线 `ecu-anim.html`（`frontend/ecu-anim/{ecu-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕 VE/AFR 爆震边界/APPS 双路 `10% / 100 ms`/20 mm 限流阀壅塞/TC PID 振荡/再生制动扭矩融合（含移动端防回流锁，541,142 组模型自检）；`labs.html` 增至 **77 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

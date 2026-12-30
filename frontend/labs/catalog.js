@@ -77,6 +77,7 @@ const labGroups=[
   ['glossary','中英术语缩写速查词典','词典 术语 缩写 BSPD APPS TSAL IMD SES IAD CoG CoP 检索 自测',null],
   ['scrut-checklist','赛前五站车检自查清单','车检 自查 清单 机械 车架 电车 淋雨 侧倾 噪音 制动 无人 阻断 导出',null],
   ['cost-atlas','成本报告与BOM12图版','成本 BOM 自制 外购 RealCase 公差 模具 分摊 答辩 图谱',null],
+  ['design-atlas','设计决赛与工程答辩12图版','设计答辩 V模型 质量预算 敏感度 龙卷风 Pugh FEA 网格 CFD R2 追问树 图谱',null],
   ['formula-sheet','核心工程公式与速算手册','公式 速算 载荷转移 侧倾刚度 运动比 制动 摩擦圆 下压力 屈曲 欧姆定律',null],
   ['ergo','人机座舱','人体工程 驾驶员'],
   ['telemetry','遥测数采','数据采集 采样'],

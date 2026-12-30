@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FSAE · 设计决赛与工程答辩图谱 · 方程式工坊</title>
+<style>
+@layer preview {
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+a{color:var(--act)}
+}
+
+*{box-sizing:border-box}body{--bg:#f4f1e9;--card:#fffefa;--ink:#232e30;--sub:#556264;--line:#d8d7cd;--act:#a4311b;--good:#006653;--bad:#ad291a;background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+body.dark{--bg:#121719;--card:#1c2327;--ink:#f2efe6;--sub:#bac7ce;--line:#40494f;--act:#ff987d;--bad:#ff9a84;--good:#76ddba;color-scheme:dark}
+body.blue{--act:#344f9c}body.dark.blue{--act:#a3baff}
+main{max-width:1290px;margin:auto;padding:22px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header b,small{color:var(--sub);letter-spacing:.05em}
+button,select,input{font:inherit;accent-color:var(--act);color:inherit}button,select{background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--act)}button[aria-current],.next{background:var(--act);color:var(--card);border-color:transparent}
+h1{font-size:clamp(23px,3vw,34px);margin:14px 0 3px}h2{font-size:18px;margin:0 0 9px}p{margin:6px 0 12px}nav{margin:18px 0}nav button{flex:1;white-space:nowrap;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start}
+article,aside,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+button:focus-visible,select:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.lab-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lab-bar a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;font-size:14px;font-weight:600}
+.lab-bar a:hover{border-color:var(--act)}
+.lab-bar a[aria-current="page"]{background:var(--act);color:var(--card);border-color:var(--act)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:4px;box-shadow:inset 0 1px 2px #0002}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-6px;box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:3px solid var(--act);border-radius:50%;background:var(--card);box-shadow:0 1px 3px #0004}
+svg{display:block;width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 2px 10px #0001;
+ --grid-line:color-mix(in srgb,var(--line) 55%,transparent);
+ background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),radial-gradient(var(--line) .85px,transparent 1px);
+ background-size:80px 80px,80px 80px,20px 20px;background-position:0 0,0 0,-10px -10px}
+text{fill:var(--ink);font:600 15px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#legend{font-size:14px;color:var(--sub);margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.stat .ok{color:var(--good);font-weight:800}.stat .fail{color:var(--bad);font-weight:800}
+.stat{padding:9px;border-top:2px solid var(--line);background:linear-gradient(155deg,var(--bg),var(--card));border-radius:8px;font-size:14px}.stat b{display:block;font-size:18px}
+.fail{color:var(--bad)}.ok{color:var(--good)}#action{border-left:4px solid var(--act);padding-left:12px;margin:15px 0 0}
+label{display:block;margin:9px 0;font-size:15px}output{float:right;color:var(--act);font-weight:700}input{width:100%;display:block;margin:0;height:29px}
+details,footer{margin-top:14px}summary{font-weight:bold;cursor:pointer}a{color:var(--act)}.check{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}.check button{align-self:center;white-space:nowrap}.check span{min-width:0;overflow-wrap:anywhere}#why{color:var(--sub)}
+@media(max-width:810px){main{padding:12px}.grid{grid-template-columns:100%;gap:10px}article,aside,details{padding:12px}nav{gap:4px;margin:10px 0}nav button{flex:1 0 22%;font-size:13px;padding:7px 2px}#stats{grid-template-columns:1fr 1fr}.stat b{font-size:16px}header b{font-size:13px}text{font-size:19px}button{font-size:14px}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}}
+#compact{display:none}#examples button{margin:3px 0}
+@media(max-width:810px) and (min-height:550px){
+ article{display:contents}.grid{gap:7px}.model{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px}
+ svg{max-height:32vh}#compact{display:block;text-align:center;font-size:13px;font-weight:700;padding:4px 0}
+ #legend,#action{margin:3px 0}.stat{min-width:0;overflow-wrap:anywhere}input,button{scroll-margin-top:42vh}
+}
+
+body{--accent-text:var(--bad);--steel:#345d81;--wash:#dbf2e8;--mist:#e1eaf1}
+body.dark{--steel:#98cbee;--wash:#133e36;--mist:#2a4252}
+main{max-width:1320px;overflow-wrap:anywhere}
+header,.tools,#filters,.strip,.measure,.paging{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,.strip,.paging{justify-content:space-between}
+header .lab-bar{margin:0 auto 0 8px}
+.tools{margin:12px 0 10px}
+#count{margin-right:auto;color:var(--sub);font-size:14px}
+input{height:42px;min-width:0;padding:7px 10px;color:var(--ink);background:var(--card);border:1px solid var(--sub);border-radius:6px}
+input::placeholder{color:var(--sub);opacity:1}
+#search{width:min(100%,340px)}
+#filters{margin-bottom:14px}
+#filters button,.paging button{padding:6px 11px;font-size:14px}
+button[aria-pressed=true],#download{background:var(--act);color:var(--card);border-color:var(--act)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.desk[hidden]{display:none}.desk{display:grid;grid-template-columns:clamp(248px,23vw,304px) minmax(0,1fr);gap:16px;align-items:start}
+#index{max-height:min(76vh,800px);overflow:auto;border-block:1px solid var(--line);scrollbar-width:thin}
+#index button{display:block;width:100%;padding:10px 12px;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:15px}
+#index button:focus-visible{outline-offset:-3px}
+#index button:hover{box-shadow:inset 4px 0 var(--act)}
+#index b{display:block;font:700 13px/1.6 ui-monospace,monospace;letter-spacing:.05em}
+#jump{display:none;width:100%;max-width:100%;min-width:0}
+.strip>div,.measure>*,.paging>*,header>*{min-width:0;max-width:100%}
+#sheet{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:12px;min-width:0}
+#code{color:var(--act);font:700 15px/1.6 ui-monospace,monospace}
+h2{margin:0;font-size:clamp(18px,2vw,23px)}
+#mode{font-size:14px;padding:7px 10px}
+#mode[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+#drawing{overflow:auto;margin:12px 0 8px}
+ #drawing svg{min-width:760px;width:100%;display:block;height:auto;max-height:none;background-color:var(--card)}
+#warning{color:var(--bad);font-weight:700}
+
+.measure{background:var(--bg);padding:12px;border-radius:8px;margin:12px 0}
+.measure label{margin:0;font-weight:650}
+.measure input{flex:1 1 240px;max-width:100%}
+.paging{border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--sub)}
+footer,#empty{font-size:14px;color:var(--sub)}
+body [hidden],#warning[hidden]{display:none}
+@media(max-width:850px){
+ .desk{display:block}#index{display:none}#jump{display:block;margin-bottom:9px}
+ header .lab-bar{order:3;width:100%;margin:0}
+ #sheet{padding:10px}.measure{padding:8px}
+}
+@media(max-width:560px){
+ main{padding:10px}#search{width:100%}#filters{gap:5px}
+ #filters button,.paging button,#download,#mode,select{padding:5px 7px;font-size:14px}
+ #count{font-size:13px}h1{font-size:21px}#drawing text{font-size:19px}
+ #sheet p{font-size:15px}.paging span{width:100%;order:3}
+}
+#drawing text{stroke:var(--card);stroke-width:5px;paint-order:stroke;font:650 16px system-ui,"Microsoft Yahei"}
+#checklist{display:flex;flex-wrap:wrap;gap:12px}
+#checklist input{height:auto;vertical-align:middle}
+</style>
+<body><main>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <div class="lab-bar" role="navigation" aria-label="总控快捷入口">
+  <a href="labs.html">工坊目录</a><a href="testing-atlas.html">测试图谱</a><a href="atlas.html">车架图谱</a><a href="vehicle-atlas.html">整车图谱</a><a href="materials.html">材料与等效</a>
+  <a href="scrut-anim.html">车检动态影院</a>
+ </div>
+ <select id="theme" aria-label="主题"><option value="">暖纸 · 朱砂</option><option value="blue">暖纸 · 靛青</option><option value="dark">夜墨 · 朱砂</option><option value="dark blue">夜墨 · 靛青</option></select>
+</header>
+<h1>FSAE · 设计决赛与工程答辩图谱</h1>
+<div class="tools">
+ <input id="search" type="search" aria-label="搜索图版" placeholder="搜 FEA、y+、质心或图号">
+ <strong id="count" role="status"></strong>
+ <button id="download">导出全部 12 图自查 JSON</button>
+</div>
+<div id="filters" role="group" aria-label="按章节筛选"></div>
+<p id="empty" hidden>没有匹配图版，请更换关键词或章节。</p>
+<div class="desk">
+ <div id="index" role="group" aria-label="图版目录"></div>
+ <select id="jump" aria-label="选择图版"></select>
+ <section id="sheet" aria-labelledby="title">
+  <div class="strip">
+   <div><b id="code"></b><h2 id="title"></h2></div>
+   <button id="mode" aria-pressed="false">显示误判提示</button>
+  </div>
+  <div id="drawing" tabindex="0" aria-label="双基准图，窄屏可横向滚动"></div>
+  <p id="warning" hidden></p><p id="note"></p>
+  <div id="checklist" role="group" aria-label="赛季证据已核对" hidden></div>
+  <div class="measure">
+   <label for="status">复核状态</label>
+   <select id="status"><option>待检查</option><option>需跟进</option><option>已复核</option></select>
+   <input id="memo" aria-label="复核记录" placeholder="证据编号、责任人或待处理问题">
+   <small>刷新前请导出记录</small>
+  </div>
+  <div class="paging"><button id="prev">← 上一图</button><span id="refs"></span><button id="next">下一图 →</button></div>
+ </section>
+</div>
+<footer>教学设计答辩图谱依据公开赛事评分维度与工程开发通则绘制，具体评分权重与提交要求以当季官方规则为准。</footer>
+</main>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const auditItems=['上季失效记录','改版图纸与版本','同工况复测数据','剩余风险与负责人'];
+const groups=['全部','A · 设计定义与整车权衡','B · 仿真校核与试验闭环','C · 决赛答辩与工程文档'];
+const plates=[
+ ['需求分解树 · V 模型','需求下分与验证回溯','从条款追到试验',
+  ['记录规则版本与适用条款','每项指标绑定验收方法','缺少原始记录时保留待验状态'],
+  '示例中，制动目标分解为踏板力与减速度。由部件标定上溯至整车测试，再逐项签认。',
+  '车队自定的性能目标不能代替合规检查。'],
+ ['整车质量与质心高度预算瀑布图','分总成累加 / kg','统一称重状态',
+  ['示例总预算 250 kg，余量 10 kg','按地面基准求质量加权高度','漏计车手会改变总重与质心'],
+  '示例含车手。底盘、动力、车手质心高分别为 250、200、450 mm。Σ(mh) / Σm = 283.3 mm。',
+  '不能把各分总成的质心高度直接相加。'],
+ ['圈速敏感度龙卷风图','圈时变化 / s','单变量扰动',
+  ['同赛道、同车手模型，参数 ±5%','绿色缩短圈时，红色增加圈时','下压力收益需再计阻力代价'],
+  '示例对称响应。质量减少或其余参数增加时取左侧值。条长表示圈时变化的绝对值。',
+  '局部敏感度排序随赛道和基准车改变。'],
+ ['决策矩阵 · Pugh Matrix','支架方案相对评分','加权筛选',
+  ['原件为零分，优 / 平 / 劣记 ±1 或 0','轻量件 0.3 分，低价件 −0.1 分','先淘汰不满足强度约束的方案'],
+  '示例按质量、成本、刚度加权。轻量件得分为 0.5 − 0.2 + 0。调换前两项权重后应重新比较。',
+  '权重由车队目标决定，需说明评分证据。'],
+ ['FEA 边界条件与网格收敛','悬臂端挠度 / mm','约束与收敛核查',
+  ['左端固支，右端分布载荷合力 F','示例末两级挠度差约 0.5%','固支边缘峰值应力可能奇异'],
+  '核对反力合计与 F 平衡、反力矩与 F × 臂长平衡。保持边界不变，只细化网格。',
+  '位移收敛不能保证局部应力也收敛。'],
+ ['CFD 湍流模型与 y+ 边界层','近壁棱柱层剖面','检查壁面处理',
+  ['先选湍流模型与近壁处理方式','壁面解析 SST 示例目标 y+ ≈ 1','检查全壁面分布与局部超限区'],
+  'y+ = uτ y / ν，y 为首层单元中心距壁面的法向距离。用初算摩擦速度反推首层高度，再复算。',
+  '壁函数与壁面解析方法适用的 y+ 范围不同。'],
+ ['仿真预测与实车遥测 · R² 对标','横向加速度 / g','独立验证样本',
+  ['横轴实测，纵轴预测，虚线为等值线','示例 R² = 0.975，RMSE ≈ 0.045 g','复查残差方向与传感器零偏'],
+  '按里程对齐并统一滤波。实测 0.2、0.4、0.6、0.8、1.0 g，预测 0.25、0.35、0.60、0.85、0.95 g。R² = 1 − 0.01 / 0.40。',
+  '高 R² 仍可能掩盖特定弯道的系统误差。'],
+ ['验证试验矩阵','示例验收记录','从目标到签认',
+  ['试前冻结工况、样本量与门槛','记录实测值、单位与报告编号','温升超限，整改后按原工况复测'],
+  '刚度单位为 N/mm，疲劳为循环次数，耐久为 km，温升为 K。疲劳和耐久均以无失效完成为条件。',
+  '未完成规定里程的试验不能直接签认。'],
+ ['Design Spec Sheet · 一页指标卡','示例车 / 修订 03','指标可追溯',
+  ['标明版本、单位及含车手状态','实测与估算分列，附报告编号','提交前按当季模板检查必填项'],
+  '示例中质量和轴距来自实测，质心与圈时来自模型。答辩时可按编号调出称重记录、尺寸报告与模型输入。',
+  '模型估算值应带上工况和不确定性。'],
+ ['15 分钟设计决赛站位与讲演动线','模拟走位 / min','分组交接',
+  ['主讲在车头交代整车目标','两侧分组各用一项试验证据交接','预留最后 3 分钟集中追问'],
+  '排练示例。整车 2 分钟、底盘 5 分钟、动力 5 分钟、问答 3 分钟。按现场裁判分组调整。',
+  '15 分钟是排练假设，实际时长与站位服从现场安排。'],
+ ['裁判追问树 · 为什么不是另一方案','替代方案答辩','给出反转条件',
+  ['说明备选方案与共同约束','用同载荷试验和成本单支撑取舍','指出何时会改选另一方案'],
+  '沿用 D04 示例。若成本权重提高到 0.5、质量降至 0.2，刚度仍为 0.3，低价件得分 0.2，超过轻量件的 −0.3。',
+  '缺少对比试验时，明确说明证据缺口。'],
+ ['赛季迭代闭环','支架疲劳 / 示例','复测与归档',
+  ['上季孔边起裂，留存断口与载荷谱','同载荷谱下首次起裂寿命提高 50%','追踪增重对整车预算的影响'],
+  '同一裂纹判据下，示例寿命从 8 万次提高至 12 万次。将复测结果和新增质量回填下一轮需求与预算。',
+  '单件寿命变化不足以证明批量可靠性。']
+].map(([title,a,b,checks,note,trap],i)=>({
+ id:'D'+String(i+1).padStart(2,'0'),group:groups[1+Math.floor(i/4)],title,a,b,checks,note,trap
+}));
+
+function drawPlate(p){
+ function node(tag,attrs,parent){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  if(parent)parent.append(el);
+  return el;
+ }
+ const svg=node('svg',{viewBox:'0 0 920 440',role:'img','aria-label':[p.title,p.a,p.b,...p.checks].join('，')});
+ const blue='var(--steel)',green='var(--good)',red='var(--bad)',ink='var(--ink)',grid='var(--line)',paper='var(--card)';
+ const path=(d,stroke=blue,w=3,dash='none')=>node('path',{d,stroke,'stroke-width':w,'stroke-dasharray':dash,fill:'none','stroke-linejoin':'round'},svg);
+ const rect=(x,y,width,height,stroke=blue,fill=paper)=>node('rect',{x,y,width,height,rx:5,stroke,fill,'stroke-width':2},svg);
+ const dot=(cx,cy,stroke=blue)=>node('circle',{cx,cy,r:5,stroke,fill:paper,'stroke-width':3},svg);
+ const label=(x,y,s,fill=ink,anchor='middle')=>node('text',{x,y,fill,'text-anchor':anchor},svg).textContent=s;
+ function block(x,y,s,c=blue,w=106){
+  rect(x-w/2,y-23,w,46,c);
+  label(x,y+6,s,c);
+ }
+ for(const x of [6,466]){
+  rect(x,8,448,424,grid);
+  path('M'+x+' 69h448',grid,2);
+ }
+ label(230,46,'A  /  '+p.a,blue);
+ label(690,46,'B  /  '+p.b,blue);
+ for(let x=30;x<=430;x+=25)path('M'+x+' 85V405',grid,0.6);
+ for(let y=95;y<=405;y+=25)path('M24 '+y+'H436',grid,0.6);
+ p.checks.forEach((s,i)=>{
+  const y=117+i*110,c=[blue,green,red][i];
+  path('M492 '+y+'h36l16 -14h340',c,2);
+  dot(492,y,c);
+  label(518,y+42,'0'+(i+1),c);
+  label(557,y+42,s,c,'start');
+ });
+
+
+ function table(rows){
+  rows.forEach((row,i)=>{
+   const y=122+58*i;
+   rect(28,y-28,404,46,grid,i?paper:'var(--mist)');
+   row.forEach((s,j)=>label(28+404*(j+.5)/row.length,y,s,!i?blue:s==='超限'?red:s==='通过'?green:ink));
+  });
+ }
+ switch(p.id){
+ case 'D01':
+  path('M84 132L160 219L230 298L300 219L376 132');
+  path('M84 132H376M160 219H300',green,2,'6 5');
+  path('M230 298V336H119V375M230 336H341V375');
+  block(84,132,'规则条款');
+  block(376,132,'合规复核',green);
+  block(160,219,'制动目标');
+  block(300,219,'整车验证',green);
+  block(230,298,'分项指标');
+  block(119,375,'踏板力');
+  block(341,375,'减速度');
+  break;
+ case 'D02':
+  path('M38 351H420M38 151H420',red,2,'5 5');
+  label(230,123,'预算线 250 kg',red);
+  [100,80,60,240].forEach((m,i)=>{
+   const x=54+i*97,top=351-[100,180,240,240][i]*.8;
+   if(i<3)path('M'+x+' '+top+'h97',blue,2,'5 4');
+   rect(x,top,60,m*.8,i===3?green:blue,i===3?'var(--wash)':'var(--mist)');
+   label(x+30,top+m*.4+6,(i<3?'+':'')+m);
+   label(x+30,385,['底盘','动力','车手','合计'][i]);
+  });
+  break;
+ case 'D03':
+  path('M250 136V396',ink,2);
+  label(158,118,'缩短',green);
+  label(342,118,'增加',red);
+  [32,24,16,8].forEach((v,i)=>{
+   const y=165+i*67,w=v*2.7;
+   label(57,y+6,['抓地力','功率','下压力','质量'][i]);
+   rect(250-w,y-12,w,24,green,'var(--wash)');
+   rect(250,y-12,w,24,red);
+   label(242-w,y+6,'−0.'+String(v).padStart(2,'0'),green,'end');
+   label(258+w,y+6,'+0.'+String(v).padStart(2,'0'),red,'start');
+  });
+  break;
+ case 'D04':
+  table([['指标','权重','原件','轻量件','低价件'],['质量','0.5','0','+1','0'],['成本','0.2','0','−1','+1'],['刚度','0.3','0','0','−1'],['总分','1.0','0','0.3','−0.1']]);
+  break;
+ case 'D05':
+  rect(75,157,302,42);
+  for(let x=96;x<377;x+=21)path('M'+x+' 157v42',grid,1);
+  path('M75 123V233M75 178H377',blue,2);
+  for(let y=128;y<233;y+=15)path('M75 '+y+'l-20 13',blue,2);
+  path('M356 96V153m-8 -11l8 11 8 -11',red);
+  label(383,121,'F',red);
+  label(220,132,'固支端 → 加载端');
+  path('M66 255V357H403',ink,2);
+  path('M100 274L228 323L356 330',green);
+  [274,323,330].forEach((y,i)=>{
+   dot(100+i*128,y,green);
+   label(100+i*128,y-16,['2.08','2.01','2.00'][i]);
+   label(100+i*128,388,['网格 8 mm','4 mm','2 mm'][i]);
+  });
+  break;
+ case 'D06':
+  label(230,122,'外流方向');
+  path('M56 151H400l-15 -8m15 8l-15 8');
+  rect(54,194,350,160);
+  for(let x=104;x<404;x+=50)path('M'+x+' 194V354',grid,2);
+  for(const y of [254,296,324,342])path('M54 '+y+'H404',blue,2);
+  path('M54 354H404',ink,5);
+  path('M179 348L236 273H370',green,2);
+  dot(179,348,green);
+  label(308,263,'首层中心',green);
+  label(230,389,'固壁 · y = 0');
+  break;
+ case 'D07':
+  path('M90 104V360H401',ink,2);
+  path('M90 360L390 110',blue,2,'7 5');
+  [0,.5,1].forEach(v=>{
+   label(90+300*v,388,v);
+   label(65,366-250*v,v);
+  });
+  [.25,.35,.60,.85,.95].forEach((v,i)=>dot(150+60*i,360-250*v,green));
+  label(162,119,'预测 ↑',blue);
+  label(318,389,'实测 →',blue);
+  break;
+ case 'D08':
+  table([['项目','门槛','实测','判定'],['静态刚度','≥ 800','840','通过'],['疲劳','≥ 10 万','12 万','通过'],['耐久','≥ 25','26','通过'],['温升','≤ 40','44','超限']]);
+  break;
+ case 'D09':
+  [['含车手质量','240 kg','实测 W01'],['轴距','1 550 mm','实测 L02'],['质心高度','283 mm','估算 M03'],['单圈用时','58.2 s','估算 S04']].forEach((row,i)=>{
+   const x=130+200*(i%2),y=i<2?164:326,c=i<2?green:blue;
+   rect(x-91,y-67,182,136,c);
+   row.forEach((s,j)=>label(x,y-31+j*37,s,j===1?ink:c));
+  });
+  break;
+ case 'D10':
+  rect(191,186,78,132,blue,'var(--mist)');
+  for(const x of [165,274])for(const y of [192,275])rect(x,y,21,38,ink);
+  label(230,257,'展车');
+  path('M162 119H94V352H316V234',green);
+  path('M86 166l8 12 8 -12M222 344l12 8 -12 8M308 272l8 -12 8 12',green);
+  block(230,119,'① 整车 0–2',blue,136);
+  block(94,243,'② 底盘 2–7',green,122);
+  block(362,211,'③ 动力 7–12',green,124);
+  block(230,385,'④ 问答 12–15',red,160);
+  path('M385 234V385H310',red,2,'6 5');
+  break;
+ case 'D11':
+  path('M230 130V175H130V366M230 175H330V366');
+  block(230,126,'为何不选低价件？',blue,226);
+  [['强度过关吗？','成本更低吗？'],['查加载报告','查同批报价'],['未通过则淘汰','提高权重再算']].forEach((row,i)=>{
+   row.forEach((s,j)=>block(130+j*200,215+i*77,s,[blue,green,red][i],176));
+  });
+  break;
+ case 'D12':
+  path('M128 157H332V340H128Z');
+  path('M221 149l12 8 -12 8M324 240l8 12 8 -12M239 332l-12 8 12 8M120 252l8 -12 8 12');
+  block(128,157,'上季 · 8 万次',red,160);
+  block(332,157,'增大孔边距',blue,160);
+  block(332,340,'本季 · 12 万次',green,160);
+  block(128,340,'更新设计目标',blue,160);
+  label(230,255,'寿命 +50%',green);
+  break;
+ }
+ return svg;
+}
+
+
+
+
+initLabTheme();
+const byId=id=>document.getElementById(id);
+const search=byId('search'),indexList=byId('index'),jump=byId('jump');
+const records=plates.map(({id,title,group,note})=>({id,title,group,note,status:'待检查',memo:''}));
+const checklist=byId('checklist');
+records[records.length-1].checks=auditItems.map(item=>{
+ const entry={item,checked:false};
+ const label=document.createElement('label'),input=document.createElement('input');
+ input.type='checkbox';
+ input.onchange=()=>{entry.checked=input.checked};
+ label.append(input,document.createTextNode(item));
+ checklist.append(label);
+ return entry;
+});
+let selected=plates[0],matches=plates,category=groups[0],wrong=false;
+function showMode(){
+ byId('mode').setAttribute('aria-pressed',String(wrong));
+ byId('mode').textContent=wrong?'隐藏误判提示':'显示误判提示';
+ byId('warning').hidden=!wrong;
+}
+
+function selectPlate(p){
+ selected=p;
+ checklist.hidden=p.id!=='D12';
+ jump.value=p.id;
+ for(const button of indexList.children){
+  if(button.dataset.id===p.id){
+   button.setAttribute('aria-current','true');
+   const item=button.getBoundingClientRect(),list=indexList.getBoundingClientRect();
+   if(item.bottom>list.bottom)indexList.scrollTop+=item.bottom-list.bottom;
+   if(item.top<list.top)indexList.scrollTop-=list.top-item.top;
+  }else button.removeAttribute('aria-current');
+ }
+ byId('code').textContent=p.id+'  /  '+p.group;
+ byId('title').textContent=p.title;
+ byId('drawing').replaceChildren(drawPlate(p));
+ byId('drawing').scrollLeft=0;
+ byId('note').textContent=p.note;
+ byId('warning').textContent=p.trap;
+ byId('refs').textContent=(matches.indexOf(p)+1)+' / '+matches.length+'　蓝 · 基准　绿 · 核对　红 · 风险';
+ const record=records[plates.indexOf(p)];
+ for(const key of ['status','memo']){
+  const field=byId(key);
+  field.value=record[key];
+  field.oninput=()=>{record[key]=field.value};
+ }
+}
+
+function searchText(text){
+ return text.toLowerCase().replace(/[～~–—−]/g,'-').replace(/\s+/g,'');
+}
+const searchIndex=new Map(plates.map(p=>[p,searchText(Object.values(p).join('|')+'|'+drawPlate(p).textContent)]));
+function filterPlates(){
+ const words=search.value.trim().split(/\s+/).map(searchText);
+ matches=plates.filter(p=>{
+  if(category!==groups[0]&&category!==p.group)return false;
+  const text=searchIndex.get(p);
+  return words.every(word=>/^d\d{2}$/.test(word)?p.id.toLowerCase()===word:text.includes(word));
+ });
+ byId('count').textContent=matches.length+' / '+plates.length+' 图 · '+new Set(matches.map(p=>p.group)).size+' 章';
+ for(const button of byId('filters').children)button.setAttribute('aria-pressed',String(button.textContent===category));
+ byId('empty').hidden=!!matches.length;
+ byId('sheet').parentElement.hidden=!matches.length;
+ indexList.replaceChildren();
+ jump.replaceChildren();
+ for(const p of matches){
+  const button=document.createElement('button'),code=document.createElement('b');
+  button.dataset.id=p.id;
+
+  code.textContent=p.id;
+  button.append(code,document.createTextNode(p.title));
+  button.onclick=()=>selectPlate(p);
+  indexList.append(button);
+  const option=document.createElement('option');
+  option.value=p.id;
+  option.textContent=p.id+' · '+p.title;
+  jump.append(option);
+ }
+ if(matches.length)selectPlate(matches.includes(selected)?selected:matches[0]);
+}
+
+for(const name of groups){
+ const button=document.createElement('button');
+ button.textContent=name;
+ button.onclick=()=>{category=name;filterPlates()};
+ byId('filters').append(button);
+}
+search.oninput=filterPlates;
+jump.onchange=()=>selectPlate(matches[jump.selectedIndex]);
+for(const [id,step] of [['prev',-1],['next',1]]){
+ byId(id).onclick=()=>selectPlate(matches[(matches.indexOf(selected)+step+matches.length)%matches.length]);
+}
+byId('mode').onclick=()=>{wrong=!wrong;showMode()};
+byId('download').onclick=()=>{
+ const audit={total:records.length,items:records,createdAt:new Date().toISOString()};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(audit,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='DESIGN-DEFENSE-AUDIT.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+showMode();
+filterPlates();
+
+
+
+
+if(typeof initLabTheme==='undefined'){
+ for(const a of document.querySelectorAll('a[href]')){
+  const href=a.getAttribute('href');
+  a.href='../../site/'+(href.includes('MAIN')?'index.html'+a.hash:href);
+ }
+ for(const src of ['../lab-shared.js','data.js','render.js','ui.js']){
+  const script=document.createElement('script');
+  script.async=false;
+  script.src=src;
+  document.body.append(script);
+ }
+}
+</script></body></html>
+

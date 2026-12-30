@@ -766,6 +766,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "ecu-anim.html").write_text(ecu_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    design_atlas = ROOT / "frontend/design-atlas"
+    design_tpl = (design_atlas / "design-atlas.html").read_text("utf-8-sig")
+    design_logic = read_js(design_atlas, [shared_js, "data.js", "render.js", "ui.js"])
+    design_ready = design_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", design_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "design-atlas.html").write_text(design_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):

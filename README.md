@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v134
+# 方程式工坊 · Formula Lab v135
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v135 · 《设计决赛与工程答辩 12 图版图谱》（`design-atlas.html`，93 套件里程碑）
+
+- **设计决赛与答辩图谱**：新增独立离线 [design-atlas.html](./site/design-atlas.html)（`frontend/design-atlas/{design-atlas.html,data.js,render.js,ui.js}`，**`0 B` 主包增量**），覆盖 3 大章节共 **12 幅双基准工程答辩蓝图 SVG**（需求分解树 V 模型、整车质量/质心高度预算、圈速敏感度龙卷风图、Pugh Matrix 决策矩阵、FEA 边界与网格收敛、CFD `y+` 边界层、仿真 vs 实车 `R²` 对标、验证试验矩阵、Design Spec Sheet、15 分钟答辩站位动线、裁判高频追问树与赛季迭代闭环），支持 `DESIGN-DEFENSE-AUDIT.json` 导出；挂接 [labs.html](./site/labs.html)（**78 入口**）。
+- **回归验收**：新增 [design_atlas135.py](./qa/design_atlas135.py)（含 `getScreenCTM()` 变换坐标检测）并入 `qa/run_all.py`，全量 **93/93 套件并发全绿（wall `174.1s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v134 · 《电控标定与 APPS 冗余 · 5 幕暗场 CAD 影院》（`ecu-anim.html`，92 套件里程碑）
 
