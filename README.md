@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v137
+# 方程式工坊 · Formula Lab v138
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v138 · 《避震阻尼与阀系 5 幕暗场 CAD 影院》（`damper-anim.html`，81 入口 & 96 套件）
+
+- **5 幕避震阀系与瞬态车身控制影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [damper-anim.html](./site/damper-anim.html)（`frontend/damper-anim/{damper-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `M01` 临界阻尼比 ζ 与阶跃衰减曲线（欠阻尼超调预警）、`M02` 低速压缩/回弹针阀与 F-v 曲线（`Jacking-down` 连续下沉告警）、`M03` 高速阀片组挠曲剖面与越肩加速度脉冲（`±1.5 g` 尖峰告警）、`M04` 单筒避震氮气预压与空化预警（蒸气泡与压力预算柱图）、`M05` MoTeC 风格 32 档速度直方图诊断（`Reb / LS / Comp` 失衡与触底尖峰预警）；挂接 [labs.html](./site/labs.html)（**81 入口**）。
+- **回归验收**：新增 [damper_anim138.py](./qa/damper_anim138.py) 并入 `qa/run_all.py`，全量 **96/96 套件并发全绿（wall `223.7s`，sum `877.9s`，`3.9x`，`jobs=4`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v137 · 《空动包络与地效验证 12 图版图谱》（`aero-atlas.html`，80 入口 & 95 套件双里程碑）
 

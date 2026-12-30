@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v138 · 《避震阻尼与阀系 5 幕暗场 CAD 影院》（`damper-anim.html`）（2026-12-30）
+
+- 新增独立离线 `damper-anim.html`（`frontend/damper-anim/{damper-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕临界阻尼比/低速针阀 `Jacking-down`/高速阀片组与加速度脉冲/氮气预压与空化/32 档速度直方图诊断（含移动端防回流锁，`studio.js` 经定向补全并通过 177 组模拟渲染）；`labs.html` 增至 **81 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`M01`–`M05` 1440px 与 `390px` 移动端）目检极佳、零重叠零溢出；全量 `py qa/run_all.py --jobs 4` **96/96 PASS（wall `223.7s`，sum `877.9s`，`3.9x`）**；主离线包保持 **`4,491,427` B**。
+
 ## v137 · 《空动包络与地效验证 12 图版图谱》（`aero-atlas.html`，80 入口 & 95 套件双里程碑）（2026-12-30）
 
 - 新增独立离线 `aero-atlas.html`（`frontend/aero-atlas/{aero-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 3 章 × 12 幅双基准空动验证蓝图 SVG（含 `AERO-AUDIT-2026.json` 导出与 `getScreenCTM()` 变换坐标零重叠检测，仅耗 `56.6K` tokens）；`labs.html` 突破 **80 入口里程碑**（同步更新 `qa/labs88.py` 第 93/121 行）。
