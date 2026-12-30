@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v126
+# 方程式工坊 · Formula Lab v127
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v127 · 《制动液压与 BSPD · 5 幕暗场 CAD 影院》（`brake-anim.html`，70 入口 & 85 套件双里程碑）
+
+- **5 幕制动液压与安全回路影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [brake-anim.html](./site/brake-anim.html)（`frontend/brake-anim/{brake-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `B01` 踏板杠杆比与双主缸液压（`>12 MPa` 密封告警）、`B02` 平衡棒分配曲线与后轮先锁警示、`B03` 对向 4 活塞卡钳剖面与夹紧力矩、`B04` BSPD `5 kW / 0.5 s` 与门延时与 SDC 锁存跳闸、`B05` 四轮抱死测试与湿地停车距离分解；挂接 [labs.html](./site/labs.html)（突破 **70 入口里程碑**）。
+- **回归验收**：新增 [brake_anim127.py](./qa/brake_anim127.py) 并入 `qa/run_all.py`，全量 **85/85 套件并发全绿（wall `188.0s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v126 · 《FSAE 中英工程术语词典》（`glossary.html`，84 套件里程碑）
 

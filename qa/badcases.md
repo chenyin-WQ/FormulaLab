@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v127 · 《制动液压与 BSPD · 5 幕暗场 CAD 影院》（`brake-anim.html`，70 入口里程碑）（2026-12-30）
+
+- 新增独立离线 `brake-anim.html`（`frontend/brake-anim/{brake-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕踏板比双主缸/平衡棒偏置与后轮先锁/4 活塞卡钳夹紧力/BSPD `5 kW / 0.5 s` 锁存跳闸/四轮抱死与湿地停车距离（含移动端防回流锁）；`labs.html` 突破 **70 入口里程碑**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`B01`–`B05` 1440px 与 `390px` 移动端）目检极佳、零重叠零溢出；全量 `py qa/run_all.py` **85/85 PASS（wall `188.0s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v126 · 《FSAE 中英工程术语词典》（`glossary.html`）（2026-12-30）
 
 - 新增独立离线 `glossary.html`（`frontend/glossary/{glossary.html,data.js,ui.js}`，`0 B` 主包增量），收录 6 大类 × **95 条唯一中英术语缩写**，支持双语检索、`A–Z` 字母索引、`遮罩自测`、A4 打印与 `FSAE-GLOSSARY-2026.json` 导出（四主题最低对比度 `5.61:1`）；`labs.html` 增至 **69 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

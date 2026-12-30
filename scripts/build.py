@@ -710,6 +710,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "glossary.html").write_text(glossary_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    brake_anim = ROOT / "frontend/brake-anim"
+    brake_tpl = (brake_anim / "brake-anim.html").read_text("utf-8-sig")
+    brake_logic = read_js(brake_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    brake_ready = brake_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", brake_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "brake-anim.html").write_text(brake_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
