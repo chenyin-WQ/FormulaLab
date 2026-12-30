@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v132 · 《轮胎力学与魔术公式 · 5 幕暗场 CAD 影院》（`tire-anim.html`，75 入口 & 90 套件双里程碑）（2026-12-30）
+
+- 新增独立离线 `tire-anim.html`（`frontend/tire-anim/{tire-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕 Pacejka 侧偏峰值/载荷敏感度抓地损失/摩擦椭圆限幅/气动拖距归零/热循环起泡诊断（含移动端防回流锁，60,822 组数值自检）；`labs.html` 突破 **75 入口里程碑**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`T01`–`T05` 1440px 与 `390px` 移动端）目检极佳、零重叠零溢出；全量 `py qa/run_all.py` 突破 **90/90 PASS 双里程碑（wall `183.3s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v131 · 《Cost Report · 成本与答辩 12 图版图谱》（`cost-atlas.html`）（2026-12-30）
 
 - 新增独立离线 `cost-atlas.html`（`frontend/cost-atlas/{cost-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 3 章 × 12 幅双基准蓝图 SVG（含 `COST-AUDIT-2026.json` 导出与 `getScreenCTM()` 真实坐标重叠校验，仅耗 `57.2K` tokens）；`labs.html` 增至 **74 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

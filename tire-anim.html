@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FSAE 轮胎力学与 Pacejka 抓地五幕 · 方程式工坊</title>
+<style>
+:root{color-scheme:dark;--night:#060b14;--panel:#0a1424;--line:#283b54;--steel:#cbd5e1;--muted:#a7bad1;--gold:#facc15;--cyan:#67e8f9;--red:#ff929e}
+*{box-sizing:border-box}
+#steps span{font-family:Consolas,monospace;margin-right:.35em}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#f1f5f9;background:var(--night);font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;border:none;padding:0;background:none}
+button:disabled{cursor:default;color:#97a9c1}
+button:enabled:hover,a:hover{color:white;text-shadow:0 0 12px #38bdf8}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+header,header nav,#steps,#quick,#transport,#segments,.drawerTitle{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+header{justify-content:space-between;gap:6px 20px;padding:11px 3.6%;color:var(--steel);font-size:13px;border-bottom:1px solid var(--line)}
+header>a{font-weight:bold;color:white}
+header nav{gap:6px clamp(12px,2.4vw,40px)}
+#steps{background:var(--panel);border-bottom:1px solid var(--line);gap:0 clamp(16px,3.4vw,62px);padding:0 8px;color:var(--muted)}
+#steps button{position:relative;min-height:52px;font-size:clamp(12px,1.12vw,16px);font-weight:600}
+#steps [aria-current]::after{content:"";position:absolute;bottom:0;left:30%;right:30%;height:3px;background:var(--gold);box-shadow:0 0 12px #facc1580}
+#steps .done,#segments .done{color:var(--cyan)}
+#steps [aria-current],#segments [aria-current]{color:var(--gold)}
+main{flex:auto;display:flex;flex-direction:column;min-width:0}
+#stage{flex:auto;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(214px,24vw,378px);min-height:clamp(400px,53vh,680px);padding:0 4%;overflow:hidden;background:radial-gradient(ellipse at 47% 46%,#0e1d33 12%,#060b14 86%)}
+#lights,#floor{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#lights{display:flex;justify-content:space-around}
+#lights i{width:40%;margin:0 -4%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(#cfeaff14,transparent 93%)}
+#floor{top:48%;perspective:300px;overflow:hidden;mask-image:linear-gradient(transparent,#000 60%,#0005)}
+#floor::before{content:"";position:absolute;inset:0 -75% -350%;transform-origin:50% 0;transform:rotateX(69deg);background-image:linear-gradient(#6aaee13b 1px,transparent 1px),linear-gradient(90deg,#6aaee13b 1px,transparent 1px);background-size:52px 52px}
+#model{display:flex;flex-direction:column;min-width:0;min-height:0;padding-top:18px}
+#headline{pointer-events:none;text-shadow:0 2px 6px #060b14}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,min(2.65vw,4.2vh),52px);line-height:1.24;letter-spacing:.01em}
+#subtitle{font-size:clamp(16px,min(1.8vw,3vh),34px);font-weight:700;color:var(--accent)}
+#view{display:block;width:100%;height:0;min-height:238px;flex:1}
+#detail{align-self:center;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;text-align:center;padding:18px 0}
+#inset{display:block;width:85%;max-width:265px;aspect-ratio:1;height:auto}
+#data{min-width:0;overflow-wrap:anywhere}
+#code,#brand,#counter,output,#metric{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+#code{font-size:13px;letter-spacing:.1em;color:var(--steel)}
+#metric{font-size:clamp(24px,2.35vw,40px);font-weight:bold;color:var(--gold);overflow-wrap:anywhere;line-height:1.25;margin:.16em 0}
+#result{color:var(--cyan);font-weight:bold;font-size:clamp(14px,1.18vw,20px)}
+#stage.fault :is(#subtitle,#result,#metric){color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) #stage.fault #result{animation:warning .65s ease-out 2}
+ html:not([data-motion="reduced"]) #stage.fault .alarm{animation:blink .85s ease-in-out 3}
+ @keyframes blink{50%{opacity:.82}}
+ @keyframes warning{50%{color:#fff1f2;text-shadow:0 0 12px #ef4444}}
+}
+#note{color:var(--steel);margin:.45em auto 0;max-width:24em;font-size:13px}
+#panel{padding:13px 4%;background:var(--panel);border-top:1px solid var(--line)}
+#quick{gap:6px 10px;margin-bottom:10px}
+#quick button{border:1px solid #48627e;border-radius:6px;padding:5px 13px;color:var(--steel);font-size:13px}
+#quick [aria-pressed=true]{background:#facc1512;border-color:var(--gold);color:var(--gold)}
+#adjust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 4vw}
+#adjust label{display:grid;grid-template-columns:8.8em minmax(58px,1fr) 5.6em;align-items:center;gap:10px;flex:1 1 320px;max-width:490px;min-width:0;width:100%}
+input{width:100%;min-width:0;margin:0;height:34px;accent-color:var(--gold);cursor:ew-resize}
+output{color:var(--gold);font-weight:bold;text-align:right}
+#console{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr minmax(455px,48%) 1fr;align-items:center;padding:9px 3.6% 14px;color:var(--steel)}
+#brand{color:var(--muted);font-size:12px;letter-spacing:.18em}
+#brand i{color:var(--cyan);font-style:normal}
+#counter{text-align:right;color:var(--muted);letter-spacing:.08em}
+#counter b{color:white;font-size:20px}
+#segments{gap:6px;color:#91a8c1}
+#segments button{flex:1;position:relative;height:26px}
+#segments button::after{content:"";position:absolute;inset:11px 0;background:currentColor;border-radius:8px}
+#segments [aria-current]::after{box-shadow:0 0 10px #facc1570}
+#transport{gap:clamp(12px,2.1vw,35px);font-size:13px}
+#transport button{min-height:36px}
+#play{background:var(--gold);color:#111827;min-width:80px;border-radius:22px;font-weight:bold}
+#play:hover{color:#060b14;background:#fde047;text-shadow:none}
+#rules{margin:0 0 0 auto;padding:0;width:min(490px,100%);max-width:100%;height:100%;max-height:100%;color:#e2e8f0;background:var(--panel);border:1px solid var(--line);overscroll-behavior:contain}
+#rules::backdrop{background:#020617ab}
+.drawerTitle{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:16px 20px;justify-content:space-between;gap:8px}
+h2{font-size:16px}
+#closeRules{padding:5px;color:var(--cyan)}
+#clauses,#rules footer{padding:0 22px 22px}
+#clauses h3{color:var(--cyan);font:600 15px Consolas,monospace;margin:22px 0 8px}
+#clauses p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+#rules footer{font-size:13px;color:var(--muted)}
+svg text{font-family:"Microsoft YaHei",system-ui,sans-serif;font-weight:600;paint-order:stroke;stroke:#081425;stroke-width:4px;stroke-linejoin:round}
+svg .num{font-family:Consolas,monospace;font-weight:bold;font-variant-numeric:tabular-nums}
+#steps button,#quick button,#transport button{touch-action:manipulation}
+#inset{min-width:0}
+
+#adjust output{white-space:nowrap}
+@media(max-width:360px){
+ #adjust label{font-size:12px}
+ #quick{column-gap:4px}
+ header nav{gap:4px 7px}
+}
+@media(max-width:900px){
+ header{justify-content:center;font-size:12px;padding:8px 12px}
+ #steps{gap:0 1.6vw}
+ #steps button{min-height:40px}
+ #stage{padding:0 2.5%}
+ #adjust{gap:4px 2vw;font-size:13px}
+ #adjust label{flex-basis:305px;gap:6px}
+ #brand{max-width:105px}
+}
+@media(max-width:700px){
+ #console{display:flex;flex-wrap:wrap;justify-content:space-between;padding:5px 4% 10px}
+ #brand{max-width:none;font-size:10px}
+ #counter,#counter b{font-size:13px}
+ #player{order:-1;width:100%;margin-bottom:8px}
+ #transport{gap:4px;justify-content:space-between;font-size:12px}
+ #play{min-width:54px}
+}
+@media(max-width:640px){
+ header{gap:4px 12px}
+ header nav{gap:5px 8px}
+ #steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px}#steps span{margin:0;display:block;font:600 11px Consolas,monospace}
+ #steps button{min-height:37px}
+ #stage{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding:0 4%}
+ #model{flex:0 0 clamp(275px,76vw,380px);height:clamp(275px,76vw,380px);padding-top:10px}#view{min-height:0}
+ h1{font-size:clamp(20px,5.6vw,26px)}
+ #detail{width:100%;padding:8px 0 12px;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) 36%;text-align:left;gap:12px;justify-items:start}
+ #inset{width:100%;max-width:170px;justify-self:center;grid-area:1/2}
+ #data{grid-area:1/1}#code,#note{font-size:12px}
+ #metric{font-size:20px;margin:2px 0}
+ #note{margin:4px 0 0}
+ #panel{padding:7px 4%}
+ #adjust{row-gap:2px}
+ #quick{gap:6px;margin-bottom:5px}
+ #quick button{font-size:12px;padding:6px 5px}
+ #adjust label{flex-basis:100%;grid-template-columns:8.8em minmax(48px,1fr) 5.6em}
+ #rules{margin:auto 0 0;height:78svh;border-radius:15px 15px 0 0}
+}
+</style>
+<body>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <nav aria-label="相关工坊"><a href="tire.html">轮胎工坊</a><a href="vd-anim.html">车辆动力学</a><a href="suspension-anim.html">悬架</a><a href="brake-anim.html">制动</a><a href="labs.html">工坊目录</a></nav>
+</header>
+<nav id="steps" aria-label="FSAE 轮胎力学与 Pacejka 抓地五幕"></nav>
+<main>
+ <section id="stage" aria-labelledby="title">
+  <div id="lights" aria-hidden="true"><i></i><i></i><i></i></div><div id="floor" aria-hidden="true"></div>
+  <div id="model">
+   <div id="headline"><h1 id="title"></h1><p id="subtitle"></p></div>
+   <svg id="view" viewBox="0 0 720 400" role="img" aria-describedby="result note"></svg>
+  </div>
+  <aside id="detail" aria-label="实时仪表与判定">
+   <svg id="inset" viewBox="0 0 300 300" role="img"></svg>
+   <div id="data"><div id="code"></div><div id="metric"></div><p id="result" role="status"></p><p id="note"></p></div>
+  </aside>
+ </section>
+ <section id="panel" aria-label="本幕参数">
+  <div id="quick" role="group" aria-label="本幕操作"></div>
+  <div id="adjust"></div>
+ </section>
+</main>
+<footer id="console">
+ <div id="brand">TIRE LAB <i>/</i> FSAE</div>
+ <div id="player">
+  <nav id="segments" aria-label="选择幕次"></nav>
+  <div id="transport">
+   <button id="prev">◀ 上一幕</button><button id="play">播放</button><button id="next">下一幕 ▶</button>
+   <button id="reset">重置参数</button><button id="openRules" aria-label="查看本幕模型与假设" aria-haspopup="dialog" aria-controls="rules">模型说明</button>
+  </div>
+ </div>
+ <div id="counter">T <b id="number">01</b> / 05</div>
+</footer>
+<dialog id="rules" aria-labelledby="drawerLabel">
+ <div class="drawerTitle"><h2 id="drawerLabel">轮胎 · 模型与假设</h2><button id="closeRules" autofocus>关闭 ×</button></div>
+ <div id="clauses"></div>
+ <footer>教学轮胎力学示意模型用于理解侧偏峰值、载荷敏感度、摩擦椭圆与气动拖距规律，实车匹配须结合 TTC 台架数据与赛道测温验证。</footer>
+</dialog>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const tireAnim=(()=>{
+ const acts=[
+  {id:'T01',step:'侧偏峰值',title:'方向打得更大，车就更能转？',subtitle:'看侧向力爬到峰值，再开始回落',
+   view:'轮胎俯视变形与 Pacejka 侧向力曲线',dial:'侧向力 Fy',
+   sliders:[['侧偏角 α',0,14,'°',.1],['峰值 μ',1.2,2,'',.01],['刚度因子 B',.12,.32,'',.01]],
+   presets:[['线性段',2,1.6,.2],['峰值附近',7,1.6,.2],['推过峰值',13,1.6,.2]],
+   theory:'侧偏角与魔术公式峰值 · Pacejka Slip Angle\n俯视图中，轮面指向与实际速度方向相差 α。胎面进入接地印痕后受剪切，靠近后缘的橡胶先滑动。图中变形放大，只看力的大小。\n简化魔术公式 Fy = D sin[C atan(Bα)]，取 E = 0、C = 1.65、D = μ × 800 N。B 按每度标定。金色虚线是原点切线，斜率 BCD。峰值角为 tan(π/2C) / B，默认约 7°，增大 B 会使峰值提前。\n红区表示本例 α > 10° 的擦滑提醒。刚度较低时，提醒可能早于峰值。'},
+  {id:'T02',step:'载荷转移',title:'总轮载没变，抓地力去哪了？',subtitle:'外轮多赚的，补不回内轮少掉的',
+   view:'内外轮侧向力与均载基准对比',dial:'抓地损失',
+   sliders:[['单轮基准载荷 Fz',400,900,' N',10],['载荷转移 ΔFz',0,500,' N',10],['敏感度 k',.08,.28,'',.01]],
+   presets:[['均载',600,0,.18],['弯中转移',600,350,.18],['内轮离地',500,500,.18]],
+   theory:'载荷敏感度与横向转移抓地损失\n单轮峰值力 f(F) = 960 × (F / 600)^(1 − k) N，F 以 N 计。k 越大，增加相同轮载时，重载轮获得的额外侧向力越少。\n令 d = min(ΔFz, Fz)。两轮垂直载荷始终合计 2Fz。由于 0 < k < 1，曲线严格下凹，只要 d > 0，就有 f(Fz + d) + f(Fz − d) < 2f(Fz)。\n损失率 = 1 − 两轮峰值力之和 / 均载峰值力之和。内轮卸载到零后，外轮承担全部轴荷。金色刻线标示均载单轮力。'},
+  {id:'T03',step:'摩擦椭圆',title:'出弯给油，还能转多紧？',subtitle:'纵向力和侧向力共用一个椭圆',
+   view:'联合滑移需求、摩擦椭圆与实际限幅力矢量',dial:'需求利用率',
+   sliders:[['纵向滑移率 κ',0,20,'%',.1],['侧偏角 α',0,12,'°',.1],['垂直载荷 Fz',300,1200,' N',10]],
+   presets:[['纯转弯',0,6,800],['联合极限',7.2,6.4,800],['滑出边界',15,8,800]],
+   theory:'联合工况摩擦椭圆 · Combined Slip\n纯纵向和纯侧向极限分别设为 X = 1.8Fz、Y = 1.55Fz。用线性需求 Fx* = X × κ / 12%、Fy* = Y × α / 8° 示意滑移。\n需求利用率 u = √[(Fx*/X)² + (Fy*/Y)²]。超过 100% 时，红叉提示需求越界，实际示意力按同一比例缩到边界，即 (Fx*, Fy*) / max(1, u)。\n图中两轴等比例，刻度随载荷调整。此处摩擦系数固定，增大轮载会增大力值，同样滑移下的利用率不变。未模拟瞬态失稳。'},
+  {id:'T04',step:'气动拖距',start:1,title:'方向盘先变轻，轮胎还在抓吗？',subtitle:'侧向力还在涨，回正力矩已开始降',
+   view:'接地印痕压力分布、侧向力作用点与回正力矩',dial:'气动拖距',
+   sliders:[['热胎压',60,140,' kPa'],['侧偏角 α',0,12,'°',.1],['胎面宽度',160,220,' mm']],
+   presets:[['低压双肩',65,2,190],['均压',95,3,190],['拖距缩短',95,7,190],['高压胎冠',135,10,190]],
+   theory:'胎压印痕面积与气动拖距 · Pneumatic Trail\n假设轮载 800 N、平均接地压力等于热胎压 p，面积 A ≈ 8000 / p cm²。等效长度 L = 100A / 胎面宽度，单位 mm。俯视印痕纵向放大，暖色表示局部压力较高。本例低于 80 kPa 时两肩受力，高于 110 kPa 时胎冠受力。\n气动拖距 t 是侧向力作用点落后印痕中心的距离。设 t = 0.18L × max(0, 1 − (α / 9°)^1.6)²。零侧偏显示小角度极限。\n回正力矩大小 |Mz| ≈ Fy × t，Fy 取第一幕默认曲线。两条曲线各自按峰值归一化。后缘滑动使作用点前移，方向盘可能提前变轻。实车还受机械拖距和助力影响。'},
+  {id:'T05',step:'热循环',start:1,title:'胎温回来了，抓地也能回来吗？',subtitle:'看胎面损伤，再看每次冷却后的损失',
+   view:'胎面局部纹理与热循环抓地保持率',dial:'抓地保持率',
+   sliders:[['胎面温度',40,120,' °C'],['热循环次数',1,25,' 次'],['滑动功率',1,8,' kW',.1]],
+   presets:[['冷撕裂',45,1,3],['最佳窗口',80,3,3],['颗粒化',65,10,6],['起泡',112,20,7]],
+   theory:'热循环硬化、颗粒化与起泡诊断\n完整升温并冷却计一次。以最佳温度、首次循环为 100%，示意保持率 = exp[−(n − 1) × (0.008 + 0.001P)] × 温度系数 × 表面系数。P 为滑动功率，单位 kW。比较时假设每次循环条件相同。\n温度系数 = 1 − 0.00016 × (T − 80)²。低于 55 °C 示意冷撕裂；低于 72 °C 且功率 ≥ 4 kW 时示意颗粒化；温度 ≥ 105 °C 或温度 ≥ 90 °C 且功率 ≥ 6 kW 时示意起泡。其余归入相对正常窗口。\n三种损伤的表面系数依次取 0.88、0.84、0.72。示例阈值仅用于对比，不能单凭表面温度诊断胎体内部过热。'}
+ ];
+ const initial=index=>({index,values:acts[index].presets[acts[index].start||0].slice(1)});
+ const format=([,,,unit,step=1],v)=>v.toFixed(step===.01?2:step===.1?1:0)+unit;
+ const force=(a,mu=1.6,b=.2)=>800*mu*Math.sin(1.65*Math.atan(b*a));
+ function slip([a,mu,b]){
+  const peak=Math.tan(Math.PI/3.3)/b,fy=force(a,mu,b),slope=800*mu*1.65*b;
+  return {peak,fy,slope,curve:x=>force(x,mu,b),fault:a>10,
+   level:fy/1600,limit:mu/2,dial:fy.toFixed(0),unit:'N',
+   metric:'峰值角 '+peak.toFixed(1)+'°',
+   result:a>10?(a>peak?'擦滑警报 · 峰后回落':'擦滑警报 · 滑移增大'):Math.abs(a-peak)<.25?'接近最大抓地力':a>peak?'越过峰值 · 侧向力回落':a<=2?'小角度 · 近似线性':'接近峰值 · 增益变小',
+   note:'初始斜率 '+slope.toFixed(0)+' N/°。'+(a>peak?'继续加大侧偏角，侧向力反而减小。':'固定轮载 800 N，峰值力 '+Math.round(800*mu)+' N。')};
+ }
+ function transfer([fz,delta,k]){
+  const d=Math.min(delta,fz),f=z=>960*(z/600)**(1-k);
+  const base=f(fz),outer=f(fz+d),inner=f(fz-d),total=outer+inner;
+  const loss=1-total/(2*base),lift=d===fz;
+  return {d,base,outer,inner,total,fault:lift,level:loss/.2,limit:(1-2**(-k))/.2,
+   dial:loss>0&&loss<.0001?'<0.01':(100*loss).toFixed(2),unit:'%',
+   metric:'合计 '+Math.round(total)+' N',
+   result:lift?'内轮离地 · 转移已封顶':d?'外轮增益小于内轮损失':'均载 · 两轮合力最大',
+   note:'总轮载 '+2*fz+' N。'+(d?'外轮多 '+Math.round(outer-base)+' N，内轮少 '+Math.round(base-inner)+' N。':'增加载荷转移，比较两根力条与金线。')};
+ }
+ function combined([kappa,a,fz]){
+  const x=kappa/12,y=a/8,u=Math.hypot(x,y),scale=Math.max(1,u);
+  const X=1.8*fz,Y=1.55*fz,fx=X*x/scale,fy=Y*y/scale,fault=u>1+1e-9;
+  return {X,Y,x,y,fx,fy,u,fault,level:u/2.3,limit:1/2.3,dial:(100*u).toFixed(1),unit:'%',
+   metric:'合力 '+Math.round(Math.hypot(fx,fy))+' N',
+   result:fault?'需求越界 · 轮胎滑移':u>=.999999?'恰好饱和 · 无余量':'椭圆内 · 仍有余量',
+   note:fault?'红叉表示超出附着极限，实线箭头止于边界。':'保持侧偏角，增加纵向滑移率，观察箭头何时触边。'};
+ }
+ function patch([p,a,w]){
+  const area=8000/p,length=100*area/w,low=p<80,high=p>110;
+  const trailAt=x=>.18*length*Math.max(0,1-(x/9)**1.6)**2;
+  const trail=trailAt(a),moment=x=>force(x)*trailAt(x)/1000;
+  return {area,length,trail,moment,low,high,force,fault:low||high,
+   level:trail/16,limit:.18*length/16,dial:trail.toFixed(1),unit:'mm',
+   metric:'印痕 '+area.toFixed(1)+' cm²',
+   result:(low?'胎压偏低':high?'胎压偏高':'胎压适中')+' · '+(a>=9?'拖距趋零':a>=5?'拖距缩短':low?'双肩受力':high?'胎冠受力':'印痕平坦'),
+   note:'回正力矩 '+moment(a).toFixed(2)+' N·m。'+(a>=5?'作用点前移，方向盘可能先变轻。':'增大侧偏角，比较两条曲线的峰值。')};
+ }
+ function cycles([t,n,p]){
+  const state=t<55?0:t>=105||(t>=90&&p>=6)?3:t<72&&p>=4?2:1;
+  const decay=.008+.001*p,factor=(1-.00016*(t-80)**2)*[.88,1,.84,.72][state];
+  const curve=x=>factor*Math.exp(-(x-1)*decay),grip=curve(n);
+  return {state,curve,grip,fault:state!==1,level:grip,limit:factor,dial:(100*grip).toFixed(1),unit:'%',
+   metric:'第 '+n+' 次热循环',
+   result:['冷撕裂 · Cold Tear','正常窗口 · Optimal','颗粒化 · Graining','起泡 · Blistering'][state],
+   note:['低温下胎面被扯裂，留意尖锐裂口。','表面平整。增加热循环次数，观察硬化造成的损失。','滑动剪切让橡胶卷成颗粒，减少有效接触。','热量积聚，胎面出现鼓包或剥落坑。'][state]};
+ }
+ function sample({index,values}){
+  const m=[slip,transfer,combined,patch,cycles][index](values);
+  m.description=acts[index].sliders.map((row,i)=>row[0]+format(row,values[i])).join('，')+'。'+m.result;
+  return m;
+ }
+ return {acts,initial,sample,format};
+})();
+
+function createTireStudio(view,inset){
+ const cyan='#67e8f9',gold='#facc15',red='#ff929e',white='#eef6ff',steel='#bed2e9';
+ const dark='#081425',edge='#476584',plate='url(#plate)',rubber='url(#rubber)';
+ let root=view;
+ function shape(tag,attrs,parent=root){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+  parent.append(node);
+  return node;
+ }
+ function text(x,y,value,fill=white,size=24,anchor='middle'){
+  shape('text',{x,y,fill,'font-size':size,'text-anchor':anchor}).textContent=value;
+ }
+ function path(d,stroke,width=2,fill='none',dash='none'){
+  return shape('path',{d,stroke,fill,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dash});
+ }
+ function box(x,y,width,height,fill,stroke='none',rx=5){
+  return shape('rect',{x,y,width,height,rx,fill,stroke,'stroke-width':2});
+ }
+ function circle(cx,cy,r,fill,stroke='none',width=2){
+  return shape('circle',{cx,cy,r,fill,stroke,'stroke-width':width});
+ }
+ function oval(cx,cy,rx,ry,fill,stroke='none'){
+  return shape('ellipse',{cx,cy,rx,ry,fill,stroke,'stroke-width':2});
+ }
+ function cross(x,y,r){
+  path('M'+[x-r,y-r]+'l'+[2*r,2*r]+'m0 '+(-2*r)+'l'+[-2*r,2*r],dark,12);
+  path('M'+[x-r,y-r]+'l'+[2*r,2*r]+'m0 '+(-2*r)+'l'+[-2*r,2*r],'#ff6377',7).setAttribute('class','alarm');
+ }
+ const defs=shape('defs',{});
+ function gradient(id,colors,attrs={},radial=false){
+  const g=shape(radial?'radialGradient':'linearGradient',{id,...attrs},defs);
+  colors.forEach((color,i)=>shape('stop',{offset:i/(colors.length-1),'stop-color':color},g));
+ }
+ gradient('rubber',['#0a101d','#3e536a','#1e2d41','#121e31','#21344b','#405471','#080f1c']);
+ gradient('shoulders',['#ff8059','#ffce60','#299fce','#16466e','#299fce','#ffce60','#ff8059']);
+ gradient('crown',['#134369','#249abe','#ffb74b','#ff8059','#ffb74b','#249abe','#134369']);
+ gradient('flat',['#258ba9','#48d3d9','#6ee9db','#48d3d9','#258ba9']);
+ gradient('bubble',['#ffd197','#c05742','#541f2a','#141e2d'],{cx:'35%',cy:'32%',r:'70%'},true);
+ for(const [id,ink] of [['gain',cyan],['loss',red]])gradient(id,[ink,ink+'88',ink+'22'],{x2:0,y2:'100%'});
+ gradient('plate',['#375472','#172d48','#0a1628'],{x2:'35%',y2:'100%'});
+ const plot=shape('g',{});
+ function gauge(act,m){
+  const ink=m.fault?red:cyan;
+  function point(t,r=106){
+   const a=(.76+1.48*t)*Math.PI;
+   return [150+r*Math.cos(a),150+r*Math.sin(a)];
+  }
+  circle(150,150,146,plate,edge,3);
+  circle(150,150,127,dark,edge);
+  for(let i=0;i<=40;i++){
+   path('M'+point(i/40,131)+'L'+point(i/40,i%5?137:142),i%5?steel:ink,i%5?2:4);
+  }
+  function arc(p,color){
+   path('M'+point(0)+'A106 106 0 '+(p>1/1.48?1:0)+' 1 '+point(p),color,10);
+  }
+  arc(1,'#273e5a');
+  if(m.level)arc(m.level,ink);
+  path('M'+point(m.limit,96)+'L'+point(m.limit,119),gold,5);
+  circle(...point(m.level),7,white);
+  text(150,109,act.dial,steel,23);
+  text(150,173,m.dial,ink,m.dial.length>4?40:52);
+  text(150,214,m.unit,white,24);
+  if(m.fault)cross(150,254,12);
+ }
+ function arrow(x,y,X,Y,ink,width=5){
+  const length=Math.hypot(X-x,Y-y);
+  if(length<1)return;
+  const h=Math.min(17,length*.65),dx=h*(X-x)/length,dy=h*(Y-y)/length;
+  path('M'+[x,y]+'L'+[X-dx*.7,Y-dy*.7],ink,width);
+  path('M'+[X,Y]+'l'+[-dx+.5*dy,-dy-.5*dx]+'l'+[-dy,dx]+'Z',ink,1,ink);
+ }
+ function dot(x,y,ink){
+  circle(x,y,15,ink+'33');
+  circle(x,y,8,ink,dark,3);
+ }
+ // Common plot area leaves the left third for the tire or contact patch.
+ function chart(min,max,top,ticks,unit){
+  const X=v=>326+(v-min)*358/(max-min),Y=v=>303-v*222/top;
+  box(314,64,383,251,'#06101db3',edge,10);
+  for(let i=0;i<=4;i++){
+   const value=top*i/4,y=Y(value);
+   path('M326 '+y+'H684',i?edge:steel,1.6);
+   if(i%2===0)text(302,y+8,Math.round(value),steel,22,'end');
+  }
+  for(const v of ticks){
+   path('M'+X(v)+' 81V303',edge,1.4,'none','5 7');
+   text(X(v),341,v+unit,steel,22);
+  }
+  function curve(fn,ink){
+   const points=[];
+   for(let i=0;i<=100;i++){
+    const v=min+(max-min)*i/100;
+    points.push([X(v),Y(fn(v))]);
+   }
+   const d='M'+points.join('L');
+   path(d,ink+'22',14);
+   path(d,ink,5);
+  }
+  function cursor(v){
+   path('M'+X(v)+' 75V303',white,2,'none','6 6');
+  }
+  return {X,Y,curve,cursor};
+ }
+ function slip([a,mu],m){
+  const ink=m.fault?red:cyan,shift=3.3*a;
+  text(75,32,'轮向',steel);text(178,32,'速度',cyan);
+  box(43,81,164,250,rubber,edge,42);
+  for(const x of [57,67,183,193])path('M'+x+' 112V300',dark,4);
+  // Bristles deflect against the lateral velocity, from leading to trailing edge.
+  const rib=x=>'M'+x+' 107C'+[x,175,x-shift,240,x-shift,302];
+  const skin=rib(86)+'h78C'+[164-shift,240,164,175,164,107]+'Z';
+  path(skin,ink,3,ink+'32');
+  for(let i=0;i<5;i++)path(rib(94+15*i),ink+'80',2);
+  for(let i=1;i<13;i++){
+   const t=i/13,x=86-shift*t*t*(3-2*t);
+   path('M'+[x,107+t*195]+'h78',i>9&&a>m.peak?red:steel,2);
+  }
+  path('M125 343V48',white,3,'none','9 6');
+  path('M115 64L125 48L135 64',white,4);
+  arrow(125,228,125+Math.tan(a*Math.PI/180)*182,46,cyan);
+  arrow(125,228,125-109*m.fy/1600,228,gold,6);
+  if(a>0)text(51,214,'Fy',gold,22);
+  dot(125,228,white);
+  text(125,380,'α = '+a.toFixed(1)+'°',ink,29);
+  const g=chart(0,14,1600,[0,4,7,10,14],'°');
+  text(320,34,'Fy / N',white,24,'start');
+  text(689,34,'Pacejka',cyan,25,'end');
+  box(g.X(10),81,g.X(14)-g.X(10),222,'#fc516628','none',0);
+  path('M'+g.X(10)+' 81V303',red,2,'none','6 6');
+  path('M326 303L'+[g.X(800*mu/m.slope),g.Y(800*mu)],gold,3,'none','8 6');
+  g.curve(m.curve,cyan);
+  const peakX=g.X(m.peak),peakY=g.Y(800*mu);
+  path('M'+[peakX,peakY]+'V303',gold,2,'none','4 6');
+  circle(peakX,peakY,11,dark,gold,4);
+  g.cursor(a);dot(g.X(a),g.Y(m.fy),ink);
+  text(318,382,'初始斜率',gold,22,'start');
+  circle(453,374,8,dark,gold,3);text(471,382,'峰值',gold,22,'start');
+  text(692,382,'> 10° 擦滑',red,22,'end');
+ }
+ function transfer([fz],m){
+  const baseline=190;
+  text(360,32,'侧向力 Fy / N',white,25);
+  path('M15 299H705',edge,3);
+  for(const [x,bx,load,fy,name,ink] of [[82,231,fz-m.d,m.inner,'内轮',red],[638,489,fz+m.d,m.outer,'外轮',cyan]]){
+   const h=109*fy/m.base,w=84+load/fz*10,bottom=load?297:274;
+   text(x,33,name,white,24);
+   text(x,69,load+' N',steel,23);
+   if(load)arrow(x,81,x,86+load/fz*36,gold);
+   oval(x,300,64,8,'#030714bb');
+   box(x-w/2,bottom-133,w,133,rubber,edge,22);
+   for(const offset of [-.32,-.15,.15,.32])path('M'+(x+w*offset)+' '+(bottom-121)+'v108',dark,4);
+   if(load)path('M'+[x-w*.42,bottom]+'h'+w*.84,ink,4+load/fz*2);
+   else cross(x,288,10);
+   box(bx-48,87,96,212,'#0b1828bb',edge,6);
+   if(h){
+    box(bx-47,299-h,94,h,ink===cyan?'url(#gain)':'url(#loss)','none',3);
+    path('M'+[bx-47,299-h]+'h94',ink,5);
+   }
+   text(bx,336,Math.round(fy)+' N',ink,25);
+  }
+  path('M170 '+baseline+'H550',gold,3,'none','10 6');
+  text(360,176,'均载',gold,22);
+  text(360,220,Math.round(m.base)+' N',gold,22);
+  text(360,382,'均载 '+Math.round(2*m.base)+' N   →   当前 '+Math.round(m.total)+' N',white,25);
+ }
+ function combined([,,fz],m){
+  const cx=222,cy=202,rx=126+54*(fz-300)/900,ry=rx*m.Y/m.X;
+  const ink=m.fault?red:cyan,x=cx+rx*m.fx/m.X,y=cy-ry*m.fy/m.Y;
+  text(18,32,'Fy ↑',steel,24,'start');
+  text(428,385,'Fx →',steel,24,'end');
+  for(const t of [.25,.5,.75])oval(cx,cy,rx*t,ry*t,'none',edge);
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/8,dx=rx*Math.cos(a),dy=ry*Math.sin(a);
+   path('M'+[cx-dx,cy-dy]+'L'+[cx+dx,cy+dy],edge,1,'none','5 6');
+  }
+  for(const width of [22,11,4]){
+   shape('ellipse',{cx,cy,rx,ry,fill:width===4?'#28caec0e':'none',stroke:cyan,'stroke-width':width,opacity:width===4?1:.1});
+  }
+  path('M14 202H431M222 16V387',steel,2);
+  path('M'+[cx,y]+'H'+x+'V'+cy,ink,2.5,'none','7 6');
+  if(m.fault){
+   const X=cx+(x-cx)*1.13,Y=cy+(y-cy)*1.13;
+   path('M'+[x,y]+'L'+[X,Y],red,3,'none','4 4');
+   cross(X,Y,10);
+  }
+  arrow(cx,cy,x,y,gold,7);
+  circle(cx,cy,6,white,dark);
+  box(452,26,259,348,'#091526e0',edge,15);
+  text(581,66,'力分量 / N',steel);
+  text(546,111,'Fx',gold,25);text(652,111,'Fy',gold,25);
+  const rows=[['极限',m.X,m.Y,cyan],['需求',m.X*m.x,m.Y*m.y,ink],['实际',m.fx,m.fy,white]];
+  rows.forEach(([name,fx,fy,color],i)=>{
+   const y=160+i*59;
+   text(487,y,name,steel,21);
+   text(553,y,Math.round(fx),color,24);
+   text(652,y,Math.round(fy),color,24);
+   path('M469 '+(y+16)+'H694',edge,1.5);
+  });
+  text(581,343,m.fault?'越界 · 限幅':m.u>=.999999?'饱和边界':'附着区',ink,25);
+ }
+ function patch([,a,width],m){
+  const x=125,y=197,w=width*.45,h=m.length*1.45,left=x-w,right=x+w;
+  const bend=m.low ? .46*h : m.high ? -.47*h : 0;
+  const top=y-h-bend*.45,bottom=y+h+bend*.45;
+  text(x,34,m.low?'双肩高压':m.high?'胎冠高压':'均匀接地',m.fault?red:cyan);
+  box(left-9,51,2*w+18,292,rubber,edge,30);
+  for(const dx of [-.75,-.38,.38,.75])path('M'+[x+dx*w,65]+'V329',dark,4);
+  const outline='M'+[left,top+12]+'Q'+[left,top,left+12,top]+'Q'+[x,top+2*bend,right-12,top]+
+   'Q'+[right,top,right,top+12]+'V'+(bottom-12)+'Q'+[right,bottom,right-12,bottom]+
+   'Q'+[x,bottom-2*bend,left+12,bottom]+'Q'+[left,bottom,left,bottom-12]+'Z';
+  path(outline,white,2,m.low?'url(#shoulders)':m.high?'url(#crown)':'url(#flat)');
+  path('M'+[x,67]+'V328M13 197H237',dark,4,'none','7 6');
+  path('M'+[x,67]+'V328M13 197H237',white,1.8,'none','7 6');
+  arrow(x,115,x,66,white);
+  const py=y+m.trail*2.9;
+  path('M'+[x,y]+'V'+py,dark,6);
+  path('M'+[x,y]+'V'+py,gold,3);
+  if(a>0){
+   const end=x-106*m.force(a)/1280;
+   arrow(x,py,end,py,dark,10);arrow(x,py,end,py,gold);
+  }
+  dot(x,py,gold);
+  text(x,379,'拖距 '+m.trail.toFixed(1)+' mm',gold,23);
+  const g=chart(0,12,100,[0,3,6,9,12],'°');
+  text(320,34,'侧向力 Fy',cyan,24,'start');
+  text(690,34,'回正力矩',gold,24,'end');
+  let peak=0;
+  for(let i=0;i<=120;i++)peak=Math.max(peak,m.moment(i/10));
+  const fy=v=>100*m.force(v)/1280,mz=v=>100*m.moment(v)/peak;
+  g.curve(fy,cyan);g.curve(mz,gold);g.cursor(a);
+  dot(g.X(a),g.Y(fy(a)),cyan);dot(g.X(a),g.Y(mz(a)),gold);
+  text(503,381,'各自峰值 = 100%',steel,23);
+ }
+ function cycles([t,n,p],m){
+  const ink=['#9dcbff','#67f5cb',gold,red][m.state];
+  text(125,34,'胎面局部',steel);
+  box(25,56,200,284,rubber,edge,32);
+  for(const x of [41,52,198,209])path('M'+x+' 85V311',dark,5);
+  box(57,65,136,266,ink+'13',ink,12);
+  for(let i=0;i<36;i++){
+   const x=67+(i*47)%104,y=80+(i*73)%231;
+   path('M'+[x,y]+'l15 -4',steel+'30',2);
+  }
+  if(m.state===0){
+   for(let i=0;i<8;i++){
+    const d='M'+[70+i%2*29,86+i*30]+'l22 6 14 -9 13 6 22 -4';
+    path(d,dark,8);path(d,ink,2);
+   }
+  }else if(m.state===2){
+   for(let i=0;i<20+p*4;i++){
+    const x=68+(i*43)%106,y=77+(i*83)%239;
+    path('M'+[x,y]+'q8 -6 12 1',dark,10);
+    path('M'+[x,y-2]+'q8 -6 12 1',i%3?steel:gold,4);
+   }
+  }else if(m.state===3){
+   for(let i=0;i<10;i++){
+    const x=85+74*(i%2)+Math.sin(i)*9,y=94+Math.floor(i/2)*51;
+    circle(x,y,10+(i*7)%11,'url(#bubble)',red);
+   }
+  }
+  text(125,380,t+' °C',ink,28);
+  const g=chart(1,25,100,[1,7,13,19,25],'');
+  text(317,34,'抓地保持率 / %',ink,24,'start');
+  path('M326 '+g.Y(m.curve(1)*100)+'H684',gold,2,'none','6 6');
+  g.curve(v=>m.curve(v)*100,ink);g.cursor(n);
+  dot(g.X(n),g.Y(100*m.grip),white);
+  text(504,381,'热循环次数',steel);
+ }
+ return (s,m)=>{
+  root=plot;plot.replaceChildren();
+  [slip,transfer,combined,patch,cycles][s.index](s.values,m);
+  root=inset;inset.replaceChildren();
+  gauge(tireAnim.acts[s.index],m);
+ };
+}
+
+;(()=>{
+ const $=id=>document.getElementById(id);
+ const {acts,initial,sample}=tireAnim;
+ const view=$('view'),inset=$('inset'),stage=$('stage'),rules=$('rules');
+ const render=createTireStudio(view,inset);
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=()=>media.matches||document.documentElement.dataset.motion==='reduced';
+ const states=acts.map((_,i)=>initial(i));
+ let s,controls,quick,frame=0,start=0,elapsed=0;
+ function button(parent,name,action){
+  const b=document.createElement('button');
+  b.textContent=name;b.onclick=action;parent.append(b);
+  return b;
+ }
+ const steps=acts.map((act,i)=>{
+  const b=button($('steps'),act.step,()=>go(i)),tag=document.createElement('span');
+  tag.textContent=act.id;b.prepend(tag);return b;
+ });
+ const segments=acts.map((act,i)=>{
+  const b=button($('segments'),'',()=>go(i));
+  b.title=act.id+' · '+act.title;
+  b.setAttribute('aria-label',b.title);return b;
+ });
+ function matches(i){
+  const row=acts[s.index].presets[i];
+  return s.values.every((v,j)=>v===row[j+1]);
+ }
+ function update(){
+  const act=acts[s.index],m=sample(s);
+  controls.forEach(({input,out},i)=>{
+   input.value=s.values[i];
+   out.textContent=tireAnim.format(act.sliders[i],s.values[i]);
+   input.setAttribute('aria-valuetext',out.textContent);
+  });
+  quick.forEach((b,i)=>b.setAttribute('aria-pressed',String(matches(i))));
+  stage.classList.toggle('fault',!!m.fault);
+  for(const id of ['metric','result','note']){
+   if($(id).textContent!==m[id])$(id).textContent=m[id];
+  }
+  view.setAttribute('aria-label',act.view+' · '+m.description);
+  inset.setAttribute('aria-label',act.dial+' · '+m.dial+' '+m.unit);
+  render(s,m);
+ }
+ function pause(reset=false){
+  cancelAnimationFrame(frame);frame=0;
+  if(reset)elapsed=0;
+  $('play').textContent=reduced()?'单步':elapsed?'继续':'播放';
+  $('play').title=reduced()?'下一个示例':'从本幕开始，每幕演示 6 秒';
+ }
+ function preset(i){
+  pause(true);
+  s.values=acts[s.index].presets[i].slice(1);
+  update();
+ }
+ function slider([name,min,max,,step=1],i){
+  const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+  input.type='range';input.id='range'+i;
+  input.min=min;input.max=max;input.step=step;input.value=s.values[i];
+  input.setAttribute('aria-label',name);
+  label.htmlFor=input.id;out.setAttribute('for',input.id);out.setAttribute('aria-live','off');
+  label.append(document.createTextNode(name),input,out);$('adjust').append(label);
+  input.oninput=()=>{
+   pause(true);s.values[i]=Number(input.value);
+   update();
+  };
+  return {input,out};
+ }
+ function select(index){
+  const act=acts[index];s=states[index];
+  for(const nodes of [steps,segments])nodes.forEach((b,i)=>{
+   b.classList.toggle('done',i<index);
+   if(i===index)b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  });
+  $('number').textContent=act.id.slice(1);
+  $('title').textContent=act.title;$('subtitle').textContent=act.subtitle;
+  $('code').textContent=act.id+' · '+act.step;
+  stage.style.setProperty('--accent',index%2?'var(--cyan)':'var(--gold)');
+  $('prev').disabled=index===0;$('next').disabled=index===acts.length-1;
+  $('adjust').replaceChildren();controls=act.sliders.map(slider);
+  $('quick').replaceChildren();
+  quick=act.presets.map(([name],i)=>button($('quick'),name,()=>preset(i)));
+ }
+ function go(index){
+  if(!acts[index])return;
+  pause(true);select(index);update();
+ }
+ // Interpolate the presets with a short hold at each end of a transition.
+ function preview(){
+  const act=acts[s.index],last=act.presets.length-1,period=6000/last;
+  const i=Math.min(last-1,Math.floor(elapsed/period));
+  const p=Math.min(1,Math.max(0,(elapsed/period-i-.25)*2)),u=p*p*(3-2*p);
+  const a=act.presets[i],b=act.presets[i+1];
+  const values=a.slice(1).map((v,j)=>{
+   const step=act.sliders[j][4]||1;
+   return Number((v+Math.round(u*(b[j+1]-v)/step)*step).toFixed(2));
+  });
+  if(elapsed===0||values.some((v,j)=>v!==s.values[j])){
+   s.values=values;update();
+  }
+ }
+ function tick(now){
+  elapsed=Math.max(0,now-start);
+  preview();
+  if(elapsed>=6000){
+   if(s.index===acts.length-1){pause(true);return}
+   select(s.index+1);start=now;elapsed=0;preview();
+  }
+  frame=requestAnimationFrame(tick);
+ }
+ function play(){
+  if(frame){pause();return}
+  if(reduced()){
+   const i=quick.findIndex((_,j)=>matches(j));
+   if(i===quick.length-1){go((s.index+1)%acts.length);preset(0)}
+   else preset(i+1);
+   return;
+  }
+  if(!elapsed&&s.index===acts.length-1&&matches(quick.length-1))go(0);
+  if(!elapsed)preview();
+  start=performance.now()-elapsed;
+  $('play').textContent='暂停';frame=requestAnimationFrame(tick);
+ }
+ $('openRules').onclick=()=>{
+  pause();
+  const act=acts[s.index],heading=document.createElement('h3'),p=document.createElement('p');
+  const mark=['峰值侧向力','内轮离地时的损失率','100% 饱和边界','小侧偏角下的拖距','首次循环的保持率'];
+  heading.textContent=act.id+' · '+act.step;
+  p.textContent=act.theory+'\n\n仪表金色刻线表示'+mark[s.index]+'。';
+  $('clauses').replaceChildren(heading,p);
+  rules.showModal();rules.scrollTop=0;
+ };
+ $('closeRules').onclick=()=>rules.close();
+ $('prev').onclick=()=>go(s.index-1);
+ $('next').onclick=()=>go(s.index+1);
+ $('reset').onclick=()=>{states[s.index]=initial(s.index);go(s.index)};
+ $('play').onclick=play;
+ document.addEventListener('keydown',e=>{
+  if(rules.open){
+   if(e.key==='Escape'){e.preventDefault();rules.close()}
+   return;
+  }
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'||e.key===' '){
+   if(e.target.closest('button,a')&&e.target!==$('play'))return;
+   e.preventDefault();if(!e.repeat)play();
+  }else if(!e.target.closest('input')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();go(s.index+(e.key==='ArrowLeft'?-1:1));
+  }else if(e.key==='Escape')pause();
+ });
+ function motionChanged(){
+  pause(true);update();
+ }
+ media.addEventListener('change',motionChanged);
+ new MutationObserver(motionChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ go(0);
+})();
+
+// The source page also works before the offline bundle is assembled.
+if(typeof tireAnim==='undefined'){
+ document.querySelector('header > a').href='../../site/index.html';
+ for(const link of document.querySelectorAll('header nav a'))link.href='../../site/'+link.getAttribute('href');
+ for(const file of ['scenes.js','studio.js','ui.js']){
+  const script=document.createElement('script');
+  script.async=false;script.src=file;document.body.append(script);
+ }
+}
+</script>
+</body></html>

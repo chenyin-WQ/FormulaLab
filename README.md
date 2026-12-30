@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v131
+# 方程式工坊 · Formula Lab v132
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v132 · 《轮胎力学与魔术公式 · 5 幕暗场 CAD 影院》（`tire-anim.html`，75 入口 & 90 套件双里程碑）
+
+- **5 幕轮胎力学核心影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [tire-anim.html](./site/tire-anim.html)（`frontend/tire-anim/{tire-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `T01` 侧偏角变形网格与 Pacejka 魔术公式峰值（`>10°` 擦滑）、`T02` 载荷敏感度与横向转移抓地损失、`T03` 联合工况摩擦椭圆越界限幅、`T04` 胎压印痕与气动拖距归零前兆、`T05` 热循环硬化/颗粒化/起泡诊断与保持率曲线；挂接 [labs.html](./site/labs.html)（突破 **75 入口里程碑**）。
+- **回归验收**：新增 [tire_anim132.py](./qa/tire_anim132.py) 并入 `qa/run_all.py`，全量突破 **90/90 套件并发全绿双里程碑（wall `183.3s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v131 · 《Cost Report · 成本与答辩 12 图版图谱》（`cost-atlas.html`，89 套件里程碑）
 
