@@ -601,7 +601,7 @@ TIG 工位按 v33 规范与 `m-11` 双向互链。现有 `m-11` 讲阳极氧化�
 - **联网查合集**在项目根目录运行 `python scripts/import_video.py BV1aByXzAEPe --json`。支持多个参数、`--md` 和 `--save-json 新文件.json`。加 `--dry-run` 只做离线提取和分类。命令行工具只依赖 Python 标准库。
 - **可复用 Skills（均同步于 `.agents/skills/` 与 `skills/`）**：
   - `fsae-video-series-studio`：沉淀 B 站短链/合集解析 → 工程阶段拆解 → 交互 SVG 蓝图 → 三色精讲 → 构建与 QA 验收的标准流程。
-  - `formula-lab-iterative-craft`（v5.0）：沉淀多轮迭代 **9 条原则 + 5 道硬锁 + v5 极省 Token 与 RealView 100/100 质量门禁**（[SKILL.md](./skills/formula-lab-iterative-craft/SKILL.md) · [v5 流水线与门禁手册](./skills/formula-lab-iterative-craft/references/v5-pipeline-and-gates.md) · [一键导入包 `formula-lab-iterative-craft.zip`](./skills/formula-lab-iterative-craft.zip)）。
+  - `formula-lab-iterative-craft`（v6.0）：沉淀 `v1`–`v138` 全程多轮迭代 **9 条原则 + 5 道硬锁 + 双 Worker 文件隔离并发 + 连续 38 波 `0 B` 主包增量 + 96 套件并发门禁 + 跨 5h 窗口无损接力**（[SKILL.md](./skills/formula-lab-iterative-craft/SKILL.md) · [v6 流水线与门禁手册](./skills/formula-lab-iterative-craft/references/v6-pipeline-and-gates.md) · [一键导入包 `formula-lab-iterative-craft.zip`](./skills/formula-lab-iterative-craft.zip)）。
 - **全球核验网站库（25 个 HTTP 200 站点）**：涵盖赛事官网与规则、翼型材料库、开源仿真与车队代码、免费 CAD/CAE/PCB 授权与数采轴承工具。
 
 ## v21 · 5 篇精读交互图解
