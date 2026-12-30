@@ -11,7 +11,7 @@ OUT = ROOT / "work/v88_check"
 PAYLOAD = "<img src=x onerror=alert(1)>"
 GROUPS = {
     "车架结构": "layout handoff partflow composites iad stiffness weldjig atlas template materials frame-order ses-atlas machining-atlas composites-anim ergo-anim weld-anim fatigue-atlas",
-    "底盘操稳": "wheel suspension roll aero brake steering tire setup damper weight vehicle-atlas vd-anim aero-anim suspension-anim brake-anim tire-anim lap-sim",
+    "底盘操稳": "wheel suspension roll aero brake steering tire setup damper weight vehicle-atlas vd-anim aero-anim suspension-anim brake-anim tire-anim lap-sim aero-atlas",
     "动力电控": "evpack powertrain electronics autonomous drivetrain workshop thermal intake cooling harness gearbox safety ev-anim cv-anim wiring-anim thermal-anim drivetrain-anim fsac-anim power-atlas ecu-anim dynoecu regen",
     "车检赛场": "testing static scrut scrut-anim tt-atlas cheat-sheet scoring-sim static-anim class-diff role-tracks testing-atlas glossary scrut-checklist cost-atlas design-atlas formula-sheet ergo telemetry pitops costbom judge review mastery",
 }
@@ -90,7 +90,7 @@ def main():
         def shot(name):
             page.screenshot(path=OUT / f"v88_labs_{name}.png", full_page=True)
 
-        assert cards.count() == 79 and page.locator(".done").count() == 0
+        assert cards.count() == 80 and page.locator(".done").count() == 0
         assert page.locator("#chart svg").get_attribute("viewBox") == "0 0 860 220"
         record({"all": {"code": PAYLOAD}, "hard": {"code": "S-88"}, "wheel": [],
                 "layout": {}, "review": {"code": "ignored"}, "mastery": {"code": "ignored"}})
@@ -120,7 +120,7 @@ def main():
         file = download.value
         assert file.suggested_filename == "FORMULA-LAB-ALL-LABS-BUNDLE.json"
         bundle = json.loads(file.path().read_bytes())
-        assert (bundle["completed"], bundle["total"], len(bundle["items"])) == (2, 39, 79)
+        assert (bundle["completed"], bundle["total"], len(bundle["items"])) == (2, 39, 80)
         assert bundle["items"][1]["report"]["code"] == PAYLOAD
         assert [d["total"] for d in bundle["domains"]] == [7, 10, 14, 8]
         select("全部")

@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v137 · 《空动包络与地效验证 12 图版图谱》（`aero-atlas.html`，80 入口 & 95 套件双里程碑）（2026-12-30）
+
+- 新增独立离线 `aero-atlas.html`（`frontend/aero-atlas/{aero-atlas.html,data.js,render.js,ui.js}`，`0 B` 主包增量），涵盖 3 章 × 12 幅双基准空动验证蓝图 SVG（含 `AERO-AUDIT-2026.json` 导出与 `getScreenCTM()` 变换坐标零重叠检测，仅耗 `56.6K` tokens）；`labs.html` 突破 **80 入口里程碑**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 3 张截图（`A01` 多段翼暖纸、`A05` 文丘里与扩压器夜墨、`390px` 移动端横向精读视图）目检通过、零重叠零溢出；全量 `py qa/run_all.py --jobs 4` 突破 **95/95 PASS 双里程碑（wall `498.7s`，sum `1973.8s`，`4.0x`）**；主离线包保持 **`4,491,427` B**。
+
 ## v136 · 《点质量圈速与 1000 点敏感度模拟器》（`lap-sim.html`）（2026-12-30）
 
 - 新增独立离线 `lap-sim.html`（`frontend/lap-sim/{lap-sim.html,data.js,ui.js}`，`0 B` 主包增量），涵盖 5 参数实时圈速求解、3 套预设、基线锁定、瀑布图与龙卷风敏感度 SVG、A4 打印与 `LAP-SENSITIVITY-2026.json` 导出；`labs.html` 增至 **79 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

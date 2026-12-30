@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v136
+# 方程式工坊 · Formula Lab v137
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v137 · 《空动包络与地效验证 12 图版图谱》（`aero-atlas.html`，80 入口 & 95 套件双里程碑）
+
+- **空气动力与地效验证图谱**：新增独立离线 [aero-atlas.html](./site/aero-atlas.html)（`frontend/aero-atlas/{aero-atlas.html,data.js,render.js,ui.js}`，**`0 B` 主包增量**），覆盖 3 大章节共 **12 幅双基准蓝图 SVG**（多段翼缝隙与再附着、`T9.3.1` 包络与轮前 75 mm 禁区、CoP 静平衡配比、翼端板涡流、文丘里喉口与 `≤12°` 扩压器、侧裙离地敏感度、侧箱压差、鼻锥/防滚架尾流、滑行法 `CdA`、悬架位移推算 `ClA`、丝线/油膜诊断与 DRS 收益权衡表），支持 `AERO-AUDIT-2026.json` 导出；挂接 [labs.html](./site/labs.html)（突破 **80 入口里程碑**）。
+- **回归验收**：新增 [aero_atlas137.py](./qa/aero_atlas137.py)（含 `getScreenCTM()` 12 图版 × 4 主题零重叠检测）并入 `qa/run_all.py`，全量突破 **95/95 套件并发全绿双里程碑（wall `498.7s`，`jobs=4`，首屏 `60.0 fps`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v136 · 《点质量圈速与 1000 点敏感度模拟器》（`lap-sim.html`，94 套件里程碑）
 

@@ -780,6 +780,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "lap-sim.html").write_text(lap_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    aero_atlas = ROOT / "frontend/aero-atlas"
+    aero_tpl = (aero_atlas / "aero-atlas.html").read_text("utf-8-sig")
+    aero_logic = read_js(aero_atlas, [shared_js, "data.js", "render.js", "ui.js"])
+    aero_ready = aero_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", aero_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "aero-atlas.html").write_text(aero_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
