@@ -54,6 +54,7 @@ const labGroups=[
   ['wiring-anim','线束与CAN总线5幕影院','线束 压降 AWG 焦耳热 CAN 120欧姆 终端电阻 屏蔽 单点接地 熔断器 I2t 采样 混叠 Nyquist 动画',null],
   ['thermal-anim','整车热管理5幕影院','热管理 水箱 沸腾 制动盘 热衰退 电池 60度 胎温 外倾 胎压 加压盖 动画',null],
   ['drivetrain-anim','传动与扭矩分配5幕影院','传动 差速器 LSD 终传比 加速 换挡 链条 防护罩 半轴 扭转 矢量 动画',null],
+  ['fsac-anim','无人驾驶FSAC 5幕影院','无人 锥桶 感知 激光雷达 纯跟踪 Delaunay EBS RES ASSI 状态机 绕环 动画',null],
   ['dynoecu','测功标定','测功机 空燃比 AFR 点火 爆震 ECU'],
   ['regen','电制动回收','能量回收 制动分配 BSPD 充电倍率']
  ],

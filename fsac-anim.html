@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FSAC 无人驾驶系统五幕 · 方程式工坊</title>
+<style>
+:root{color-scheme:dark;--night:#060b14;--panel:#0a1424;--line:#283b54;--steel:#cbd5e1;--muted:#a7bad1;--gold:#facc15;--cyan:#67e8f9;--red:#ff929e}
+*{box-sizing:border-box}
+#steps span{font-family:Consolas,monospace;margin-right:.35em}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#f1f5f9;background:var(--night);font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;border:none;padding:0;background:none}
+button:disabled{cursor:default;color:#97a9c1}
+button:enabled:hover,a:hover{color:white;text-shadow:0 0 12px #38bdf8}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+header,header nav,#steps,#quick,#transport,#segments,.drawerTitle{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+header{justify-content:space-between;gap:6px 20px;padding:11px 3.6%;color:var(--steel);font-size:13px;border-bottom:1px solid var(--line)}
+header>a{font-weight:bold;color:white}
+header nav{gap:6px clamp(12px,2.4vw,40px)}
+#steps{background:var(--panel);border-bottom:1px solid var(--line);gap:0 clamp(16px,3.4vw,62px);padding:0 8px;color:var(--muted)}
+#steps button{position:relative;min-height:52px;font-size:clamp(12px,1.12vw,16px);font-weight:600}
+#steps [aria-current]::after{content:"";position:absolute;bottom:0;left:30%;right:30%;height:3px;background:var(--gold);box-shadow:0 0 12px #facc1580}
+#steps .done,#segments .done{color:var(--cyan)}
+#steps [aria-current],#segments [aria-current]{color:var(--gold)}
+main{flex:auto;display:flex;flex-direction:column;min-width:0}
+#stage{flex:auto;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(214px,24vw,378px);min-height:clamp(400px,53vh,680px);padding:0 4%;overflow:hidden;background:radial-gradient(ellipse at 47% 46%,#0e1d33 12%,#060b14 86%)}
+#lights,#floor{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#lights{display:flex;justify-content:space-around}
+#lights i{width:40%;margin:0 -4%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(#cfeaff14,transparent 93%)}
+#floor{top:48%;perspective:300px;overflow:hidden;mask-image:linear-gradient(transparent,#000 60%,#0005)}
+#floor::before{content:"";position:absolute;inset:0 -75% -350%;transform-origin:50% 0;transform:rotateX(69deg);background-image:linear-gradient(#6aaee13b 1px,transparent 1px),linear-gradient(90deg,#6aaee13b 1px,transparent 1px);background-size:52px 52px}
+#model{display:flex;flex-direction:column;min-width:0;min-height:0;padding-top:18px}
+#headline{pointer-events:none;text-shadow:0 2px 6px #060b14}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,min(2.65vw,4.2vh),52px);line-height:1.24;letter-spacing:.01em}
+#subtitle{font-size:clamp(16px,min(1.8vw,3vh),34px);font-weight:700;color:var(--accent)}
+#view{display:block;width:100%;height:0;min-height:238px;flex:1}
+#detail{align-self:center;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;text-align:center;padding:18px 0}
+#inset{display:block;width:85%;max-width:265px;aspect-ratio:1;height:auto}
+#data{min-width:0;overflow-wrap:anywhere}
+#code,#brand,#counter,output,#metric{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+#code{font-size:13px;letter-spacing:.1em;color:var(--steel)}
+#metric{font-size:clamp(24px,2.35vw,40px);font-weight:bold;color:var(--gold);overflow-wrap:anywhere;line-height:1.25;margin:.16em 0}
+#result{color:var(--cyan);font-weight:bold;font-size:clamp(14px,1.18vw,20px)}
+#stage.fault :is(#subtitle,#result,#metric){color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) #stage.fault #result{animation:warning .65s ease-out 2}
+ html:not([data-motion="reduced"]) #stage.fault .alarm{animation:blink .85s ease-in-out 3}
+ @keyframes blink{50%{opacity:.42}}
+ @keyframes warning{50%{color:#fff1f2;text-shadow:0 0 12px #ef4444}}
+}
+#note{color:var(--steel);margin:.45em auto 0;max-width:24em;font-size:13px}
+#panel{padding:13px 4%;background:var(--panel);border-top:1px solid var(--line)}
+#quick{gap:6px 10px;margin-bottom:10px}
+#quick button{border:1px solid #48627e;border-radius:6px;padding:5px 13px;color:var(--steel);font-size:13px}
+#quick [aria-pressed=true]{background:#facc1512;border-color:var(--gold);color:var(--gold)}
+#adjust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 4vw}
+#adjust label{display:grid;grid-template-columns:8.2em minmax(58px,1fr) 6.8em;align-items:center;gap:10px;flex:1 1 320px;max-width:490px;min-width:0;width:100%}
+input{width:100%;min-width:0;margin:0;height:34px;accent-color:var(--gold);cursor:ew-resize}
+output{color:var(--gold);font-weight:bold;text-align:right}
+#console{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr minmax(455px,48%) 1fr;align-items:center;padding:9px 3.6% 14px;color:var(--steel)}
+#brand{color:var(--muted);font-size:12px;letter-spacing:.18em}
+#brand i{color:var(--cyan);font-style:normal}
+#counter{text-align:right;color:var(--muted);letter-spacing:.08em}
+#counter b{color:white;font-size:20px}
+#segments{gap:6px;color:#91a8c1}
+#segments button{flex:1;position:relative;height:26px}
+#segments button::after{content:"";position:absolute;inset:11px 0;background:currentColor;border-radius:8px}
+#segments [aria-current]::after{box-shadow:0 0 10px #facc1570}
+#transport{gap:clamp(12px,2.1vw,35px);font-size:13px}
+#transport button{min-height:36px}
+#play{background:var(--gold);color:#111827;min-width:80px;border-radius:22px;font-weight:bold}
+#play:hover{color:#060b14;background:#fde047;text-shadow:none}
+#rules{margin:0 0 0 auto;padding:0;width:min(490px,100%);max-width:100%;height:100%;max-height:100%;color:#e2e8f0;background:var(--panel);border:1px solid var(--line);overscroll-behavior:contain}
+#rules::backdrop{background:#020617ab}
+.drawerTitle{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:16px 20px;justify-content:space-between;gap:8px}
+h2{font-size:16px}
+#closeRules{padding:5px;color:var(--cyan)}
+#clauses,#rules footer{padding:0 22px 22px}
+#clauses h3{color:var(--cyan);font:600 15px Consolas,monospace;margin:22px 0 8px}
+#clauses p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+#rules footer{font-size:13px;color:var(--muted)}
+svg text{font-family:"Microsoft YaHei",system-ui,sans-serif;font-weight:600;paint-order:stroke;stroke:#081425;stroke-width:4px;stroke-linejoin:round}
+svg .num{font-family:Consolas,monospace;font-weight:bold;font-variant-numeric:tabular-nums}
+#steps button,#quick button,#transport button{touch-action:manipulation}
+#inset{min-width:0}
+#view .lit{filter:drop-shadow(0 0 14px currentColor)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) .stream{animation:flow 1s linear infinite}
+ html:not([data-motion="reduced"]) .scan{transform-origin:100px 198px;animation:sweep 1s ease-in-out infinite alternate}
+ html:not([data-motion="reduced"]) .flash{animation:beacon 1s steps(1) infinite}
+ @keyframes flow{to{stroke-dashoffset:-40}}
+ @keyframes sweep{from{transform:rotate(-5deg)}to{transform:rotate(31deg)}}
+ @keyframes beacon{50%{opacity:.17}}
+}
+#stage.paused *{animation-play-state:paused}
+#adjust output{white-space:nowrap}
+@media(max-width:360px){
+ #adjust label{font-size:12px}
+ #quick{column-gap:4px}
+ header nav{gap:4px 7px}
+}
+@media(max-width:900px){
+ header{justify-content:center;font-size:12px;padding:8px 12px}
+ #steps{gap:0 1.6vw}
+ #steps button{min-height:40px}
+ #stage{padding:0 2.5%}
+ #adjust{gap:4px 2vw;font-size:13px}
+ #adjust label{flex-basis:305px;gap:6px}
+ #brand{max-width:105px}
+}
+@media(max-width:700px){
+ #console{display:flex;flex-wrap:wrap;justify-content:space-between;padding:5px 4% 10px}
+ #brand{max-width:none;font-size:10px}
+ #counter,#counter b{font-size:13px}
+ #player{order:-1;width:100%;margin-bottom:8px}
+ #transport{gap:4px;justify-content:space-between;font-size:12px}
+ #play{min-width:54px}
+}
+@media(max-width:640px){
+ header{gap:4px 12px}
+ header nav{gap:5px 8px}
+ #steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px}#steps span{margin:0;display:block;font:600 11px Consolas,monospace}
+ #steps button{min-height:37px}
+ #stage{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding:0 4%}
+ #model{flex:0 0 clamp(275px,76vw,380px);height:clamp(275px,76vw,380px);padding-top:10px}#view{min-height:0}
+ h1{font-size:clamp(20px,5.6vw,26px)}
+ #detail{width:100%;padding:8px 0 12px;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) 38%;text-align:left;gap:12px;justify-items:start}
+ #inset{width:100%;max-width:170px;justify-self:center;grid-area:1/2}
+ #data{grid-area:1/1}#code,#note{font-size:12px}
+ #metric{font-size:22px;margin:2px 0}
+ #note{margin:4px 0 0}
+ #panel{padding:7px 4%}
+ #adjust{row-gap:2px}
+ #quick{gap:6px;margin-bottom:5px}
+ #quick button{font-size:12px;padding:6px 5px}
+ #adjust label{flex-basis:100%;grid-template-columns:8.2em minmax(48px,1fr) 6.8em}
+ #rules{margin:auto 0 0;height:78svh;border-radius:15px 15px 0 0}
+}
+</style>
+<body>
+<header>
+ <a href="方程式工坊.html">← 方程式工坊</a>
+ <nav aria-label="相关工坊"><a href="autonomous.html">无人系统</a><a href="brake-anim.html">制动</a><a href="vd-anim.html">车辆动力学</a><a href="electronics.html">电控</a><a href="labs.html">工坊目录</a></nav>
+</header>
+<nav id="steps" aria-label="FSAC 无人驾驶系统五幕"></nav>
+<main>
+ <section id="stage" aria-labelledby="title">
+  <div id="lights" aria-hidden="true"><i></i><i></i><i></i></div><div id="floor" aria-hidden="true"></div>
+  <div id="model">
+   <div id="headline"><h1 id="title"></h1><p id="subtitle"></p></div>
+   <svg id="view" viewBox="0 0 720 400" role="img" aria-describedby="result note"></svg>
+  </div>
+  <aside id="detail" aria-label="实时仪表与判定">
+   <svg id="inset" viewBox="0 0 300 300" role="img"></svg>
+   <div id="data"><div id="code"></div><div id="metric"></div><p id="result" role="status"></p><p id="note"></p></div>
+  </aside>
+ </section>
+ <section id="panel" aria-label="本幕参数">
+  <div id="quick" role="group" aria-label="本幕操作"></div>
+  <div id="adjust"></div>
+ </section>
+</main>
+<footer id="console">
+ <div id="brand">FSAC <i>/</i> AUTONOMOUS</div>
+ <div id="player">
+  <nav id="segments" aria-label="选择幕次"></nav>
+  <div id="transport">
+   <button id="prev">◀ 上一幕</button><button id="play">播放</button><button id="next">下一幕 ▶</button>
+   <button id="reset">重置参数</button><button id="openRules" aria-label="查看本幕模型与假设" aria-haspopup="dialog" aria-controls="rules">模型说明</button>
+  </div>
+ </div>
+ <div id="counter">A <b id="number">01</b> / 05</div>
+</footer>
+<dialog id="rules" aria-labelledby="drawerLabel">
+ <div class="drawerTitle"><h2 id="drawerLabel">FSAC · 模型与假设</h2><button id="closeRules" autofocus>关闭 ×</button></div>
+ <div id="clauses"></div>
+ <footer>教学无人系统示意模型用于理解感知融合、纯跟踪控制、EBS/RES 安全状态机与路径规划规律，实车算法与验收须结合实测与当季官方规则。</footer>
+</dialog>
+<script>
+function initLabTheme(){
+ const select=document.getElementById('theme');
+ function preference(key){
+  try{return JSON.parse(localStorage.getItem('flab2.'+key))}catch{return null}
+ }
+ function restore(){
+  const dark=preference('theme')==='dark',blue=preference('accent')==='indigo';
+  document.body.className=select.value=[dark&&'dark',blue&&'blue'].filter(Boolean).join(' ');
+ }
+ restore();
+ window.addEventListener('storage',e=>{
+  if(e.key===null||e.key==='flab2.theme'||e.key==='flab2.accent')restore();
+ });
+ select.onchange=()=>{
+  document.body.className=select.value;
+  try{
+   localStorage.setItem('flab2.theme',JSON.stringify(select.value.includes('dark')?'dark':'light'));
+   localStorage.setItem('flab2.accent',JSON.stringify(select.value.includes('blue')?'indigo':'cinnabar'));
+  }catch{}
+ };
+}
+const relayKey='fl_lab_relay_v1';
+function readRelay(){
+ try{
+  const data=JSON.parse(localStorage.getItem(relayKey));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function saveRelay(key,report){
+ try{
+  const data=readRelay();
+  // 重新插入，使最后一个键始终对应最近一次导出。
+  delete data[key];
+  data[key]=report;
+  localStorage.setItem(relayKey,JSON.stringify(data));
+ }catch{}
+}
+function watchRelay(button,collect,stageDraft){
+ function refresh(){button.hidden=!collect().length}
+ refresh();
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===relayKey)refresh()});
+ button.onclick=()=>{
+  const docs=collect();
+  button.hidden=!docs.length;
+  if(docs.length)stageDraft(docs);
+ };
+}
+
+const fsacAnim=(()=>{
+ const acts=[
+  {id:'A01',step:'锥桶感知',title:'雨雾里，还能看清几对锥桶？',subtitle:'激光雷达测距离，相机辨颜色',
+   view:'俯视融合视场，左蓝右黄，橙色起点',dial:'融合前视',
+   sliders:[['有效视距',8,25,' m'],['雾雨衰减',0,60,'%'],['帧率',10,30,' Hz']],
+   presets:[['晴天',25,0,30],['降帧',25,0,10],['浓雾',20,55,15]],
+   theory:'前视距离 = 有效视距 × (1 − 雾雨衰减)。扇形表示雷达和相机的共同视场，12 m 虚线是示例预警线。橙桶标出起点，车向右开，左侧蓝桶、右侧黄桶。\n假设以 15 m/s 行驶，每帧前进 15 ÷ 帧率 米。按固定的锥桶样本演示漏检和杂波，低帧率和雨雾会增加匹配失败的机会。圈出的是融合成功的锥桶，叉号表示漏检。统计覆盖整段 18 个锥桶，含视场外目标，未使用实车检测数据。'},
+  {id:'A02',step:'纯跟踪',title:'盯得太近，方向盘会来回摆吗？',subtitle:'Delaunay 找中线，纯跟踪选目标',
+   view:'弯道三角网、中心线与 Pure Pursuit 前视圆弧',dial:'前轮转角',
+   sliders:[['前视距离 Ld',2.5,8,' m',.1],['入弯车速',30,80,' km/h'],['弯道半径',8,25,' m']],
+   presets:[['稳定跟踪',5,45,16],['短前视',2.5,75,16],['长前视',8,45,8]],
+   theory:'蓝黄两列锥桶等角度布置。每个环形小段的四点共圆，Delaunay 可任选一条对角线。取成对异色锥桶连线的中点，拟合圆弧中心线。\n纯跟踪（Pure Pursuit）在中线上选取与后轴相距 Ld 的点。设轴距 1.55 m，车头向弯外偏 2°，目标方位角 α = asin(Ld / 2R) + 2°。前轮转角 δ = atan(2 × 1.55 × sin α / Ld)，误差相对理想转角 atan(1.55 / R)。\n用 Ld / 车速 < 0.24 s 提示震荡风险，用弦与圆弧间最大偏差 > 0.60 m 提示切弯风险。两者是教学指标，未模拟轮胎侧偏或闭环稳定性。'},
+  {id:'A03',step:'气压制动',title:'急停指令发出后，还要滑多远？',subtitle:'EBS 双回路，先算延迟再算制动',
+   view:'EBS 储气瓶、电磁阀、双回路执行器与停车距离',dial:'停车距离',
+   sliders:[['气瓶压力',4,8.5,' bar',.1],['初速度',30,90,' km/h'],['触发延迟',.1,.4,' s',.01]],
+   presets:[['双路正常',7.5,40,.15],['低压预检',4.4,40,.15],['高速急停',8.5,80,.35]],
+   theory:'储气瓶向两条支路供气。假设 A、B 路分别损失 0.3、0.6 bar，执行端各需至少 4 bar 才通过本例预检。双路分别判定，预检失败仍显示停车距离外推值。\n假定减速度 a = 两路平均压力 × 1.6 m/s²/bar，上限 12 m/s²。初速 v 换算为 m/s，停车距离 = v × 触发延迟 + v² / (2a)。金色表示等待制动力建立，随后按恒减速度制动。\n本例用停车距离 < 10 m 作对比，临界值按未舍入的距离判定。该包络仅用于教学，未计地面附着、坡度或泄漏。'},
+  {id:'A04',step:'远程急停',title:'心跳失联，车会自己停下吗？',subtitle:'RES 触发急停，ASSI 灯色报告状态',
+   view:'无人系统状态机、ASSI 灯与 RES 看门狗',dial:'心跳延迟',
+   sliders:[['状态阶段',0,4,''],['心跳延迟',0,600,' ms'],['RES 信号强度',0,100,'%']],
+   presets:[['关闭',0,0,100],['预检通过',1,60,95],['R2D 行驶',2,85,85],['RES 急停',3,90,70],['完赛',4,60,90]],
+   theory:'拖动阶段选择独立的状态快照。ASMS 关闭时熄灯。打开 ASMS 且 EBS 预检通过后进入 Ready，黄灯常亮。R2D 触发后进入 Driving，黄灯闪烁。正常停车完赛为 Finished，蓝灯常亮。\n在 Ready 或 Driving 下，RES 信号降至 0% 或心跳延迟超过 500 ms，本例看门狗强制进入 Emergency，触发 EBS，蓝灯闪烁。也可直接选 RES 急停。\n急停与正常完赛是两条独立分支。演示切换的是快照，实车急停后须按规程复位与重新预检。减弱动态效果时用文字标明闪烁。'},
+  {id:'A05',step:'路径规划',title:'快了半秒，会不会碰到锥桶？',subtitle:'75 m 直线与八字绕环，叠看定位漂移',
+   view:'75 m 加速和八字绕环的理想与偏移轨迹回放',dial:'单环时间',
+   sliders:[['横向加速度上限',.5,1.4,' g',.1],['纵向加速度',.4,1.1,' g',.1],['定位漂移',0,.35,' m',.01]],
+   presets:[['理想路径',.8,.6,0],['提高加速度',1.3,1,.12],['定位偏移',1.3,1,.30]],
+   theory:'重力加速度取 9.81 m/s²。从静止恒加速到 75 m，用时 √(150 / 纵向加速度)。八字绕环由两个半径 9 m 的相切圆组成。匀速单环用时 2π√(半径 / 横向加速度上限)，完整八字为两环。未计起步、换向和轮胎联合附着。\n青线为理想轨迹，虚线为整体侧移后的轨迹。为看清差异，图中把漂移放大显示。假设车身外侧仅余 0.20 m 净空，超过即提示碰桶风险。时间按理想路径计算，不含罚时。\n回放将两项各自的用时归一到同一进度，直线为匀加速，绕环为匀速。'}
+ ];
+ const initial=index=>({index,values:acts[index].presets[0].slice(1)});
+ function sense([range,fog,hz]){
+  const reach=range*(100-fog)/100,loss=(30-hz)/100+fog/300;
+  const cones=[];
+  for(let i=0;i<9;i++){
+   const x=5+i*2.45;
+   for(const side of [-1,1]){
+    const visible=Math.hypot(x,1.5)<=reach;
+    const hit=visible&&(i===0||((i*37+side*13+100)%100)/100>=loss);
+    cones.push({x,side,hit,start:i===0});
+   }
+  }
+  const missed=cones.filter(c=>!c.hit).length,ghosts=Math.floor(loss*6);
+  const fault=reach<12,metric='误检 '+ghosts+' · 漏检 '+missed;
+  return {cones,reach,ghosts,fault,metric,dial:reach.toFixed(2),unit:'m',level:reach/25,
+   result:fault?'前视不足 12 m · 请减速':'前视达到 12 m 参考线',
+   note:'每帧前进 '+(15/hz).toFixed(2)+' m。'+(missed?'红叉包含视场外的锥桶。':'18 个锥桶都完成了匹配。'),
+   description:metric+'，前视 '+reach.toFixed(2)+' m'};
+ }
+ function follow([ld,speed,r]){
+  const alpha=Math.asin(ld/(2*r))+Math.PI/90;
+  const steering=Math.atan(3.1*Math.sin(alpha)/ld)*180/Math.PI;
+  const error=steering-Math.atan(1.55/r)*180/Math.PI;
+  const preview=ld*3.6/speed,sag=r-Math.sqrt(r*r-ld*ld/4);
+  const short=preview<.24,long=sag>.6;
+  const metric='转角差 +'+error.toFixed(2)+'°';
+  return {ld,r,alpha,preview,sag,metric,error,fault:short||long,level:steering/15,dial:steering.toFixed(2),unit:'°',
+   result:short?'前视时间短 · 震荡风险':long?'弯内偏差大 · 切弯风险':'前视时间与弯内偏差适中',
+   note:short?'试着增大 Ld，给转向留出时间。':long?'缩短 Ld，让目标靠近当前弯段。':'青线穿过中点，金弧指向目标。车头向外偏了 2°。',
+   description:metric+'，前视 '+preview.toFixed(2)+' s'};
+ }
+ function brake([pressure,speed,delay]){
+  // Subtract in tenths of a bar so 4.6 − 0.6 passes the 4 bar check.
+  const lines=[3,6].map(loss=>(Math.round(pressure*10)-loss)/10);
+  const ok=lines.every(p=>p>=4);
+  const v=speed/3.6,a=Math.min(12,.8*(lines[0]+lines[1]));
+  const coast=v*delay,stop=coast+v*v/(2*a),over=stop>=10;
+  const metric='减速度 '+a.toFixed(2)+' m/s²';
+  const dial=!over&&stop.toFixed(2)==='10.00'?'<10.00':stop.toFixed(2);
+  return {lines,coast,stop,metric,fault:!ok||over,level:stop/10,dial,unit:'m',
+   result:(ok?'双路通过':'预检失败')+(over?' · 停车 ≥ 10 m':' · 停车 < 10 m'),
+   note:'延迟滑行 '+coast.toFixed(2)+' m，制动 '+(stop-coast).toFixed(2)+' m。'+(ok?'':'检查低于 4 bar 的支路。'),
+   description:lines.map(p=>p.toFixed(1)).join(' / ')+' bar，停车 '+dial+' m'};
+ }
+ const stages=['AS Off','Ready','Driving','Emergency','Finished'];
+ function safety([request,delay,signal]){
+  const trip=(request===1||request===2)&&(delay>500||signal===0);
+  const state=trip?3:request,fault=state===3;
+  const lamp=['熄灭','黄灯常亮','黄灯闪烁','蓝灯闪烁','蓝灯常亮'][state];
+  return {state,signal,trip,lamp,fault,metric:stages[state],level:delay/600,dial:delay,unit:'ms',
+   result:trip?'看门狗触发 · EBS 急停':'ASSI · '+lamp,
+   note:trip?(delay>500?'心跳超过 500 ms':'RES 信号丢失')+'，切断驱动，ASSI 蓝灯闪烁。':
+    ['ASMS 关闭，驱动未使能。','ASMS 开启，EBS 预检通过，等待 R2D。','试把心跳延迟调到 501 ms。','RES 急停，切断驱动并触发 EBS。','正常停车，任务结束。'][state],
+   description:stages[state]+'，'+lamp+'，信号 '+signal+'%'};
+ }
+ function plan([lat,lon,drift]){
+  const sprint=Math.sqrt(150/(lon*9.81)),lap=2*Math.PI*Math.sqrt(9/(lat*9.81)),fault=drift>.2;
+  const metric='75 m · '+sprint.toFixed(2)+' s';
+  return {sprint,lap,drift,fault,metric,level:lap/9,dial:lap.toFixed(2),unit:'s',
+   result:fault?'漂移超过 0.20 m · 碰桶风险':'漂移在 0.20 m 余量内',
+   note:'完整八字约 '+(2*lap).toFixed(2)+' s。青线为理想路径，虚线放大显示漂移。',
+   description:metric+'，单环 '+lap.toFixed(2)+' s，漂移 '+drift.toFixed(2)+' m'};
+ }
+ function sample({index,values}){
+  return [sense,follow,brake,safety,plan][index](values);
+ }
+ return {acts,initial,sample,stages};
+})();
+
+function createFsacStudio(view,inset){
+ const cyan='#67e8f9',gold='#facc15',green='#78f5bd',red='#ff929e',white='#eef6ff',steel='#bed2e9';
+ const dark='#081425',edge='#416283',track='#243e58';
+ let root;
+ function shape(tag,attrs,parent=root){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+  parent.append(node);
+  return node;
+ }
+ function text(x,y,value,fill=white,size=24,anchor='middle',numeric=false){
+  const t=shape('text',{x,y,fill,'font-size':size,'text-anchor':anchor,class:numeric?'num':''});
+  t.textContent=value;
+ }
+ function box(x,y,width,height,fill,stroke='none',rx=6){
+  return shape('rect',{x,y,width,height,rx,fill,stroke,'stroke-width':2});
+ }
+ function path(d,stroke,width=2,fill='none',dash='none'){
+  return shape('path',{d,stroke,fill,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dash});
+ }
+ function circle(cx,cy,r,fill,stroke='none',width=2){
+  return shape('circle',{cx,cy,r,fill,stroke,'stroke-width':width});
+ }
+ function cross(x,y,r){
+  shape('path',{class:'alarm',d:'M'+[x-r,y-r]+'l'+[2*r,2*r]+'m0 '+(-2*r)+'l'+[-2*r,2*r],
+   stroke:'#ff6579','stroke-width':7,'stroke-linecap':'round'});
+ }
+ function gauge(m){
+  const tint=m.fault?red:cyan;
+  const arc=portion=>{
+   const angle=(.76+1.48*portion)*Math.PI;
+   return [150+106*Math.cos(angle),150+106*Math.sin(angle)];
+  };
+  const level=Math.max(0,Math.min(1,m.level));
+  circle(150,150,146,'url(#plate)',edge,3);
+  circle(150,150,127,dark,edge);
+  for(let i=0;i<=40;i++){
+   const [x,y]=arc(i/40);
+   const tick=k=>[150+k*(x-150),150+k*(y-150)];
+   path('M'+tick(1.24)+'L'+tick(i%5?1.3:1.34),i%5?steel:tint,i%5?2:4);
+  }
+  function band(p,color){
+   path('M'+arc(0)+'A106 106 0 '+(p>1/1.48?1:0)+' 1 '+arc(p),color,10);
+  }
+  band(1,track);
+  if(level)band(level,tint);
+  circle(...arc(level),7,white);
+  text(150,110,fsacAnim.acts[m.index].dial,steel,23);
+  text(150,174,m.dial,tint,String(m.dial).length>5?35:String(m.dial).length>4?42:52,'middle',true);
+  text(150,221,m.unit,white,24);
+  if(m.fault)cross(150,252,12);
+ }
+ function arrow(x,y,X,Y,color,width=4){
+  const a=Math.atan2(Y-y,X-x),dx=Math.cos(a),dy=Math.sin(a);
+  path('M'+[x,y]+'L'+[X,Y],color,width);
+  path('M'+[X-12*dx+7*dy,Y-12*dy-7*dx]+'L'+[X,Y]+'L'+[X-12*dx-7*dy,Y-12*dy+7*dx],color,width);
+ }
+ const blue='#58aaff',orange='#ffad65';
+ function cone(x,y,color,r=9){
+  box(x-r,y-r,2*r,2*r,dark,color,3);
+  circle(x,y,r*.76,color);
+  circle(x,y,r*.32,white,dark,1);
+ }
+ // Local origin is the rear axle. The nose points along positive x.
+ function car(x,y,scale=1,angle=0){
+  const parent=root;
+  root=shape('g',{transform:'translate('+x+' '+y+') rotate('+angle+') scale('+scale+')'});
+  for(const side of [-1,1]){
+   path('M0 0L0 '+side*20+'L28 0L54 '+side*20+'V0',steel,3);
+   for(const axle of [0,54])box(axle-11,side*21-6,22,12,'url(#rubber)',edge,3);
+  }
+  box(-21,-27,9,54,'url(#metal)',edge,2);
+  box(69,-26,8,52,'url(#metal)',edge,2);
+  path('M-14 -8L15 -16H34L51 -7L74 -4V4L51 7L34 16H15L-14 8Z',steel,2,'url(#plate)');
+  path('M-12 0H70',gold,5);
+  box(11,-10,25,20,dark,edge,9);
+  circle(23,0,7,cyan,white);
+  const group=root;
+  root=parent;
+  return group;
+ }
+ function sense(s,m){
+  const ox=100,oy=198,k=21;
+  const polar=(d,a)=>[ox+k*d*Math.cos(a),oy+k*d*Math.sin(a)];
+  const arc=d=>'M'+polar(d,-.32)+'A'+[k*d,k*d]+' 0 0 1 '+polar(d,.32);
+  path(arc(25)+'L'+[ox,oy]+'Z',edge,2,'#12294177','6 7');
+  path(arc(m.reach)+'L'+[ox,oy]+'Z',cyan,2,'#27cce521');
+  const scan=path('M'+[ox,oy]+'L'+polar(m.reach,-.23),cyan,3);
+  scan.setAttribute('class','scan');
+  scan.style.animationDuration=(30/s.values[2]).toFixed(2)+'s';
+  for(let i=5;i<=25;i+=5){
+   path(arc(i),edge,1.5);
+   text(ox+i*k,oy+8,i+'',steel,20,'middle',true);
+  }
+  text(660,206,'m',steel,22);
+  const limit=ox+12*k;
+  path('M'+limit+' 84V322',gold,2,'none','7 8');
+  text(limit,68,'12 m',gold,23);
+  for(const {x,side,hit,start} of m.cones){
+   const X=ox+k*x,Y=oy+k*side*1.5;
+   cone(X,Y,start?orange:side<0?blue:gold);
+   if(hit){
+    circle(X,Y,17,'none',cyan,2);
+    for(let j=-1;j<=1;j++)circle(X-14,Y+4*j,1.8,white);
+   }else{
+    const cy=Y+side*26;
+    path('M'+[X-7,cy-7]+'l14 14m0 -14l-14 14',red,4);
+   }
+  }
+  for(let i=0;i<m.ghosts;i++){
+   const x=ox+29+i*26,y=oy;
+   circle(x,y,11,dark,red);
+   text(x,y+7,'?',red,20);
+  }
+  car(49,oy,.84);
+  arrow(25,143,99,143,steel,3);
+  text(22,40,'LiDAR × 相机',cyan,25,'start');
+  text(696,40,s.values[2]+' Hz',white,25,'end',true);
+  for(const [x,c,label] of [[30,blue,'左蓝'],[140,gold,'右黄'],[250,orange,'起点']]){
+   cone(x,370,c);text(x+23,378,label,steel,23,'start');
+  }
+  circle(360,370,12,'none',cyan,3);text(381,378,'匹配',steel,23,'start');
+  circle(470,370,11,dark,red);text(470,377,'?',red,20);text(491,378,'误检',steel,23,'start');
+  cross(573,370,7);text(594,378,'漏检',steel,23,'start');
+ }
+ function follow(s,m){
+  const R=220+5*(m.r-8),k=R/m.r,x=95,y=315;
+  const point=(a,offset=0)=>[x+(R+offset)*Math.sin(a),y-R+(R+offset)*Math.cos(a)];
+  const end=Math.acos(1-236/R),angle=2*Math.asin(m.ld/(2*m.r));
+  const bend='M'+[x,y]+'A'+[R,R]+' 0 0 0 '+point(end);
+  path(bend,'#142c43',k*3);
+  for(let i=0;i<=7;i++){
+   const a=end*i/7,l=point(a,-1.5*k),r=point(a,1.5*k);
+   path('M'+l+'L'+r+(i<7?'L'+point(a+end/7,-1.5*k):''),edge,2);
+   cone(...l,blue,7);cone(...r,gold,7);
+   circle(...point(a),5,white);
+  }
+  path(bend,cyan,4);
+  const target=point(angle),rad=m.ld*k/(2*Math.sin(m.alpha)),ld=m.ld*k;
+  path('M'+[x,y-ld]+'A'+[ld,ld]+' 0 0 1 '+[x+ld,y],steel,2,'none','5 7');
+  path('M'+[x,y]+'L'+target,white,2,'none','5 6');
+  path('M'+[x,y]+'A'+[rad,rad]+' 0 0 0 '+target,gold,5);
+  car(x,y,k*1.55/54,2);
+  circle(...target,12,dark,gold,4);circle(...target,5,gold);
+  text(20,37,'Delaunay',steel,24,'start');
+  text(20,71,'异色配对',steel,22,'start');
+  text(24,390,'Ld '+m.ld.toFixed(1)+' m',gold,25,'start');
+  text(425,390,'R '+m.r+' m',cyan,25,'end');
+  const tint=m.fault?red:cyan;
+  text(577,48,'Pure Pursuit',white,25);
+  text(577,96,'转角误差',steel,22);
+  text(577,142,'+'+m.error.toFixed(2)+'°',tint,36,'middle',true);
+  path('M474 173H680',track,10);
+  path('M577 173H'+(577+m.error*40),tint,10);
+  path('M577 158V188',white,3);
+  text(577,233,'前视时间',steel,22);
+  text(577,269,m.preview.toFixed(3)+' s',m.preview<.24?red:white,28,'middle',true);
+  text(577,321,'弦弧偏差',steel,22);
+  text(577,357,m.sag.toFixed(2)+' m',m.sag>.6?red:white,28,'middle',true);
+ }
+ function brake(s,m){
+  for(const [x,label] of [[88,'Tank'],[324,'Solenoid'],[568,'Actuator']])text(x,34,label,steel,25);
+  for(const [i,p] of m.lines.entries()){
+   const y=97+i*111,c=p>=4?green:red;
+   const pipe='M138 151H201V'+y+'H478';
+   path(pipe,edge,14);path(pipe,dark,9);
+   path(pipe,c,4,'none','9 11').setAttribute('class','stream');
+   box(261,y-30,126,60,'url(#metal)',steel,8);
+   box(270,y-21,108,42,dark,edge,3);
+   arrow(284,y,361,y,c);
+   for(let j=0;j<5;j++)path('M'+(300+j*11)+' '+(y-24)+'l6 -13',orange,5);
+   box(467,y-27,136,54,'url(#metal)',steel,10);
+   box(475,y-19,120,38,dark,edge,4);
+   const travel=11*p;
+   box(477,y-17,travel,34,c,'none',3);
+   box(477+travel,y-6,121,12,'url(#metal)',edge,2);
+   box(477+travel,y-20,11,40,'url(#metal)',edge,2);
+   text(231,y-19,i?'B':'A',c,24);
+   text(568,y+55,p.toFixed(1)+' bar · '+(p>=4?'通过':'低压'),c,22);
+  }
+  box(33,57,111,190,'url(#axle)',steel,44);
+  box(42,88,93,128,'url(#plate)',edge,11);
+  text(89,136,s.values[0].toFixed(1),white,32,'middle',true);
+  text(89,177,'bar',steel,23);
+  const scale=646/Math.max(14,Math.ceil(m.stop/5)*5),limit=36+scale*10;
+  const end=36+scale*m.stop,delay=36+scale*m.coast;
+  text(36,302,'延迟 '+m.coast.toFixed(2)+' m',gold,23,'start');
+  text(682,302,'制动 '+(m.stop-m.coast).toFixed(2)+' m',cyan,23,'end');
+  box(36,323,646,25,track);
+  box(36,323,delay-36,25,gold);
+  box(delay,323,end-delay,25,m.stop>=10?red:cyan);
+  path('M'+limit+' 313V358',white,4);
+  text(limit,387,'10 m',white,23);
+ }
+ function safety(s,m,reduced){
+  const color=[steel,gold,gold,blue,blue][m.state];
+  const nodes=[[94,93],[264,93],[434,93],[434,219],[434,344]];
+  arrow(166,93,188,93,steel);arrow(336,93,358,93,steel);
+  arrow(434,133,434,177,m.fault?red:edge);
+  path('M264 133V219H337',m.trip?red:edge,3);
+  arrow(337,219,347,219,m.trip?red:edge,3);
+  path('M505 93H532V344H522',m.state===4?green:edge,3);
+  arrow(522,344,509,344,m.state===4?green:edge,3);
+  nodes.forEach(([x,y],i)=>{
+   const active=i===m.state,w=i===3?84:70;
+   box(x-w,y-36,w*2,72,active?'#1a354c':'url(#plate)',active?color:edge,13);
+   text(x,y+8,fsacAnim.stages[i],active?color:white,23);
+  });
+  text(178,33,'ASMS · EBS 预检',steel,22);
+  text(434,33,'R2D',steel,22);
+  text(169,209,'RES 急停',m.fault?red:steel,23);
+  text(448,293,'正常停车 →',m.state===4?green:steel,21);
+  text(622,37,'ASSI',white,26);
+  box(570,171,104,19,'url(#metal)',steel,5);
+  const lamp=box(579,74,86,97,m.state?color:dark,steel,29);
+  lamp.style.color=color;
+  if(m.state)lamp.setAttribute('class',!reduced&&[2,3].includes(m.state)?'lit flash':'lit');
+  for(let i=0;i<4;i++)path('M583 '+(106+i*14)+'h78','#0b1a3240',4);
+  text(622,232,m.lamp,color,23);
+  text(167,292,'RES 信号 '+m.signal+'%',white,23);
+  for(let i=0;i<10;i++){
+   const h=12+4*i;
+   box(39+26*i,362-h,20,h,i*10<m.signal?cyan:track,'none',3);
+  }
+  text(623,314,'看门狗',steel,22);
+  text(623,354,'500 ms',m.trip?red:white,25);
+ }
+ function plan(s,m){
+  const offset=m.drift*56,tint=m.fault?red:gold;
+  text(26,33,'75 m 直线',white,25,'start');
+  text(689,33,m.sprint.toFixed(2)+' s',white,26,'end',true);
+  path('M55 90H659',track,38);
+  path('M55 90H659',cyan,5);
+  for(const x of [55,659]){
+   cone(x,61,orange,8);cone(x,119,orange,8);
+  }
+  path('M55 '+(90+offset)+'H659',tint,4,'none','11 9');
+  const orbit=(cx,cy,r)=>'M'+[cx-r,cy]+'a'+[r,r]+' 0 1 0 '+[2*r,0]+'a'+[r,r]+' 0 1 0 '+[-2*r,0];
+  for(const cx of [148,344])path(orbit(cx,263,98),track,30);
+  for(const cx of [148,344]){
+   path(orbit(cx,263,98),cyan,5);
+   path(orbit(cx,263+offset,98),tint,4,'none','11 9');
+   for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    if(Math.abs(cx+119*Math.cos(a)-246)>30)cone(cx+119*Math.cos(a),263+119*Math.sin(a),cx<246?blue:gold,6);
+   }
+   text(cx,272,cx<246?'左环':'右环',steel,22);
+  }
+  text(590,176,'八字绕环',white,25);
+  text(590,215,(2*m.lap).toFixed(2)+' s',white,28,'middle',true);
+  path('M500 261H548',cyan,5);text(568,269,'理想线',steel,22,'start');
+  path('M500 308H548',tint,4,'none','9 7');text(568,316,'漂移线',steel,22,'start');
+  text(590,369,m.drift.toFixed(2)+' m',tint,27,'middle',true);
+  const straight=car(0,0),skid=car(0,0);
+  return u=>{
+   const a=4*Math.PI*u,side=u<.5?-1:1;
+   straight.setAttribute('transform','translate('+(55+604*u*u)+' '+(90+offset)+') scale(.47)');
+   const x=246+side*98*(1-Math.cos(a)),y=263+offset-98*Math.sin(a);
+   skid.setAttribute('transform','translate('+x+' '+y+') rotate('+(side*a*180/Math.PI-90)+') scale(.37)');
+  };
+ }
+ root=view;
+ const defs=shape('defs',{});
+ function gradient(id,colors,attrs={x2:'32%',y2:'100%'}){
+  const grad=shape('linearGradient',{id,...attrs},defs);
+  colors.forEach((color,i)=>shape('stop',{offset:i/(colors.length-1),'stop-color':color},grad));
+ }
+ const metal=['#405878','#e0f2fe','#91abc3','#465e7c','#b8cadb'];
+ gradient('plate',['#294560','#142942','#0a1729']);
+ gradient('metal',metal);
+ gradient('axle',metal,{x2:0,y2:1});
+ gradient('rubber',['#040811','#314254','#090f17','#26354a','#040811'],{});
+
+ const plot=shape('g',{});
+ return (s,m,reduced)=>{
+  root=plot;plot.replaceChildren();
+  const replay=[sense,follow,brake,safety,plan][s.index](s,m,reduced);
+  root=inset;inset.replaceChildren();
+  gauge({...m,index:s.index});
+  if(replay)replay(.37);
+  return replay;
+ };
+}
+
+;(()=>{
+ const $=id=>document.getElementById(id);
+ const {acts,initial,sample}=fsacAnim;
+ const view=$('view'),inset=$('inset'),stage=$('stage'),rules=$('rules');
+ const render=createFsacStudio(view,inset);
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=()=>media.matches||document.documentElement.dataset.motion==='reduced';
+ const states=acts.map((_,i)=>initial(i));
+ let s,controls,quick,replay,frame=0,start=0,elapsed=0,replayOnly=false;
+ function button(parent,name,action){
+  const b=document.createElement('button');
+  b.textContent=name;b.onclick=action;parent.append(b);
+  return b;
+ }
+ const steps=acts.map((act,i)=>{
+  const b=button($('steps'),act.step,()=>go(i)),tag=document.createElement('span');
+  tag.textContent=act.id;b.prepend(tag);return b;
+ });
+ const segments=acts.map((act,i)=>{
+  const b=button($('segments'),'',()=>go(i));
+  b.title=act.id+' · '+act.title;
+  b.setAttribute('aria-label',b.title);return b;
+ });
+ function matches(i){
+  const row=acts[s.index].presets[i];
+  return s.values.every((v,j)=>v===row[j+1]);
+ }
+ function update(){
+  const act=acts[s.index],m=sample(s);
+  controls.forEach(({input,out,unit},i)=>{
+   input.value=s.values[i];
+   out.textContent=s.index===3&&i===0?fsacAnim.stages[s.values[i]]:
+    s.values[i].toFixed(input.step<.1?2:input.step<1?1:0)+unit;
+   input.setAttribute('aria-valuetext',out.textContent);
+  });
+  quick.forEach((b,i)=>b.setAttribute('aria-pressed',String(matches(i))));
+  stage.classList.toggle('fault',!!m.fault);
+  for(const id of ['metric','result','note']){
+   if($(id).textContent!==m[id])$(id).textContent=m[id];
+  }
+  inset.setAttribute('aria-label',act.dial+' · '+m.dial+' '+m.unit);
+  view.setAttribute('aria-label',act.view+' · '+m.description);
+  replay=render(s,m,reduced());
+ }
+ function pause(reset=false){
+  cancelAnimationFrame(frame);frame=0;
+  stage.classList.toggle('paused',!reset);
+  if(reset){elapsed=0;replayOnly=false}
+  $('play').textContent=reduced()?'单步':elapsed?'继续':'播放';
+  $('play').title=reduced()?'下一个示例':'从本幕起演示，每幕 6 秒';
+ }
+ function preset(i){
+  pause(true);
+  s.values=acts[s.index].presets[i].slice(1);
+  update();
+ }
+ function slider([name,min,max,unit,step=1],i){
+  const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+  input.type='range';input.id='range'+i;
+  input.min=min;input.max=max;input.step=step;input.value=s.values[i];
+  input.setAttribute('aria-label',name);
+  label.htmlFor=input.id;out.setAttribute('for',input.id);out.setAttribute('aria-live','off');
+  label.append(document.createTextNode(name),input,out);$('adjust').append(label);
+  input.oninput=()=>{
+   pause(true);s.values[i]=Number(input.value);
+   update();
+  };
+  return {input,out,unit};
+ }
+ function select(index){
+  const act=acts[index];s=states[index];
+  for(const nodes of [steps,segments])nodes.forEach((b,i)=>{
+   b.classList.toggle('done',i<index);
+   if(i===index)b.setAttribute('aria-current','step');
+   else b.removeAttribute('aria-current');
+  });
+  $('number').textContent=act.id.slice(1);
+  $('title').textContent=act.title;$('subtitle').textContent=act.subtitle;
+  $('code').textContent=act.id+' · '+act.step;
+  stage.style.setProperty('--accent',index%2?'var(--cyan)':'var(--gold)');
+  $('prev').disabled=index===0;$('next').disabled=index===acts.length-1;
+  $('adjust').replaceChildren();controls=act.sliders.map(slider);
+  $('quick').replaceChildren();
+  quick=act.presets.map(([name],i)=>button($('quick'),name,()=>preset(i)));
+  if(index===4){
+   let step=0;
+   button($('quick'),reduced()?'逐步回放':'轨迹回放',()=>{
+    pause(true);
+    if(reduced()){step=(step+1)%9;replay(step/8);return}
+    replayOnly=true;play();
+   });
+  }
+ }
+ function go(index){
+  if(!acts[index])return;
+  pause(true);select(index);update();
+ }
+ // Interpolate the presets with a short hold at each end of a transition.
+ function tick(now){
+  elapsed=Math.max(0,now-start);
+  if(elapsed>=6000&&s.index<acts.length-1){
+   select(s.index+1);start=now;elapsed=0;
+  }
+  const act=acts[s.index],last=act.presets.length-1,period=6000/last;
+  const i=Math.min(last-1,Math.floor(elapsed/period));
+  const p=Math.min(1,Math.max(0,(elapsed/period-i-.25)*2)),u=p*p*(3-2*p);
+  const a=act.presets[i],b=act.presets[i+1];
+  if(!replayOnly){
+   // State snapshots are discrete, including the two independent stop outcomes.
+   const values=s.index===3?act.presets[Math.min(last,Math.floor(elapsed/1200))].slice(1):
+    a.slice(1).map((v,j)=>{
+     const step=act.sliders[j][4]||1;
+     return Number((v+Math.round(u*(b[j+1]-v)/step)*step).toFixed(2));
+    });
+   if(elapsed===0||values.some((v,j)=>v!==s.values[j])){
+    s.values=values;update();
+   }
+  }
+  if(replay)replay(Math.min(1,elapsed/6000));
+  if(elapsed>=6000)pause(true);
+  else frame=requestAnimationFrame(tick);
+ }
+ function play(){
+  if(frame){pause();return}
+  if(reduced()){
+   const i=quick.findIndex((_,j)=>matches(j));
+   if(i===quick.length-1){go((s.index+1)%acts.length);preset(0)}
+   else preset(i+1);
+   return;
+  }
+  if(!replayOnly&&!elapsed&&s.index===acts.length-1&&matches(quick.length-1))go(0);
+  stage.classList.remove('paused');
+  start=performance.now()-elapsed;
+  $('play').textContent='暂停';frame=requestAnimationFrame(tick);
+ }
+ $('openRules').onclick=()=>{
+  pause();
+  const act=acts[s.index],heading=document.createElement('h3'),p=document.createElement('p');
+  heading.textContent=act.id+' · '+act.step;p.textContent=act.theory;
+  $('clauses').replaceChildren(heading,p);
+  rules.showModal();rules.scrollTop=0;
+ };
+ $('closeRules').onclick=()=>rules.close();
+ $('prev').onclick=()=>go(s.index-1);
+ $('next').onclick=()=>go(s.index+1);
+ $('reset').onclick=()=>{states[s.index]=initial(s.index);go(s.index)};
+ $('play').onclick=play;
+ document.addEventListener('keydown',e=>{
+  if(rules.open){
+   if(e.key==='Escape'){e.preventDefault();rules.close()}
+   return;
+  }
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'||e.key===' '){
+   if(e.target.closest('button,a')&&e.target!==$('play'))return;
+   e.preventDefault();if(!e.repeat)play();
+  }else if(!e.target.closest('input')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();go(s.index+(e.key==='ArrowLeft'?-1:1));
+  }else if(e.key==='Escape')pause();
+ });
+ function motionChanged(){
+  pause(true);select(s.index);update();
+ }
+ media.addEventListener('change',motionChanged);
+ new MutationObserver(motionChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ go(0);
+})();
+
+// The source page also works before the offline bundle is assembled.
+if(typeof fsacAnim==='undefined'){
+ document.querySelector('header > a').href='../../site/index.html';
+ for(const link of document.querySelectorAll('header nav a'))link.href='../../site/'+link.getAttribute('href');
+ for(const file of ['scenes.js','studio.js','ui.js']){
+  const script=document.createElement('script');
+  script.async=false;script.src=file;document.body.append(script);
+ }
+}
+</script>
+</body></html>

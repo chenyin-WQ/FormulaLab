@@ -90,6 +90,7 @@ SUITES = [
     ("glossary126", [sys.executable, str(ROOT / "qa/glossary126.py")]),
     ("brake_anim127", [sys.executable, str(ROOT / "qa/brake_anim127.py")]),
     ("scrut_checklist128", [sys.executable, str(ROOT / "qa/scrut_checklist128.py")]),
+    ("fsac_anim129", [sys.executable, str(ROOT / "qa/fsac_anim129.py")]),
     ("chassis_diagrams76", [sys.executable, str(ROOT / "qa/chassis_diagrams76.py")]),
     ("exam52", [sys.executable, str(ROOT / "qa/exam52.py")]),
     ("exam_rush77", [sys.executable, str(ROOT / "qa/exam_rush77.py")]),

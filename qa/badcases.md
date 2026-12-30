@@ -1,5 +1,10 @@
 # QA 验收与审美复核记录（Badcases）
 
+## v129 · 《无人驾驶 FSAC · 5 幕暗场 CAD 影院》（`fsac-anim.html`）（2026-12-30）
+
+- 新增独立离线 `fsac-anim.html`（`frontend/fsac-anim/{fsac-anim.html,scenes.js,studio.js,ui.js}`，`0 B` 主包增量），涵盖 5 幕锥桶感知融合/Delaunay 纯跟踪/EBS 双回路气压制动/RES 与 ASSI 状态机/75 m 直线与八字绕环规划（含移动端防回流锁，86,986 组 EBS 参数自检）；修正 `qa/fsac_anim129.py` 1 处 `逐步回放` 动作按钮断言；`labs.html` 增至 **72 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。
+- 6 张截图（`A01`–`A05` 1440px 与 `390px` 移动端）目检极佳、零重叠零溢出；全量 `py qa/run_all.py` **87/87 PASS（wall `182.6s`）**；主离线包保持 **`4,491,427` B**。
+
 ## v128 · 《五站车检自查清单》（`scrut-checklist.html`）（2026-12-30）
 
 - 新增独立离线 `scrut-checklist.html`（`frontend/scrut-checklist/{scrut-checklist.html,data.js,ui.js}`，`0 B` 主包增量），涵盖 5 站 × **42 项检查条目**、四态持久化、就绪率统计、筛选搜索、A4 打印与 `SCRUT-AUDIT-2026.json` 导出（四主题最低对比度 `5.61:1`）；`labs.html` 增至 **71 入口**（同步更新 `qa/labs88.py` 第 93/121 行）。

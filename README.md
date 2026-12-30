@@ -1,8 +1,13 @@
-# 方程式工坊 · Formula Lab v128
+# 方程式工坊 · Formula Lab v129
 
 面向 **中国大学生方程式赛车（FSCC / FSEC / FSAC）** 新手与低年级工程师的开源式工程百科手账。
 
 ![方程式工坊首页预览](./首页预览.png)
+
+## v129 · 《无人驾驶 FSAC · 5 幕暗场 CAD 影院》（`fsac-anim.html`，87 套件里程碑）
+
+- **5 幕无人系统影院**：延续暗场 CAD 影棚视觉语言，新增独立离线 [fsac-anim.html](./site/fsac-anim.html)（`frontend/fsac-anim/{fsac-anim.html,scenes.js,studio.js,ui.js}`，**`0 B` 主包增量**），覆盖 `A01` 锥桶感知与 LiDAR/相机融合视距（`<12 m` 告警）、`A02` Delaunay 异色配对中心线与纯跟踪（Pure Pursuit）、`A03` EBS 双回路气压制动与停车距离、`A04` RES 远程急停状态机与 **ASSI** 蓝黄灯色（`>500 ms` 看门狗触发）、`A05` 75 m 直线与八字绕环定位漂移预警；挂接 [labs.html](./site/labs.html)（**72 入口**）。
+- **回归验收**：新增 [fsac_anim129.py](./qa/fsac_anim129.py) 并入 `qa/run_all.py`，全量 **87/87 套件并发全绿（wall `182.6s`）**；主离线单文件保持 **`4,491,427` B**（稳守 `4,500,000` B 黄线）。
 
 ## v128 · 《五站车检自查清单》（`scrut-checklist.html`，86 套件里程碑）
 

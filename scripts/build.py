@@ -724,6 +724,13 @@ def build_static_site():
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
         (folder / "scrut-checklist.html").write_text(checklist_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
 
+    fsac_anim = ROOT / "frontend/fsac-anim"
+    fsac_tpl = (fsac_anim / "fsac-anim.html").read_text("utf-8-sig")
+    fsac_logic = read_js(fsac_anim, [shared_js, "scenes.js", "studio.js", "ui.js"])
+    fsac_ready = fsac_tpl.replace("/*THEME*/", shared_css).replace("/*LOGIC*/", fsac_logic)
+    for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
+        (folder / "fsac-anim.html").write_text(fsac_ready.replace("/*MAIN*/", main), "utf-8", newline="\n")
+
     from review import review_page
     review_html = review_page(ROOT, shared_css, legacy)
     for folder, main in ((SITE, "index.html"), (ROOT, "方程式工坊.html")):
